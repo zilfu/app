@@ -42,7 +42,7 @@ it('still finds a post by its numeric id', function () {
 });
 
 /**
- * The constraint lives on the route groups, so a new route outside them could
+ * Each route sets its own whereNumber, so a new route could forget it and
  * bring the 500 back. This fails until that route is constrained too.
  */
 it('constrains every route that resolves a model by a numeric id', function () {

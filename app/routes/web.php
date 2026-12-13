@@ -130,9 +130,9 @@ Route::get('/connect/{token}', [ConnectLinkController::class, 'show'])->middlewa
 Route::get('/connect/{token}/{social}', [ConnectLinkController::class, 'redirect'])->middleware('throttle:connect')->name('connect.redirect');
 
 /** Minting and revoking connect links (web-only: the raw URL is shown once, to a person) */
-Route::middleware(['auth', 'plan'])->whereNumber(['space', 'connectLink'])->group(function () {
-    Route::post('/spaces/{space}/connect-links', [ConnectLinkController::class, 'store'])->middleware('throttle:20,1,connect-links')->name('connect-links.store');
-    Route::delete('/spaces/{space}/connect-links/{connectLink}', [ConnectLinkController::class, 'destroy'])->name('connect-links.destroy');
+Route::middleware(['auth', 'plan'])->group(function () {
+    Route::post('/spaces/{space}/connect-links', [ConnectLinkController::class, 'store'])->whereNumber('space')->middleware('throttle:20,1,connect-links')->name('connect-links.store');
+    Route::delete('/spaces/{space}/connect-links/{connectLink}', [ConnectLinkController::class, 'destroy'])->whereNumber(['space', 'connectLink'])->name('connect-links.destroy');
 });
 
 /** CLI Authorization (loopback browser flow) */
@@ -179,17 +179,18 @@ Route::get('/link-preview', LinkPreviewController::class)
     ->name('link-preview');
 
 /** Inbox mutations (web-only; explicit space binding; authorized per-space by editPosts) */
-Route::middleware(['auth', 'plan'])->whereNumber(['space', 'inboxComment', 'reply'])->group(function () {
+Route::middleware(['auth', 'plan'])->group(function () {
     /** A reply goes out to the network like a post does, so it spends the same budget. */
-    Route::post('/spaces/{space}/inbox/{inboxComment}/reply', [InboxController::class, 'reply'])->middleware('throttle:publish')->name('inbox.reply');
+    Route::post('/spaces/{space}/inbox/{inboxComment}/reply', [InboxController::class, 'reply'])->whereNumber(['space', 'inboxComment'])->middleware('throttle:publish')->name('inbox.reply');
     Route::post('/spaces/{space}/inbox/replies/{reply}/retry', [InboxController::class, 'retry'])
+        ->whereNumber(['space', 'reply'])
         ->middleware('throttle:publish')
         ->name('inbox.reply.retry');
-    Route::patch('/spaces/{space}/inbox/bulk', [InboxController::class, 'bulkUpdate'])->name('inbox.bulk');
-    Route::patch('/spaces/{space}/inbox/{inboxComment}', [InboxController::class, 'update'])->name('inbox.update');
+    Route::patch('/spaces/{space}/inbox/bulk', [InboxController::class, 'bulkUpdate'])->whereNumber('space')->name('inbox.bulk');
+    Route::patch('/spaces/{space}/inbox/{inboxComment}', [InboxController::class, 'update'])->whereNumber(['space', 'inboxComment'])->name('inbox.update');
 });
 
-Route::middleware(['auth', 'plan'])->whereNumber(['account', 'inboxComment', 'post', 'review', 'sharedReport', 'space'])->group(function () {
+Route::middleware(['auth', 'plan'])->group(function () {
     Route::get('/access-suspended', function (Request $request) {
         if ($request->user()->accessibleSpaces()->exists()) {
             return redirect()->route('posts');
@@ -210,7 +211,7 @@ Route::middleware(['auth', 'plan'])->whereNumber(['account', 'inboxComment', 'po
     })->name('access.suspended');
 
     Route::get('/approvals', ApprovalsPageController::class)->middleware('space')->name('approvals.index');
-    Route::get('/approvals/{review}', ApprovalsPageController::class)->middleware('space')->name('approvals.show');
+    Route::get('/approvals/{review}', ApprovalsPageController::class)->whereNumber('review')->middleware('space')->name('approvals.show');
 
     Route::get('/posts', function (Request $request) {
         $space = $request->attributes->get('space');
@@ -355,6 +356,7 @@ Route::middleware(['auth', 'plan'])->whereNumber(['account', 'inboxComment', 'po
     })->middleware('space')->name('posts');
 
     Route::get('/inbox/{inboxComment?}', [InboxController::class, 'index'])
+        ->whereNumber('inboxComment')
         ->middleware(['space'])
         ->name('inbox');
 
@@ -368,6 +370,7 @@ Route::middleware(['auth', 'plan'])->whereNumber(['account', 'inboxComment', 'po
     });
 
     Route::get('/analytics/accounts/{account}/avatar', AnalyticsAvatarController::class)
+        ->whereNumber('account')
         ->middleware('space')
         ->name('analytics.avatar');
 
@@ -379,9 +382,9 @@ Route::middleware(['auth', 'plan'])->whereNumber(['account', 'inboxComment', 'po
      * redirect back to it.
      */
     Route::post('/reports', [SharedReportController::class, 'store'])->middleware('space')->name('reports.store');
-    Route::put('/reports/{sharedReport}', [SharedReportController::class, 'update'])->name('reports.update');
-    Route::post('/reports/{sharedReport}/rotate', [SharedReportController::class, 'rotate'])->name('reports.rotate');
-    Route::delete('/reports/{sharedReport}', [SharedReportController::class, 'destroy'])->name('reports.destroy');
+    Route::put('/reports/{sharedReport}', [SharedReportController::class, 'update'])->whereNumber('sharedReport')->name('reports.update');
+    Route::post('/reports/{sharedReport}/rotate', [SharedReportController::class, 'rotate'])->whereNumber('sharedReport')->name('reports.rotate');
+    Route::delete('/reports/{sharedReport}', [SharedReportController::class, 'destroy'])->whereNumber('sharedReport')->name('reports.destroy');
 
     Route::get('/settings/space', function (Request $request) {
         $space = $request->attributes->get('space');
@@ -529,14 +532,14 @@ Route::middleware(['auth', 'plan'])->whereNumber(['account', 'inboxComment', 'po
     })->middleware(['space', 'writer'])->name('accounts.page');
 
     /** Approvals */
-    Route::post('/spaces/{space}/reviews/submit', [PostReviewController::class, 'submit'])->name('reviews.submit');
-    Route::post('/spaces/{space}/reviews/{post}/approve', [PostReviewController::class, 'approve'])->middleware('throttle:publish')->name('reviews.approve');
-    Route::post('/spaces/{space}/reviews/{post}/request-changes', [PostReviewController::class, 'requestChanges'])->name('reviews.request-changes');
-    Route::post('/spaces/{space}/reviews/{post}/withdraw', [PostReviewController::class, 'withdraw'])->name('reviews.withdraw');
-    Route::post('/spaces/{space}/reviews/{post}/comments', [PostReviewController::class, 'comment'])->name('reviews.comments.store');
+    Route::post('/spaces/{space}/reviews/submit', [PostReviewController::class, 'submit'])->whereNumber('space')->name('reviews.submit');
+    Route::post('/spaces/{space}/reviews/{post}/approve', [PostReviewController::class, 'approve'])->whereNumber(['space', 'post'])->middleware('throttle:publish')->name('reviews.approve');
+    Route::post('/spaces/{space}/reviews/{post}/request-changes', [PostReviewController::class, 'requestChanges'])->whereNumber(['space', 'post'])->name('reviews.request-changes');
+    Route::post('/spaces/{space}/reviews/{post}/withdraw', [PostReviewController::class, 'withdraw'])->whereNumber(['space', 'post'])->name('reviews.withdraw');
+    Route::post('/spaces/{space}/reviews/{post}/comments', [PostReviewController::class, 'comment'])->whereNumber(['space', 'post'])->name('reviews.comments.store');
 });
 
-Route::middleware(['auth', 'admin'])->prefix('backoffice')->whereNumber(['organization', 'space', 'user'])->group(function () {
+Route::middleware(['auth', 'admin'])->prefix('backoffice')->group(function () {
     /**
      * The section's front door, so the account menu has one address to point at
      * and the URL people type by hand lands somewhere. Organizations is the
@@ -546,20 +549,20 @@ Route::middleware(['auth', 'admin'])->prefix('backoffice')->whereNumber(['organi
     Route::get('/', fn () => redirect()->route('backoffice.users'))->name('backoffice');
     // The organizations list merged into users (one organization per owner); old links land there.
     Route::get('/organizations', fn () => redirect()->route('backoffice.users'))->name('backoffice.organizations');
-    Route::get('/organizations/{organization}', [BackofficeOrganizationController::class, 'show'])->name('backoffice.organizations.show');
+    Route::get('/organizations/{organization}', [BackofficeOrganizationController::class, 'show'])->whereNumber('organization')->name('backoffice.organizations.show');
     Route::get('/users', [BackofficeUserController::class, 'index'])->name('backoffice.users');
-    Route::get('/users/{user}', [BackofficeUserController::class, 'show'])->name('backoffice.users.show');
-    Route::get('/spaces/{space}', [BackofficeSpaceController::class, 'show'])->name('backoffice.spaces.show');
+    Route::get('/users/{user}', [BackofficeUserController::class, 'show'])->whereNumber('user')->name('backoffice.users.show');
+    Route::get('/spaces/{space}', [BackofficeSpaceController::class, 'show'])->whereNumber('space')->name('backoffice.spaces.show');
     Route::get('/posts', [BackofficePostController::class, 'index'])->name('backoffice.posts');
-    Route::post('/users/{user}/impersonate', [BackofficeUserController::class, 'impersonate'])->name('backoffice.impersonate');
-    Route::post('/spaces/{space}/fetch-analytics', [BackofficeSpaceController::class, 'fetchAnalytics'])->name('backoffice.spaces.fetch-analytics');
-    Route::post('/users/{user}/gift', [BackofficeUserController::class, 'gift'])->name('backoffice.users.gift');
+    Route::post('/users/{user}/impersonate', [BackofficeUserController::class, 'impersonate'])->whereNumber('user')->name('backoffice.impersonate');
+    Route::post('/spaces/{space}/fetch-analytics', [BackofficeSpaceController::class, 'fetchAnalytics'])->whereNumber('space')->name('backoffice.spaces.fetch-analytics');
+    Route::post('/users/{user}/gift', [BackofficeUserController::class, 'gift'])->whereNumber('user')->name('backoffice.users.gift');
     Route::delete('/users', [BackofficeUserController::class, 'destroyMany'])->name('backoffice.users.destroy-many');
-    Route::delete('/users/{user}', [BackofficeUserController::class, 'destroy'])->name('backoffice.users.destroy');
+    Route::delete('/users/{user}', [BackofficeUserController::class, 'destroy'])->whereNumber('user')->name('backoffice.users.destroy');
     Route::get('/webhooks', [BackofficeWebhookHealthController::class, 'index'])->name('backoffice.webhooks');
     Route::get('/flags', [BackofficeFlagController::class, 'index'])->name('backoffice.flags');
     Route::post('/flags/{flag}', [BackofficeFlagController::class, 'update'])->name('backoffice.flags.update');
-    Route::post('/users/{user}/flags/{flag}', [BackofficeFlagController::class, 'updateForUser'])->name('backoffice.users.flags.update');
+    Route::post('/users/{user}/flags/{flag}', [BackofficeFlagController::class, 'updateForUser'])->whereNumber('user')->name('backoffice.users.flags.update');
 });
 
 Route::middleware('auth')->post('/backoffice/impersonate/stop', [BackofficeUserController::class, 'stopImpersonate'])->name('backoffice.impersonate.stop');
