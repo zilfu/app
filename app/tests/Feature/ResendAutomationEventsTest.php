@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PostCreatedWith;
 use App\Enums\ResendEvent;
 use App\Jobs\SendResendEvent;
 use App\Jobs\SubscribeToMailingList;
@@ -8,8 +9,10 @@ use App\Models\OrganizationInvitation;
 use App\Models\Post;
 use App\Models\Space;
 use App\Models\User;
+use App\Services\Posts\PostCreator;
 use App\Services\ResendEvents;
 use App\Services\ResendSegment;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
 it('reports the signup only after the contact has been created', function () {
@@ -82,6 +85,70 @@ it('reports the first post and stays quiet for later ones', function () {
 
     expect($reported)->toHaveCount(1);
     expect($reported->first()->user->is($user))->toBeTrue();
+});
+
+it('stays quiet for a later post made in another request', function () {
+    Queue::fake();
+
+    $user = User::factory()->create();
+    $account = Account::factory()->for(Space::factory()->for($user))->create();
+
+    Post::factory()->for($user)->for($account)->create();
+
+    // What the framework does between requests and between queued jobs.
+    app()->forgetScopedInstances();
+
+    Post::factory()->for($user)->for($account)->create();
+
+    $reported = Queue::pushed(
+        SendResendEvent::class,
+        fn (SendResendEvent $job) => $job->event === ResendEvent::PostCreated,
+    );
+
+    expect($reported)->toHaveCount(1);
+});
+
+it('checks for a first post once however many posts one submission creates', function () {
+    Queue::fake();
+
+    $space = Space::factory()->create();
+    $accounts = Account::factory()->for($space)->count(4)->create(['social' => 'threads']);
+    $author = $space->user;
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $created = app(PostCreator::class)->create([
+        'space_id' => $space->id,
+        'is_draft' => true,
+        'items' => $accounts->map(fn (Account $account) => [
+            'account_id' => $account->id,
+            'main' => ['content' => 'Hello'],
+            'children' => [['content' => 'Reply']],
+        ])->all(),
+    ], $author, PostCreatedWith::Web);
+
+    $queries = collect(DB::getQueryLog())->pluck('query');
+
+    DB::disableQueryLog();
+
+    expect($created)->toHaveCount(4)
+        ->and(Post::query()->where('user_id', $author->id)->count())->toBe(8);
+
+    // Eight rows went in, parents and replies. One lookup each, not one per row.
+    $authorLookups = $queries->filter(fn (string $query): bool => str_starts_with($query, 'select')
+        && str_contains($query, 'from "users"'));
+    $earlierPostChecks = $queries->filter(fn (string $query): bool => str_starts_with($query, 'select')
+        && str_contains($query, 'from "posts"')
+        && str_contains($query, '"user_id" = ?'));
+
+    expect($authorLookups)->toHaveCount(1)
+        ->and($earlierPostChecks)->toHaveCount(1);
+
+    Queue::assertPushed(
+        SendResendEvent::class,
+        fn (SendResendEvent $job) => $job->event === ResendEvent::PostCreated && $job->user->is($author),
+    );
 });
 
 it('omits an empty payload, which Resend rejects as an array', function () {

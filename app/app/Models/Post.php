@@ -4,8 +4,7 @@ namespace App\Models;
 
 use App\Enums\PostCreatedWith;
 use App\Enums\PostStatus;
-use App\Enums\ResendEvent;
-use App\Jobs\SendResendEvent;
+use App\Services\Posts\FirstPostReporter;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,29 +21,8 @@ class Post extends Model
     protected static function booted(): void
     {
         static::created(function (Post $post) {
-            $post->reportFirstPost();
+            app(FirstPostReporter::class)->report($post);
         });
-    }
-
-    /**
-     * Tell Resend the author has a post, but only for their first one ever. Any
-     * post counts, draft included, matching the activation gate this replaces —
-     * so an analytics import that writes rows through Eloquent also closes it.
-     *
-     * The author is fetched through the relation query rather than the `user`
-     * accessor so the freshly created model is handed back with no relations
-     * warmed: a caller that updates the author afterwards would otherwise read
-     * this hook's stale copy.
-     */
-    private function reportFirstPost(): void
-    {
-        $author = $this->user()->first();
-
-        if ($author === null || $author->posts()->count() > 1) {
-            return;
-        }
-
-        SendResendEvent::dispatch($author, ResendEvent::PostCreated);
     }
 
     protected $fillable = [

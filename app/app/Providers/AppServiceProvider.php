@@ -14,6 +14,7 @@ use App\Services\Analytics\AnalyticsManager;
 use App\Services\Analytics\Metrics\MetricHealthRecorder;
 use App\Services\FreeTrial;
 use App\Services\OAuth\OAuthManager;
+use App\Services\Posts\FirstPostReporter;
 use App\Services\Publishing\PublishManager;
 use App\Services\SubscriptionLapse;
 use App\Services\TeamMembershipManager;
@@ -55,7 +56,9 @@ class AppServiceProvider extends ServiceProvider
      * The analytics manager is `scoped` for the same reason: it memoises each
      * account's metric catalogue, and a memo held by a queue worker for the
      * length of its process would both grow with every account it ever touched
-     * and outlive any change to the account it was built from.
+     * and outlive any change to the account it was built from. The first-post
+     * reporter remembers the authors it has checked, and is `scoped` so that
+     * memory ends with the request or job too.
      */
     public function register(): void
     {
@@ -64,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(AnalyticsManager::class);
         $this->app->singleton(AccountQuota::class);
         $this->app->scoped(MetricHealthRecorder::class);
+        $this->app->scoped(FirstPostReporter::class);
 
         Cashier::ignoreRoutes();
 
