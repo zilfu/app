@@ -194,3 +194,106 @@ test('bulk delete is admin only and validates ids', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors('ids');
 });
+
+/** A user on Pro who owns an organization with the given name. */
+function proOrganizationOwner(string $organization): User
+{
+    config(['stripe.prices.pro' => 'price_pro']);
+
+    $owner = User::factory()->create();
+    $owner->subscriptions()->create([
+        'type' => 'default',
+        'stripe_id' => 'sub_'.fake()->uuid(),
+        'stripe_price' => 'price_pro',
+        'stripe_status' => 'active',
+    ]);
+    $owner->currentOrganization()->update(['name' => $organization]);
+
+    return $owner;
+}
+
+test('users listing names the organization a member gets their plan through', function () {
+    $admin = User::factory()->admin()->create();
+    $pro = proOrganizationOwner('Pro Works');
+    $gifted = User::factory()->create(['is_gifted' => true]);
+    $gifted->currentOrganization()->update(['name' => 'Gift Works']);
+    $unpaid = User::factory()->withoutPlan()->create();
+    $unpaid->currentOrganization()->update(['name' => 'Unpaid Works']);
+
+    $member = User::factory()->withoutPlan()->create(['email' => 'member@example.com']);
+    foreach ([$unpaid, $pro, $gifted] as $owner) {
+        $owner->currentOrganization()->members()->attach($member->id, ['permissions' => [], 'joined_at' => now()]);
+    }
+
+    // Best plan first; an owner without a plan gives no access, so is left out.
+    $this->actingAs($admin)->get('/backoffice/users?search=member@example.com')
+        ->assertInertia(fn ($page) => $page
+            ->where('users.data.0.plan', 'none')
+            ->where('users.data.0.plan_label', 'No plan')
+            ->where('users.data.0.organization_access', [
+                ['organization' => ['id' => $gifted->currentOrganization()->id, 'name' => 'Gift Works'], 'plan_label' => 'Gifted', 'suspended' => false],
+                ['organization' => ['id' => $pro->currentOrganization()->id, 'name' => 'Pro Works'], 'plan_label' => 'Pro', 'suspended' => false],
+            ]));
+});
+
+test('users listing marks a suspended membership and keeps payers on their own plan', function () {
+    $admin = User::factory()->admin()->create();
+    $pro = proOrganizationOwner('Pro Works');
+    $other = proOrganizationOwner('Other Works');
+
+    $suspended = User::factory()->withoutPlan()->create(['email' => 'suspended@example.com']);
+    $pro->currentOrganization()->allMembers()->attach($suspended->id, [
+        'permissions' => [],
+        'joined_at' => now(),
+        'quota_suspended_at' => now(),
+    ]);
+    $other->currentOrganization()->members()->attach($pro->id, ['permissions' => [], 'joined_at' => now()]);
+
+    $this->actingAs($admin);
+
+    $this->get('/backoffice/users?search=suspended@example.com')
+        ->assertInertia(fn ($page) => $page
+            ->where('users.data.0.organization_access', [
+                ['organization' => ['id' => $pro->currentOrganization()->id, 'name' => 'Pro Works'], 'plan_label' => 'Pro', 'suspended' => true],
+            ]));
+
+    $this->get('/backoffice/users?search='.urlencode($pro->email))
+        ->assertInertia(fn ($page) => $page
+            ->where('users.data.0.plan_label', 'Pro')
+            ->where('users.data.0.organization_access', []));
+});
+
+test('users listing filters by where access comes from', function () {
+    $admin = User::factory()->admin()->create(['name' => 'Access Admin']);
+    $pro = proOrganizationOwner('Pro Works');
+    $pro->update(['name' => 'Access Payer']);
+    $gifted = User::factory()->create(['name' => 'Access Gifted', 'is_gifted' => true]);
+    $free = User::factory()->create(['name' => 'Access Free']);
+    $unpaid = User::factory()->withoutPlan()->create(['name' => 'Access Unpaid']);
+
+    $member = User::factory()->withoutPlan()->create(['name' => 'Access Member']);
+    $pro->currentOrganization()->members()->attach($member->id, ['permissions' => [], 'joined_at' => now()]);
+    $suspended = User::factory()->withoutPlan()->create(['name' => 'Access Suspended']);
+    $pro->currentOrganization()->allMembers()->attach($suspended->id, [
+        'permissions' => [],
+        'joined_at' => now(),
+        'quota_suspended_at' => now(),
+    ]);
+    $stranded = User::factory()->withoutPlan()->create(['name' => 'Access Stranded']);
+    $unpaid->currentOrganization()->members()->attach($stranded->id, ['permissions' => [], 'joined_at' => now()]);
+    // A plan of their own wins over a membership.
+    $pro->currentOrganization()->members()->attach($free->id, ['permissions' => [], 'joined_at' => now()]);
+
+    $this->actingAs($admin);
+    $listed = fn (string $access) => $this->get("/backoffice/users?search=Access&sort=name&direction=asc&access={$access}");
+
+    $listed('own')->assertInertia(fn ($page) => expect(listedUserIds($page))->toBe([$admin->id, $free->id, $gifted->id, $pro->id])
+        ->and($page->toArray()['props']['filters']['access'])->toBe('own'));
+    $listed('organization')->assertInertia(fn ($page) => expect(listedUserIds($page))->toBe([$member->id]));
+    $listed('none')->assertInertia(fn ($page) => expect(listedUserIds($page))
+        ->toBe([$stranded->id, $suspended->id, $unpaid->id]));
+
+    $this->getJson('/backoffice/users?access=sideways')
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('access');
+});

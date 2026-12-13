@@ -31,6 +31,7 @@ class UserController extends Controller
         $search = trim((string) $request->validated('search', ''));
         $activity = $request->validated('activity') ?? '';
         $plan = $request->validated('plan') ?? '';
+        $access = $request->validated('access') ?? '';
         $accounts = $request->validated('accounts') ?? '';
         $role = $request->validated('role') ?? '';
         $sort = $request->validated('sort') ?? 'joined';
@@ -46,6 +47,7 @@ class UserController extends Controller
                 ->orWhereHas('organizations', fn ($organization) => $organization->whereLike('name', "%{$search}%"))))
             ->when($activity === 'inactive', fn (Builder $query) => $query->inactive())
             ->when($plan !== '', fn (Builder $query) => $query->onPlan($plan))
+            ->when($access !== '', fn (Builder $query) => $query->withAccessFrom($access))
             ->when($accounts === 'with', fn ($query) => $query->has('accounts'))
             ->when($accounts === 'without', fn ($query) => $query->doesntHave('accounts'));
 
@@ -76,6 +78,16 @@ class UserController extends Controller
             postsUsed: $postsUsed[$user->id] ?? 0,
         )));
 
+        // Someone with a plan of their own is shown on it alone; their
+        // memberships stay on their own page.
+        $organizationAccess = $profile->organizationAccess($users->getCollection()
+            ->reject(fn (User $user) => $user->hasGiftedPlan() || $user->onPaidPlan())
+            ->modelKeys());
+        $users->getCollection()->each(fn (User $user) => $user->setAttribute(
+            'organization_access',
+            $organizationAccess[$user->id] ?? [],
+        ));
+
         return inertia('backoffice/users', [
             'users' => BackofficeUserResource::collection($users),
             'counts' => [
@@ -88,6 +100,7 @@ class UserController extends Controller
                 'search' => $search,
                 'activity' => $activity,
                 'plan' => $plan,
+                'access' => $access,
                 'accounts' => $accounts,
                 'role' => $role,
             ],

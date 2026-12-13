@@ -8,6 +8,7 @@ import {
   ChevronRightIcon,
   ClockIcon,
   CreditCardIcon,
+  KeyRoundIcon,
   PlugIcon,
   SearchIcon,
   Trash2Icon,
@@ -22,7 +23,13 @@ import {
 } from "@/components/data-table";
 import { PAGE_SHELL_FLUSH_SCROLLER, PageShell } from "@/components/page-shell";
 import { SingleSelectFilter } from "@/components/single-select-filter";
-import { PlanBadge, SortableTableHead, UserRoleTabs, useDeleteUsers } from "@/features/backoffice";
+import {
+  OrganizationAccess,
+  PlanBadge,
+  SortableTableHead,
+  UserRoleTabs,
+  useDeleteUsers,
+} from "@/features/backoffice";
 import type {
   BackofficeUserFilters,
   BackofficeUserRole,
@@ -55,6 +62,15 @@ const HEADLINE: Record<BackofficeUserRole, [string, string]> = {
   member: ["organization member", "organization members"],
 };
 
+// Server-side User::scopeWithAccessFrom(): a member gets in through the
+// organization owner's plan, which the plan filter cannot see.
+const ACCESS_OPTIONS = [
+  { value: "all", label: "Any access" },
+  { value: "own", label: "Own plan" },
+  { value: "organization", label: "Via organization" },
+  { value: "none", label: "No access" },
+];
+
 const ACCOUNT_OPTIONS = [
   { value: "all", label: "Any accounts" },
   { value: "with", label: "Has accounts" },
@@ -68,8 +84,32 @@ const ACTIVITY_OPTIONS = [
   { value: "inactive", label: "Inactive" },
 ];
 
-/** `used / limit` against the plan, red once a capped pool is full. `∞` where uncapped. */
-function Usage({ used, limit, capped }: { used: number; limit: number | null; capped: boolean }) {
+/**
+ * `used / limit` against the plan, red once a capped pool is full. `∞` where uncapped.
+ * A dash when the user has no pool of their own and works in an organization's.
+ */
+function Usage({
+  used,
+  limit,
+  capped,
+  pooledWith,
+}: {
+  used: number;
+  limit: number | null;
+  capped: boolean;
+  pooledWith?: string;
+}) {
+  if (pooledWith) {
+    return (
+      <TableCell
+        className="text-right text-sm text-muted-foreground"
+        title={`Uses ${pooledWith}'s pool`}
+      >
+        —
+      </TableCell>
+    );
+  }
+
   return (
     <TableCell
       className={cn(
@@ -120,6 +160,7 @@ function Users({ users, counts, filters, sort, plans }: Props) {
         ...(next.role ? { role: next.role } : {}),
         ...(next.activity ? { activity: next.activity } : {}),
         ...(next.plan ? { plan: next.plan } : {}),
+        ...(next.access ? { access: next.access } : {}),
         ...(next.accounts ? { accounts: next.accounts } : {}),
         ...(isDefaultSort ? {} : { sort: next.sort.key, direction: next.sort.direction }),
         ...(next.page > 1 ? { page: next.page } : {}),
@@ -258,7 +299,7 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                 </form>
                 <SingleSelectFilter
                   options={[
-                    { value: "all", label: "All plans" },
+                    { value: "all", label: "Any own plan" },
                     ...plans.map((option) => {
                       return { value: option.key, label: option.label };
                     }),
@@ -268,7 +309,16 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                     return visit({ plan: value === "all" ? "" : value });
                   }}
                   icon={CreditCardIcon}
-                  label="Filter by plan"
+                  label="Filter by own plan"
+                />
+                <SingleSelectFilter
+                  options={ACCESS_OPTIONS}
+                  value={filters.access || "all"}
+                  onChange={(value) => {
+                    return visit({ access: value === "all" ? "" : value });
+                  }}
+                  icon={KeyRoundIcon}
+                  label="Filter by where access comes from"
                 />
                 <SingleSelectFilter
                   options={ACCOUNT_OPTIONS}
@@ -340,6 +390,15 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                 {rows.map((user) => {
                   const locked = user.subscribed || user.id === viewerId;
 
+                  // Without a plan of their own, a member's work draws on the
+                  // organization owner's pools, so their own would read 0 / 0.
+                  const pooledWith =
+                    user.plan === "none"
+                      ? user.organization_access.find((entry) => {
+                          return !entry.suspended;
+                        })?.organization.name
+                      : undefined;
+
                   return (
                     <TableRow
                       key={user.id}
@@ -376,19 +435,24 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-1.5">
-                          <PlanBadge plan={user} />
+                        <div className="flex min-w-0 flex-col gap-1">
+                          <div className="flex items-center gap-1.5">
+                            <PlanBadge plan={user} />
+                          </div>
+                          <OrganizationAccess access={user.organization_access} />
                         </div>
                       </TableCell>
                       <Usage
                         used={user.accounts_count}
                         limit={user.max_connectable_accounts}
                         capped={!user.is_gifted}
+                        pooledWith={pooledWith}
                       />
                       <Usage
                         used={user.posts_used_this_month}
                         limit={user.monthly_post_limit}
                         capped={!user.is_gifted}
+                        pooledWith={pooledWith}
                       />
                       <TableCell className="text-right text-sm text-muted-foreground tabular-nums">
                         {user.created_posts_count}

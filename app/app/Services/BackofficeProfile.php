@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\PostStatus;
 use App\Models\Account;
 use App\Models\BioPage;
+use App\Models\OrganizationMember;
 use App\Models\PersonalAccessToken;
 use App\Models\Post;
 use App\Models\SharedReport;
@@ -12,6 +13,7 @@ use App\Models\User;
 use App\Models\Webhook;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -51,6 +53,59 @@ class BackofficeProfile
             'posts_used_this_month' => $postsUsed ?? $this->postQuota->postsUsedThisMonth($user),
             'monthly_post_limit' => $this->postQuota->monthlyLimit($user),
         ];
+    }
+
+    /**
+     * The other people's organizations each user reaches the app through, for a
+     * whole page of users in one query. A member never pays: their access is
+     * the owner's plan, which the user's own plan says nothing about.
+     *
+     * Active memberships are listed only while the owner has plan access, best
+     * plan first. Suspended ones are always listed, since they explain why
+     * somebody who belongs to an organization is locked out.
+     *
+     * @param  array<int, int>  $userIds
+     * @return Collection<int, array<int, array{organization: array{id: int, name: string}, plan_label: string, suspended: bool}>>
+     */
+    public function organizationAccess(array $userIds): Collection
+    {
+        if ($userIds === []) {
+            return collect();
+        }
+
+        return OrganizationMember::query()
+            ->whereIn('user_id', $userIds)
+            ->with('organization.user.subscriptions')
+            ->get()
+            ->filter(function (OrganizationMember $membership) {
+                $owner = $membership->organization?->user;
+
+                return $owner !== null
+                    && $owner->id !== $membership->user_id
+                    && ($membership->quota_suspended_at !== null || $this->accountQuota->hasPlanAccess($owner));
+            })
+            ->sortBy([
+                fn (OrganizationMember $a, OrganizationMember $b) => ($a->quota_suspended_at !== null) <=> ($b->quota_suspended_at !== null),
+                fn (OrganizationMember $a, OrganizationMember $b) => $this->planRank($b->organization->user) <=> $this->planRank($a->organization->user),
+                fn (OrganizationMember $a, OrganizationMember $b) => $a->organization->name <=> $b->organization->name,
+            ])
+            ->groupBy('user_id')
+            ->map(fn (Collection $memberships) => $memberships
+                ->map(fn (OrganizationMember $membership) => [
+                    'organization' => ['id' => $membership->organization->id, 'name' => $membership->organization->name],
+                    'plan_label' => $this->postQuota->currentPlanLabel($membership->organization->user),
+                    'suspended' => $membership->quota_suspended_at !== null,
+                ])
+                ->values()
+                ->all());
+    }
+
+    /** Orders plans by how much they allow; a gift lifts every cap. */
+    private function planRank(User $owner): int
+    {
+        return $owner->hasGiftedPlan()
+            ? PHP_INT_MAX
+            : $this->accountQuota->currentPlan($owner)->accountLimit();
     }
 
     /** The quota plus the subscription lifecycle and payment method behind it. */
