@@ -130,7 +130,7 @@ Route::get('/connect/{token}', [ConnectLinkController::class, 'show'])->middlewa
 Route::get('/connect/{token}/{social}', [ConnectLinkController::class, 'redirect'])->middleware('throttle:connect')->name('connect.redirect');
 
 /** Minting and revoking connect links (web-only: the raw URL is shown once, to a person) */
-Route::middleware(['auth', 'plan'])->group(function () {
+Route::middleware(['auth', 'plan'])->whereNumber(['space', 'connectLink'])->group(function () {
     Route::post('/spaces/{space}/connect-links', [ConnectLinkController::class, 'store'])->middleware('throttle:20,1,connect-links')->name('connect-links.store');
     Route::delete('/spaces/{space}/connect-links/{connectLink}', [ConnectLinkController::class, 'destroy'])->name('connect-links.destroy');
 });
@@ -179,18 +179,17 @@ Route::get('/link-preview', LinkPreviewController::class)
     ->name('link-preview');
 
 /** Inbox mutations (web-only; explicit space binding; authorized per-space by editPosts) */
-Route::middleware(['auth', 'plan'])->group(function () {
+Route::middleware(['auth', 'plan'])->whereNumber(['space', 'inboxComment', 'reply'])->group(function () {
     /** A reply goes out to the network like a post does, so it spends the same budget. */
     Route::post('/spaces/{space}/inbox/{inboxComment}/reply', [InboxController::class, 'reply'])->middleware('throttle:publish')->name('inbox.reply');
     Route::post('/spaces/{space}/inbox/replies/{reply}/retry', [InboxController::class, 'retry'])
-        ->whereNumber('reply')
         ->middleware('throttle:publish')
         ->name('inbox.reply.retry');
     Route::patch('/spaces/{space}/inbox/bulk', [InboxController::class, 'bulkUpdate'])->name('inbox.bulk');
     Route::patch('/spaces/{space}/inbox/{inboxComment}', [InboxController::class, 'update'])->name('inbox.update');
 });
 
-Route::middleware(['auth', 'plan'])->group(function () {
+Route::middleware(['auth', 'plan'])->whereNumber(['account', 'inboxComment', 'post', 'review', 'sharedReport', 'space'])->group(function () {
     Route::get('/access-suspended', function (Request $request) {
         if ($request->user()->accessibleSpaces()->exists()) {
             return redirect()->route('posts');
@@ -356,7 +355,6 @@ Route::middleware(['auth', 'plan'])->group(function () {
     })->middleware('space')->name('posts');
 
     Route::get('/inbox/{inboxComment?}', [InboxController::class, 'index'])
-        ->whereNumber('inboxComment')
         ->middleware(['space'])
         ->name('inbox');
 
@@ -370,7 +368,6 @@ Route::middleware(['auth', 'plan'])->group(function () {
     });
 
     Route::get('/analytics/accounts/{account}/avatar', AnalyticsAvatarController::class)
-        ->whereNumber('account')
         ->middleware('space')
         ->name('analytics.avatar');
 
@@ -539,7 +536,7 @@ Route::middleware(['auth', 'plan'])->group(function () {
     Route::post('/spaces/{space}/reviews/{post}/comments', [PostReviewController::class, 'comment'])->name('reviews.comments.store');
 });
 
-Route::middleware(['auth', 'admin'])->prefix('backoffice')->group(function () {
+Route::middleware(['auth', 'admin'])->prefix('backoffice')->whereNumber(['organization', 'space', 'user'])->group(function () {
     /**
      * The section's front door, so the account menu has one address to point at
      * and the URL people type by hand lands somewhere. Organizations is the
