@@ -3,6 +3,8 @@
 use App\Models\Media;
 use App\Services\Media\PublishMediaPreparer;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
+use League\Flysystem\UnableToListContents;
 
 beforeEach(function () {
     Storage::fake('s3');
@@ -194,4 +196,55 @@ it('leaves a library row alone however old it is', function () {
 
     expect(Media::find($library->id))->not->toBeNull();
     Storage::disk('s3')->assertExists($library->path);
+});
+
+/**
+ * Stand in for a bucket that cannot be reached: every listing fails until
+ * `$failures` of them have, and the ones after that go to the real disk.
+ */
+function unreachableFor(int $failures): void
+{
+    $disk = Storage::disk('s3');
+
+    $flaky = Mockery::mock($disk)->makePartial();
+    $flaky->shouldReceive('listContents')->andReturnUsing(
+        function (string $location, bool $deep = false) use ($disk, &$failures) {
+            if ($failures-- > 0) {
+                throw UnableToListContents::atLocation($location, $deep, new RuntimeException('cURL error 7'));
+            }
+
+            return $disk->listContents($location, $deep);
+        },
+    );
+
+    Storage::set('s3', $flaky);
+}
+
+/**
+ * A connection to the bucket that drops for a moment comes back by itself.
+ * The sweep waits for it rather than failing the night's run.
+ */
+it('tries a listing again when the bucket cannot be reached for a moment', function () {
+    Sleep::fake();
+    $orphan = aged('uploads/abandoned.jpg', 30);
+    unreachableFor(2);
+
+    $this->artisan('media:prune-objects')->assertSuccessful();
+
+    Storage::disk('s3')->assertMissing($orphan);
+    Sleep::assertSleptTimes(2);
+});
+
+/**
+ * An outage that outlasts the waits is not a blip, and has to be heard about.
+ */
+it('fails when the bucket stays out of reach', function () {
+    Sleep::fake();
+    $orphan = aged('uploads/abandoned.jpg', 30);
+    unreachableFor(PHP_INT_MAX);
+
+    expect(fn () => $this->artisan('media:prune-objects')->run())->toThrow(UnableToListContents::class);
+
+    Storage::disk('s3')->assertExists($orphan);
+    Sleep::assertSleptTimes(3);
 });
