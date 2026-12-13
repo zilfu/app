@@ -17,6 +17,5 @@ Schedule::command('posts:prune-imported')->daily();
 Schedule::command('media:prune-objects')->daily();
 Schedule::command('model:prune')->daily();
 Schedule::command('queue:prune-failed', ['--hours' => 2160])->daily();
-Schedule::command('users:prune-inactive')->daily()->withoutOverlapping();
 Schedule::command('team-memberships:reconcile')->everyMinute()->withoutOverlapping();
 Schedule::command('trials:reconcile')->daily()->withoutOverlapping();
