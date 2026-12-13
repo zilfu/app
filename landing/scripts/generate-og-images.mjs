@@ -185,6 +185,9 @@ const card = (entry) => {
       flexDirection: "column",
       alignItems: "center",
       justifyContent: "center",
+      // Newer Satori sizes boxes like a browser. Without this the padding is added to the
+      // canvas size and pushes the title and the wordmark out of the frame.
+      boxSizing: "border-box",
       width: WIDTH,
       height: HEIGHT,
       padding: `${CLEARANCE}px ${PADDING}px`,
