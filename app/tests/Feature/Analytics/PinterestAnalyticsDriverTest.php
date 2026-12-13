@@ -151,6 +151,43 @@ it('reports failed api calls to the exception handler', function () {
     Exceptions::assertReported(RequestException::class);
 });
 
+/**
+ * A pin deleted on Pinterest answers 404 forever, so it is flagged once and
+ * left out of later runs instead of being reported every four hours.
+ */
+it('flags a pin that no longer exists on pinterest and keeps going', function () {
+    Exceptions::fake();
+
+    $gone = Post::factory()->published()->create([
+        'account_id' => $this->account->id,
+        'user_id' => $this->account->space->user_id,
+        'metadata' => ['platform_id' => 'pin-gone'],
+    ]);
+
+    $alive = Post::factory()->published()->create([
+        'account_id' => $this->account->id,
+        'user_id' => $this->account->space->user_id,
+        'metadata' => ['platform_id' => 'pin-alive'],
+    ]);
+
+    Http::fake([
+        'api.pinterest.com/v5/pins/pin-gone/analytics*' => Http::response(['code' => 50, 'message' => 'Pin not found.'], 404),
+        'api.pinterest.com/v5/pins/pin-alive/analytics*' => Http::response([
+            'all' => ['summary_metrics' => ['IMPRESSION' => 12, 'SAVE' => 1, 'PIN_CLICK' => 0, 'OUTBOUND_CLICK' => 0]],
+        ]),
+    ]);
+
+    $results = $this->driver->fetch($this->account, collect([$gone, $alive]));
+
+    expect($results)->toHaveCount(1)
+        ->and($results[$alive->id]['impressions'])->toBe(12)
+        ->and($gone->refresh()->platform_unavailable_at)->not->toBeNull()
+        ->and($alive->refresh()->platform_unavailable_at)->toBeNull()
+        ->and($this->account->refresh()->analytics_metric_health)->toBeNull();
+
+    Exceptions::assertNothingReported();
+});
+
 it('ignores unknown metric names in summary', function () {
     $post = Post::factory()->published()->create([
         'account_id' => $this->account->id,
