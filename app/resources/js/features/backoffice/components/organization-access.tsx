@@ -1,45 +1,43 @@
-import { Link } from "@inertiajs/react";
+import { Badge } from "@zilfu/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@zilfu/ui/tooltip";
 import type { BackofficeOrganizationAccess } from "../types";
 
-function describe(entry: BackofficeOrganizationAccess): string {
-  return `${entry.plan_label} via ${entry.organization.name}`;
-}
-
 /**
- * The line under a user's own plan that says whose plan they really run on.
- * Members never pay, so their own plan alone reads as "Free" or "No plan"
- * although an organization lets them in.
+ * The count beside a user's own plan of the organizations they belong to, with
+ * each one's plan a hover away. Members never pay, so their own plan alone
+ * reads as "Free" or "No plan" although an organization lets them in.
  */
 export function OrganizationAccess({ access }: { access: BackofficeOrganizationAccess[] }) {
-  const [granting, ...others] = access.filter((entry) => {
-    return !entry.suspended;
-  });
-
-  // A suspended membership gives no access; it is named only when nothing
-  // else does, to explain why a member is locked out.
-  const suspended = access.find((entry) => {
-    return entry.suspended;
-  });
-
-  const shown = granting ?? suspended;
-
-  if (!shown) {
+  if (access.length === 0) {
     return null;
   }
 
   return (
-    <span className="truncate text-xs text-muted-foreground">
-      {granting ? `${granting.plan_label} via ` : null}
-      <Link
-        href={`/backoffice/organizations/${shown.organization.id}`}
-        className="font-medium hover:underline"
-      >
-        {shown.organization.name}
-      </Link>
-      {granting ? null : " (suspended)"}
-      {others.length > 0 ? (
-        <span title={others.map(describe).join(", ")}> +{others.length} more</span>
-      ) : null}
-    </span>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge
+          variant="secondary"
+          className="font-normal tabular-nums"
+          tabIndex={0}
+          aria-label={`${access.length} organization ${access.length === 1 ? "plan" : "plans"}`}
+        >
+          +{access.length}
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent>
+        <ul className="flex flex-col gap-0.5">
+          {access.map((entry) => {
+            return (
+              <li key={entry.organization.id}>
+                {/* A suspended membership gives no access, so its plan is left out. */}
+                {entry.suspended
+                  ? `${entry.organization.name} (suspended)`
+                  : `${entry.plan_label} via ${entry.organization.name}`}
+              </li>
+            );
+          })}
+        </ul>
+      </TooltipContent>
+    </Tooltip>
   );
 }

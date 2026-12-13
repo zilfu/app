@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { TooltipProvider } from "@zilfu/ui/tooltip";
+import { afterEach, expect, it } from "vitest";
 import type { BackofficeOrganizationAccess } from "../types";
 import { OrganizationAccess } from "./organization-access";
-
-vi.mock("@inertiajs/react", async () => {
-  return await import("@/test/inertia");
-});
 
 afterEach(cleanup);
 
@@ -19,40 +17,34 @@ function entry(
   return { organization: { id, name }, plan_label: "Pro", suspended: false, ...overrides };
 }
 
+function renderAccess(access: BackofficeOrganizationAccess[]) {
+  return render(
+    <TooltipProvider delayDuration={0}>
+      <OrganizationAccess access={access} />
+    </TooltipProvider>,
+  );
+}
+
 it("shows nothing without an organization", () => {
-  const { container } = render(<OrganizationAccess access={[]} />);
+  const { container } = renderAccess([]);
 
   expect(container.textContent).toBe("");
 });
 
-it("names the plan and links the organization it comes through", () => {
-  const { container } = render(<OrganizationAccess access={[entry(7, "Acme")]} />);
+it("counts the organizations beside the plan", () => {
+  renderAccess([entry(7, "Acme"), entry(8, "Globex")]);
 
-  expect(container.textContent).toBe("Pro via Acme");
-  expect(screen.getByRole("link", { name: "Acme" }).getAttribute("href")).toBe(
-    "/backoffice/organizations/7",
-  );
+  expect(screen.getByLabelText("2 organization plans").textContent).toBe("+2");
 });
 
-it("leads with the first organization and counts the rest", () => {
-  const { container } = render(
-    <OrganizationAccess
-      access={[
-        entry(7, "Acme", { plan_label: "Business" }),
-        entry(8, "Globex"),
-        entry(9, "Initech", { suspended: true }),
-      ]}
-    />,
-  );
+it("lists each organization's plan in the tooltip", async () => {
+  renderAccess([
+    entry(7, "Acme", { plan_label: "Business" }),
+    entry(9, "Initech", { suspended: true }),
+  ]);
 
-  expect(container.textContent).toBe("Business via Acme +1 more");
-  expect(screen.getByTitle("Pro via Globex")).toBeTruthy();
-});
+  await userEvent.hover(screen.getByLabelText("2 organization plans"));
 
-it("marks a membership that is suspended", () => {
-  const { container } = render(
-    <OrganizationAccess access={[entry(9, "Initech", { suspended: true })]} />,
-  );
-
-  expect(container.textContent).toBe("Initech (suspended)");
+  expect((await screen.findAllByText("Business via Acme")).length).toBeGreaterThan(0);
+  expect(screen.getAllByText("Initech (suspended)").length).toBeGreaterThan(0);
 });

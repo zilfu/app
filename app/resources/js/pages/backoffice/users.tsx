@@ -435,10 +435,8 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex min-w-0 flex-col gap-1">
-                          <div className="flex items-center gap-1.5">
-                            <PlanBadge plan={user} />
-                          </div>
+                        <div className="flex items-center gap-1.5">
+                          <PlanBadge plan={user} />
                           <OrganizationAccess access={user.organization_access} />
                         </div>
                       </TableCell>
