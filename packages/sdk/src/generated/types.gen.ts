@@ -825,6 +825,28 @@ export type UpdateBioBlockRequest = {
 };
 
 /**
+ * UpdateBioPageRequest
+ */
+export type UpdateBioPageRequest = {
+    slug?: string;
+    title?: string | null;
+    description?: string | null;
+    theme?: 'minimal' | 'bold' | 'neon' | 'soft' | 'classic';
+    is_enabled?: boolean;
+    settings?: {
+        colors: {
+            bg: string;
+            text: string;
+            btn_bg: string;
+            btn_text: string;
+            btn_border: string | null;
+        };
+        btn_radius: 'sharp' | 'rounded' | 'pill';
+        font: 'inter' | 'montserrat' | 'oswald' | 'quicksand' | 'playfair-display' | 'roboto-slab' | 'libre-baskerville' | 'space-mono';
+    };
+};
+
+/**
  * UpdateOrganizationMemberRequest
  */
 export type UpdateOrganizationMemberRequest = {
@@ -1925,7 +1947,7 @@ export type PostSpacesBySpaceBioResponses = {
 export type PostSpacesBySpaceBioResponse = PostSpacesBySpaceBioResponses[keyof PostSpacesBySpaceBioResponses];
 
 export type PutSpacesBySpaceBioData = {
-    body?: never;
+    body?: UpdateBioPageRequest;
     path: {
         /**
          * The space ID

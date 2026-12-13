@@ -1,3 +1,21 @@
+## [1.25.0](https://github.com/zilfu/app/compare/v1.24.0...v1.25.0) (2026-12-13)
+
+### Features
+
+* **app:** show the organization plan a member runs on in backoffice users ([#43](https://github.com/zilfu/app/issues/43)) ([9881202](https://github.com/zilfu/app/commit/9881202380f15289b5dfb9562052810ccbe5d4e2))
+
+### Bug Fixes
+
+* **app:** give filter dropdowns the same outline as toolbar buttons ([#42](https://github.com/zilfu/app/issues/42)) ([6e0cd1b](https://github.com/zilfu/app/commit/6e0cd1be772938fc4054eb6e910c6f28bad3ede2))
+* **app:** keep the backoffice users filters on one row ([#45](https://github.com/zilfu/app/issues/45)) ([02385dc](https://github.com/zilfu/app/commit/02385dcba9ac5a14af841d03722c4a484a7e3b3b))
+
+### Dependencies
+
+* **deps:** bump satori from 0.33.5 to 0.64.3 ([#44](https://github.com/zilfu/app/issues/44)) ([d867f41](https://github.com/zilfu/app/commit/d867f41a066533abb3ce3b40215cb72419f10989))
+* **deps:** update indirect packages with open security advisories ([#38](https://github.com/zilfu/app/issues/38)) ([eab1006](https://github.com/zilfu/app/commit/eab10066344a871dfad3b4b7979dd5daed44532d))
+* **deps:** update npm packages with open security advisories ([#41](https://github.com/zilfu/app/issues/41)) ([d73fd30](https://github.com/zilfu/app/commit/d73fd30df5322a90ffae76fef2ad5a2ab06c1e94))
+* **deps:** update php packages with open security advisories ([#40](https://github.com/zilfu/app/issues/40)) ([44f15aa](https://github.com/zilfu/app/commit/44f15aa2e9bff33711ee38b1cd42b960b23022b6))
+
 ## [1.24.0](https://github.com/zilfu/app/compare/v1.23.0...v1.24.0) (2026-12-13)
 
 ### Features

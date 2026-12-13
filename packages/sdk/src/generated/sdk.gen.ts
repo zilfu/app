@@ -291,7 +291,11 @@ export class Bio extends HeyApiClient {
         return (options.client ?? this.client).put<PutSpacesBySpaceBioResponses, PutSpacesBySpaceBioErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/spaces/{space}/bio',
-            ...options
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
     
