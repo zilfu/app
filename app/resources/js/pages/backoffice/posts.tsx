@@ -66,7 +66,6 @@ function Posts({
             }}
             allLabel="All statuses"
             noun="statuses"
-            className="mr-0"
           />
           {filtered && (
             <Button variant="ghost" size="sm" className="font-normal sm:ml-auto" asChild>

@@ -15,9 +15,9 @@ export interface SingleSelectOption<T extends string> {
 }
 
 /**
- * Dropdown that picks exactly one option. The unboxed trigger is deliberately the
- * same as {@link MultiSelectFilter}'s so the two can sit side by side in a header
- * row and read as one set of controls rather than two unrelated ones.
+ * Dropdown that picks exactly one option. The trigger is deliberately the same
+ * outline button as {@link MultiSelectFilter}'s so the two can sit side by side in
+ * a header row and read as one set of controls rather than two unrelated ones.
  */
 export function SingleSelectFilter<T extends string>({
   options,
@@ -45,7 +45,7 @@ export function SingleSelectFilter<T extends string>({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           aria-label={label}
           className={cn("max-w-56 gap-1.5 font-normal", className)}

@@ -368,7 +368,6 @@ function Inbox({
                   }}
                   allLabel="All accounts"
                   noun="accounts"
-                  className="mr-0"
                 />
                 <Button
                   variant="ghost"
