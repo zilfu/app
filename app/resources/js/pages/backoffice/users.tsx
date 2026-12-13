@@ -287,7 +287,6 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                   }}
                   icon={ClockIcon}
                   label="Filter by activity"
-                  className="-mr-2.5"
                 />
               </>
             )}

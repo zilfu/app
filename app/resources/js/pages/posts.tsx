@@ -235,7 +235,6 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
               }}
               allLabel="All accounts"
               noun="accounts"
-              className="mr-0"
             />
             <div
               role="tablist"
