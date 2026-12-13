@@ -226,15 +226,38 @@ function Users({ users, counts, filters, sort, plans }: Props) {
   return (
     <PageShell variant="card">
       <header className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          {/* Below md the layout's bar already names the page. */}
-          <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
-            Users
-          </h1>
-          <p className="text-2xl font-semibold tracking-tight">
-            <span className="tabular-nums">{total}</span>{" "}
-            <span className="text-muted-foreground">{HEADLINE[role][total === 1 ? 0 : 1]}</span>
-          </p>
+        {/* Search sits up here so the tabs and filters below fit on one row. */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-1">
+            {/* Below md the layout's bar already names the page. */}
+            <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
+              Users
+            </h1>
+            <p className="text-2xl font-semibold tracking-tight">
+              <span className="tabular-nums">{total}</span>{" "}
+              <span className="text-muted-foreground">{HEADLINE[role][total === 1 ? 0 : 1]}</span>
+            </p>
+          </div>
+          <form
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              visit({ search: query });
+            }}
+            className="relative"
+          >
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => {
+                return setQuery(event.target.value);
+              }}
+              placeholder="Name, email, org…"
+              aria-label="Search users"
+              className="h-8 w-56 pl-8 text-sm"
+            />
+          </form>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <UserRoleTabs
@@ -277,26 +300,6 @@ function Users({ users, counts, filters, sort, plans }: Props) {
               </>
             ) : (
               <>
-                <form
-                  role="search"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    visit({ search: query });
-                  }}
-                  className="relative"
-                >
-                  <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    type="search"
-                    value={query}
-                    onChange={(event) => {
-                      return setQuery(event.target.value);
-                    }}
-                    placeholder="Name, email, org…"
-                    aria-label="Search users"
-                    className="h-8 w-56 pl-8 text-sm"
-                  />
-                </form>
                 <SingleSelectFilter
                   options={[
                     { value: "all", label: "Any own plan" },
