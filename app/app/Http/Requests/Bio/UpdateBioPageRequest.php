@@ -18,7 +18,8 @@ class UpdateBioPageRequest extends FormRequest
     /** @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string> */
     public function rules(): array
     {
-        $bioPage = $this->route('space')->bioPage;
+        // The API documentation generator calls this with no route bound.
+        $bioPage = $this->route('space')?->bioPage;
 
         return [
             'slug' => ['sometimes', 'string', 'max:100', 'regex:/^[a-z0-9][a-z0-9\-]*[a-z0-9]$/', Rule::unique('bio_pages', 'slug')->ignore($bioPage?->id)],
