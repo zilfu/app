@@ -70,3 +70,17 @@ it('describes the body of every successful response', function () {
     expect($undescribed)->toBe([])
         ->and($spec['paths']['/spaces/{space}/posts']['post']['responses'])->toHaveKey(201);
 });
+
+/**
+ * Scramble calls rules() with no route bound. A rule set that fails there loses its request
+ * body and puts the error message, with a server path, in the published document.
+ */
+it('describes the body of the bio page update request', function () {
+    $generator = app(Dedoc\Scramble\Generator::class);
+    $spec = $generator(Scramble::getGeneratorConfig('default'));
+
+    $operation = $spec['paths']['/spaces/{space}/bio']['put'];
+
+    expect($operation)->toHaveKey('requestBody')
+        ->and($operation['description'] ?? '')->not->toContain('Cannot generate request documentation');
+});
