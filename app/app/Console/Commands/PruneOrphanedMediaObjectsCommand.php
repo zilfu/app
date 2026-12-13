@@ -5,8 +5,11 @@ namespace App\Console\Commands;
 use App\Models\Media;
 use App\Services\Media\PublishMediaPreparer;
 use Illuminate\Console\Command;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 use League\Flysystem\StorageAttributes;
+use League\Flysystem\UnableToListContents;
+use Throwable;
 
 /**
  * Reclaims media objects that nothing points at any more.
@@ -67,6 +70,17 @@ class PruneOrphanedMediaObjectsCommand extends Command
 
     private const PREFIXES = ['uploads', 'media', 'imports'];
 
+    /**
+     * Milliseconds to wait before each new attempt at a listing that failed.
+     *
+     * The storage client's own retries are spent within a few seconds, which a
+     * brief loss of the connection to the bucket outlasts. Nothing is waiting
+     * on a nightly sweep, so it can sit out a blip of a minute or two instead
+     * of failing the whole run over it. An outage longer than that still fails
+     * the run, and should.
+     */
+    private const LIST_BACKOFF = [5_000, 30_000, 60_000];
+
     public function handle(): int
     {
         $disk = Storage::disk('s3');
@@ -84,17 +98,8 @@ class PruneOrphanedMediaObjectsCommand extends Command
         $bytes = 0;
 
         foreach (self::PREFIXES as $prefix) {
-            $orphans = [];
-
-            /** @var StorageAttributes $item */
-            foreach ($disk->listContents($prefix, true) as $item) {
-                if (! $item->isFile() || ! $this->isOrphan($item, $paths, $directories)) {
-                    continue;
-                }
-
-                $orphans[] = $item->path();
-                $bytes += (int) $item->fileSize();
-            }
+            [$orphans, $size] = $this->orphansUnder($disk, $prefix, $paths, $directories);
+            $bytes += $size;
 
             if ($orphans === []) {
                 continue;
@@ -116,6 +121,38 @@ class PruneOrphanedMediaObjectsCommand extends Command
         ));
 
         return self::SUCCESS;
+    }
+
+    /**
+     * The orphans under one prefix, and the bytes they take up.
+     *
+     * The listing is paged and read lazily, so it can fail on any page. A new
+     * attempt therefore starts the prefix over rather than resuming: nothing
+     * is deleted until the whole listing is in, so a discarded half costs
+     * nothing.
+     *
+     * @param  array<string, true>  $paths
+     * @param  array<string, true>  $directories
+     * @return array{0: list<string>, 1: int}
+     */
+    private function orphansUnder(FilesystemAdapter $disk, string $prefix, array $paths, array $directories): array
+    {
+        return retry(self::LIST_BACKOFF, function () use ($disk, $prefix, $paths, $directories): array {
+            $orphans = [];
+            $bytes = 0;
+
+            /** @var StorageAttributes $item */
+            foreach ($disk->listContents($prefix, true) as $item) {
+                if (! $item->isFile() || ! $this->isOrphan($item, $paths, $directories)) {
+                    continue;
+                }
+
+                $orphans[] = $item->path();
+                $bytes += (int) $item->fileSize();
+            }
+
+            return [$orphans, $bytes];
+        }, when: fn (Throwable $e): bool => $e instanceof UnableToListContents);
     }
 
     /**
