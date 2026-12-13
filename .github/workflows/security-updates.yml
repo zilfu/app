@@ -1,0 +1,86 @@
+name: Security updates
+
+# Dependabot cannot update indirect packages in a pnpm lockfile, so this does it once a week.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: security-updates
+  cancel-in-progress: true
+
+env:
+  BRANCH: build/security-updates
+  # A pull request opened with the default token does not start CI. Set this secret to a token
+  # that can write contents and pull requests to have the checks run by themselves.
+  GH_TOKEN: ${{ secrets.SECURITY_UPDATES_TOKEN || secrets.GITHUB_TOKEN }}
+
+jobs:
+  update:
+    name: Update vulnerable packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          token: ${{ env.GH_TOKEN }}
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 10.30.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+
+      - name: Update the lockfile
+        run: |
+          # `pnpm audit --fix` writes overrides with no upper bound, which can jump major
+          # versions. They are used here only to move the lockfile and are then dropped, so
+          # the lockfile keeps just the patched versions that the parent packages allow.
+          cp pnpm-workspace.yaml "$RUNNER_TEMP/pnpm-workspace.yaml"
+          pnpm audit --fix
+          pnpm install --lockfile-only --ignore-scripts
+          cp "$RUNNER_TEMP/pnpm-workspace.yaml" pnpm-workspace.yaml
+          pnpm install --lockfile-only --ignore-scripts
+
+      - name: Open a pull request
+        run: |
+          if git diff --quiet -- pnpm-lock.yaml; then
+            echo "Nothing to update."
+            exit 0
+          fi
+
+          {
+            echo "## Summary"
+            echo
+            echo "Weekly update of the packages in \`pnpm-lock.yaml\` that have open security advisories."
+            echo "Only versions that the parent packages already allow are used."
+            echo
+            echo "## What is left"
+            echo
+            echo "Anything below needs a major version, an override or a direct dependency upgrade."
+            echo
+            echo '```'
+            pnpm audit 2>&1 | tail -n 40 || true
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add pnpm-lock.yaml
+          git commit -m "build(deps): update packages with open security advisories"
+          git push --force origin "$BRANCH"
+
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "build(deps): update packages with open security advisories" \
+              --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
+          fi
