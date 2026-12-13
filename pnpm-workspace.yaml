@@ -19,8 +19,6 @@ onlyBuiltDependencies:
 overrides:
   # @hey-api/shared pins 7.0.6
   "cross-spawn@>=7.0.0 <7.1.1": ^7.1.1
-  # satori pins 0.7.3
-  "fflate@>=0.7.0 <0.7.5": ^0.7.5
   # express-rate-limit pins 10.1.0
   "ip-address@>=10.0.0 <10.7.4": ^10.7.4
   # @hey-api/json-schema-ref-parser pins 4.1.1
