@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route as RouteFacade;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Cashier\Cashier;
@@ -95,6 +96,43 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
+     * Route parameters that resolve a model by its bigint id.
+     *
+     * @var list<string>
+     */
+    private const array NUMERIC_ROUTE_KEYS = [
+        'account',
+        'block',
+        'connectLink',
+        'inboxComment',
+        'invitation',
+        'media',
+        'organization',
+        'post',
+        'reply',
+        'scheduledComment',
+        'sharedReport',
+        'slot',
+        'space',
+        'user',
+        'webhook',
+    ];
+
+    /**
+     * Only match a model route when its id is a number.
+     *
+     * PostgreSQL refuses to compare a bigint column with text, so a request
+     * such as /api/spaces/1/posts/imported failed with a 500 while resolving
+     * the model, where it should answer 404 like any other unknown address.
+     */
+    private function requireNumericRouteKeys(): void
+    {
+        foreach (self::NUMERIC_ROUTE_KEYS as $parameter) {
+            RouteFacade::pattern($parameter, '[0-9]+');
+        }
+    }
+
+    /**
      * Bootstrap any application services.
      */
     public function boot(): void
@@ -108,6 +146,8 @@ class AppServiceProvider extends ServiceProvider
          * be the account's revealable API key. Authentication is unchanged.
          */
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+
+        $this->requireNumericRouteKeys();
 
         /**
          * Dev tunnels (localtunnel, cloudflared) terminate TLS at their edge
