@@ -13,7 +13,6 @@ Plan, publish and analyze posts across every platform, from the browser, the ter
 [![npm @zilfu/sdk](https://img.shields.io/npm/v/@zilfu/sdk?label=%40zilfu%2Fsdk)](https://www.npmjs.com/package/@zilfu/sdk)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-zilfu-app-b03faaa6/badge.svg)](https://www.tensorblock.co/mcp/servers/github-zilfu-app-b03faaa6)
 
-
 <img src=".github/assets/calendar.jpg" alt="Zilfu content calendar" width="100%">
 
 </div>
