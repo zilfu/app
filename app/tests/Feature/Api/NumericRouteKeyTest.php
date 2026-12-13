@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\Space;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route as RouteFacade;
 
 /**
  * PostgreSQL fails a bigint comparison with text, which SQLite accepts, so
@@ -36,4 +39,22 @@ it('still finds a post by its numeric id', function () {
         ->getJson("/api/spaces/{$space->id}/posts/{$post->id}")
         ->assertSuccessful()
         ->assertJsonPath('data.id', $post->id);
+});
+
+/**
+ * The constraint lives on the route groups, so a new route outside them could
+ * bring the 500 back. This fails until that route is constrained too.
+ */
+it('constrains every route that resolves a model by a numeric id', function () {
+    $unconstrained = collect(RouteFacade::getRoutes()->getRoutes())
+        ->filter(fn (Route $route) => str_starts_with((string) $route->getActionName(), 'App\\'))
+        ->flatMap(fn (Route $route) => collect($route->signatureParameters(['subClass' => Model::class]))
+            ->filter(fn (ReflectionParameter $parameter) => in_array($parameter->getName(), $route->parameterNames(), true))
+            ->filter(fn (ReflectionParameter $parameter) => (new ($parameter->getType()->getName()))->getKeyType() === 'int')
+            ->reject(fn (ReflectionParameter $parameter) => ($route->wheres[$parameter->getName()] ?? null) === '[0-9]+')
+            ->map(fn (ReflectionParameter $parameter) => $route->uri().' {'.$parameter->getName().'}'))
+        ->values()
+        ->all();
+
+    expect($unconstrained)->toBe([]);
 });
