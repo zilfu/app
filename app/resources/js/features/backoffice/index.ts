@@ -23,6 +23,7 @@ export { PublishedPostsTable } from "./components/published-posts-table";
 export { SocialPostKpis } from "./components/social-post-kpis";
 export { SpaceAccounts } from "./components/space-accounts";
 export { SpaceDetailsCard } from "./components/space-details-card";
+export { OrganizationAccess } from "./components/organization-access";
 export { OrganizationMembers } from "./components/organization-members";
 export { UserRoleTabs } from "./components/user-role-tabs";
 export { UserStatCard } from "./components/user-stat-card";
