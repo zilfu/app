@@ -1,3 +1,31 @@
+## [1.24.0](https://github.com/zilfu/app/compare/v1.23.0...v1.24.0) (2026-12-13)
+
+### Features
+
+* **app:** add an in-app assistant chat page ([012ce8c](https://github.com/zilfu/app/commit/012ce8c11a430b233315549f75de81a4a3166029))
+* **app:** manage feature flags from the backoffice ([d85fd59](https://github.com/zilfu/app/commit/d85fd5954da259a59d216811a168665572a76655))
+
+### Bug Fixes
+
+* **app:** answer 404 when an id in the address is not a number ([421b0eb](https://github.com/zilfu/app/commit/421b0ebc75ab1e250366fabb89f20e7d982601d1))
+* **app:** retry the media sweep when storage drops for a moment ([fe3dc72](https://github.com/zilfu/app/commit/fe3dc727d91b180a680100926c7feb522104a98d))
+* **app:** set the numeric id rule on the route groups ([ec46191](https://github.com/zilfu/app/commit/ec46191db3e8c3b8b1a7c387d304e7cfaa11b875))
+* **app:** set wherenumber on each route that takes a model id ([2adbf62](https://github.com/zilfu/app/commit/2adbf626e8bd679880a8c6b353e9a63ca251a0ac))
+* **app:** stop deleting inactive accounts ([#36](https://github.com/zilfu/app/issues/36)) ([81d1917](https://github.com/zilfu/app/commit/81d19175a740a32fa47fe3b0d1ff60e8ed8d653e))
+* **app:** stop retrying analytics for pins deleted on pinterest ([7154aa7](https://github.com/zilfu/app/commit/7154aa702ba9bedba50694a94a1721e8eeb098e5))
+
+### Performance
+
+* **app:** check for a first post once per submission ([5b7fcaf](https://github.com/zilfu/app/commit/5b7fcafbc6c228e21a974d891294e4ddbf8264c9))
+
+### Refactors
+
+* **app:** share the csrf token reader ([928327a](https://github.com/zilfu/app/commit/928327a8d2c1f00c766caa44f5749d861afdffab))
+
+### Dependencies
+
+* **deps:** bump the react router packages in landing to 8.5.4 ([#37](https://github.com/zilfu/app/issues/37)) ([052dc33](https://github.com/zilfu/app/commit/052dc33e22c0f1d353a6884f730eb4b3290f6003))
+
 ## [1.23.0](https://github.com/zilfu/app/compare/v1.22.0...v1.23.0) (2026-12-12)
 
 ### Features
