@@ -25,6 +25,7 @@ interface Branding {
 interface Props {
   branding: Branding;
   timezone: string;
+  weekly_digest_enabled: boolean;
   can_manage_organization: boolean;
   can_view_members: boolean;
 }
@@ -57,6 +58,7 @@ const onPickLogo = (file: File | undefined) => {
 function OrganizationSettings({
   branding,
   timezone,
+  weekly_digest_enabled,
   can_manage_organization,
   can_view_members,
 }: Props) {
@@ -71,6 +73,7 @@ function OrganizationSettings({
     accent: branding.accent ?? DEFAULT_ACCENT,
     footer: branding.footer ?? "",
     hide_zilfu: branding.hide_zilfu,
+    weekly_digest_enabled,
   });
 
   const onSubmit = useFormSubmission(() => {
@@ -197,6 +200,27 @@ function OrganizationSettings({
               }}
             />
             {form.errors.timezone && <FieldError>{form.errors.timezone}</FieldError>}
+          </SettingsPanel>
+
+          <SettingsPanel
+            title="Weekly digest"
+            description="Every Saturday morning, an email to you with the posts this organization published and how each account did."
+          >
+            <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-medium">Send the weekly digest</span>
+                <span className="text-xs text-muted-foreground">
+                  Skipped in weeks with nothing published and nothing failed.
+                </span>
+              </div>
+              <Switch
+                checked={form.data.weekly_digest_enabled}
+                onCheckedChange={(checked) => {
+                  return form.setData("weekly_digest_enabled", checked);
+                }}
+                aria-label="Send the weekly digest"
+              />
+            </div>
           </SettingsPanel>
 
           <SettingsPanel

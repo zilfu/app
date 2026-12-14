@@ -34,6 +34,7 @@ class UpdateOrganizationRequest extends FormRequest
             'accent' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'footer' => ['sometimes', 'nullable', 'string', 'max:200'],
             'hide_zilfu' => ['sometimes', 'boolean'],
+            'weekly_digest_enabled' => ['sometimes', 'boolean'],
         ];
     }
 

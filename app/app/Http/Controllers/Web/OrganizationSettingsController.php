@@ -63,6 +63,7 @@ class OrganizationSettingsController extends Controller
         return Inertia::render('settings/organization', [
             'branding' => $this->payload($organization),
             'timezone' => $organization->timezone,
+            'weekly_digest_enabled' => $organization->weekly_digest_enabled,
             'can_manage_organization' => true,
             'can_view_members' => Gate::allows('viewMembers', $organization),
         ]);
@@ -136,6 +137,9 @@ class OrganizationSettingsController extends Controller
         $organization->name = $request->validated('name');
         if ($request->has('timezone')) {
             $organization->timezone = $request->validated('timezone');
+        }
+        if ($request->has('weekly_digest_enabled')) {
+            $organization->weekly_digest_enabled = $request->boolean('weekly_digest_enabled');
         }
         $organization->branding = array_merge($organization->branding ?? [], $request->branding());
         $organization->save();

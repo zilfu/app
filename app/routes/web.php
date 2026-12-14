@@ -38,6 +38,7 @@ use App\Http\Controllers\Web\PaywallController;
 use App\Http\Controllers\Web\PostReviewController;
 use App\Http\Controllers\Web\ProductTourController;
 use App\Http\Controllers\Web\SharedReportController;
+use App\Http\Controllers\Web\WeeklyDigestUnsubscribeController;
 use App\Http\Controllers\Webhooks\CommentWebhookController;
 use App\Http\Resources\AccountResource;
 use App\Http\Resources\BioBlockResource;
@@ -95,6 +96,13 @@ Route::middleware('guest')->group(function () {
  * shares one count, and six product-tour pings lock the same person out of
  * resending their verification email. The name gives each route its own.
  */
+
+/**
+ * The weekly digest's unsubscribe link, for anyone holding it: it is opened
+ * from an email, often signed out. The signature is the authorization.
+ */
+Route::get('/digest/unsubscribe/{organization}', [WeeklyDigestUnsubscribeController::class, 'show'])->whereNumber('organization')->middleware(['signed', 'throttle:20,1,digest-unsubscribe-show'])->name('digest.unsubscribe');
+Route::post('/digest/unsubscribe/{organization}', [WeeklyDigestUnsubscribeController::class, 'store'])->whereNumber('organization')->middleware(['signed', 'throttle:20,1,digest-unsubscribe-store'])->name('digest.unsubscribe.store');
 
 /** Invitation Landing (any visitor) */
 Route::get('/invitations/{token}', [InvitationController::class, 'show'])->name('invitations.show');
