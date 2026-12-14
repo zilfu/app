@@ -260,6 +260,16 @@ class FreeTrial
     }
 
     /**
+     * Whether an unconfirmed email keeps this user out of the app itself. Only
+     * on an install that does not bill: there no plan limit holds a new owner
+     * back, so their email is the one thing that does.
+     */
+    public function mustVerifyToUseApp(User $user): bool
+    {
+        return ! Billing::enabled() && $this->mustVerifyEmail($user);
+    }
+
+    /**
      * Whether this user still has to confirm their email before the trial is
      * theirs to start or, with billing off, before they may use the app. Off
      * only where config says so (AUTH_VERIFY_EMAIL).

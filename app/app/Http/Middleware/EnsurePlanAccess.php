@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use App\Models\User;
 use App\Services\AccountQuota;
-use App\Services\Billing;
 use App\Services\FreeTrial;
 use Closure;
 use Illuminate\Http\Request;
@@ -61,7 +60,7 @@ class EnsurePlanAccess
          * With billing off the paywall is gone and everyone has access, so
          * the one thing still asked of a new user is their email.
          */
-        if (! Billing::enabled() && $this->trial->mustVerifyEmail($user)) {
+        if ($this->trial->mustVerifyToUseApp($user)) {
             if ($request->expectsJson() || ! $request->hasSession()) {
                 abort(403, 'Confirm your email address to use Zilfu. Open '.route('paywall').' in a browser.');
             }

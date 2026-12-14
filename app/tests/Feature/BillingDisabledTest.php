@@ -156,6 +156,24 @@ it('never asks an unconfirmed user who already had access for their email', func
     'past customer' => [fn () => User::factory()->withoutPlan()->trialEnded()->unverified()->create()],
 ]);
 
+it('asks an unconfirmed user for their email before connecting an account when billing is off', function () {
+    withoutBilling();
+    $user = User::factory()->withoutPlan()->unverified()->create();
+    $space = Space::factory()->for($user)->create();
+
+    $this->actingAs($user)
+        ->withCookie('space_id', (string) $space->id)
+        ->get('/oauth/redirect?social=threads')
+        ->assertRedirect(route('paywall'));
+
+    $user->markEmailAsVerified();
+
+    $this->actingAs($user->fresh())
+        ->withCookie('space_id', (string) $space->id)
+        ->get('/oauth/redirect?social=threads')
+        ->assertRedirectContains('threads.net/oauth/authorize');
+});
+
 it('lets an unconfirmed user in when billing and email verification are both off', function () {
     withoutBilling();
     config(['auth.verify_email' => false]);
