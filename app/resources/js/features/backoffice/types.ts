@@ -268,6 +268,24 @@ export type BackofficePostSocialSummary = BackofficePublishedSocialCount & {
   statuses: Record<string, number>;
 };
 
+/** Someone who wrote matching posts in the range. */
+export type BackofficePoster = {
+  id: number;
+  name: string | null;
+  email: string | null;
+  posts: number;
+  published: number;
+  failed: number;
+  /** Platforms they posted to, busiest first. */
+  socials: string[];
+};
+
+/** The people behind the matching posts. */
+export type BackofficePosters = {
+  total: number;
+  top: BackofficePoster[];
+};
+
 /** A post in the backoffice ledger. */
 export type BackofficePublishedPost = {
   id: number;

@@ -3,7 +3,7 @@ import { Button } from "@zilfu/ui/button";
 import { DateRangePicker } from "@zilfu/ui/date-range-picker";
 import { MultiSelectFilter } from "@/components/multi-select-filter";
 import { PAGE_SHELL_FLUSH_SCROLLER, PageShell } from "@/components/page-shell";
-import { PublishedPostsChart, SocialPostKpis } from "@/features/backoffice";
+import { PublishedPostsChart, SocialPostKpis, TopPosters } from "@/features/backoffice";
 import type { PostActivityProps } from "@/features/backoffice";
 import { BackofficeLayout } from "@/layouts/backoffice-layout";
 
@@ -11,6 +11,7 @@ const URL = "/backoffice/posts";
 
 function Posts({
   posts_by_social,
+  posters,
   published_per_day,
   published_posts,
   filters,
@@ -42,7 +43,9 @@ function Posts({
           </h1>
           <p className="text-2xl font-semibold tracking-tight">
             <span className="tabular-nums">{total.toLocaleString()}</span>{" "}
-            <span className="text-muted-foreground">{total === 1 ? "post" : "posts"}</span>
+            <span className="text-muted-foreground">{total === 1 ? "post" : "posts"} by</span>{" "}
+            <span className="tabular-nums">{posters.total.toLocaleString()}</span>{" "}
+            <span className="text-muted-foreground">{posters.total === 1 ? "user" : "users"}</span>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -79,13 +82,26 @@ function Posts({
         <div className="flex w-full min-w-0 flex-1 flex-col gap-4 pt-2 pb-6">
           <SocialPostKpis stats={posts_by_social} statuses={filters.statuses} />
           <PublishedPostsChart days={published_per_day} statuses={filters.statuses} />
+          <SectionHeading className="pt-4">Users</SectionHeading>
+          <TopPosters posters={posters} />
           <p className="text-xs text-muted-foreground">
             Days are UTC. Published posts count on their publish date, the rest on their scheduled
             date, or creation date when unscheduled. Thread replies and imported posts are excluded.
+            Users count the people who wrote the posts.
           </p>
         </div>
       </div>
     </PageShell>
+  );
+}
+
+function SectionHeading({ children, className }: { children: string; className?: string }) {
+  return (
+    <h2
+      className={`text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase ${className ?? ""}`}
+    >
+      {children}
+    </h2>
   );
 }
 

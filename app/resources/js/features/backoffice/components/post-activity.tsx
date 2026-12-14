@@ -7,6 +7,7 @@ import { Select } from "@zilfu/ui/select";
 import { cn } from "@/shared/lib/utils";
 import type { Paginated } from "@/shared/types";
 import type {
+  BackofficePosters,
   BackofficePostSocialSummary,
   BackofficePublishedDay,
   BackofficePublishedPost,
@@ -17,6 +18,7 @@ import { PublishedPostsTable } from "./published-posts-table";
 export interface PostActivityProps {
   published_per_day: BackofficePublishedDay[];
   posts_by_social: BackofficePostSocialSummary[];
+  posters: BackofficePosters;
   published_posts: Paginated<BackofficePublishedPost>;
   filters: { from: string; to: string; statuses: number[]; account_id?: string | null };
   account_options?: { value: string; label: string }[];

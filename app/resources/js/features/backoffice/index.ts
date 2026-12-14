@@ -21,6 +21,7 @@ export { SortableTableHead } from "./components/sortable-table-head";
 export { PublishedPostsChart } from "./components/published-posts-chart";
 export { PublishedPostsTable } from "./components/published-posts-table";
 export { SocialPostKpis } from "./components/social-post-kpis";
+export { TopPosters } from "./components/top-posters";
 export { SpaceAccounts } from "./components/space-accounts";
 export { SpaceDetailsCard } from "./components/space-details-card";
 export { OrganizationAccess } from "./components/organization-access";

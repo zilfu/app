@@ -73,6 +73,7 @@ const props = {
     }),
   },
   status_options: postStatuses,
+  posters: { total: 0, top: [] },
 } satisfies ComponentProps<typeof Posts>;
 
 beforeEach(resetInertia);

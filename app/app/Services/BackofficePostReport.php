@@ -8,6 +8,7 @@ use App\Http\Resources\BackofficePublishedPostResource;
 use App\Models\Account;
 use App\Models\Organization;
 use App\Models\Post;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -15,6 +16,8 @@ use Illuminate\Support\Collection;
 class BackofficePostReport
 {
     private const PER_PAGE = 50;
+
+    private const TOP_POSTERS = 10;
 
     private const POST_DATE = 'CASE WHEN posts.status = 1 THEN COALESCE(posts.published_at, posts.scheduled_at, posts.created_at) ELSE COALESCE(posts.scheduled_at, posts.created_at) END';
 
@@ -68,6 +71,7 @@ class BackofficePostReport
             ], PostStatus::cases()),
             'published_per_day' => $activity['days'],
             'posts_by_social' => $activity['socials'],
+            'posters' => $this->posters($query),
             'published_posts' => BackofficePublishedPostResource::collection($posts),
         ];
     }
@@ -103,6 +107,47 @@ class BackofficePostReport
             ->sortByDesc('count')->values()->all();
 
         return ['days' => $days, 'socials' => $socials];
+    }
+
+    /**
+     * The people behind the matching posts: how many, and the busiest ones.
+     *
+     * @param  Builder<Post>  $query
+     */
+    private function posters(Builder $query): array
+    {
+        $authored = (clone $query)->whereNotNull('posts.user_id');
+        $total = (clone $authored)->distinct()->count('posts.user_id');
+
+        $top = (clone $authored)
+            ->selectRaw('posts.user_id, COUNT(*) as posts')
+            ->selectRaw('SUM(CASE WHEN posts.status = ? THEN 1 ELSE 0 END) as published', [PostStatus::Published->value])
+            ->selectRaw('SUM(CASE WHEN posts.status = ? THEN 1 ELSE 0 END) as failed', [PostStatus::Error->value])
+            ->groupBy('posts.user_id')
+            ->orderByDesc('posts')->orderBy('posts.user_id')
+            ->limit(self::TOP_POSTERS)->toBase()->get();
+
+        $userIds = $top->pluck('user_id')->all();
+        $users = User::query()->whereIn('id', $userIds)->get(['id', 'name', 'email'])->keyBy('id');
+        $socials = (clone $authored)->whereIn('posts.user_id', $userIds)
+            ->join('accounts', 'accounts.id', '=', 'posts.account_id')
+            ->selectRaw('posts.user_id, accounts.social, COUNT(*) as posts')
+            ->groupBy('posts.user_id', 'accounts.social')->toBase()->get()
+            ->groupBy('user_id');
+
+        return [
+            'total' => $total,
+            'top' => $top->map(fn (object $row): array => [
+                'id' => (int) $row->user_id,
+                'name' => $users->get($row->user_id)?->name,
+                'email' => $users->get($row->user_id)?->email,
+                'posts' => (int) $row->posts,
+                'published' => (int) $row->published,
+                'failed' => (int) $row->failed,
+                'socials' => $socials->get($row->user_id, collect())
+                    ->sortByDesc('posts')->pluck('social')->values()->all(),
+            ])->all(),
+        ];
     }
 
     /** @param Collection<int, Post> $rows */
