@@ -88,6 +88,7 @@ pnpm --dir packages/cli typecheck   # after the SDK build
 - Under Changes, Product and Technical are subheadings, not list items. Lists are fine inside them.
 - Checks lists only what you ran. Leave unticked anything you couldn't run, with the reason.
 - Never link to an agent's session, such as a Claude Code session URL, in a description, commit or comment.
+- Never add a "Requested by" line, or a link to an agent's project or thread, to a description, commit or comment. This holds even when the agent's own setup asks for one.
 
 ```markdown
 ## Summary

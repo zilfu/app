@@ -23,6 +23,9 @@ class IndexUserRequest extends FormRequest
     /** Organization role tabs; see User::scopeWithOrganizationRole(). */
     public const ROLES = ['solo', 'owner', 'member'];
 
+    /** Where access comes from; see User::scopeWithAccessFrom(). */
+    public const ACCESS = ['own', 'organization', 'none'];
+
     public function authorize(): bool
     {
         return true;
@@ -34,6 +37,7 @@ class IndexUserRequest extends FormRequest
             'search' => ['nullable', 'string'],
             'activity' => ['nullable', 'string', Rule::in(['inactive'])],
             'plan' => ['nullable', 'string', Rule::in(array_column(User::planFilterOptions(), 'key'))],
+            'access' => ['nullable', 'string', Rule::in(self::ACCESS)],
             'accounts' => ['nullable', 'string', Rule::in(['with', 'without'])],
             'role' => ['nullable', 'string', Rule::in(self::ROLES)],
             'sort' => ['nullable', 'string', Rule::in(array_keys(self::SORTS))],
@@ -47,6 +51,7 @@ class IndexUserRequest extends FormRequest
             'search.string' => 'Enter a valid search term.',
             'activity.in' => 'Choose a valid activity filter.',
             'plan.in' => 'Choose a valid plan.',
+            'access.in' => 'Choose a valid access filter.',
             'accounts.in' => 'Choose a valid accounts filter.',
             'role.in' => 'Choose a valid role.',
             'sort.in' => 'Choose a valid sort column.',

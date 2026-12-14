@@ -92,7 +92,6 @@ We keep information only for as long as it is needed to provide the Service:
 - **Posts and media:** retained while your account is open, so you keep your history and scheduled queue, and deleted when you delete them or when your account is closed
 - **Performance figures:** retained while the related account remains connected
 - **Account and billing records:** retained while your account is open, and afterwards only where we are legally required to keep them, such as for tax and accounting purposes
-- **Inactive accounts:** not closed automatically. Your account and its data are kept until you ask us to close it
 
 You can disconnect any connected social account, and delete your posts, media, and workspaces, directly in the product at any time. To close your Zilfu account entirely, write to [info@zilfu.app](mailto:info@zilfu.app) and we will delete your personal information and platform data, except where we must retain records to comply with a legal obligation. Encrypted backups are rotated on a rolling schedule, and deleted data falls out of them as that rotation completes.
 

@@ -169,7 +169,6 @@ function Approvals({ space, accounts, filters, counts, reviews, selected }: Prop
               }}
               allLabel="All accounts"
               noun="accounts"
-              className="mr-0"
             />
             <Button
               variant="ghost"

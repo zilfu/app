@@ -9,6 +9,7 @@ use App\Mail\Account\VerifyEmailAddress;
 use App\Models\Concerns\HasPrimaryApiToken;
 use App\Models\Concerns\NormalizesEmail;
 use App\Services\Billing;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -275,17 +276,8 @@ class User extends Authenticatable
             ? array_values(array_filter(array_map(fn (Plan $plan) => $plan->priceId(), Plan::cases())))
             : array_filter([Plan::from($plan)->priceId()]);
 
-        $paidSubscription = fn (Builder $subscription) => $subscription
-            ->where('id', Cashier::$subscriptionModel::query()
-                ->select('id')
-                ->whereColumn('user_id', 'users.id')
-                ->where('type', 'default')
-                ->latest()
-                ->limit(1))
-            ->whereIn('stripe_price', $prices)
-            ->where(fn (Builder $valid) => $valid->active()
-                ->orWhere(fn (Builder $trial) => $trial->onTrial())
-                ->orWhere(fn (Builder $grace) => $grace->onGracePeriod()));
+        $paidSubscription = fn (Builder $subscription) => self::validDefaultSubscription()($subscription)
+            ->whereIn('stripe_price', $prices);
 
         if ($unpaid) {
             $query->whereDoesntHave('subscriptions', $paidSubscription)
@@ -297,6 +289,63 @@ class User extends Authenticatable
         } else {
             $query->whereHas('subscriptions', $paidSubscription);
         }
+    }
+
+    /**
+     * Narrows a `subscriptions` query to the user's latest `default`
+     * subscription while Cashier still counts it valid — what onPaidPlan()
+     * reads, in SQL.
+     */
+    private static function validDefaultSubscription(): Closure
+    {
+        return fn (Builder $subscription) => $subscription
+            ->where('id', Cashier::$subscriptionModel::query()
+                ->select('id')
+                ->whereColumn('user_id', 'users.id')
+                ->where('type', 'default')
+                ->latest()
+                ->limit(1))
+            ->where(fn (Builder $valid) => $valid->active()
+                ->orWhere(fn (Builder $trial) => $trial->onTrial())
+                ->orWhere(fn (Builder $grace) => $grace->onGracePeriod()));
+    }
+
+    /**
+     * Users with a plan of their own, read the way AccountQuota::hasPlanAccess()
+     * reads it: a gift, a valid subscription, or the legacy Free stamp.
+     */
+    public function scopeWithPlanAccess(Builder $query): void
+    {
+        $query->where(fn (Builder $own) => $own
+            ->where('is_gifted', true)
+            ->orWhereNotNull('legacy_free_plan_at')
+            ->orWhereHas('subscriptions', self::validDefaultSubscription()));
+    }
+
+    /**
+     * Users by where their access to the app comes from, read the way
+     * AccountQuota::mayUseApp() reads it. `own` holds a plan; `organization`
+     * holds none but is an active member of an organization whose owner does;
+     * `none` is locked out.
+     */
+    public function scopeWithAccessFrom(Builder $query, string $source): void
+    {
+        $reachesOwnerWithPlan = OrganizationMember::query()
+            ->select('user_id')
+            ->whereNull('quota_suspended_at')
+            ->whereIn('organization_id', Organization::query()
+                ->select('id')
+                ->whereIn('user_id', self::query()->select('id')->withPlanAccess()));
+
+        match ($source) {
+            'own' => $query->withPlanAccess(),
+            'organization' => $query
+                ->whereNot(fn (Builder $own) => $own->withPlanAccess())
+                ->whereIn('users.id', $reachesOwnerWithPlan),
+            'none' => $query
+                ->whereNot(fn (Builder $own) => $own->withPlanAccess())
+                ->whereNotIn('users.id', $reachesOwnerWithPlan),
+        };
     }
 
     /**
@@ -324,7 +373,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Solo users the backoffice lists as inactive: for INACTIVE_DAYS they have not used
+     * Solo users who have gone quiet: for INACTIVE_DAYS they have not used
      * the app (no authenticated request) or authored a post (imports don't
      * count), and nothing sits in their queue. Never matches admins, gifted
      * accounts, organization owners or members (deleting a member cascades

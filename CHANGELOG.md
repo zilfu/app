@@ -1,3 +1,49 @@
+## [1.25.0](https://github.com/zilfu/app/compare/v1.24.0...v1.25.0) (2026-12-13)
+
+### Features
+
+* **app:** show the organization plan a member runs on in backoffice users ([#43](https://github.com/zilfu/app/issues/43)) ([9881202](https://github.com/zilfu/app/commit/9881202380f15289b5dfb9562052810ccbe5d4e2))
+
+### Bug Fixes
+
+* **app:** give filter dropdowns the same outline as toolbar buttons ([#42](https://github.com/zilfu/app/issues/42)) ([6e0cd1b](https://github.com/zilfu/app/commit/6e0cd1be772938fc4054eb6e910c6f28bad3ede2))
+* **app:** keep the backoffice users filters on one row ([#45](https://github.com/zilfu/app/issues/45)) ([02385dc](https://github.com/zilfu/app/commit/02385dcba9ac5a14af841d03722c4a484a7e3b3b))
+
+### Dependencies
+
+* **deps:** bump satori from 0.33.5 to 0.64.3 ([#44](https://github.com/zilfu/app/issues/44)) ([d867f41](https://github.com/zilfu/app/commit/d867f41a066533abb3ce3b40215cb72419f10989))
+* **deps:** update indirect packages with open security advisories ([#38](https://github.com/zilfu/app/issues/38)) ([eab1006](https://github.com/zilfu/app/commit/eab10066344a871dfad3b4b7979dd5daed44532d))
+* **deps:** update npm packages with open security advisories ([#41](https://github.com/zilfu/app/issues/41)) ([d73fd30](https://github.com/zilfu/app/commit/d73fd30df5322a90ffae76fef2ad5a2ab06c1e94))
+* **deps:** update php packages with open security advisories ([#40](https://github.com/zilfu/app/issues/40)) ([44f15aa](https://github.com/zilfu/app/commit/44f15aa2e9bff33711ee38b1cd42b960b23022b6))
+
+## [1.24.0](https://github.com/zilfu/app/compare/v1.23.0...v1.24.0) (2026-12-13)
+
+### Features
+
+* **app:** add an in-app assistant chat page ([012ce8c](https://github.com/zilfu/app/commit/012ce8c11a430b233315549f75de81a4a3166029))
+* **app:** manage feature flags from the backoffice ([d85fd59](https://github.com/zilfu/app/commit/d85fd5954da259a59d216811a168665572a76655))
+
+### Bug Fixes
+
+* **app:** answer 404 when an id in the address is not a number ([421b0eb](https://github.com/zilfu/app/commit/421b0ebc75ab1e250366fabb89f20e7d982601d1))
+* **app:** retry the media sweep when storage drops for a moment ([fe3dc72](https://github.com/zilfu/app/commit/fe3dc727d91b180a680100926c7feb522104a98d))
+* **app:** set the numeric id rule on the route groups ([ec46191](https://github.com/zilfu/app/commit/ec46191db3e8c3b8b1a7c387d304e7cfaa11b875))
+* **app:** set wherenumber on each route that takes a model id ([2adbf62](https://github.com/zilfu/app/commit/2adbf626e8bd679880a8c6b353e9a63ca251a0ac))
+* **app:** stop deleting inactive accounts ([#36](https://github.com/zilfu/app/issues/36)) ([81d1917](https://github.com/zilfu/app/commit/81d19175a740a32fa47fe3b0d1ff60e8ed8d653e))
+* **app:** stop retrying analytics for pins deleted on pinterest ([7154aa7](https://github.com/zilfu/app/commit/7154aa702ba9bedba50694a94a1721e8eeb098e5))
+
+### Performance
+
+* **app:** check for a first post once per submission ([5b7fcaf](https://github.com/zilfu/app/commit/5b7fcafbc6c228e21a974d891294e4ddbf8264c9))
+
+### Refactors
+
+* **app:** share the csrf token reader ([928327a](https://github.com/zilfu/app/commit/928327a8d2c1f00c766caa44f5749d861afdffab))
+
+### Dependencies
+
+* **deps:** bump the react router packages in landing to 8.5.4 ([#37](https://github.com/zilfu/app/issues/37)) ([052dc33](https://github.com/zilfu/app/commit/052dc33e22c0f1d353a6884f730eb4b3290f6003))
+
 ## [1.23.0](https://github.com/zilfu/app/compare/v1.22.0...v1.23.0) (2026-12-12)
 
 ### Features

@@ -114,18 +114,33 @@ export type BackofficeDeletionImpact = {
   accounts: number;
 };
 
+/** An organization a user belongs to, and the plan its owner holds. */
+export type BackofficeOrganizationAccess = {
+  organization: BackofficeOrganizationRef;
+  plan_label: string;
+  /** A suspended membership gives no access. */
+  suspended: boolean;
+};
+
 export type BackofficeUserRow = {
   id: number;
   name: string;
   email: string;
   created_at: string;
   last_activity_at: string | null;
+  /** The user's own plan: what they pay for, not what a membership lends them. */
+  plan: string;
   plan_label: string;
   is_gifted: boolean;
   /** Stripe's status for the subscription, null without one. */
   subscription_status: string | null;
   /** On a paid plan: bulk delete skips these, so they cannot be selected. */
   subscribed: boolean;
+  /**
+   * Other people's organizations the user belongs to, best plan first, then
+   * suspended ones. Empty for anyone paying or gifted.
+   */
+  organization_access: BackofficeOrganizationAccess[];
   accounts_count: number;
   /** Null when the plan doesn't cap it. */
   max_connectable_accounts: number | null;
@@ -142,6 +157,7 @@ export type BackofficeUserFilters = {
   search: string;
   activity: string;
   plan: string;
+  access: string;
   accounts: string;
   role: string;
 };

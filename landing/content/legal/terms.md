@@ -53,8 +53,6 @@ Zilfu offers various subscription options. By selecting a plan, you agree to:
 
 We reserve the right to suspend or terminate accounts that violate these terms, without prior notice. You may cancel your subscription at any time, understanding that access to Zilfu will cease immediately upon termination.
 
-We do not close accounts automatically for inactivity. Your account stays open until you ask us to close it or we terminate it under these Terms.
-
 ## 7. Intellectual Property Rights
 
 All aspects of Zilfu, including its design, functionality, and content, remain our exclusive intellectual property. Users may not:

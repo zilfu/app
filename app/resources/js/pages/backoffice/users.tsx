@@ -8,6 +8,7 @@ import {
   ChevronRightIcon,
   ClockIcon,
   CreditCardIcon,
+  KeyRoundIcon,
   PlugIcon,
   SearchIcon,
   Trash2Icon,
@@ -22,7 +23,13 @@ import {
 } from "@/components/data-table";
 import { PAGE_SHELL_FLUSH_SCROLLER, PageShell } from "@/components/page-shell";
 import { SingleSelectFilter } from "@/components/single-select-filter";
-import { PlanBadge, SortableTableHead, UserRoleTabs, useDeleteUsers } from "@/features/backoffice";
+import {
+  OrganizationAccess,
+  PlanBadge,
+  SortableTableHead,
+  UserRoleTabs,
+  useDeleteUsers,
+} from "@/features/backoffice";
 import type {
   BackofficeUserFilters,
   BackofficeUserRole,
@@ -55,6 +62,15 @@ const HEADLINE: Record<BackofficeUserRole, [string, string]> = {
   member: ["organization member", "organization members"],
 };
 
+// Server-side User::scopeWithAccessFrom(): a member gets in through the
+// organization owner's plan, which the plan filter cannot see.
+const ACCESS_OPTIONS = [
+  { value: "all", label: "Any access" },
+  { value: "own", label: "Own plan" },
+  { value: "organization", label: "Via organization" },
+  { value: "none", label: "No access" },
+];
+
 const ACCOUNT_OPTIONS = [
   { value: "all", label: "Any accounts" },
   { value: "with", label: "Has accounts" },
@@ -68,8 +84,32 @@ const ACTIVITY_OPTIONS = [
   { value: "inactive", label: "Inactive" },
 ];
 
-/** `used / limit` against the plan, red once a capped pool is full. `∞` where uncapped. */
-function Usage({ used, limit, capped }: { used: number; limit: number | null; capped: boolean }) {
+/**
+ * `used / limit` against the plan, red once a capped pool is full. `∞` where uncapped.
+ * A dash when the user has no pool of their own and works in an organization's.
+ */
+function Usage({
+  used,
+  limit,
+  capped,
+  pooledWith,
+}: {
+  used: number;
+  limit: number | null;
+  capped: boolean;
+  pooledWith?: string;
+}) {
+  if (pooledWith) {
+    return (
+      <TableCell
+        className="text-right text-sm text-muted-foreground"
+        title={`Uses ${pooledWith}'s pool`}
+      >
+        —
+      </TableCell>
+    );
+  }
+
   return (
     <TableCell
       className={cn(
@@ -120,6 +160,7 @@ function Users({ users, counts, filters, sort, plans }: Props) {
         ...(next.role ? { role: next.role } : {}),
         ...(next.activity ? { activity: next.activity } : {}),
         ...(next.plan ? { plan: next.plan } : {}),
+        ...(next.access ? { access: next.access } : {}),
         ...(next.accounts ? { accounts: next.accounts } : {}),
         ...(isDefaultSort ? {} : { sort: next.sort.key, direction: next.sort.direction }),
         ...(next.page > 1 ? { page: next.page } : {}),
@@ -185,15 +226,38 @@ function Users({ users, counts, filters, sort, plans }: Props) {
   return (
     <PageShell variant="card">
       <header className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          {/* Below md the layout's bar already names the page. */}
-          <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
-            Users
-          </h1>
-          <p className="text-2xl font-semibold tracking-tight">
-            <span className="tabular-nums">{total}</span>{" "}
-            <span className="text-muted-foreground">{HEADLINE[role][total === 1 ? 0 : 1]}</span>
-          </p>
+        {/* Search sits up here so the tabs and filters below fit on one row. */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-1">
+            {/* Below md the layout's bar already names the page. */}
+            <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
+              Users
+            </h1>
+            <p className="text-2xl font-semibold tracking-tight">
+              <span className="tabular-nums">{total}</span>{" "}
+              <span className="text-muted-foreground">{HEADLINE[role][total === 1 ? 0 : 1]}</span>
+            </p>
+          </div>
+          <form
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              visit({ search: query });
+            }}
+            className="relative"
+          >
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => {
+                return setQuery(event.target.value);
+              }}
+              placeholder="Name, email, org…"
+              aria-label="Search users"
+              className="h-8 w-56 pl-8 text-sm"
+            />
+          </form>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <UserRoleTabs
@@ -236,29 +300,9 @@ function Users({ users, counts, filters, sort, plans }: Props) {
               </>
             ) : (
               <>
-                <form
-                  role="search"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    visit({ search: query });
-                  }}
-                  className="relative"
-                >
-                  <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    type="search"
-                    value={query}
-                    onChange={(event) => {
-                      return setQuery(event.target.value);
-                    }}
-                    placeholder="Name, email, org…"
-                    aria-label="Search users"
-                    className="h-8 w-56 pl-8 text-sm"
-                  />
-                </form>
                 <SingleSelectFilter
                   options={[
-                    { value: "all", label: "All plans" },
+                    { value: "all", label: "Any own plan" },
                     ...plans.map((option) => {
                       return { value: option.key, label: option.label };
                     }),
@@ -268,7 +312,16 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                     return visit({ plan: value === "all" ? "" : value });
                   }}
                   icon={CreditCardIcon}
-                  label="Filter by plan"
+                  label="Filter by own plan"
+                />
+                <SingleSelectFilter
+                  options={ACCESS_OPTIONS}
+                  value={filters.access || "all"}
+                  onChange={(value) => {
+                    return visit({ access: value === "all" ? "" : value });
+                  }}
+                  icon={KeyRoundIcon}
+                  label="Filter by where access comes from"
                 />
                 <SingleSelectFilter
                   options={ACCOUNT_OPTIONS}
@@ -287,7 +340,6 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                   }}
                   icon={ClockIcon}
                   label="Filter by activity"
-                  className="-mr-2.5"
                 />
               </>
             )}
@@ -340,6 +392,15 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                 {rows.map((user) => {
                   const locked = user.subscribed || user.id === viewerId;
 
+                  // Without a plan of their own, a member's work draws on the
+                  // organization owner's pools, so their own would read 0 / 0.
+                  const pooledWith =
+                    user.plan === "none"
+                      ? user.organization_access.find((entry) => {
+                          return !entry.suspended;
+                        })?.organization.name
+                      : undefined;
+
                   return (
                     <TableRow
                       key={user.id}
@@ -378,17 +439,20 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                       <TableCell>
                         <div className="flex items-center gap-1.5">
                           <PlanBadge plan={user} />
+                          <OrganizationAccess access={user.organization_access} />
                         </div>
                       </TableCell>
                       <Usage
                         used={user.accounts_count}
                         limit={user.max_connectable_accounts}
                         capped={!user.is_gifted}
+                        pooledWith={pooledWith}
                       />
                       <Usage
                         used={user.posts_used_this_month}
                         limit={user.monthly_post_limit}
                         capped={!user.is_gifted}
+                        pooledWith={pooledWith}
                       />
                       <TableCell className="text-right text-sm text-muted-foreground tabular-nums">
                         {user.created_posts_count}

@@ -8,7 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * One row of the backoffice users listing. Expects `subscriptions` loaded,
  * the `accounts_count` / `created_posts_count` aggregates selected, and the
- * plan `quota` stamped on by the controller, so the page costs no query per row.
+ * plan `quota` and `organization_access` stamped on by the controller, so the
+ * page costs no query per row.
  */
 class BackofficeUserResource extends JsonResource
 {
@@ -23,10 +24,12 @@ class BackofficeUserResource extends JsonResource
             'email' => $this->email,
             'created_at' => $this->created_at->toISOString(),
             'last_activity_at' => $this->last_activity_at?->toISOString(),
+            'plan' => $this->quota['plan'],
             'plan_label' => $this->quota['plan_label'],
             'is_gifted' => $this->quota['is_gifted'],
             'subscription_status' => $this->quota['subscription_status'],
             'subscribed' => $this->quota['subscribed'],
+            'organization_access' => $this->organization_access,
             'accounts_count' => $this->accounts_count,
             'max_connectable_accounts' => $this->quota['max_connectable_accounts'],
             'posts_used_this_month' => $this->quota['posts_used_this_month'],

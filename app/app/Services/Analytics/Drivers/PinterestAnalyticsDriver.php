@@ -227,6 +227,17 @@ class PinterestAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
                     return $results;
                 }
 
+                if ($this->isPinUnavailable($e)) {
+                    $post->update(['platform_unavailable_at' => now()]);
+
+                    Log::warning('Pinterest analytics: pin no longer available on platform, flagged and skipped', [
+                        'post_id' => $post->id,
+                        'platform_id' => $platformId,
+                    ]);
+
+                    continue;
+                }
+
                 $this->reportFailure($e);
 
                 continue;
@@ -331,6 +342,20 @@ class PinterestAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
     {
         return $e instanceof RequestException
             && in_array($e->response->status(), [401, 403], true);
+    }
+
+    /**
+     * Pinterest no longer having the pin: 404 "Pin not found", which is what a
+     * pin deleted on Pinterest answers from then on.
+     *
+     * The path is fixed apart from the pin id, so a 404 can only be about the
+     * pin. Without the flag the pin was asked for again on every four-hourly
+     * run until it aged out of the 90-day window, and reported each time.
+     */
+    private function isPinUnavailable(\Throwable $e): bool
+    {
+        return $e instanceof RequestException
+            && $e->response->status() === 404;
     }
 
     /**

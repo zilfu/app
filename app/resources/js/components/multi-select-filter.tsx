@@ -66,27 +66,18 @@ export function MultiSelectFilter({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         {/*
-         * Unboxed on purpose. This sits at the end of a row of tabs, above the
-         * rule that closes the header, and an outlined trigger drew its own
-         * bottom edge a few pixels over that rule — two near-parallel lines
-         * reading as one badly-drawn one. Without the border there is only the
-         * rule, and the trigger matches the borderless controls beside it.
+         * The outline button the rest of a toolbar is made of, so the filter
+         * reads as one of the controls beside it rather than as loose text.
          *
          * The label stays at full contrast in both states — it is the only
          * thing that says which accounts are in view, so it has to be readable
          * rather than tastefully faint. The icon carries the quieter tone.
-         *
-         * `-mr-2.5` cancels the button's own padding so the label ends flush
-         * with the column edge rather than floating inside an invisible box.
          */}
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
-          className={cn("-mr-2.5 max-w-56 gap-1.5 font-normal", className)}
+          className={cn("max-w-56 gap-1.5 font-normal", className)}
         >
-          {/* Leading icon at the tabs' own size: without a border this is what
-              carries the control at a glance, and it says "filter" before the
-              label has to be read. */}
           <ListFilterIcon className="size-3.5 shrink-0 text-muted-foreground" />
           <span className="truncate">{label}</span>
           <ChevronDownIcon className="size-3.5 shrink-0 opacity-50" />

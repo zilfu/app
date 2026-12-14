@@ -19,46 +19,46 @@ use App\Http\Controllers\Api\WebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/spaces', [SpaceController::class, 'index'])->name('spaces.index');
-Route::get('/spaces/{space}', [SpaceController::class, 'show'])->name('spaces.show');
+Route::get('/spaces/{space}', [SpaceController::class, 'show'])->whereNumber('space')->name('spaces.show');
 Route::post('/spaces', [SpaceController::class, 'store'])->name('spaces.store');
-Route::put('/spaces/{space}', [SpaceController::class, 'update'])->name('spaces.update');
-Route::delete('/spaces/{space}', [SpaceController::class, 'destroy'])->name('spaces.destroy');
+Route::put('/spaces/{space}', [SpaceController::class, 'update'])->whereNumber('space')->name('spaces.update');
+Route::delete('/spaces/{space}', [SpaceController::class, 'destroy'])->whereNumber('space')->name('spaces.destroy');
 
 Route::middleware('writer')->group(function () {
-    Route::get('/spaces/{space}/slots', [SlotController::class, 'index'])->name('slots.index');
-    Route::post('/spaces/{space}/slots', [SlotController::class, 'store'])->name('slots.store');
-    Route::delete('/spaces/{space}/slots/{slot}', [SlotController::class, 'destroy'])->name('slots.destroy');
+    Route::get('/spaces/{space}/slots', [SlotController::class, 'index'])->whereNumber('space')->name('slots.index');
+    Route::post('/spaces/{space}/slots', [SlotController::class, 'store'])->whereNumber('space')->name('slots.store');
+    Route::delete('/spaces/{space}/slots/{slot}', [SlotController::class, 'destroy'])->whereNumber(['space', 'slot'])->name('slots.destroy');
 
-    Route::get('/spaces/{space}/queue', QueueController::class)->name('queue.index');
+    Route::get('/spaces/{space}/queue', QueueController::class)->whereNumber('space')->name('queue.index');
 
-    Route::get('/spaces/{space}/accounts', [AccountController::class, 'index'])->name('accounts.index');
-    Route::get('/spaces/{space}/accounts/{account}/boards', [AccountController::class, 'boards'])->name('accounts.boards');
-    Route::patch('/spaces/{space}/accounts/{account}', [AccountController::class, 'update'])->name('accounts.update');
-    Route::delete('/spaces/{space}/accounts/{account}', [AccountController::class, 'destroy'])->name('accounts.destroy');
+    Route::get('/spaces/{space}/accounts', [AccountController::class, 'index'])->whereNumber('space')->name('accounts.index');
+    Route::get('/spaces/{space}/accounts/{account}/boards', [AccountController::class, 'boards'])->whereNumber(['space', 'account'])->name('accounts.boards');
+    Route::patch('/spaces/{space}/accounts/{account}', [AccountController::class, 'update'])->whereNumber(['space', 'account'])->name('accounts.update');
+    Route::delete('/spaces/{space}/accounts/{account}', [AccountController::class, 'destroy'])->whereNumber(['space', 'account'])->name('accounts.destroy');
 
-    Route::get('/spaces/{space}/media', [MediaController::class, 'index'])->name('media.index');
-    Route::post('/spaces/{space}/media', [MediaController::class, 'store'])->name('media.store');
-    Route::delete('/spaces/{space}/media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
+    Route::get('/spaces/{space}/media', [MediaController::class, 'index'])->whereNumber('space')->name('media.index');
+    Route::post('/spaces/{space}/media', [MediaController::class, 'store'])->whereNumber('space')->name('media.store');
+    Route::delete('/spaces/{space}/media/{media}', [MediaController::class, 'destroy'])->whereNumber(['space', 'media'])->name('media.destroy');
 });
 
-Route::get('/spaces/{space}/posts', [PostController::class, 'index'])->name('posts.index');
-Route::post('/spaces/{space}/posts', [PostController::class, 'store'])->middleware('throttle:publish')->name('posts.store');
-Route::get('/spaces/{space}/posts/{post}', [PostController::class, 'show'])->name('posts.show');
-Route::put('/spaces/{space}/posts/{post}', [PostController::class, 'update'])->middleware('throttle:publish')->name('posts.update');
-Route::delete('/spaces/{space}/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
-Route::post('/spaces/{space}/posts/{post}/retry', [PostController::class, 'retry'])->middleware('throttle:publish')->name('posts.retry');
+Route::get('/spaces/{space}/posts', [PostController::class, 'index'])->whereNumber('space')->name('posts.index');
+Route::post('/spaces/{space}/posts', [PostController::class, 'store'])->whereNumber('space')->middleware('throttle:publish')->name('posts.store');
+Route::get('/spaces/{space}/posts/{post}', [PostController::class, 'show'])->whereNumber(['space', 'post'])->name('posts.show');
+Route::put('/spaces/{space}/posts/{post}', [PostController::class, 'update'])->whereNumber(['space', 'post'])->middleware('throttle:publish')->name('posts.update');
+Route::delete('/spaces/{space}/posts/{post}', [PostController::class, 'destroy'])->whereNumber(['space', 'post'])->name('posts.destroy');
+Route::post('/spaces/{space}/posts/{post}/retry', [PostController::class, 'retry'])->whereNumber(['space', 'post'])->middleware('throttle:publish')->name('posts.retry');
 
 /**
  * Analytics is a read surface: read-only members can view it, so these stay
  * outside the `writer` group alongside posts.index.
  */
-Route::get('/spaces/{space}/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
-Route::get('/spaces/{space}/accounts/{account}/analytics', [AnalyticsController::class, 'show'])->name('analytics.show');
-Route::get('/spaces/{space}/accounts/{account}/analytics/posts', [AnalyticsController::class, 'posts'])->name('analytics.posts');
+Route::get('/spaces/{space}/analytics', [AnalyticsController::class, 'index'])->whereNumber('space')->name('analytics.index');
+Route::get('/spaces/{space}/accounts/{account}/analytics', [AnalyticsController::class, 'show'])->whereNumber(['space', 'account'])->name('analytics.show');
+Route::get('/spaces/{space}/accounts/{account}/analytics/posts', [AnalyticsController::class, 'posts'])->whereNumber(['space', 'account'])->name('analytics.posts');
 
-Route::post('/spaces/{space}/posts/{post}/comment', [ScheduledCommentController::class, 'store'])->middleware('throttle:publish')->name('posts.comment.store');
-Route::put('/spaces/{space}/comments/{scheduledComment}', [ScheduledCommentController::class, 'update'])->name('comments.update');
-Route::delete('/spaces/{space}/comments/{scheduledComment}', [ScheduledCommentController::class, 'destroy'])->name('comments.destroy');
+Route::post('/spaces/{space}/posts/{post}/comment', [ScheduledCommentController::class, 'store'])->whereNumber(['space', 'post'])->middleware('throttle:publish')->name('posts.comment.store');
+Route::put('/spaces/{space}/comments/{scheduledComment}', [ScheduledCommentController::class, 'update'])->whereNumber(['space', 'scheduledComment'])->name('comments.update');
+Route::delete('/spaces/{space}/comments/{scheduledComment}', [ScheduledCommentController::class, 'destroy'])->whereNumber(['space', 'scheduledComment'])->name('comments.destroy');
 
 Route::post('/media/sign', [MediaController::class, 'sign'])->name('media.sign');
 
@@ -78,23 +78,23 @@ Route::delete('/api-tokens/{token}', [ApiTokenController::class, 'destroy'])->na
 Route::get('/session', SessionController::class)->name('session.show');
 
 Route::middleware('writer')->group(function () {
-    Route::get('/spaces/{space}/webhooks', [WebhookController::class, 'index'])->name('webhooks.index');
-    Route::post('/spaces/{space}/webhooks', [WebhookController::class, 'store'])->name('webhooks.store');
-    Route::put('/spaces/{space}/webhooks/{webhook}', [WebhookController::class, 'update'])->name('webhooks.update');
-    Route::post('/spaces/{space}/webhooks/{webhook}/rotate', [WebhookController::class, 'rotate'])->name('webhooks.rotate');
-    Route::delete('/spaces/{space}/webhooks/{webhook}', [WebhookController::class, 'destroy'])->name('webhooks.destroy');
+    Route::get('/spaces/{space}/webhooks', [WebhookController::class, 'index'])->whereNumber('space')->name('webhooks.index');
+    Route::post('/spaces/{space}/webhooks', [WebhookController::class, 'store'])->whereNumber('space')->name('webhooks.store');
+    Route::put('/spaces/{space}/webhooks/{webhook}', [WebhookController::class, 'update'])->whereNumber(['space', 'webhook'])->name('webhooks.update');
+    Route::post('/spaces/{space}/webhooks/{webhook}/rotate', [WebhookController::class, 'rotate'])->whereNumber(['space', 'webhook'])->name('webhooks.rotate');
+    Route::delete('/spaces/{space}/webhooks/{webhook}', [WebhookController::class, 'destroy'])->whereNumber(['space', 'webhook'])->name('webhooks.destroy');
 
-    Route::get('/spaces/{space}/bio', [BioPageEditorController::class, 'show'])->name('bio.show');
-    Route::post('/spaces/{space}/bio', [BioPageEditorController::class, 'store'])->name('bio.store');
-    Route::put('/spaces/{space}/bio', [BioPageEditorController::class, 'update'])->name('bio.update');
-    Route::post('/spaces/{space}/bio/avatar', [BioPageEditorController::class, 'uploadAvatar'])->name('bio.avatar');
-    Route::post('/spaces/{space}/bio/image', [BioPageEditorController::class, 'uploadImage'])->name('bio.image');
+    Route::get('/spaces/{space}/bio', [BioPageEditorController::class, 'show'])->whereNumber('space')->name('bio.show');
+    Route::post('/spaces/{space}/bio', [BioPageEditorController::class, 'store'])->whereNumber('space')->name('bio.store');
+    Route::put('/spaces/{space}/bio', [BioPageEditorController::class, 'update'])->whereNumber('space')->name('bio.update');
+    Route::post('/spaces/{space}/bio/avatar', [BioPageEditorController::class, 'uploadAvatar'])->whereNumber('space')->name('bio.avatar');
+    Route::post('/spaces/{space}/bio/image', [BioPageEditorController::class, 'uploadImage'])->whereNumber('space')->name('bio.image');
 
-    Route::get('/spaces/{space}/bio/blocks', [BioBlockController::class, 'index'])->name('bio.blocks.index');
-    Route::post('/spaces/{space}/bio/blocks', [BioBlockController::class, 'store'])->name('bio.blocks.store');
-    Route::put('/spaces/{space}/bio/blocks/{block}', [BioBlockController::class, 'update'])->name('bio.blocks.update');
-    Route::delete('/spaces/{space}/bio/blocks/{block}', [BioBlockController::class, 'destroy'])->name('bio.blocks.destroy');
-    Route::post('/spaces/{space}/bio/blocks/reorder', [BioBlockController::class, 'reorder'])->name('bio.blocks.reorder');
+    Route::get('/spaces/{space}/bio/blocks', [BioBlockController::class, 'index'])->whereNumber('space')->name('bio.blocks.index');
+    Route::post('/spaces/{space}/bio/blocks', [BioBlockController::class, 'store'])->whereNumber('space')->name('bio.blocks.store');
+    Route::put('/spaces/{space}/bio/blocks/{block}', [BioBlockController::class, 'update'])->whereNumber(['space', 'block'])->name('bio.blocks.update');
+    Route::delete('/spaces/{space}/bio/blocks/{block}', [BioBlockController::class, 'destroy'])->whereNumber(['space', 'block'])->name('bio.blocks.destroy');
+    Route::post('/spaces/{space}/bio/blocks/reorder', [BioBlockController::class, 'reorder'])->whereNumber('space')->name('bio.blocks.reorder');
 
 });
 
@@ -108,15 +108,15 @@ Route::middleware('writer')->group(function () {
  * or revoking one space, and it would now be doing so for every space the
  * organization holds. A 404 says that; a silent widening does not.
  */
-Route::get('/organizations/{organization}/members', [OrganizationMemberController::class, 'index'])->name('organizations.members.index');
-Route::post('/organizations/{organization}/members/leave', [OrganizationMemberController::class, 'leave'])->name('organizations.members.leave');
-Route::patch('/organizations/{organization}/members/{user}', [OrganizationMemberController::class, 'update'])->name('organizations.members.update');
-Route::delete('/organizations/{organization}/members/{user}', [OrganizationMemberController::class, 'destroy'])->name('organizations.members.destroy');
+Route::get('/organizations/{organization}/members', [OrganizationMemberController::class, 'index'])->whereNumber('organization')->name('organizations.members.index');
+Route::post('/organizations/{organization}/members/leave', [OrganizationMemberController::class, 'leave'])->whereNumber('organization')->name('organizations.members.leave');
+Route::patch('/organizations/{organization}/members/{user}', [OrganizationMemberController::class, 'update'])->whereNumber(['organization', 'user'])->name('organizations.members.update');
+Route::delete('/organizations/{organization}/members/{user}', [OrganizationMemberController::class, 'destroy'])->whereNumber(['organization', 'user'])->name('organizations.members.destroy');
 
-Route::get('/organizations/{organization}/invitations', [OrganizationInvitationController::class, 'index'])->name('organizations.invitations.index');
-Route::post('/organizations/{organization}/invitations', [OrganizationInvitationController::class, 'store'])->middleware('throttle:invite')->name('organizations.invitations.store');
-Route::delete('/organizations/{organization}/invitations/{invitation}', [OrganizationInvitationController::class, 'destroy'])->name('organizations.invitations.destroy');
-Route::post('/organizations/{organization}/invitations/{invitation}/resend', [OrganizationInvitationController::class, 'resend'])->middleware('throttle:invite-resend')->name('organizations.invitations.resend');
+Route::get('/organizations/{organization}/invitations', [OrganizationInvitationController::class, 'index'])->whereNumber('organization')->name('organizations.invitations.index');
+Route::post('/organizations/{organization}/invitations', [OrganizationInvitationController::class, 'store'])->whereNumber('organization')->middleware('throttle:invite')->name('organizations.invitations.store');
+Route::delete('/organizations/{organization}/invitations/{invitation}', [OrganizationInvitationController::class, 'destroy'])->whereNumber(['organization', 'invitation'])->name('organizations.invitations.destroy');
+Route::post('/organizations/{organization}/invitations/{invitation}/resend', [OrganizationInvitationController::class, 'resend'])->whereNumber(['organization', 'invitation'])->middleware('throttle:invite-resend')->name('organizations.invitations.resend');
 
 Route::get('/subscription', [SubscriptionController::class, 'show'])->name('subscription.show');
 Route::post('/subscription/checkout', [SubscriptionController::class, 'checkout'])->middleware('billing')->name('subscription.checkout');
