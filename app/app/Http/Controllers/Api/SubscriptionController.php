@@ -58,15 +58,14 @@ class SubscriptionController extends Controller
      */
     public function payload(User $user, AccountQuota $quota, PostQuota $postQuota): array
     {
-        /** With billing off, a subscription left from when it was on reports no trial or payment state. */
-        $subscription = Billing::enabled() ? $user->subscription() : null;
+        $subscription = $user->subscription();
         $plan = $quota->currentPlan($user);
         $accountsUsed = $quota->accountsUsed($user);
 
         return [
             /** False when this install has no Stripe key: plans cannot be bought and every limit is lifted. */
             'billing_enabled' => Billing::enabled(),
-            'subscribed' => Billing::enabled() && $user->onPaidPlan(),
+            'subscribed' => $user->onPaidPlan(),
             'is_gifted' => $user->hasGiftedPlan(),
             'plan' => $plan->value,
             'plans' => Plan::catalog(),
@@ -79,7 +78,7 @@ class SubscriptionController extends Controller
             'on_trial' => $subscription?->onTrial() ?? false,
             'trial_ends_at' => $subscription?->trial_ends_at,
             /** A trial with a card on file converts by itself when it ends. */
-            'has_payment_method' => Billing::enabled() && $user->hasDefaultPaymentMethod(),
+            'has_payment_method' => $user->hasDefaultPaymentMethod(),
             /**
              * @deprecated Kept for API and SDK clients typed against them.
              * Checkout no longer carries a trial, so nobody is eligible there;

@@ -49,8 +49,7 @@ class AccountQuota
 
     public function currentPlan(User $user): Plan
     {
-        /** With billing off, a subscription left from when it was on is no plan. */
-        if (! Billing::enabled() || ! $user->onPaidPlan()) {
+        if (! $user->onPaidPlan()) {
             return $user->hasLegacyFreePlan() ? Plan::Free : Plan::None;
         }
 

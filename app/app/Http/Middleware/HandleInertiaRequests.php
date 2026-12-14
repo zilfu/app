@@ -384,12 +384,11 @@ class HandleInertiaRequests extends Middleware
                 $quota = app(AccountQuota::class);
                 $postQuota = app(PostQuota::class);
                 $plan = $quota->currentPlan($owner);
-                /** With billing off, a subscription left from when it was on drives no trial or payment banner. */
-                $subscription = Billing::enabled() ? $owner->subscription('default') : null;
+                $subscription = $owner->subscription('default');
                 $accountsUsed = $quota->accountsUsed($owner);
 
                 return [
-                    'subscribed' => Billing::enabled() && $owner->onPaidPlan(),
+                    'subscribed' => $owner->onPaidPlan(),
                     'is_gifted' => $owner->hasGiftedPlan(),
                     'plan' => $plan->value,
                     'plan_label' => $plan->label(),
@@ -421,7 +420,7 @@ class HandleInertiaRequests extends Middleware
                     'trial_ends_at' => $subscription?->onTrial() && ! $subscription->onGracePeriod()
                         ? $subscription->trial_ends_at?->toIso8601String()
                         : null,
-                    'has_payment_method' => Billing::enabled() && $owner->hasDefaultPaymentMethod(),
+                    'has_payment_method' => $owner->hasDefaultPaymentMethod(),
                     'past_due' => $subscription?->pastDue() ?? false,
                 ];
             },

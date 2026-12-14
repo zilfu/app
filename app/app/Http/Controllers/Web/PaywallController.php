@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Billing\StartPaywallCheckoutRequest;
 use App\Models\User;
 use App\Services\AccountQuota;
-use App\Services\Billing;
 use App\Services\FreeTrial;
 use App\Services\SubscriptionCheckout;
 use Illuminate\Http\JsonResponse;
@@ -42,8 +41,7 @@ class PaywallController extends Controller
     public function show(Request $request, AccountQuota $quota, FreeTrial $trial): RedirectResponse
     {
         $user = $request->user();
-        /** With billing off there is nothing to upgrade to, whatever subscription is left over. */
-        $upgrading = Billing::enabled() && ($user->subscription('default')?->onTrial() ?? false);
+        $upgrading = $user->subscription('default')?->onTrial() ?? false;
 
         /**
          * First, because with billing off an unconfirmed user already has
