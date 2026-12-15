@@ -44,18 +44,23 @@ class PaywallController extends Controller
         $upgrading = $user->subscription('default')?->onTrial() ?? false;
 
         /**
+         * First, because with billing off an unconfirmed user already has
+         * access and would otherwise be sent on. With billing on it reorders
+         * nothing: whoever must confirm for the trial has no access yet.
+         */
+        if ($trial->mustVerifyEmail($user)) {
+            $this->sendVerificationOnce($user);
+
+            return redirect()->route('verification.notice');
+        }
+
+        /**
          * intended() so that an account created from an OAuth consent screen
          * goes back to it once it has a plan; the auth guard stored that URL
          * before sending the visitor to sign up.
          */
         if ($quota->mayUseApp($user) && ! $upgrading) {
             return redirect()->intended(route('posts'));
-        }
-
-        if ($trial->mustVerifyForTrial($user)) {
-            $this->sendVerificationOnce($user);
-
-            return redirect()->route('verification.notice');
         }
 
         /**

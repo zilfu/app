@@ -36,7 +36,8 @@ class FreeTrial
     /**
      * Whether this user may start the trial: an owner who has never had a plan.
      *
-     * - Gifted users and the legacy Free plan already have access of their own.
+     * - Gifted users and the legacy Free plan already have access of their own,
+     *   and so does everyone on an install that does not bill.
      * - `trial_started_at` is the once-ever stamp, shared with the retired
      *   card-up-front checkout trial, so whoever trialled either way is done.
      * - Any subscription row means a customer, past or present: churned
@@ -51,6 +52,15 @@ class FreeTrial
      * confirm first.
      */
     public function eligible(User $user): bool
+    {
+        return Billing::enabled() && $this->neverHadAccess($user);
+    }
+
+    /**
+     * An owner no plan, gift, trial or team has ever let in: the conditions
+     * above, whether or not this install bills.
+     */
+    private function neverHadAccess(User $user): bool
     {
         return ! $user->hasGiftedPlan()
             && ! $user->hasLegacyFreePlan()
@@ -236,21 +246,37 @@ class FreeTrial
     }
 
     /**
-     * An owner the trial is waiting for, behind email verification: they are
-     * sent to confirm rather than into the app.
+     * Whoever is sent to confirm their email rather than into the app: an
+     * owner the trial is waiting for. An install that does not bill (see
+     * Billing) has no trial to hold back, so there it is the app itself that
+     * waits, for the same people. Whoever already had access some other way
+     * (a gift, the legacy Free plan, a past subscription, a team) is never
+     * asked, so nobody who was using the app is locked out of it.
      */
-    public function mustVerifyForTrial(User $user): bool
+    public function mustVerifyEmail(User $user): bool
     {
-        return $this->eligible($user) && $this->awaitsVerification($user);
+        /** The cheap check first: neverHadAccess() queries, and this runs on every request with billing off. */
+        return $this->awaitsVerification($user) && $this->neverHadAccess($user);
+    }
+
+    /**
+     * Whether an unconfirmed email keeps this user out of the app itself. Only
+     * on an install that does not bill: there no plan limit holds a new owner
+     * back, so their email is the one thing that does.
+     */
+    public function mustVerifyToUseApp(User $user): bool
+    {
+        return ! Billing::enabled() && $this->mustVerifyEmail($user);
     }
 
     /**
      * Whether this user still has to confirm their email before the trial is
-     * theirs to start. Off only where config says so (local development).
+     * theirs to start or, with billing off, before they may use the app. Off
+     * only where config says so (AUTH_VERIFY_EMAIL).
      */
     public function awaitsVerification(User $user): bool
     {
-        return config('auth.verify_email_before_trial') && ! $user->hasVerifiedEmail();
+        return config('auth.verify_email') && ! $user->hasVerifiedEmail();
     }
 
     /**

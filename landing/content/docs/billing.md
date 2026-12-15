@@ -3,7 +3,7 @@ title: Plans and billing
 description: What each Zilfu plan includes, how the free trial works, and what happens when a plan ends.
 section: Get started
 order: 120
-updated_at: 2026-12-04
+updated_at: 2026-12-14
 ---
 
 Plans differ in one thing: how many social accounts you can connect. Everything else is included in all of them.
@@ -65,3 +65,9 @@ Nothing is deleted, but Zilfu stops working for you:
 When you choose a plan again, your accounts switch back on and your team gets access again. Posts whose time has not come yet go out as planned. Posts that failed in the meantime do not, so open **Errors** on the [Posts](/posts) page and retry the ones you still want.
 
 > If you have more accounts than the plan you want allows and you cannot delete any, email [hello@zilfu.app](mailto:hello@zilfu.app).
+
+## If you run your own copy
+
+A copy of Zilfu with no Stripe key has no billing. There are no plans, no trial and no limits, and **Plan & billing** is not in the menu. Everyone who signs up can use everything, once they confirm their email address.
+
+Decide before anyone signs up, and keep that choice. Adding or removing the Stripe key on a copy that people already use is not supported. If you add it later, everyone who signed up before lands on the paywall.

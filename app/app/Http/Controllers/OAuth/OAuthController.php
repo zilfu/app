@@ -18,6 +18,7 @@ use App\Models\Space;
 use App\Services\AccountQuota;
 use App\Services\Analytics\Metrics\MetricHealthRecorder;
 use App\Services\AvatarUploader;
+use App\Services\FreeTrial;
 use App\Services\OAuth\AccountScopes;
 use App\Services\OAuth\ConnectContext;
 use App\Services\OAuth\OAuthManager;
@@ -33,7 +34,7 @@ use Illuminate\Support\Str;
 
 class OAuthController extends Controller
 {
-    public function redirect(Request $request, OAuthManager $manager, AccountQuota $quota): RedirectResponse
+    public function redirect(Request $request, OAuthManager $manager, AccountQuota $quota, FreeTrial $trial): RedirectResponse
     {
         /**
          * redirect_to is bounded because it rides inside the encrypted state,
@@ -51,6 +52,18 @@ class OAuthController extends Controller
         $user = $request->user();
         $space = $request->attributes->get('space');
         $social = $request->input('social');
+
+        /**
+         * This route sits outside EnsurePlanAccess, where the rest of the app
+         * waits for a confirmed email. With billing on the zero account limit
+         * of a new owner stops them below; with billing off it is lifted, so
+         * the email has to be checked here.
+         */
+        if ($trial->mustVerifyToUseApp($user)) {
+            $this->recordConnectFailure($social, 'redirect', 'email_unverified');
+
+            return redirect()->route('paywall');
+        }
 
         if (! $space->hasPermission($user, SpacePermission::ManageAccounts)) {
             $this->recordConnectFailure($social, 'redirect', 'no_permission');
