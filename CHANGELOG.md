@@ -1,3 +1,10 @@
+## [1.26.0](https://github.com/zilfu/app/compare/v1.25.0...v1.26.0) (2026-12-15)
+
+### Features
+
+* **app:** send a weekly digest email every saturday ([#46](https://github.com/zilfu/app/issues/46)) ([0adbc68](https://github.com/zilfu/app/commit/0adbc681366fcb3243338026c1135334489e3188))
+* **app:** show who is posting on the backoffice posts page ([#47](https://github.com/zilfu/app/issues/47)) ([1557ce9](https://github.com/zilfu/app/commit/1557ce95ae57371e82e0fdafb6b76ac8dd0be422))
+
 ## [1.25.0](https://github.com/zilfu/app/compare/v1.24.0...v1.25.0) (2026-12-13)
 
 ### Features
