@@ -8,6 +8,7 @@
     "prebuild": "node ../scripts/api-spec.mjs --ensure",
     "build": "react-router build && pnpm og",
     "og": "node scripts/generate-og-images.mjs",
+    "seo:brief": "node seo/brief.ts",
     "predev": "node ../scripts/api-spec.mjs --ensure",
     "dev": "NODE_USE_SYSTEM_CA=1 react-router dev",
     "start": "react-router-serve ./build/server/index.js",

@@ -1,0 +1,124 @@
+name: SEO draft
+
+# Once a week, picks a topic from Search Console and DataForSEO, has Claude Code draft a blog
+# post, and opens it as a draft pull request. Nothing is published until someone merges it.
+# landing/seo/draft-post.md holds the writing instructions.
+
+on:
+  schedule:
+    # Mondays at 00:00 UTC.
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Write about this instead of picking from the data (optional)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: seo-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    name: Draft a post
+    # Forks have none of the secrets, so a scheduled run there could only fail.
+    if: github.repository == 'zilfu/app'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 10.30.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      # The landing tests that check the new post's front matter read the API contract.
+      - uses: ./.github/actions/export-api-spec
+        with:
+          app-url: https://app.zilfu.app
+
+      - name: Build the topic brief
+        working-directory: landing
+        env:
+          SEO_GSC_SITE_URL: ${{ vars.SEO_GSC_SITE_URL }}
+          SEO_GSC_SERVICE_ACCOUNT: ${{ secrets.SEO_GSC_SERVICE_ACCOUNT }}
+          DATAFORSEO_LOGIN: ${{ secrets.DATAFORSEO_LOGIN }}
+          DATAFORSEO_PASSWORD: ${{ secrets.DATAFORSEO_PASSWORD }}
+          SEO_LOCATION_CODE: ${{ vars.SEO_LOCATION_CODE }}
+          SEO_LANGUAGE_CODE: ${{ vars.SEO_LANGUAGE_CODE }}
+          SEO_SEEDS: ${{ vars.SEO_SEEDS }}
+        run: |
+          mkdir -p seo/out
+          pnpm seo:brief --out seo/out/brief.json
+
+      - name: Draft the post
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        with:
+          # Set one of the two: a Claude subscription token from `claude setup-token`, or an API key.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Follow landing/seo/draft-post.md.
+            The brief is landing/seo/out/brief.json.
+            Write the reviewer notes to landing/seo/out/notes.md.
+            Topic override: ${{ inputs.topic || 'none' }}
+            Before you finish, run `pnpm --dir landing test` and fix the post until it passes.
+          claude_args: >-
+            --model claude-opus-5-5
+            --max-turns 120
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(pnpm --dir landing test)"
+
+      - name: Check the post
+        run: pnpm --dir landing test
+
+      - name: Open the draft pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          post=$(git ls-files --others --exclude-standard landing/content/blog | head -n 1)
+
+          if [ -z "$post" ]; then
+            echo "No post this week." >> "$GITHUB_STEP_SUMMARY"
+            cat landing/seo/out/notes.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+            exit 0
+          fi
+
+          # The draft may only add a post. Anything else is a mistake to look at, not to merge.
+          if ! git diff --quiet; then
+            echo "The draft changed files besides the new post:"
+            git diff --stat
+            exit 1
+          fi
+
+          slug=$(basename "$post" .md)
+          topic=${slug//-/ }
+          branch="seo/$slug-$(date +%Y%m%d)"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "$post"
+          git commit -m "docs(landing): add a blog post on $topic"
+          git push origin "$branch"
+
+          if [ ! -s landing/seo/out/notes.md ]; then
+            echo "Drafted from the weekly SEO brief. The run's notes were missing." > landing/seo/out/notes.md
+          fi
+
+          gh pr create --draft --base main --head "$branch" \
+            --title "docs(landing): add a blog post on $topic" \
+            --body-file landing/seo/out/notes.md

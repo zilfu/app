@@ -5,3 +5,6 @@
 # React Router
 /.react-router/
 /build/
+
+# Weekly SEO draft: the brief and reviewer notes of a run
+/seo/out/
