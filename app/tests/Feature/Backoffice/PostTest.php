@@ -297,3 +297,47 @@ test('default post range includes the full seventh upcoming day on both pages', 
         ->where('filters.to', '2026-09-12')
         ->where('published_posts.meta.total', 0));
 })->with([false, true]);
+
+test('posters count the people behind the matching posts, busiest first', function () {
+    $admin = User::factory()->admin()->create();
+    $maya = User::factory()->create(['name' => 'Maya']);
+    $leo = User::factory()->create(['name' => 'Leo']);
+    $quiet = User::factory()->create();
+    $instagram = Account::factory()->create(['social' => 'instagram']);
+    $threads = Account::factory()->create(['social' => 'threads']);
+
+    Post::factory()->published()->count(2)->for($maya)->for($instagram)->create(['published_at' => now()->subDay()]);
+    Post::factory()->for($maya)->for($threads)->create([
+        'status' => \App\Enums\PostStatus::Error,
+        'scheduled_at' => now()->subDays(2),
+    ]);
+    Post::factory()->published()->for($leo)->for($threads)->create(['published_at' => now()->subDay()]);
+
+    /** Outside the range, and a thread reply: neither makes someone a poster. */
+    Post::factory()->published()->for($quiet)->create(['published_at' => now()->subDays(40)]);
+    $root = Post::factory()->published()->for($leo)->create(['published_at' => now()->subDay()]);
+    Post::factory()->published()->for($quiet)->create(['published_at' => now()->subDay(), 'parent_id' => $root->id]);
+
+    $this->actingAs($admin)
+        ->get('/backoffice/posts')
+        ->assertInertia(fn ($page) => $page
+            ->where('posters.total', 2)
+            ->has('posters.top', 2)
+            ->where('posters.top.0', [
+                'id' => $maya->id,
+                'name' => 'Maya',
+                'email' => $maya->email,
+                'posts' => 3,
+                'published' => 2,
+                'failed' => 1,
+                'socials' => ['instagram', 'threads'],
+            ])
+            ->where('posters.top.1.id', $leo->id)
+            ->where('posters.top.1.posts', 2));
+
+    $this->get('/backoffice/posts?statuses[]=2')
+        ->assertInertia(fn ($page) => $page
+            ->where('posters.total', 1)
+            ->where('posters.top.0.id', $maya->id)
+            ->where('posters.top.0.posts', 1));
+});
