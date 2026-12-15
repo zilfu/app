@@ -3,6 +3,7 @@
 namespace App\Services\Comments;
 
 use App\Enums\CommentReplyStatus;
+use App\Enums\InboxCommentKind;
 use App\Enums\InboxCommentStatus;
 use App\Models\Account;
 use App\Models\CommentReply;
@@ -16,6 +17,7 @@ class InboxCommentWriter
     /** @var list<string> */
     private const PERSISTED_COLUMNS = [
         'status',
+        'kind',
         'account_id',
         'post_id',
         'remote_comment_id',
@@ -304,10 +306,17 @@ class InboxCommentWriter
      * (out-of-order delivery) we default to self — the chronological poll
      * re-runs `store()` once the parent exists and repoints it.
      *
+     * A direct message names its conversation itself: messages have no parent
+     * chain, only the two people talking.
+     *
      * @param  array<string, mixed>  $row
      */
     private function resolveThreadRoot(Account $account, array $row): string
     {
+        if (isset($row['thread_root_remote_id']) && $row['thread_root_remote_id'] !== '') {
+            return (string) $row['thread_root_remote_id'];
+        }
+
         $self = (string) $row['remote_comment_id'];
         $parentId = isset($row['remote_parent_id']) ? (string) $row['remote_parent_id'] : '';
         $postId = isset($row['remote_post_id']) ? (string) $row['remote_post_id'] : '';
@@ -496,6 +505,9 @@ class InboxCommentWriter
                 fn (InboxComment $comment) => $repliesByCommentId->get($comment->id, collect()),
             );
             $lastOwned = $comments->where('is_owned_by_me', true)
+                // A direct message sent outside Zilfu may be an automatic reply,
+                // which must not mark the conversation answered.
+                ->reject(fn (InboxComment $comment) => (bool) ($comment->metadata['sent_outside_zilfu'] ?? false))
                 ->pluck('remote_created_at')
                 ->push($this->latestAppReplyAt($threadReplies, $ownedRemoteIds))
                 ->filter()
@@ -596,8 +608,9 @@ class InboxCommentWriter
         }
 
         // Seeing the comment in a fetch means it is not removed; undo any prior
-        // tombstone (handles a transient miss or an un-deleted comment).
-        if ($comment->removed_at !== null) {
+        // tombstone (handles a transient miss or an un-deleted comment). A
+        // deleted message stays deleted: seeing it again is only a re-delivery.
+        if ($comment->removed_at !== null && ! $comment->isMessage()) {
             $comment->removed_at = null;
 
             if ($comment->status === InboxCommentStatus::Archived) {
@@ -629,6 +642,7 @@ class InboxCommentWriter
             'remote_created_at' => $row['remote_created_at'] ?? null,
             'metadata' => $row['metadata'] ?? [],
             'status' => InboxCommentStatus::Open,
+            'kind' => $row['kind'] ?? InboxCommentKind::Comment,
         ];
     }
 

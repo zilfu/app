@@ -58,10 +58,18 @@ class SubscribeInstagramWebhooks implements ShouldQueue
             return;
         }
 
-        $response = Http::connectTimeout(3)->timeout(5)->post('https://graph.instagram.com/v22.0/me/subscribed_apps', [
-            'subscribed_fields' => 'comments',
+        $subscribe = fn (string $fields) => Http::connectTimeout(3)->timeout(5)->post('https://graph.instagram.com/v22.0/me/subscribed_apps', [
+            'subscribed_fields' => $fields,
             'access_token' => $token,
         ]);
+
+        $response = $subscribe(config('services.instagram.direct_messages') ? 'comments,messages' : 'comments');
+
+        // A token without the messaging permission is refused the whole call.
+        // Comments must not go quiet over that, so they subscribe on their own.
+        if ($response->failed() && config('services.instagram.direct_messages')) {
+            $response = $subscribe('comments');
+        }
 
         if ($response->failed()) {
             Log::info('Instagram webhook subscription failed', [

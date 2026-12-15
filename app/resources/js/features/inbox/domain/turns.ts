@@ -12,6 +12,8 @@ export function conversationTurns(comment: InboxComment): ThreadTurn[] {
     direction: "incoming",
     source: "platform",
     content: comment.content,
+    attachments: comment.attachments,
+    removed: comment.removed,
     at: comment.remote_created_at,
     permalink: comment.permalink,
     author_username: comment.author_username,

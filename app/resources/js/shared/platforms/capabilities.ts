@@ -45,6 +45,7 @@ export const CAPABILITY_LABELS: Record<AccountCapability, string> = {
   first_comment: "Follow-up comments",
   inbox: "Inbox",
   post_import: "Post import",
+  direct_messages: "Direct messages",
 };
 
 export function capabilityLabel(capability: AccountCapability): string {

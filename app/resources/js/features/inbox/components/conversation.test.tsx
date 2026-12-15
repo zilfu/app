@@ -16,12 +16,15 @@ function makeComment(overrides: Partial<InboxComment> = {}): InboxComment {
   return {
     id: 42,
     status: 0,
+    kind: "comment",
     remote_comment_id: "rc-1",
     remote_parent_id: null,
     author_username: "jane",
     author_name: "Jane Doe",
     author_avatar: null,
     content: "Love this post!",
+    attachments: [],
+    removed: false,
     permalink: null,
     is_verified: false,
     remote_created_at: null,
@@ -132,6 +135,8 @@ describe("Conversation reply flow", () => {
               direction: "outgoing",
               source: "app",
               content: "our answer",
+              attachments: [],
+              removed: false,
               at: "2026-07-01T11:00:00Z",
               permalink: null,
               author_username: null,
@@ -170,6 +175,8 @@ describe("Conversation reply flow", () => {
               direction: "outgoing",
               source: "app",
               content: "our answer",
+              attachments: [],
+              removed: false,
               at: "2026-07-01T11:00:00Z",
               permalink: null,
               author_username: null,
@@ -187,5 +194,78 @@ describe("Conversation reply flow", () => {
     );
 
     expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Conversation for a direct message", () => {
+  beforeEach(() => {
+    resetInertia();
+  });
+
+  const dm = (overrides: Partial<InboxComment> = {}) => {
+    return makeComment({
+      kind: "message",
+      account: {
+        id: 1,
+        social: "instagram",
+        display_name: "My Brand",
+        handler: "brand",
+        avatar: null,
+      },
+      ...overrides,
+    });
+  };
+
+  it("replies privately while the window is open", async () => {
+    const user = userEvent.setup();
+    const endsAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+
+    render(
+      <Conversation
+        comment={dm({ reply_window_ends_at: endsAt })}
+        spaceId={7}
+        canEdit
+        onClose={() => {}}
+      />,
+    );
+
+    expect(screen.getByText(/Only you and this person can see it/)).toBeInTheDocument();
+    expect(screen.queryByText("Your post")).not.toBeInTheDocument();
+
+    await user.type(screen.getByPlaceholderText(/Only this person will see it/), "Yes!");
+    await user.click(screen.getByRole("button", { name: "Send message" }));
+
+    expect(formRequests).toEqual([
+      { method: "post", url: "/spaces/7/inbox/42/reply", data: { content: "Yes!" } },
+    ]);
+  });
+
+  it("explains why it can't reply once the window has closed", () => {
+    const endsAt = new Date(Date.now() - 60 * 1000).toISOString();
+
+    render(
+      <Conversation
+        comment={dm({ reply_window_ends_at: endsAt })}
+        spaceId={7}
+        canEdit
+        onClose={() => {}}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Send message" })).not.toBeInTheDocument();
+    expect(screen.getByText(/only allows replies within 24 hours/)).toBeInTheDocument();
+  });
+
+  it("says when a message was deleted or only had an attachment", () => {
+    render(
+      <Conversation
+        comment={dm({ content: null, attachments: ["image"] })}
+        spaceId={7}
+        canEdit={false}
+        onClose={() => {}}
+      />,
+    );
+
+    expect(screen.getByText(/Sent an attachment/)).toBeInTheDocument();
   });
 });

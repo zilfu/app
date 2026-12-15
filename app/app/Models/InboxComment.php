@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Enums\InboxCommentKind;
 use App\Enums\InboxCommentStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 class InboxComment extends Model
 {
@@ -16,6 +19,7 @@ class InboxComment extends Model
 
     protected $fillable = [
         'status',
+        'kind',
         'account_id',
         'post_id',
         'remote_comment_id',
@@ -42,12 +46,56 @@ class InboxComment extends Model
     {
         return [
             'status' => InboxCommentStatus::class,
+            'kind' => InboxCommentKind::class,
             'is_owned_by_me' => 'boolean',
             'remote_created_at' => 'datetime',
             'latest_activity_at' => 'datetime',
             'removed_at' => 'datetime',
             'metadata' => 'array',
         ];
+    }
+
+    /**
+     * How long after a person's last message Instagram and Messenger accept a
+     * reply. The 7-day human agent tag needs its own app review, so it isn't
+     * used.
+     */
+    public const MESSAGE_REPLY_WINDOW_HOURS = 24;
+
+    public function isMessage(): bool
+    {
+        return $this->kind === InboxCommentKind::Message;
+    }
+
+    /**
+     * When the platform stops accepting replies in this message conversation,
+     * counted from the person's newest message. Null for comments.
+     */
+    public function messageReplyWindowEndsAt(): ?CarbonInterface
+    {
+        if (! $this->isMessage()) {
+            return null;
+        }
+
+        $lastInbound = $this->relationLoaded('threadComments')
+            ? $this->threadComments->where('is_owned_by_me', false)->max('remote_created_at')
+            : static::query()
+                ->where('account_id', $this->account_id)
+                ->where('thread_root_remote_id', $this->thread_root_remote_id)
+                ->where('is_owned_by_me', false)
+                ->max('remote_created_at');
+
+        return $lastInbound === null
+            ? null
+            : Carbon::parse($lastInbound)->addHours(self::MESSAGE_REPLY_WINDOW_HOURS);
+    }
+
+    /**
+     * Whether a reply to this message conversation would still be accepted.
+     */
+    public function canReplyToMessage(): bool
+    {
+        return $this->messageReplyWindowEndsAt()?->isFuture() ?? false;
     }
 
     public function account(): BelongsTo

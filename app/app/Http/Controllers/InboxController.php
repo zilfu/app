@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CommentReplyStatus;
 use App\Enums\InboxCommentStatus;
+use App\Exceptions\MessagingWindowClosedException;
 use App\Http\Requests\Inbox\StoreInboxReplyRequest;
 use App\Http\Resources\AccountResource;
 use App\Http\Resources\CommentReplyResource;
@@ -13,6 +14,7 @@ use App\Models\CommentReply;
 use App\Models\InboxComment;
 use App\Models\Space;
 use App\Services\Comments\CommentManager;
+use App\Services\Messages\MessageManager;
 use App\Services\Publishing\PublishManager;
 use App\Traits\RespondsToInertia;
 use Illuminate\Http\RedirectResponse;
@@ -162,16 +164,11 @@ class InboxController extends Controller
     /**
      * Queue a reply to an inbound comment. Reuses the publish reply axis.
      */
-    public function reply(StoreInboxReplyRequest $request, Space $space, InboxComment $inboxComment, PublishManager $manager): CommentReplyResource|RedirectResponse
+    public function reply(StoreInboxReplyRequest $request, Space $space, InboxComment $inboxComment, PublishManager $manager, MessageManager $messages): CommentReplyResource|RedirectResponse
     {
         Gate::authorize('editPosts', $space);
         $this->assertCommentInSpace($space, $inboxComment);
-
-        abort_if($inboxComment->removed_at !== null, 422, 'This comment was removed and can no longer be replied to.');
-
-        if (! $manager->supportsReply($inboxComment->account->social)) {
-            abort(422, "Replying isn't supported on {$inboxComment->account->social} yet.");
-        }
+        $this->assertCanReply($inboxComment, $manager, $messages);
 
         $reply = $inboxComment->replies()->create([
             'status' => \App\Enums\CommentReplyStatus::Draft,
@@ -194,7 +191,7 @@ class InboxController extends Controller
      * The status flip is an atomic, status-guarded UPDATE so two concurrent
      * retries can never queue two jobs.
      */
-    public function retry(Request $request, Space $space, CommentReply $reply, PublishManager $manager): CommentReplyResource|RedirectResponse
+    public function retry(Request $request, Space $space, CommentReply $reply, PublishManager $manager, MessageManager $messages): CommentReplyResource|RedirectResponse
     {
         Gate::authorize('editPosts', $space);
         $this->assertReplyInSpace($space, $reply);
@@ -206,11 +203,7 @@ class InboxController extends Controller
         // Same object pre-checks reply() runs — a clean 422 instead of burning a
         // queue cycle the job would only markError anyway.
         abort_if($inbox === null, 422, 'The comment this reply targets no longer exists.');
-        abort_if($inbox->removed_at !== null, 422, 'This comment was removed and can no longer be replied to.');
-
-        if (! $manager->supportsReply($reply->account->social)) {
-            abort(422, "Replying isn't supported on {$reply->account->social} yet.");
-        }
+        $this->assertCanReply($inbox, $manager, $messages);
 
         // Atomic Error -> Draft. Of N concurrent retries exactly one row-update
         // matches (affected = 1); the losers match 0 and abort — so at most one
@@ -301,6 +294,29 @@ class InboxController extends Controller
             ->first();
 
         return ($latest ?? $inboxComment)->remote_comment_id;
+    }
+
+    /**
+     * A comment can be answered while it is still up; a message, while the
+     * platform's reply window is open. Its own deletion doesn't matter, the
+     * reply goes to the person.
+     */
+    private function assertCanReply(InboxComment $inboxComment, PublishManager $manager, MessageManager $messages): void
+    {
+        $social = $inboxComment->account->social;
+
+        if ($inboxComment->isMessage()) {
+            abort_unless($messages->supports($social), 422, "Direct messages aren't supported on {$social} yet.");
+            abort_unless($inboxComment->canReplyToMessage(), 422, (new MessagingWindowClosedException)->getMessage());
+
+            return;
+        }
+
+        abort_if($inboxComment->removed_at !== null, 422, 'This comment was removed and can no longer be replied to.');
+
+        if (! $manager->supportsReply($social)) {
+            abort(422, "Replying isn't supported on {$social} yet.");
+        }
     }
 
     private function assertCommentInSpace(Space $space, InboxComment $inboxComment): void
