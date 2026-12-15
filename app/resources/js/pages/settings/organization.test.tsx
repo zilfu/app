@@ -12,6 +12,7 @@ vi.mock("@inertiajs/react", async () => {
 const props = {
   branding: { name: "Agency", logo_url: null, accent: null, footer: null, hide_zilfu: false },
   timezone: "Europe/Rome",
+  weekly_digest_enabled: true,
   can_manage_organization: true,
   can_view_members: true,
 };
@@ -47,4 +48,13 @@ it("allows selecting UTC and displays server validation errors", async () => {
   await user.click(screen.getByRole("button", { name: "Save changes" }));
   expect(formRequests[0].data.timezone).toBe("UTC");
   expect(screen.getByText("Choose a valid timezone.")).toBeInTheDocument();
+});
+
+it("turns the weekly digest off with the organization form", async () => {
+  const user = userEvent.setup();
+
+  render(<OrganizationSettings {...props} />);
+  await user.click(screen.getByRole("switch", { name: "Send the weekly digest" }));
+  await user.click(screen.getByRole("button", { name: "Save changes" }));
+  expect(formRequests[0].data.weekly_digest_enabled).toBe(false);
 });

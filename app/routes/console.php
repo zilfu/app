@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('oauth:refresh')->daily();
 Schedule::command('posts:schedule')->everyMinute();
+Schedule::command('organizations:send-weekly-digests')->hourly()->withoutOverlapping();
 Schedule::command('posts:send-failure-digests')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('comments:schedule')->everyMinute();
 Schedule::command('platforms:poll-status')->everyFiveMinutes()->withoutOverlapping();

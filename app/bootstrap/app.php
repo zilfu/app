@@ -23,7 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->encryptCookies(except: ['space_id', \App\Support\CookieConsent::name()]);
 
-        $middleware->validateCsrfTokens(except: ['stripe/webhook', 'webhooks/*', 'cli/token']);
+        // The digest's unsubscribe is posted by mail clients (RFC 8058), which
+        // carry no session; its signed URL stands in for the token.
+        $middleware->validateCsrfTokens(except: ['stripe/webhook', 'webhooks/*', 'cli/token', 'digest/unsubscribe/*']);
 
         $middleware->alias([
             'space' => \App\Http\Middleware\ResolveCurrentSpace::class,

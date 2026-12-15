@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\URL;
 
 class Organization extends Model
 {
@@ -30,6 +31,7 @@ class Organization extends Model
 
     protected $attributes = [
         'timezone' => 'UTC',
+        'weekly_digest_enabled' => true,
     ];
 
     /** @var array<int, bool> */
@@ -43,6 +45,8 @@ class Organization extends Model
     {
         return [
             'branding' => 'array',
+            'weekly_digest_enabled' => 'boolean',
+            'weekly_digest_sent_for' => 'date',
         ];
     }
 
@@ -78,6 +82,16 @@ class Organization extends Model
     public function invitations(): HasMany
     {
         return $this->hasMany(OrganizationInvitation::class);
+    }
+
+    /**
+     * The link in every weekly digest that turns it off. Signed and without
+     * an expiry: it has to work from an email opened months later, by someone
+     * who is not signed in.
+     */
+    public function weeklyDigestUnsubscribeUrl(): string
+    {
+        return URL::signedRoute('digest.unsubscribe', ['organization' => $this->id]);
     }
 
     /**
