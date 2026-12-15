@@ -55,8 +55,12 @@ return [
         'client_id' => env('FACEBOOK_CLIENT_ID'),
         'client_secret' => env('FACEBOOK_CLIENT_SECRET'),
         'redirect_uri' => env('FACEBOOK_REDIRECT_URI'),
-        'scopes' => 'pages_manage_posts,pages_read_engagement,pages_show_list,pages_read_user_content,business_management,pages_manage_engagement,pages_manage_metadata',
+        'scopes' => 'pages_manage_posts,pages_read_engagement,pages_show_list,pages_read_user_content,business_management,pages_manage_engagement,pages_manage_metadata'
+            .(env('FACEBOOK_DIRECT_MESSAGES', false) ? ',pages_messaging' : ''),
         'webhook_verify_token' => env('FACEBOOK_WEBHOOK_VERIFY_TOKEN'),
+        // Page messages in the inbox. Off until the Meta app is approved for
+        // pages_messaging: requesting an unapproved scope breaks every connect.
+        'direct_messages' => (bool) env('FACEBOOK_DIRECT_MESSAGES', false),
     ],
 
     'google' => [
@@ -69,8 +73,13 @@ return [
         'client_id' => env('INSTAGRAM_CLIENT_ID'),
         'client_secret' => env('INSTAGRAM_CLIENT_SECRET'),
         'redirect_uri' => env('INSTAGRAM_REDIRECT_URI'),
-        'scopes' => 'instagram_business_basic,instagram_business_content_publish,instagram_business_manage_insights,instagram_business_manage_comments',
+        'scopes' => 'instagram_business_basic,instagram_business_content_publish,instagram_business_manage_insights,instagram_business_manage_comments'
+            .(env('INSTAGRAM_DIRECT_MESSAGES', false) ? ',instagram_business_manage_messages' : ''),
         'webhook_verify_token' => env('INSTAGRAM_WEBHOOK_VERIFY_TOKEN'),
+        // Instagram DMs in the inbox. Off until the Meta app is approved for
+        // instagram_business_manage_messages: requesting an unapproved scope
+        // breaks every connect.
+        'direct_messages' => (bool) env('INSTAGRAM_DIRECT_MESSAGES', false),
     ],
 
     'pinterest' => [

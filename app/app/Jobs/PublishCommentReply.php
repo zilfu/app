@@ -3,14 +3,17 @@
 namespace App\Jobs;
 
 use App\Enums\CommentReplyStatus;
+use App\Enums\InboxCommentKind;
 use App\Enums\InboxCommentStatus;
 use App\Enums\ReplyTargetType;
+use App\Exceptions\MessagingWindowClosedException;
 use App\Exceptions\OAuthRefreshException;
 use App\Jobs\Middleware\IdentifyUser;
 use App\Mail\Alerts\CommentReplyPublishFailed;
 use App\Models\Account;
 use App\Models\CommentReply;
 use App\Services\Comments\InboxCommentWriter;
+use App\Services\Messages\MessageManager;
 use App\Services\OAuth\OAuthManager;
 use App\Services\Publishing\PublishManager;
 use App\Support\ReplyTarget;
@@ -76,6 +79,12 @@ class PublishCommentReply implements ShouldQueue
             return;
         }
 
+        if ($inbox->isMessage()) {
+            $this->sendMessage($reply);
+
+            return;
+        }
+
         if ($inbox->removed_at !== null) {
             $this->markError($reply, 'The comment was removed before the reply could publish.');
 
@@ -115,6 +124,52 @@ class PublishCommentReply implements ShouldQueue
     }
 
     /**
+     * Answer a direct message. Unlike a comment reply this goes to the person,
+     * not to a message, so a deleted message doesn't block it; only the
+     * platform's reply window does, and that is checked before we spend a call.
+     */
+    private function sendMessage(CommentReply $reply): void
+    {
+        $inbox = $reply->inboxComment;
+        $participantId = $inbox->metadata['participant_id'] ?? null;
+        $manager = app(MessageManager::class);
+
+        if (! is_string($participantId) || ! $manager->supports($reply->account->social)) {
+            $this->markError($reply, "Direct messages are not supported on {$reply->account->social}.");
+
+            return;
+        }
+
+        if (! $inbox->canReplyToMessage()) {
+            $this->markError($reply, (new MessagingWindowClosedException)->getMessage());
+
+            return;
+        }
+
+        $reply->update(['status' => CommentReplyStatus::Processing]);
+
+        $this->ensureFreshToken($reply->account);
+
+        try {
+            $messageId = $manager->driver($reply->account->social)->sendMessage($reply->account, $participantId, $reply->content);
+        } catch (MessagingWindowClosedException $e) {
+            // Final: the window only reopens when they write again.
+            $this->markError($reply, $e->getMessage());
+
+            return;
+        }
+
+        $reply->update([
+            'status' => CommentReplyStatus::Published,
+            'published_at' => now(),
+            'metadata' => array_merge($reply->metadata ?? [], ['platform_id' => $messageId]),
+        ]);
+
+        $this->echoAsOwnedComment($reply);
+        $this->settleConversation($reply);
+    }
+
+    /**
      * Mirror the just-published reply into the inbox as an owned comment.
      * Threads sends no webhook for our own replies, so without this echo a
      * later answer to our reply cannot find its parent and fragments into a
@@ -129,6 +184,17 @@ class PublishCommentReply implements ShouldQueue
             return;
         }
 
+        // A message has no parent chain: it joins the conversation by its key.
+        $message = $inbox->isMessage() ? [
+            'kind' => InboxCommentKind::Message->value,
+            'remote_parent_id' => null,
+            'thread_root_remote_id' => $inbox->thread_root_remote_id,
+            'metadata' => array_filter([
+                'participant_id' => $inbox->metadata['participant_id'] ?? null,
+                'sent_outside_zilfu' => false,
+            ], fn ($value) => $value !== null),
+        ] : [];
+
         app(InboxCommentWriter::class)->store($reply->account, $inbox->post, [
             'remote_comment_id' => $platformId,
             'remote_parent_id' => $reply->reply_to_remote_id,
@@ -138,6 +204,7 @@ class PublishCommentReply implements ShouldQueue
             'permalink' => $reply->metadata['permalink'] ?? null,
             'is_owned_by_me' => true,
             'remote_created_at' => $reply->published_at ?? now(),
+            ...$message,
         ]);
     }
 

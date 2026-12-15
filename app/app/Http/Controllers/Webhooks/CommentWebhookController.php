@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Webhooks;
 use App\Enums\InboundWebhookEventKind;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessInboundComment;
+use App\Jobs\ProcessInboundMessage;
 use App\Models\InboundWebhookEvent;
 use App\Services\Comments\CommentManager;
+use App\Services\Messages\MessageManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -14,7 +16,8 @@ use Illuminate\Support\Str;
 
 /**
  * Inbound Meta comment webhooks, one route per platform ({social} is
- * constrained to comment-capable platforms at the route level). Every hit is
+ * constrained to comment-capable platforms at the route level). Instagram and
+ * Facebook deliver direct messages to the same endpoint. Every hit is
  * recorded as an InboundWebhookEvent so webhook health is observable in the
  * backoffice.
  */
@@ -49,7 +52,7 @@ class CommentWebhookController extends Controller
      * work beyond telemetry so it can return 200 immediately and mapping misses
      * stay retryable.
      */
-    public function handle(Request $request, CommentManager $manager, string $social): JsonResponse
+    public function handle(Request $request, CommentManager $manager, MessageManager $messages, string $social): JsonResponse
     {
         $driver = $manager->driver($social);
 
@@ -61,12 +64,18 @@ class CommentWebhookController extends Controller
             abort(403);
         }
 
-        $rows = $driver->parseWebhookPayload($request->json()->all());
+        $payload = $request->json()->all();
+        $rows = $driver->parseWebhookPayload($payload);
+        $messageRows = $messages->supports($social) ? $messages->driver($social)->parseWebhookPayload($payload) : [];
 
-        InboundWebhookEvent::record($social, InboundWebhookEventKind::Received, $request->json()->all(), count($rows));
+        InboundWebhookEvent::record($social, InboundWebhookEventKind::Received, $payload, count($rows) + count($messageRows));
 
         foreach ($rows as $row) {
             ProcessInboundComment::dispatch($row);
+        }
+
+        foreach ($messageRows as $row) {
+            ProcessInboundMessage::dispatch($row);
         }
 
         return response()->json(['received' => true]);

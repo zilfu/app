@@ -6,15 +6,25 @@ export type InboxFilters = {
   account_ids: string[];
 };
 
+/** Mirrors App\Enums\InboxCommentKind. */
+export type InboxCommentKind = "comment" | "message";
+
 export type InboxComment = {
   id: number;
   status: number;
+  kind: InboxCommentKind;
+  /** Messages only: when the platform stops accepting replies. Null once it has. */
+  reply_window_ends_at?: string | null;
   remote_comment_id: string;
   remote_parent_id: string | null;
   author_username: string | null;
   author_name: string | null;
   author_avatar: string | null;
   content: string | null;
+  /** Attachment types on a direct message ("image", "audio", …). */
+  attachments: string[];
+  /** A direct message the person deleted. */
+  removed: boolean;
   permalink: string | null;
   is_verified: boolean;
   remote_created_at: string | null;
@@ -46,6 +56,8 @@ export type ThreadTurn = {
   direction: "incoming" | "outgoing";
   source: "platform" | "app";
   content: string | null;
+  attachments: string[];
+  removed: boolean;
   at: string | null;
   permalink: string | null;
   author_username: string | null;
