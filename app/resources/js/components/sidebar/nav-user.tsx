@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@zilfu/design/dropdown-menu";
+import { toggleVariants } from "@zilfu/design/toggle";
 import {
   Building2,
   ChevronsUpDown,
@@ -109,10 +110,13 @@ export function NavUser() {
              */}
             <div className="flex items-center justify-between gap-2 px-2 py-1.5">
               <span className="text-sm text-muted-foreground">Theme</span>
+              {/* Styled as the design system's joined outline ToggleGroup, but kept
+                  as menu items: a real ToggleGroup's roving focus would fight the
+                  menu's own arrow-key navigation. */}
               <div
                 role="group"
                 aria-label="Theme"
-                className="flex items-center gap-0.5 rounded-lg border bg-muted/30 p-0.5"
+                className="flex items-center rounded-[7px] shadow-ledge"
               >
                 {THEMES.map((theme) => {
                   return (
@@ -126,14 +130,15 @@ export function NavUser() {
                         event.preventDefault();
                         setAppearance(theme.value);
                       }}
+                      data-state={appearance === theme.value ? "on" : "off"}
                       className={cn(
-                        "size-7 justify-center rounded-md p-0",
-                        appearance === theme.value
-                          ? "bg-background text-foreground shadow-xs"
-                          : "text-muted-foreground",
+                        toggleVariants({ variant: "outline" }),
+                        "rounded-none px-2 py-0 shadow-none! not-first:border-l-0 first:rounded-l-[7px] last:rounded-r-[7px]",
+                        // Menu focus follows the pointer; show it as the toggle's hover, not the menu's accent row.
+                        "focus:bg-[color-mix(in_oklch,var(--card),var(--foreground)_4%)] focus:text-foreground data-[state=on]:focus:bg-[color-mix(in_oklch,var(--card),var(--foreground)_9%)]",
                       )}
                     >
-                      <theme.icon className="size-3.5" />
+                      <theme.icon className="size-3.5 text-current" />
                     </DropdownMenuItem>
                   );
                 })}
