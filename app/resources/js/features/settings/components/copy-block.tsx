@@ -1,4 +1,9 @@
-import { Button } from "@zilfu/design/button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@zilfu/design/input-group";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -40,20 +45,40 @@ export function CopyBlock({
     }
   };
 
+  const button = (
+    <InputGroupButton
+      size="icon-xs"
+      aria-label={copied ? `${label} copied` : `Copy ${label}`}
+      onClick={copy}
+    >
+      {copied ? <CheckIcon /> : <CopyIcon />}
+    </InputGroupButton>
+  );
+
+  // One line reads as a read-only field; a snippet keeps its line breaks in a
+  // code block that wears the same field frame, with the copy button in its corner.
+  if (!value.includes("\n")) {
+    return (
+      <InputGroup>
+        <InputGroupInput
+          readOnly
+          value={value}
+          aria-label={label}
+          className="font-mono text-xs md:text-xs"
+        />
+        <InputGroupAddon align="inline-end">{button}</InputGroupAddon>
+      </InputGroup>
+    );
+  }
+
   return (
-    <div className="flex items-start gap-2">
-      <pre className="min-w-0 flex-1 overflow-x-auto rounded-lg border border-input bg-muted/40 px-3 py-2.5 font-mono text-xs leading-relaxed">
+    <InputGroup className="h-auto items-start bg-muted dark:bg-muted">
+      <pre className="min-w-0 flex-1 overflow-x-auto py-2 pl-2.5 font-mono text-xs leading-relaxed">
         <code>{value}</code>
       </pre>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        aria-label={copied ? `${label} copied` : `Copy ${label}`}
-        onClick={copy}
-      >
-        {copied ? <CheckIcon /> : <CopyIcon />}
-      </Button>
-    </div>
+      <InputGroupAddon align="inline-end" className="py-0.5">
+        {button}
+      </InputGroupAddon>
+    </InputGroup>
   );
 }

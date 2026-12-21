@@ -65,17 +65,17 @@ beforeEach(() => {
 it("keeps the key masked until it is asked for", async () => {
   const user = renderContent();
 
-  expect(screen.getByTestId("api-key-value")).toHaveTextContent(MASKED);
+  expect(screen.getByTestId("api-key-value")).toHaveValue(MASKED);
   expect($fetch).not.toHaveBeenCalled();
 
   await user.click(screen.getByRole("button", { name: "Reveal" }));
 
   expect($fetch).toHaveBeenCalledWith("/api-tokens/reveal", { method: "POST" });
-  expect(screen.getByTestId("api-key-value")).toHaveTextContent(KEY);
+  expect(screen.getByTestId("api-key-value")).toHaveValue(KEY);
 
   await user.click(screen.getByRole("button", { name: "Hide" }));
 
-  expect(screen.getByTestId("api-key-value")).toHaveTextContent(MASKED);
+  expect(screen.getByTestId("api-key-value")).toHaveValue(MASKED);
 });
 
 it("copies a setup command with the real key in it", async () => {
@@ -148,7 +148,7 @@ it("shows the new key straight after a rotate", async () => {
   await user.click(screen.getByRole("button", { name: "Rotate" }));
 
   expect($fetch).toHaveBeenCalledWith("/api-tokens/rotate", { method: "POST" });
-  expect(screen.getByTestId("api-key-value")).toHaveTextContent("brandnewkey");
+  expect(screen.getByTestId("api-key-value")).toHaveValue("8|zlf_brandnewkey000000000000000000000000zzzzz");
 });
 
 /**
@@ -165,7 +165,7 @@ it("stays usable for an account that has no key on record", async () => {
   await user.click(screen.getByRole("button", { name: "Reveal" }));
 
   expect($fetch).toHaveBeenCalledWith("/api-tokens/reveal", { method: "POST" });
-  expect(screen.getByTestId("api-key-value")).toHaveTextContent(KEY);
+  expect(screen.getByTestId("api-key-value")).toHaveValue(KEY);
   /** The record arrived with it, so the card stops saying there is none. */
   expect(screen.queryByText(/No key yet/)).not.toBeInTheDocument();
 });
@@ -174,5 +174,5 @@ it("stays usable for an account that has no key on record", async () => {
 it("puts a placeholder in the setup snippets when there is no key", () => {
   renderContent(null);
 
-  expect(screen.getByTestId("api-key-value")).toHaveTextContent("<your-api-key>");
+  expect(screen.getByTestId("api-key-value")).toHaveValue("<your-api-key>");
 });

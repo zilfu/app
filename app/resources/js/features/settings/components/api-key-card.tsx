@@ -1,5 +1,6 @@
 import { Button } from "@zilfu/design/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
+import { Input } from "@zilfu/design/input";
 import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon, RefreshCwIcon } from "lucide-react";
 import { useState } from "react";
 import { formatDateTime } from "@/shared/lib/dates";
@@ -31,25 +32,26 @@ export function ApiKeyCard({ apiKey }: { apiKey: ApiKeyState }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <pre
-          className="overflow-x-auto rounded-lg border border-input bg-muted/40 px-3 py-2.5 font-mono text-xs leading-relaxed"
+        <Input
+          readOnly
+          value={apiKey.display}
+          aria-label="API key"
+          className="font-mono text-xs md:text-xs"
           data-testid="api-key-value"
-        >
-          <code>{apiKey.display}</code>
-        </pre>
+        />
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={apiKey.toggle}>
+          <Button type="button" variant="outline" onClick={apiKey.toggle}>
             {apiKey.revealed ? <EyeOffIcon /> : <EyeIcon />}
             {apiKey.revealed ? "Hide" : "Reveal"}
           </Button>
-          <Button type="button" variant="outline" size="sm" onClick={onCopy}>
+          <Button type="button" variant="outline" onClick={onCopy}>
             {copied ? <CheckIcon /> : <CopyIcon />}
             {copied ? "Copied!" : "Copy"}
           </Button>
           <Button
             type="button"
             variant="outline"
-            size="sm"
+
             disabled={apiKey.busy}
             onClick={apiKey.rotate}
           >
