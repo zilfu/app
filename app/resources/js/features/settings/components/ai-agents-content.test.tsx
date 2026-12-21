@@ -148,7 +148,9 @@ it("shows the new key straight after a rotate", async () => {
   await user.click(screen.getByRole("button", { name: "Rotate" }));
 
   expect($fetch).toHaveBeenCalledWith("/api-tokens/rotate", { method: "POST" });
-  expect(screen.getByTestId("api-key-value")).toHaveValue("8|zlf_brandnewkey000000000000000000000000zzzzz");
+  expect(screen.getByTestId("api-key-value")).toHaveValue(
+    "8|zlf_brandnewkey000000000000000000000000zzzzz",
+  );
 });
 
 /**
