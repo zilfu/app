@@ -30,6 +30,8 @@ pnpm --filter @zilfu/design build-storybook  # static build in storybook-static/
 
 Use the paintbrush button in the Storybook toolbar to switch between the light and dark themes.
 
+Each release publishes the static Storybook as `ghcr.io/zilfu/design` ([`Dockerfile`](Dockerfile), served by Caddy on port 8080), deployed to design.zilfu.app.
+
 ## Using the package
 
 Import components by path, for example `@zilfu/design/button`. In the main CSS file, import Tailwind and then the styles. The stylesheet points Tailwind at the built components, so their classes are generated without a `@source` line:

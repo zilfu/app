@@ -1,0 +1,20 @@
+# This Dockerfile uses the repository root as its context. Keep the allowlist narrow.
+# Allowlist: a negated directory re-includes its whole subtree, so never negate a
+# parent (e.g. !packages/) or everything under it leaks into the context.
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!packages/design/package.json
+!packages/design/Caddyfile
+!packages/design/.storybook
+!packages/design/src
+!packages/design/stories
+!packages/design/tsconfig.json
+!packages/design/vite.config.ts
+
+# Never send local configuration or generated dependencies to the builder.
+**/.env*
+**/.DS_Store
+**/node_modules
+**/storybook-static
