@@ -71,7 +71,27 @@ export const Variants: Story = {
             </TabsList>
           </Tabs>
         </Specimen>
-        <Specimen label="Small, beside small buttons">
+        <Specimen label="Disabled tab">
+          <Tabs defaultValue="scheduled">
+            <TabsList>
+              <TabsTrigger value="scheduled">Scheduled</TabsTrigger>
+              <TabsTrigger value="drafts">Drafts</TabsTrigger>
+              <TabsTrigger value="approvals" disabled>
+                Approvals
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </Specimen>
+      </Specimens>
+    );
+  },
+};
+
+export const Sizes: Story = {
+  render: () => {
+    return (
+      <Specimens>
+        <Specimen label="Small, 24px">
           <Tabs defaultValue="scheduled">
             <TabsList size="sm">
               <TabsTrigger value="scheduled">
@@ -89,13 +109,38 @@ export const Variants: Story = {
             </TabsList>
           </Tabs>
         </Specimen>
-        <Specimen label="Disabled tab">
+        <Specimen label="Default, 28px">
           <Tabs defaultValue="scheduled">
             <TabsList>
-              <TabsTrigger value="scheduled">Scheduled</TabsTrigger>
-              <TabsTrigger value="drafts">Drafts</TabsTrigger>
-              <TabsTrigger value="approvals" disabled>
-                Approvals
+              <TabsTrigger value="scheduled">
+                <CalendarClockIcon />
+                Scheduled <Count>12</Count>
+              </TabsTrigger>
+              <TabsTrigger value="drafts">
+                <FileTextIcon />
+                Drafts <Count>5</Count>
+              </TabsTrigger>
+              <TabsTrigger value="published">
+                <CheckCircle2Icon />
+                Published <Count>42</Count>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </Specimen>
+        <Specimen label="Large, 32px">
+          <Tabs defaultValue="scheduled">
+            <TabsList size="lg">
+              <TabsTrigger value="scheduled">
+                <CalendarClockIcon />
+                Scheduled <Count>12</Count>
+              </TabsTrigger>
+              <TabsTrigger value="drafts">
+                <FileTextIcon />
+                Drafts <Count>5</Count>
+              </TabsTrigger>
+              <TabsTrigger value="published">
+                <CheckCircle2Icon />
+                Published <Count>42</Count>
               </TabsTrigger>
             </TabsList>
           </Tabs>

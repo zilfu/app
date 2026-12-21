@@ -66,6 +66,8 @@ Hover darkens a fill; it never fades it to transparent. Ghost is secondary witho
 
 Fields stay at 36px (`h-9`): Input, Textarea, Select and the date pickers are fields, not buttons, even where they are built on Button.
 
+Tabs take the same three sizes on `TabsList` (`size="sm" | "default" | "lg"`), so a tab bar lines up with the buttons beside it. Use `sm` in a toolbar of small buttons.
+
 ### Type
 
 Outfit Variable, antialiased. Weight carries hierarchy, so use it sparingly.
