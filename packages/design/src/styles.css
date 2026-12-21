@@ -220,11 +220,19 @@
   border-color: color-mix(in oklch, var(--foreground) 10%, transparent);
   /* Read --foreground directly: a --color-* alias resolves where it is declared,
      so it would keep the light ink under a nested .dark. */
-  background-color: color-mix(in oklch, var(--foreground) 7%, transparent);
+  /* A layer over the control's own fill rather than a replacement, so a segment
+     with a card fill stays opaque and tints the same as one on the page. */
+  background-image: linear-gradient(
+    color-mix(in oklch, var(--foreground) 7%, transparent),
+    color-mix(in oklch, var(--foreground) 7%, transparent)
+  );
   color: var(--foreground);
   box-shadow: none;
   &:hover:not(:disabled) {
-    background-color: color-mix(in oklch, var(--foreground) 9%, transparent);
+    background-image: linear-gradient(
+      color-mix(in oklch, var(--foreground) 9%, transparent),
+      color-mix(in oklch, var(--foreground) 9%, transparent)
+    );
   }
 }
 
