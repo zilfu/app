@@ -42,6 +42,9 @@ pnpm --dir landing test
 pnpm --dir landing build
 pnpm --filter @zilfu/telemetry typecheck
 pnpm --filter @zilfu/telemetry test
+pnpm --filter @zilfu/design typecheck
+pnpm --filter @zilfu/design build
+pnpm --filter @zilfu/design build-storybook
 pnpm --dir packages/sdk build
 pnpm --dir packages/cli typecheck   # after the SDK build
 ```
