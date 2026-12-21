@@ -139,8 +139,8 @@ export function DateTimePicker({
                   role="option"
                   aria-selected={active}
                   data-active={active}
-                  variant={active ? "default" : "ghost"}
-                  className="font-normal w-full shrink-0 tabular-nums"
+                  variant="ghost"
+                  className="font-normal w-full shrink-0 tabular-nums data-[active=true]:selected"
                   onClick={() => {
                     return handleTimeChange(type, item);
                   }}

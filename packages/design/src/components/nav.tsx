@@ -42,7 +42,7 @@ function NavItem({
       data-active={active}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm whitespace-nowrap text-foreground/60 transition-colors duration-150 outline-none hover:bg-muted hover:text-accent-foreground focus-visible:shadow-[var(--focus-in)] data-[active=true]:bg-muted data-[active=true]:font-medium data-[active=true]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm whitespace-nowrap text-foreground/60 transition-colors duration-150 outline-none hover:bg-muted hover:text-accent-foreground focus-visible:shadow-[var(--focus-in)] data-[active=true]:bg-selected data-[active=true]:font-medium data-[active=true]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

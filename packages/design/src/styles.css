@@ -118,6 +118,10 @@
   --font-sans: "Outfit Variable", sans-serif;
   /* Below text-xs: badges, keyboard hints and the eyebrow. */
   --text-2xs: 0.625rem;
+  /* The one neutral "this is the current one" fill: tabs, toggles, the current
+     page, a highlighted row. Translucent, so it reads the same on any surface. */
+  --color-selected: color-mix(in oklch, var(--foreground) 7%, transparent);
+  --color-selected-hover: color-mix(in oklch, var(--foreground) 9%, transparent);
   --text-2xs--line-height: 1rem;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -208,6 +212,21 @@
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+/* The selected segment of a joined control: the shared tint, a faint edge, flat.
+   Apply it under the control's own state variant, e.g. `data-[state=on]:selected`. */
+@utility selected {
+  border-color: color-mix(in oklch, var(--foreground) 10%, transparent);
+  /* Read --foreground directly: a --color-* alias resolves where it is declared,
+     so it would keep the light ink under a nested .dark. */
+  background-color: color-mix(in oklch, var(--foreground) 7%, transparent);
+  color: var(--foreground);
+  box-shadow: none;
+  translate: none;
+  &:hover:not(:disabled) {
+    background-color: color-mix(in oklch, var(--foreground) 9%, transparent);
+  }
 }
 
 /* Used where the scroll region has its own affordance and the bar is only

@@ -40,9 +40,9 @@ function PaginationLink({ isActive, size = "icon", className, ...props }: Pagina
     <Button
       // Icon sizes set no type size, so a page number would inherit the page's 16px;
       // give it the default button's 13px.
-      className={cn("text-[0.8125rem] tabular-nums", className)}
+      className={cn("text-[0.8125rem] tabular-nums data-[active=true]:selected", className)}
       type={props.asChild ? undefined : "button"}
-      variant={isActive ? "outline" : "ghost"}
+      variant="ghost"
       size={size}
       aria-current={isActive ? "page" : undefined}
       data-slot="pagination-link"

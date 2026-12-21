@@ -145,7 +145,7 @@ export function DateRangePicker({
         variant="ghost"
 
         aria-pressed={active}
-        className="font-normal justify-start text-muted-foreground hover:text-foreground aria-pressed:translate-y-[2px] aria-pressed:border-foreground/10 aria-pressed:bg-foreground/7 aria-pressed:text-foreground aria-pressed:shadow-none aria-pressed:hover:bg-foreground/10"
+        className="font-normal justify-start text-muted-foreground hover:text-foreground aria-pressed:selected"
         onClick={() => {
           return commit(presetDates);
         }}
