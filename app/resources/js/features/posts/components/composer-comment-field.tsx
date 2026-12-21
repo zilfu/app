@@ -109,8 +109,8 @@ export function ComposerCommentField({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-sm"
-                className="size-7 text-muted-foreground"
+                size="icon"
+                className="text-muted-foreground"
                 aria-label="Remove follow-up comment"
                 title="Remove follow-up comment"
                 onClick={() => {

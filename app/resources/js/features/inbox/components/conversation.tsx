@@ -139,7 +139,7 @@ export function Conversation({
         <Button
           variant="ghost"
           size="icon"
-          className="size-8 shrink-0"
+          className="shrink-0"
           aria-label="Back to conversations"
           onClick={onClose}
         >
@@ -163,12 +163,12 @@ export function Conversation({
 
         {canEdit &&
           (archived ? (
-            <Button variant="ghost" size="sm" className="h-8 shrink-0" onClick={reopen}>
-              <InboxIcon className="size-4" /> Reopen
+            <Button variant="ghost" className="shrink-0" onClick={reopen}>
+              <InboxIcon /> Reopen
             </Button>
           ) : (
-            <Button variant="ghost" size="sm" className="h-8 shrink-0" onClick={archive}>
-              <EyeOffIcon className="size-4" /> Ignore
+            <Button variant="ghost" className="shrink-0" onClick={archive}>
+              <EyeOffIcon /> Ignore
             </Button>
           ))}
       </div>

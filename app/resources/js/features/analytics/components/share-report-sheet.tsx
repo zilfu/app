@@ -306,7 +306,7 @@ export function ShareReportSheet({ reports, accounts, accountId, from, to, space
                     type="button"
                     size="icon"
                     variant="ghost"
-                    className="size-8 shrink-0"
+                    className="shrink-0"
                     aria-label={copied === report.id ? "Link copied" : "Copy link"}
                     onClick={() => {
                       return onCopy(report);
@@ -324,7 +324,7 @@ export function ShareReportSheet({ reports, accounts, accountId, from, to, space
                         type="button"
                         size="icon"
                         variant="ghost"
-                        className="size-8 shrink-0"
+                        className="shrink-0"
                         aria-label="More actions"
                       >
                         <MoreHorizontalIcon className="size-4" />

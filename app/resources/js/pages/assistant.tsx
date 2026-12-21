@@ -100,7 +100,7 @@ function Assistant({ enabled, accounts, timezone, space_id: spaceId }: Props) {
         headline={messages.length === 0 ? "New chat" : "Chat"}
         actions={
           messages.length > 0 && (
-            <Button variant="outline" size="sm" className="h-8 text-xs" onClick={reset}>
+            <Button variant="outline" onClick={reset}>
               New chat
             </Button>
           )

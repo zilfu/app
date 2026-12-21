@@ -404,7 +404,6 @@ function AccountCard({
             <Button
               variant="ghost"
               size="icon"
-              className="size-8"
               onClick={onToggleActive}
               disabled={pending || activationBlocked}
               // The state is carried by the icon, which a screen reader cannot
@@ -417,7 +416,7 @@ function AccountCard({
               />
             </Button>
           </span>
-          <Button variant="ghost" size="icon" className="size-8" asChild>
+          <Button variant="ghost" size="icon" asChild>
             <a
               href={`/oauth/redirect?social=${account.social}&reconnect=${account.id}`}
               title="Reconnect"
@@ -432,7 +431,7 @@ function AccountCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8 text-muted-foreground"
+                className="text-muted-foreground"
                 aria-label={`Actions for ${account.display_name}`}
               >
                 <MoreVerticalIcon className="size-3.5" />

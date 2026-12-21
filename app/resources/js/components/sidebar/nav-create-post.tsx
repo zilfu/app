@@ -70,7 +70,8 @@ export function NavCreatePost() {
   return (
     <div className="px-2 pb-2">
       <Button
-        className="h-9 w-full cursor-pointer justify-start gap-2 rounded-lg px-3"
+        size="lg"
+        className="w-full cursor-pointer justify-start"
         aria-keyshortcuts="C"
         data-tour="new-post"
         onClick={open}

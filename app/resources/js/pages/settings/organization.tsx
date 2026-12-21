@@ -266,7 +266,7 @@ function OrganizationSettings({
                       <Input
                         aria-label="Accent hex value"
                         type="text"
-                        className="h-8 w-28 font-mono text-xs"
+                        className="w-28 font-mono"
                         value={form.data.accent}
                         onChange={(e) => {
                           return form.setData("accent", e.target.value);

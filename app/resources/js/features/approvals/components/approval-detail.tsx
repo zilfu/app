@@ -361,7 +361,7 @@ export function ApprovalDetail({
         <Button
           variant="ghost"
           size="icon"
-          className="size-8 shrink-0"
+          className="shrink-0"
           aria-label="Back to approvals"
           onClick={onClose}
         >

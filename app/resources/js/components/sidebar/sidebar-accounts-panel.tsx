@@ -274,7 +274,7 @@ function AccountRow({
               variant="ghost"
               size="icon-sm"
               aria-label={`Actions for ${account.display_name}`}
-              className="absolute top-1/2 right-0 size-6 -translate-y-1/2 text-sidebar-foreground/50 opacity-100 transition-opacity focus-visible:opacity-100 data-[state=open]:opacity-100 md:opacity-0 md:group-hover/account:opacity-100"
+              className="absolute top-1/2 right-0 -translate-y-1/2 text-sidebar-foreground/50 opacity-100 transition-opacity focus-visible:opacity-100 data-[state=open]:opacity-100 md:opacity-0 md:group-hover/account:opacity-100"
             >
               <MoreHorizontalIcon className="size-3.5" />
             </Button>

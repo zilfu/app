@@ -421,7 +421,7 @@ function DayCell({
         {canCreate && !isPastDay && (
           <Button
             size="icon-sm"
-            className="size-6 cursor-pointer opacity-0 transition-opacity group-hover:opacity-100"
+            className="cursor-pointer opacity-0 transition-opacity group-hover:opacity-100"
             onClick={() => {
               return onPlusClick(day);
             }}

@@ -133,7 +133,7 @@ export function BioSocialIconsEditor({ blocks }: Props) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-7 shrink-0 text-destructive"
+                  className="shrink-0 text-destructive"
                   onClick={() => {
                     return removeLink(index);
                   }}
