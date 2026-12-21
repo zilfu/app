@@ -1,3 +1,10 @@
+## [1.27.0](https://github.com/zilfu/app/compare/v1.26.0...v1.27.0) (2026-12-21)
+
+### Features
+
+* **design:** bring in the zilfu design system as a standalone package ([#51](https://github.com/zilfu/app/issues/51)) ([b63dfd3](https://github.com/zilfu/app/commit/b63dfd3daee8e0bc0824128507448efd34d50886))
+* **design:** publish the storybook as an image ([#52](https://github.com/zilfu/app/issues/52)) ([b24d4e5](https://github.com/zilfu/app/commit/b24d4e5ea7a914c16445eaddff519ee377463984))
+
 ## [1.26.0](https://github.com/zilfu/app/compare/v1.25.0...v1.26.0) (2026-12-15)
 
 ### Features
