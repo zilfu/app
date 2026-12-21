@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { ArrowRight } from "lucide-react";
 import { appUrl } from "~/data/docs";
 

@@ -1,5 +1,5 @@
-import { buttonVariants } from "@zilfu/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/ui/card";
+import { buttonVariants } from "@zilfu/design/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
 import { useState } from "react";
 import { cn } from "@/shared/lib/utils";
 import { MCP_CLIENTS } from "../domain/mcp-clients";

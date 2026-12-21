@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { render, screen } from "@testing-library/react";
-import { TooltipProvider } from "@zilfu/ui/tooltip";
+import { TooltipProvider } from "@zilfu/design/tooltip";
 import {
   BuildingIcon,
   FileTextIcon,

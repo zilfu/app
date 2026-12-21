@@ -1,11 +1,11 @@
 import { Link } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@zilfu/ui/input-group";
+} from "@zilfu/design/input-group";
 import { BanIcon, CheckIcon, CopyIcon, RefreshCwIcon, SendIcon } from "lucide-react";
 import { DateTime } from "luxon";
 import { useState } from "react";

@@ -1,7 +1,7 @@
 import { router } from "@inertiajs/react";
-import { Badge } from "@zilfu/ui/badge";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
-import { Tooltip, TooltipContent, TooltipItem, TooltipTrigger } from "@zilfu/ui/tooltip";
+import { Badge } from "@zilfu/design/badge";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
+import { Tooltip, TooltipContent, TooltipItem, TooltipTrigger } from "@zilfu/design/tooltip";
 import {
   ArrowDownIcon,
   ArrowUpIcon,

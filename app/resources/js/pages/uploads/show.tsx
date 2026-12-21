@@ -1,5 +1,5 @@
 import { Head } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   UploadCompletedBanner,
   UploadDropzone,

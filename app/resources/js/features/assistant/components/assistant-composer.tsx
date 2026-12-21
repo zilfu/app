@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { Textarea } from "@zilfu/ui/textarea";
+import { Button } from "@zilfu/design/button";
+import { Textarea } from "@zilfu/design/textarea";
 import { ArrowUpIcon, PaperclipIcon, SquareIcon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";

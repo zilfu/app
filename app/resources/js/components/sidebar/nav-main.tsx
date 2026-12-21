@@ -1,5 +1,5 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@zilfu/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@zilfu/design/collapsible";
 import type { LucideIcon } from "lucide-react";
 import { ChevronRightIcon } from "lucide-react";
 import {

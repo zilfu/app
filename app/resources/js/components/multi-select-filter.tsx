@@ -1,11 +1,11 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@zilfu/ui/dropdown-menu";
+} from "@zilfu/design/dropdown-menu";
 import { ChevronDownIcon, ListFilterIcon } from "lucide-react";
 import { AccountAvatar } from "@/components/account-avatar";
 import { cn } from "@/shared/lib/utils";

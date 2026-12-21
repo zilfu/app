@@ -1,5 +1,5 @@
-import { Card } from "@zilfu/ui/card";
-import { Tooltip, TooltipContent, TooltipItem, TooltipTrigger } from "@zilfu/ui/tooltip";
+import { Card } from "@zilfu/design/card";
+import { Tooltip, TooltipContent, TooltipItem, TooltipTrigger } from "@zilfu/design/tooltip";
 import { InfoIcon, MoveDownRightIcon, MoveUpRightIcon } from "lucide-react";
 
 export type StatChange = {

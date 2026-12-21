@@ -1,6 +1,6 @@
 import { Link, router, usePage } from "@inertiajs/react";
-import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@zilfu/ui/avatar";
-import { Button } from "@zilfu/ui/button";
+import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@zilfu/design/avatar";
+import { Button } from "@zilfu/design/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,7 +8,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@zilfu/ui/dropdown-menu";
+} from "@zilfu/design/dropdown-menu";
 import {
   Building2Icon,
   CheckIcon,

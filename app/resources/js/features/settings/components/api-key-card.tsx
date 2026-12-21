@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/ui/card";
+import { Button } from "@zilfu/design/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
 import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon, RefreshCwIcon } from "lucide-react";
 import { useState } from "react";
 import { formatDateTime } from "@/shared/lib/dates";

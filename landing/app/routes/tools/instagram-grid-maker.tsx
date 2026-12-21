@@ -1,7 +1,7 @@
-import { Alert, AlertDescription } from "@zilfu/ui/alert";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
-import { Card, CardContent } from "@zilfu/ui/card";
+import { Alert, AlertDescription } from "@zilfu/design/alert";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import { Card, CardContent } from "@zilfu/design/card";
 import {
   Empty,
   EmptyContent,
@@ -9,12 +9,12 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@zilfu/ui/empty";
-import { FieldLegend, FieldSet } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
-import { Toggle } from "@zilfu/ui/toggle";
-import { ToggleGroup, ToggleGroupItem } from "@zilfu/ui/toggle-group";
-import { cn } from "@zilfu/ui/utils";
+} from "@zilfu/design/empty";
+import { FieldLegend, FieldSet } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
+import { Toggle } from "@zilfu/design/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@zilfu/design/toggle-group";
+import { cn } from "@zilfu/design/utils";
 import { Download, Grid3x3, Lock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";

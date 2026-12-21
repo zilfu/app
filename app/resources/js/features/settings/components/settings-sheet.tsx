@@ -1,6 +1,12 @@
 import { Link, router, usePage } from "@inertiajs/react";
-import { buttonVariants } from "@zilfu/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@zilfu/ui/sheet";
+import { buttonVariants } from "@zilfu/design/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@zilfu/design/sheet";
 import { AtSignIcon, BotIcon, ClockIcon, CodeIcon, WebhookIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";

@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
+import { Button } from "@zilfu/design/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
 import { SparklesIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { PAGE_SHELL_SCROLLER, PageShell } from "@/components/page-shell";

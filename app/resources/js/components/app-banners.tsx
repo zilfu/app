@@ -1,5 +1,5 @@
 import { Link, router } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { ExternalLinkIcon, TriangleAlertIcon, VenetianMaskIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PinnedBanners } from "@/shared/hooks/use-app-banners";

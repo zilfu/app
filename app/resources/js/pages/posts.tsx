@@ -1,5 +1,5 @@
 import { Deferred } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { addMonths, format, subMonths } from "date-fns";
 import { CalendarDays, ChevronLeft, ChevronRight, LayoutList, Plus, TableIcon } from "lucide-react";
 import { useMemo, useState } from "react";

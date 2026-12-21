@@ -1,5 +1,5 @@
 import { router } from "@inertiajs/react";
-import { DateRangePicker as DateRangeControl } from "@zilfu/ui/date-range-picker";
+import { DateRangePicker as DateRangeControl } from "@zilfu/design/date-range-picker";
 import { ANALYTICS_RELOAD_PROPS, carriedSort } from "../domain/format";
 import { todayIn } from "../domain/range";
 

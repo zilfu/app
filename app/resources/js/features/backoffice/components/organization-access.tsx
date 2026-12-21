@@ -1,5 +1,5 @@
-import { Badge } from "@zilfu/ui/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@zilfu/ui/tooltip";
+import { Badge } from "@zilfu/design/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@zilfu/design/tooltip";
 import type { BackofficeOrganizationAccess } from "../types";
 
 /**

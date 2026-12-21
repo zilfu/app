@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { SquarePenIcon } from "lucide-react";
 import { useEffect } from "react";
 import { useSidebar } from "@/components/ui/sidebar";

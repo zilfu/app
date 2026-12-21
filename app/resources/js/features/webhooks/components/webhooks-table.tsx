@@ -1,6 +1,6 @@
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { RefreshCwIcon, TrashIcon } from "lucide-react";
 import { formatDateTime } from "@/shared/lib/dates";
 import type { Webhook } from "../types";

@@ -1,6 +1,6 @@
-import { Alert, AlertDescription, AlertTitle } from "@zilfu/ui/alert";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@zilfu/design/alert";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
 import { InfoIcon, SparklesIcon } from "lucide-react";
 import { labelOf, PlanCard, POPULAR_PLAN, UsageStat, useBillingActions } from "@/features/billing";
 import type { SubscriptionInfo } from "@/features/billing";

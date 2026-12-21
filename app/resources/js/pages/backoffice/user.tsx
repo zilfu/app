@@ -1,6 +1,6 @@
-import { Avatar, AvatarFallback } from "@zilfu/ui/avatar";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
+import { Avatar, AvatarFallback } from "@zilfu/design/avatar";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
 import {
   CreditCardIcon,
   FileTextIcon,

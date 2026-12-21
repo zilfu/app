@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@zilfu/ui/popover";
+import { Button } from "@zilfu/design/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@zilfu/design/popover";
 import * as chrono from "chrono-node";
 import {
   addDays,

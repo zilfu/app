@@ -1,8 +1,14 @@
 import { Deferred, router } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Checkbox } from "@zilfu/ui/checkbox";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@zilfu/ui/sheet";
-import { Table, TableBody, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Button } from "@zilfu/design/button";
+import { Checkbox } from "@zilfu/design/checkbox";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@zilfu/design/sheet";
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { EyeOffIcon, InboxIcon, RefreshCwIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";

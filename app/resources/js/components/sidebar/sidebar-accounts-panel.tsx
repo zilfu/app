@@ -1,12 +1,12 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@zilfu/ui/dropdown-menu";
+} from "@zilfu/design/dropdown-menu";
 import {
   Empty,
   EmptyContent,
@@ -14,7 +14,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@zilfu/ui/empty";
+} from "@zilfu/design/empty";
 import {
   AtSignIcon,
   ExternalLinkIcon,

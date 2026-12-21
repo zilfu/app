@@ -9,10 +9,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@zilfu/ui/alert-dialog";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
-import { Textarea } from "@zilfu/ui/textarea";
+} from "@zilfu/design/alert-dialog";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import { Textarea } from "@zilfu/design/textarea";
 import {
   ArrowLeftIcon,
   CheckCircle2Icon,

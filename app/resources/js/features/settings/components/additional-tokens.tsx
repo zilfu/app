@@ -1,11 +1,11 @@
 import { router, useForm, usePage } from "@inertiajs/react";
-import { Alert, AlertAction, AlertDescription, AlertTitle } from "@zilfu/ui/alert";
-import { Button } from "@zilfu/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/ui/card";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@zilfu/ui/collapsible";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
-import { Separator } from "@zilfu/ui/separator";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@zilfu/design/alert";
+import { Button } from "@zilfu/design/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@zilfu/design/collapsible";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
+import { Separator } from "@zilfu/design/separator";
 import { CheckCircle2Icon, ChevronRightIcon } from "lucide-react";
 import { useState } from "react";
 import { useClipboard } from "@/shared/hooks/use-clipboard";

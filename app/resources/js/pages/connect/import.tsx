@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { Checkbox } from "@zilfu/ui/checkbox";
+import { Button } from "@zilfu/design/button";
+import { Checkbox } from "@zilfu/design/checkbox";
 import { CheckIcon } from "lucide-react";
 import { AccountAvatar } from "@/components/account-avatar";
 import { ConnectShell } from "@/components/connect-shell";

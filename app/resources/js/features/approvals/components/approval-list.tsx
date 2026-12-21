@@ -1,5 +1,5 @@
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { CheckCheckIcon, Clock3Icon, MessageSquareIcon, SendIcon } from "lucide-react";
 import { Fragment } from "react";
 import { AccountAvatar } from "@/components/account-avatar";

@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { cn } from "@zilfu/ui/utils";
+import { Button } from "@zilfu/design/button";
+import { cn } from "@zilfu/design/utils";
 import { ArrowRight, ArrowUp, Check, ChevronDown, Plus, Sparkles } from "lucide-react";
 import { FaInstagram } from "react-icons/fa6";
 import { SiClaude } from "react-icons/si";

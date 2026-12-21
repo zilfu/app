@@ -1,17 +1,17 @@
 import { router, useForm } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Checkbox } from "@zilfu/ui/checkbox";
+import { Button } from "@zilfu/design/button";
+import { Checkbox } from "@zilfu/design/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@zilfu/ui/dropdown-menu";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
-import { Field, FieldError, FieldLabel } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
-import { Select } from "@zilfu/ui/select";
-import { Separator } from "@zilfu/ui/separator";
+} from "@zilfu/design/dropdown-menu";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
+import { Field, FieldError, FieldLabel } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
+import { Select } from "@zilfu/design/select";
+import { Separator } from "@zilfu/design/separator";
 import {
   Sheet,
   SheetContent,
@@ -19,7 +19,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@zilfu/ui/sheet";
+} from "@zilfu/design/sheet";
 import {
   CheckIcon,
   CopyIcon,

@@ -1,5 +1,5 @@
-import { Badge } from "@zilfu/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/ui/card";
+import { Badge } from "@zilfu/design/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/design/card";
 import { formatDateTime } from "@/shared/lib/dates";
 import type { BackofficeWebhookPlatform } from "../types";
 

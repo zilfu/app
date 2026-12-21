@@ -1,8 +1,15 @@
 import { InfiniteScroll } from "@inertiajs/react";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
-import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from "@zilfu/ui/card";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@zilfu/ui/tooltip";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@zilfu/design/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@zilfu/design/tooltip";
 import { format, isToday, isTomorrow, isYesterday } from "date-fns";
 import {
   ClockIcon,

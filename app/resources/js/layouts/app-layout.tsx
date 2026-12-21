@@ -1,6 +1,6 @@
 import { usePage, usePoll } from "@inertiajs/react";
 import * as Sentry from "@sentry/react";
-import { Skeleton } from "@zilfu/ui/skeleton";
+import { Skeleton } from "@zilfu/design/skeleton";
 import { lazy, Suspense, useMemo } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { APP_BANNER_HEIGHT, AppBanners } from "@/components/app-banners";

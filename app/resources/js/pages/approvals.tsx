@@ -1,6 +1,12 @@
 import { router } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@zilfu/ui/sheet";
+import { Button } from "@zilfu/design/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@zilfu/design/sheet";
 import { RefreshCwIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { EDGE_TO_EDGE } from "@/components/data-table";

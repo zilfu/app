@@ -1,7 +1,7 @@
 import { Head, useForm } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
+import { Button } from "@zilfu/design/button";
+import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
 import { LoaderCircleIcon } from "lucide-react";
 import { GoogleButton } from "@/features/auth";
 import { AuthLayout } from "@/layouts/auth-layout";

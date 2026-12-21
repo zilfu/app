@@ -2,7 +2,7 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { TooltipProvider } from "@zilfu/ui/tooltip";
+import { TooltipProvider } from "@zilfu/design/tooltip";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import type { OrganizationRole, SpacePermission } from "@/shared/types";

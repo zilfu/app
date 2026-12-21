@@ -1,5 +1,5 @@
 import { Link, type InertiaLinkProps } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 import * as React from "react";
 import { cn } from "@/shared/lib/utils";

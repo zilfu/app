@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { upcomingRange } from "@zilfu/ui/date-range";
+import { upcomingRange } from "@zilfu/design/date-range";
 import type { ComponentProps, ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { PostActivity } from "@/features/backoffice";

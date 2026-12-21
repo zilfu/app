@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@zilfu/ui/card";
+import { Button } from "@zilfu/design/button";
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@zilfu/design/card";
 import {
   Dialog,
   DialogContent,
@@ -8,9 +8,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@zilfu/ui/dialog";
-import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@zilfu/ui/field";
-import { Switch } from "@zilfu/ui/switch";
+} from "@zilfu/design/dialog";
+import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@zilfu/design/field";
+import { Switch } from "@zilfu/design/switch";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { Telemetry } from "./telemetry";

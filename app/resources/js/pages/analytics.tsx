@@ -1,5 +1,5 @@
 import { Deferred, Link, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   Empty,
   EmptyContent,
@@ -7,7 +7,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@zilfu/ui/empty";
+} from "@zilfu/design/empty";
 import { DownloadIcon, LineChartIcon } from "lucide-react";
 import { PAGE_SHELL_FLUSH_SCROLLER, PageShell } from "@/components/page-shell";
 import {

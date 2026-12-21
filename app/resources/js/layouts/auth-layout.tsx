@@ -1,6 +1,6 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Alert, AlertDescription } from "@zilfu/ui/alert";
-import { Card, CardContent, CardDescription, CardHeader } from "@zilfu/ui/card";
+import { Alert, AlertDescription } from "@zilfu/design/alert";
+import { Card, CardContent, CardDescription, CardHeader } from "@zilfu/design/card";
 import type { ReactNode } from "react";
 
 interface AuthLayoutProps {

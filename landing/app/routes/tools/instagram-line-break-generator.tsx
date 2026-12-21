@@ -1,9 +1,9 @@
-import { Alert, AlertDescription } from "@zilfu/ui/alert";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
-import { Card, CardContent } from "@zilfu/ui/card";
-import { Label } from "@zilfu/ui/label";
-import { Textarea } from "@zilfu/ui/textarea";
+import { Alert, AlertDescription } from "@zilfu/design/alert";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import { Card, CardContent } from "@zilfu/design/card";
+import { Label } from "@zilfu/design/label";
+import { Textarea } from "@zilfu/design/textarea";
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";

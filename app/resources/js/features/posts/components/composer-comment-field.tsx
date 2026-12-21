@@ -1,12 +1,12 @@
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupText,
   InputGroupTextarea,
-} from "@zilfu/ui/input-group";
-import { Select } from "@zilfu/ui/select";
+} from "@zilfu/design/input-group";
+import { Select } from "@zilfu/design/select";
 import { ClockIcon, MessageSquareIcon, XIcon } from "lucide-react";
 import { formatDateTime } from "@/shared/lib/dates";
 import { replyCapableSocialsSentence } from "@/shared/platforms/capabilities";

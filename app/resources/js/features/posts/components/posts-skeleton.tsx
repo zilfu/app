@@ -1,4 +1,4 @@
-import { Skeleton } from "@zilfu/ui/skeleton";
+import { Skeleton } from "@zilfu/design/skeleton";
 
 export function PostsSkeleton() {
   return (

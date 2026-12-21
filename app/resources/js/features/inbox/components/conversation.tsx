@@ -1,8 +1,8 @@
 import { router, useForm } from "@inertiajs/react";
-import { Avatar, AvatarFallback, AvatarImage } from "@zilfu/ui/avatar";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
-import { Textarea } from "@zilfu/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "@zilfu/design/avatar";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import { Textarea } from "@zilfu/design/textarea";
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,

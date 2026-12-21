@@ -1,9 +1,9 @@
-import { Alert, AlertDescription } from "@zilfu/ui/alert";
-import { Checkbox } from "@zilfu/ui/checkbox";
-import { Field, FieldLabel } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
-import { Label } from "@zilfu/ui/label";
-import { Select } from "@zilfu/ui/select";
+import { Alert, AlertDescription } from "@zilfu/design/alert";
+import { Checkbox } from "@zilfu/design/checkbox";
+import { Field, FieldLabel } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
+import { Label } from "@zilfu/design/label";
+import { Select } from "@zilfu/design/select";
 import { InfoIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import type { Account } from "@/shared/types";

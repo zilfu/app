@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { redirect } from "react-router";
 import { CopyMarkdownButton } from "~/components/copy-markdown-button";

@@ -55,7 +55,7 @@
       }
     },
     {
-      "files": ["packages/ui/**"],
+      "files": ["packages/design/**"],
       "options": {
         "sortTailwindcss": {
           "stylesheet": "./landing/app/styles/index.css"

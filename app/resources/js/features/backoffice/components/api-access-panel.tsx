@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { DATA_TABLE_HEADER_CLASS } from "@/components/data-table";
 import { formatDate, relativeTime } from "@/shared/lib/dates";
 import type { BackofficeApiAccess } from "../types";

@@ -1,4 +1,4 @@
-import { Badge } from "@zilfu/ui/badge";
+import { Badge } from "@zilfu/design/badge";
 import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";
 import { openGraphImage, siteOrigin } from "~/lib/meta";

@@ -1,4 +1,4 @@
-import { buttonVariants } from "@zilfu/ui/button";
+import { buttonVariants } from "@zilfu/design/button";
 import { CornerUpLeftIcon, EyeOffIcon, InboxIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import type { InboxTab } from "../types";

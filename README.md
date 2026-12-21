@@ -79,7 +79,7 @@ npm i @zilfu/sdk
 | `landing/`            | Marketing site (React Router)    |
 | `packages/sdk/`       | `@zilfu/sdk` TypeScript SDK      |
 | `packages/cli/`       | `@zilfu/cli` command-line client |
-| `packages/ui/`        | Shared UI components             |
+| `packages/design/`    | Shared UI components             |
 | `packages/telemetry/` | Shared telemetry helpers         |
 
 ## License

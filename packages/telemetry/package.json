@@ -14,7 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@zilfu/ui": "workspace:*",
+    "@zilfu/design": "workspace:*",
     "posthog-js": "^1.372.1"
   },
   "devDependencies": {

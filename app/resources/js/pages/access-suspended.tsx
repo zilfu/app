@@ -1,7 +1,7 @@
 import { Head, Link } from "@inertiajs/react";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
-import { Card, CardContent, CardHeader } from "@zilfu/ui/card";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import { Card, CardContent, CardHeader } from "@zilfu/design/card";
 import {
   Building2Icon,
   CircleCheckIcon,

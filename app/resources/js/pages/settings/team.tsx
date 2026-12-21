@@ -1,9 +1,9 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
 import {
   Sheet,
   SheetContent,
@@ -11,8 +11,8 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@zilfu/ui/sheet";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+} from "@zilfu/design/sheet";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { MailIcon, Trash2Icon, UserPlusIcon, UsersIcon } from "lucide-react";
 import { useState } from "react";
 import {

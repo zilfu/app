@@ -18,8 +18,8 @@
 !landing/public
 !landing/resources
 !landing/scripts
-!packages/ui/package.json
-!packages/ui/src
+!packages/design/package.json
+!packages/design/src
 !packages/telemetry/package.json
 !packages/telemetry/consent.json
 !packages/telemetry/src

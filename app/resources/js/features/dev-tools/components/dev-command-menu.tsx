@@ -7,7 +7,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@zilfu/ui/command";
+} from "@zilfu/design/command";
 import { ClipboardCopyIcon, CompassIcon, EraserIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";

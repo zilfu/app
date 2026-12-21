@@ -1,6 +1,6 @@
 import { router, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Popover, PopoverAnchor, PopoverContent } from "@zilfu/ui/popover";
+import { Button } from "@zilfu/design/button";
+import { Popover, PopoverAnchor, PopoverContent } from "@zilfu/design/popover";
 import { XIcon } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { RefObject } from "react";

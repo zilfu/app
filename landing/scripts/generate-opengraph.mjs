@@ -37,7 +37,7 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 const PADDING = 72;
 
-/** The site's dark tokens from @zilfu/ui, plus the hero's amber trophy. */
+/** The site's dark tokens from @zilfu/design, plus the hero's amber trophy. */
 const SURFACE = "#0a0a0a";
 const FOREGROUND = "#fafafa";
 const MUTED = "#a1a1a1";

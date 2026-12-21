@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { DateTime } from "luxon";
 import type { Account } from "@/shared/types";
 import type { PostToolInput } from "../types";

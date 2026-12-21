@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { CheckIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { formatPrice, PLAN_TAGLINES, planFeatures } from "../domain/plans";

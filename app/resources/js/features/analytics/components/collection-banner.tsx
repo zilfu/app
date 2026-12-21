@@ -1,6 +1,6 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Alert, AlertDescription, AlertTitle } from "@zilfu/ui/alert";
-import { Button } from "@zilfu/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@zilfu/design/alert";
+import { Button } from "@zilfu/design/button";
 import {
   AlertTriangleIcon,
   ClockIcon,

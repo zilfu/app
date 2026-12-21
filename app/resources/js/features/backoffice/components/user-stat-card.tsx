@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@zilfu/ui/card";
+import { Card, CardContent } from "@zilfu/design/card";
 import { cn } from "@/shared/lib/utils";
 
 /**

@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { Field, FieldLabel } from "@zilfu/ui/field";
+import { Button } from "@zilfu/design/button";
+import { Field, FieldLabel } from "@zilfu/design/field";
 import {
   AlertTriangleIcon,
   CheckCheckIcon,

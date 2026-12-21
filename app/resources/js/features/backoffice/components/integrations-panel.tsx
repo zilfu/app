@@ -1,5 +1,5 @@
-import { Badge } from "@zilfu/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Badge } from "@zilfu/design/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { DATA_TABLE_HEADER_CLASS } from "@/components/data-table";
 import type { BackofficeIntegrations } from "../types";
 import { DetailSection, SECTION_TABLE_CLASS } from "./detail-section";

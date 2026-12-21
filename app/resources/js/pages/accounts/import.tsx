@@ -1,6 +1,6 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Checkbox } from "@zilfu/ui/checkbox";
+import { Button } from "@zilfu/design/button";
+import { Checkbox } from "@zilfu/design/checkbox";
 import { CheckIcon, SparklesIcon } from "lucide-react";
 import { AccountAvatar } from "@/components/account-avatar";
 import { OAuthFlash, useImportAccounts } from "@/features/accounts";

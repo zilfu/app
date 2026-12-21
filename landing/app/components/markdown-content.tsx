@@ -1,4 +1,4 @@
-import { cn } from "@zilfu/ui/utils";
+import { cn } from "@zilfu/design/utils";
 
 export function MarkdownContent({ html }: { html: string }) {
   return (

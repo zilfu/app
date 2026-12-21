@@ -1,4 +1,4 @@
-import { Badge } from "@zilfu/ui/badge";
+import { Badge } from "@zilfu/design/badge";
 import { CheckIcon, CornerUpLeftIcon, EyeOffIcon } from "lucide-react";
 import { INBOX_STATUS } from "../domain/status";
 

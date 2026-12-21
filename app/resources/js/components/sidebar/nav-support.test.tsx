@@ -2,7 +2,7 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { TooltipProvider } from "@zilfu/ui/tooltip";
+import { TooltipProvider } from "@zilfu/design/tooltip";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SidebarMenu, SidebarProvider } from "@/components/ui/sidebar";
 import { NavSupport } from "./nav-support";

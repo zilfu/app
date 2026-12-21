@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { usePlanPicker } from "@/shared/hooks/use-plan-picker";
 import { useTrialCountdown } from "@/shared/hooks/use-trial-countdown";
 

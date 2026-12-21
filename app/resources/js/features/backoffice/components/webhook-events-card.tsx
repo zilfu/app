@@ -1,6 +1,6 @@
-import { Badge } from "@zilfu/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Badge } from "@zilfu/design/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/design/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { Fragment, useState } from "react";
 import { formatDateTime } from "@/shared/lib/dates";
 import type { BackofficeWebhookEvent } from "../types";

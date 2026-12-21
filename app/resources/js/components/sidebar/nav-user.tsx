@@ -1,5 +1,5 @@
 import { Link, router } from "@inertiajs/react";
-import { Avatar, AvatarFallback } from "@zilfu/ui/avatar";
+import { Avatar, AvatarFallback } from "@zilfu/design/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,7 +7,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@zilfu/ui/dropdown-menu";
+} from "@zilfu/design/dropdown-menu";
 import {
   Building2,
   ChevronsUpDown,

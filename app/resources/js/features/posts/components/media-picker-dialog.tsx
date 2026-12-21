@@ -1,6 +1,6 @@
-import { Alert, AlertDescription } from "@zilfu/ui/alert";
-import { Button } from "@zilfu/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
+import { Alert, AlertDescription } from "@zilfu/design/alert";
+import { Button } from "@zilfu/design/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
 import {
   Sheet,
   SheetClose,
@@ -8,8 +8,8 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@zilfu/ui/sheet";
-import { Skeleton } from "@zilfu/ui/skeleton";
+} from "@zilfu/design/sheet";
+import { Skeleton } from "@zilfu/design/skeleton";
 import {
   AlertTriangleIcon,
   CheckIcon,

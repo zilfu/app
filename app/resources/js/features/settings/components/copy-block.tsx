@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
 

@@ -1,6 +1,6 @@
 import { Link } from "@inertiajs/react";
-import { Card, CardContent } from "@zilfu/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Card, CardContent } from "@zilfu/design/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { cn } from "@/shared/lib/utils";
 import { useSocials } from "@/shared/platforms/use-socials";
 import type { BackofficePosters } from "../types";

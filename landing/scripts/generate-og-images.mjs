@@ -13,7 +13,7 @@ const OUTPUT = new URL("../build/client/images/og/", import.meta.url);
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-/** The site's dark tokens from @zilfu/ui: --background, --foreground, --muted-foreground. */
+/** The site's dark tokens from @zilfu/design: --background, --foreground, --muted-foreground. */
 const SURFACE = "#0a0a0a";
 const TITLE = "#fafafa";
 const MUTED = "#a1a1a1";

@@ -1,6 +1,6 @@
 import { Link } from "@inertiajs/react";
-import { Badge } from "@zilfu/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Badge } from "@zilfu/design/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { AccountAvatar } from "@/components/account-avatar";
 import { formatUtcTime } from "@/shared/lib/dates";
 import { platformNetworkName } from "@/shared/platforms/registry";

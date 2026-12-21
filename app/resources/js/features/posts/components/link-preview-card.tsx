@@ -1,4 +1,4 @@
-import { Skeleton } from "@zilfu/ui/skeleton";
+import { Skeleton } from "@zilfu/design/skeleton";
 import { LinkIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/shared/lib/utils";

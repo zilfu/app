@@ -1,7 +1,7 @@
 import { usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/ui/card";
-import { Input } from "@zilfu/ui/input";
+import { Button } from "@zilfu/design/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
+import { Input } from "@zilfu/design/input";
 import { XIcon } from "lucide-react";
 import { useState } from "react";
 import { useFormSubmission } from "@/shared/hooks/use-form-submission";

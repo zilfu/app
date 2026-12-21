@@ -1,8 +1,8 @@
 import { useForm, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@zilfu/ui/dialog";
-import { Field, FieldError, FieldLabel } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
+import { Button } from "@zilfu/design/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@zilfu/design/dialog";
+import { Field, FieldError, FieldLabel } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
 import { useEffect } from "react";
 import { useFormSubmission } from "@/shared/hooks/use-form-submission";
 import { useSpace } from "@/shared/hooks/use-space";

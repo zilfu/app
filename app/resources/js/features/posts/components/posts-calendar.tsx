@@ -13,8 +13,8 @@ import {
   type DragStartEvent,
   type CollisionDetection,
 } from "@dnd-kit/core";
-import { Button } from "@zilfu/ui/button";
-import { Skeleton } from "@zilfu/ui/skeleton";
+import { Button } from "@zilfu/design/button";
+import { Skeleton } from "@zilfu/design/skeleton";
 import {
   startOfMonth,
   endOfMonth,

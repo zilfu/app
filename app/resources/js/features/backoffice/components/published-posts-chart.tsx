@@ -1,5 +1,5 @@
-import { Card, CardContent } from "@zilfu/ui/card";
-import { ChartContainer, ChartTooltip } from "@zilfu/ui/chart";
+import { Card, CardContent } from "@zilfu/design/card";
+import { ChartContainer, ChartTooltip } from "@zilfu/design/chart";
 import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { formatShortDate } from "@/shared/lib/dates";

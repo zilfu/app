@@ -12,7 +12,7 @@ const FONT = new URL("../resources/fonts/Outfit-600.woff", import.meta.url);
 const LANDING = new URL("../public/", import.meta.url);
 const APP = new URL("../../app/public/", import.meta.url);
 
-/** The site's dark tokens from @zilfu/ui: --background, --foreground. */
+/** The site's dark tokens from @zilfu/design: --background, --foreground. */
 const SURFACE = "#0a0a0a";
 const FOREGROUND = "#fafafa";
 

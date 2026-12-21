@@ -1,6 +1,6 @@
-import { Button } from "@zilfu/ui/button";
-import { Input } from "@zilfu/ui/input";
-import { Select } from "@zilfu/ui/select";
+import { Button } from "@zilfu/design/button";
+import { Input } from "@zilfu/design/input";
+import { Select } from "@zilfu/design/select";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { platformIcon, platformLabel, SOCIAL_PLATFORMS } from "../domain/social-platforms";

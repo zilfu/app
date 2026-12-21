@@ -1,11 +1,17 @@
 "use client";
 
-import { Button } from "@zilfu/ui/button";
-import { Input } from "@zilfu/ui/input";
-import { Separator } from "@zilfu/ui/separator";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@zilfu/ui/sheet";
-import { Skeleton } from "@zilfu/ui/skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@zilfu/ui/tooltip";
+import { Button } from "@zilfu/design/button";
+import { Input } from "@zilfu/design/input";
+import { Separator } from "@zilfu/design/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@zilfu/design/sheet";
+import { Skeleton } from "@zilfu/design/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@zilfu/design/tooltip";
 import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeftIcon } from "lucide-react";
 import { Slot } from "radix-ui";

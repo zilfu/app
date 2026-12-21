@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@zilfu/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@zilfu/design/avatar";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 import { platformNetworkName } from "@/shared/platforms/registry";
