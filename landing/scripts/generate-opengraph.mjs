@@ -232,6 +232,8 @@ const card = h(
     justifyContent: "space-between",
     width: WIDTH,
     height: HEIGHT,
+    // Satori now adds padding to the width, which pushed the card past the image's edges.
+    boxSizing: "border-box",
     padding: `56px ${PADDING}px 52px`,
     backgroundColor: SURFACE,
     fontFamily: "Outfit",
