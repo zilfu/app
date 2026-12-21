@@ -96,14 +96,12 @@ function PeopleAvatars({ people }: { people: { id: number; name: string }[] }) {
       {visible.map((person) => {
         return (
           <Avatar key={person.id} className="size-5 after:border-border/50">
-            <AvatarFallback className="bg-muted/60 text-[10px]">
-              {initialsFor(person)}
-            </AvatarFallback>
+            <AvatarFallback className="bg-muted/60 text-2xs">{initialsFor(person)}</AvatarFallback>
           </Avatar>
         );
       })}
       {overflow > 0 && (
-        <AvatarGroupCount className="size-5 border border-border/50 bg-muted/60 text-[10px]">
+        <AvatarGroupCount className="size-5 border border-border/50 bg-muted/60 text-2xs">
           +{overflow}
         </AvatarGroupCount>
       )}
@@ -169,7 +167,7 @@ export function SpaceSwitcher() {
                 <span className="flex min-w-0 flex-1 flex-col text-left">
                   {organization && (
                     <span
-                      className="truncate text-[10px] leading-4 font-medium tracking-[0.06em] text-muted-foreground uppercase"
+                      className="truncate eyebrow text-muted-foreground"
                       title={organization.name}
                     >
                       {organization.name}
@@ -267,7 +265,7 @@ export function SpaceSwitcher() {
                 </>
               )}
               {!showsOrganizationHeadings && (
-                <DropdownMenuLabel className="px-2 pt-2 pb-1 text-[10px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+                <DropdownMenuLabel className="px-2 pt-2 pb-1 eyebrow text-muted-foreground">
                   Spaces
                 </DropdownMenuLabel>
               )}
@@ -275,7 +273,7 @@ export function SpaceSwitcher() {
                 return (
                   <Fragment key={group.id ?? "none"}>
                     {showsOrganizationHeadings && (
-                      <DropdownMenuLabel className="px-2 pt-2 pb-1 text-[10px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+                      <DropdownMenuLabel className="px-2 pt-2 pb-1 eyebrow text-muted-foreground">
                         {group.name ?? "Other spaces"}
                       </DropdownMenuLabel>
                     )}
@@ -347,7 +345,7 @@ export function SpaceSwitcher() {
               {pausedOrganizations.length > 0 && (
                 <>
                   <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="flex items-center gap-1.5 px-2 pt-2 pb-1 text-[10px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+                  <DropdownMenuLabel className="flex items-center gap-1.5 px-2 pt-2 pb-1 eyebrow text-muted-foreground">
                     <LockKeyholeIcon className="size-3" />
                     Paused access
                   </DropdownMenuLabel>
@@ -358,7 +356,7 @@ export function SpaceSwitcher() {
                           <span className="min-w-0 truncate text-xs font-medium text-muted-foreground">
                             {pausedOrganization.name}
                           </span>
-                          <span className="shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                          <span className="shrink-0 rounded-full border px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">
                             Paused
                           </span>
                         </div>
@@ -370,7 +368,7 @@ export function SpaceSwitcher() {
                                 disabled
                                 className="gap-2 p-2 opacity-60"
                               >
-                                <div className="flex size-6 shrink-0 items-center justify-center rounded-md border border-dashed bg-muted/40 text-[11px] font-medium">
+                                <div className="flex size-6 shrink-0 items-center justify-center rounded-md border border-dashed bg-muted/40 text-xs font-medium">
                                   {pausedSpace.name.charAt(0).toUpperCase()}
                                 </div>
                                 <span className="min-w-0 flex-1 truncate font-medium">
@@ -388,7 +386,7 @@ export function SpaceSwitcher() {
                       </div>
                     );
                   })}
-                  <p className="px-2 pt-1 pb-2 text-[11px] leading-4 text-muted-foreground">
+                  <p className="px-2 pt-1 pb-2 text-xs leading-4 text-muted-foreground">
                     Access returns automatically when the owner restores their paid plan.
                   </p>
                 </>

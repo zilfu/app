@@ -123,7 +123,7 @@ function PostsTable({
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
                   {post.scheduled_at == null && isImported(post) ? (
-                    <Badge variant="secondary" className="shrink-0 text-[10px]">
+                    <Badge variant="secondary" className="shrink-0 text-2xs">
                       Imported
                     </Badge>
                   ) : (

@@ -78,6 +78,8 @@ Outfit Variable, antialiased. Weight carries hierarchy, so use it sparingly.
 
 Do not use `font-bold`. Do not bold a value just to make it stand out: use `text-foreground` against `text-muted-foreground` instead. Secondary text is `text-muted-foreground`, never a lighter weight.
 
+Sizes come from the scale only: `text-2xs` (10px, badges and keyboard hints), `text-xs`, `text-sm`, `text-base` and up. Small uppercase labels over a group or a table head use `eyebrow`. No arbitrary sizes like `text-[11px]`.
+
 ### States and Radix attributes
 
 Radix sets attributes with values, so style them with the value:

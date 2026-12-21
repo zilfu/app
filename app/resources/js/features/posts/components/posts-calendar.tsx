@@ -175,8 +175,8 @@ function CalendarPostContent({ post }: { post: Post }) {
 
   return (
     <>
-      <span className="truncate text-[12px] leading-4">{post.content || "No content"}</span>
-      <span className="flex min-w-0 items-center justify-between gap-2 text-[11px] text-muted-foreground">
+      <span className="truncate text-xs leading-4">{post.content || "No content"}</span>
+      <span className="flex min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="flex min-w-0 items-center gap-1.5">
           {status === "2" && (
             <TriangleAlertIcon className="size-3 shrink-0 text-destructive" aria-hidden />

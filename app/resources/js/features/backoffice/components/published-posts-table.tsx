@@ -71,10 +71,7 @@ export function PublishedPostsTable({ posts }: { posts: BackofficePublishedPost[
           return [
             startsDay ? (
               <TableRow key={`${post.date}-heading`} className="hover:bg-transparent">
-                <TableCell
-                  colSpan={6}
-                  className="pt-5 pb-1 text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase"
-                >
+                <TableCell colSpan={6} className="pt-5 pb-1 eyebrow text-muted-foreground">
                   {dayLabel(post.date)}
                 </TableCell>
               </TableRow>

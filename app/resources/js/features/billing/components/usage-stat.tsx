@@ -14,9 +14,7 @@ export function UsageStat({
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-        {label}
-      </span>
+      <span className="eyebrow text-muted-foreground">{label}</span>
       <div className="flex items-baseline gap-1.5">
         <span
           className={cn(

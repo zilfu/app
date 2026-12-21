@@ -216,9 +216,7 @@ function PostBlock({ post }: { post?: InboxComment["post"] }) {
     <div className="border-b bg-muted/40 px-4 py-4">
       <div className="mb-3.5 flex items-center justify-between gap-2">
         {/* No platform here — the header already says which account and network. */}
-        <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-          Your post
-        </p>
+        <p className="eyebrow text-muted-foreground">Your post</p>
         {post?.permalink && (
           <a
             href={post.permalink}
@@ -328,7 +326,7 @@ function LogEntry({
     >
       <Avatar className="size-7 shrink-0">
         {avatar && <AvatarImage src={avatar} />}
-        <AvatarFallback className="text-[10px]">{name.charAt(0).toUpperCase()}</AvatarFallback>
+        <AvatarFallback className="text-2xs">{name.charAt(0).toUpperCase()}</AvatarFallback>
       </Avatar>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
@@ -342,7 +340,7 @@ function LogEntry({
           {/* Verified belongs to a turn's author, not the thread: with n
               parties only some of them are. */}
           {!outgoing && turn.is_verified && (
-            <Badge variant="secondary" className="px-1 py-0 text-[10px]">
+            <Badge variant="secondary" className="px-1 py-0 text-2xs">
               Verified
             </Badge>
           )}
@@ -406,10 +404,7 @@ function LogEntry({
       {/* Pinned to the card's top-right so the byline reads as a normal
           name + @handle, and "this was us" is a corner marker, not inline noise. */}
       {outgoing && (
-        <Badge
-          variant="secondary"
-          className="shrink-0 self-start px-1.5 py-0 text-[10px] font-medium"
-        >
+        <Badge variant="secondary" className="shrink-0 self-start px-1.5 py-0 text-2xs font-medium">
           Your account
         </Badge>
       )}
@@ -495,9 +490,8 @@ function Composer({
                 </span>
               ) : (
                 <>
-                  Press <kbd className="rounded border bg-muted px-1 font-sans text-[10px]">⌘</kbd>
-                  <kbd className="rounded border bg-muted px-1 font-sans text-[10px]">↵</kbd> to
-                  reply
+                  Press <kbd className="rounded border bg-muted px-1 font-sans text-2xs">⌘</kbd>
+                  <kbd className="rounded border bg-muted px-1 font-sans text-2xs">↵</kbd> to reply
                 </>
               )}
             </span>

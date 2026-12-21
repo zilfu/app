@@ -376,7 +376,7 @@ function AccountCard({
             {clientHeld && (
               <span
                 title="Your client connected this through a link and holds its login."
-                className="shrink-0 rounded-full border border-input px-1.5 py-px text-[10px] leading-4 font-medium text-muted-foreground"
+                className="shrink-0 rounded-full border border-input px-1.5 py-px text-2xs leading-4 font-medium text-muted-foreground"
               >
                 Client
               </span>

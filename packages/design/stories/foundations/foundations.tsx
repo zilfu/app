@@ -156,6 +156,12 @@ const typeScale = [
     sample: "Shown to the people you invite.",
   },
   {
+    role: "Eyebrow",
+    classes: "eyebrow text-muted-foreground",
+    spec: "10 / 16 · 600 · uppercase",
+    sample: "Scheduled this week",
+  },
+  {
     role: "Caption",
     classes: "text-xs text-muted-foreground",
     spec: "12 / 16 · 400 · muted",

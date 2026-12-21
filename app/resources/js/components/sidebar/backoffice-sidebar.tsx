@@ -90,9 +90,7 @@ export function BackofficeSidebar({ className, ...props }: React.ComponentProps<
                 <ShieldIcon className="size-4" />
               </span>
               <span className="flex min-w-0 flex-1 flex-col text-left">
-                <span className="truncate text-[10px] leading-4 font-medium tracking-[0.06em] text-muted-foreground uppercase">
-                  Zilfu
-                </span>
+                <span className="truncate eyebrow text-muted-foreground">Zilfu</span>
                 <span className="truncate text-sm leading-5 font-semibold">Backoffice</span>
               </span>
             </div>

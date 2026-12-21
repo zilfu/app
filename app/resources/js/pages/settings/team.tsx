@@ -56,8 +56,7 @@ interface Props {
  */
 const TABLE_CLASSES = "min-w-[48rem] table-fixed [&_tbody_tr]:h-12 [&_td]:px-3 [&_th]:px-3";
 
-const TABLE_HEADER_CLASSES =
-  "text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase [&_tr]:hover:bg-transparent";
+const TABLE_HEADER_CLASSES = "eyebrow text-muted-foreground [&_tr]:hover:bg-transparent";
 
 /**
  * The organization comes off the shared prop rather than a page prop of its

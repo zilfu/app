@@ -172,7 +172,7 @@ export function ApprovalList({
                   <TableRow className="h-auto! bg-muted/35 hover:bg-muted/35">
                     <TableCell
                       colSpan={7}
-                      className="py-1.5 text-[11px] font-medium text-muted-foreground"
+                      className="py-1.5 text-xs font-medium text-muted-foreground"
                     >
                       {cluster.length} account variants
                     </TableCell>

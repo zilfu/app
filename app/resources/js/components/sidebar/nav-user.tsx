@@ -56,8 +56,7 @@ export function NavUser() {
     return null;
   }
 
-  const eyebrow =
-    "px-2 pt-2 pb-1 text-[10px] font-medium tracking-[0.12em] text-muted-foreground uppercase";
+  const eyebrow = "eyebrow px-2 pt-2 pb-1 text-muted-foreground";
 
   return (
     <SidebarMenu>

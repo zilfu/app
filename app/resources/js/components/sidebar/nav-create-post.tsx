@@ -80,7 +80,7 @@ export function NavCreatePost() {
         New post
         <kbd
           aria-hidden="true"
-          className="ml-auto rounded border border-primary-foreground/25 px-1.5 font-sans text-[10px] leading-4 font-medium text-primary-foreground/80"
+          className="ml-auto rounded border border-primary-foreground/25 px-1.5 font-sans text-2xs leading-4 font-medium text-primary-foreground/80"
         >
           C
         </kbd>

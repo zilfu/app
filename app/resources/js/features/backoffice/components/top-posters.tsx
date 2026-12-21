@@ -18,9 +18,7 @@ export function TopPosters({ posters }: { posters: BackofficePosters }) {
       <Card>
         <CardContent className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-              Top posters
-            </span>
+            <span className="eyebrow text-muted-foreground">Top posters</span>
             <span className="flex items-baseline gap-2">
               <span className="font-mono text-3xl leading-none font-semibold">
                 {posters.total.toLocaleString()}

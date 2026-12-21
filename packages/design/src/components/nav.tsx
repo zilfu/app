@@ -12,10 +12,7 @@ function NavLabel({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="nav-label"
-      className={cn(
-        "px-2 pb-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase",
-        className,
-      )}
+      className={cn("eyebrow px-2 pb-1 text-muted-foreground", className)}
       {...props}
     />
   );

@@ -12,7 +12,7 @@ export function StatusBadge({ status }: { status: number }) {
     return (
       <Badge
         variant="secondary"
-        className="gap-1 px-1.5 py-0 text-[10px] font-medium text-muted-foreground"
+        className="gap-1 px-1.5 py-0 text-2xs font-medium text-muted-foreground"
       >
         <EyeOffIcon className="size-3" aria-hidden="true" /> Ignored
       </Badge>
@@ -23,7 +23,7 @@ export function StatusBadge({ status }: { status: number }) {
     return (
       <Badge
         variant="secondary"
-        className="gap-1 border-transparent bg-amber-500/10 px-1.5 py-0 text-[10px] font-medium text-amber-700 dark:text-amber-400"
+        className="gap-1 border-transparent bg-amber-500/10 px-1.5 py-0 text-2xs font-medium text-amber-700 dark:text-amber-400"
       >
         <CornerUpLeftIcon className="size-3" aria-hidden="true" /> Needs reply
       </Badge>
@@ -33,7 +33,7 @@ export function StatusBadge({ status }: { status: number }) {
   return (
     <Badge
       variant="secondary"
-      className="gap-1 px-1.5 py-0 text-[10px] font-medium text-muted-foreground"
+      className="gap-1 px-1.5 py-0 text-2xs font-medium text-muted-foreground"
     >
       <CheckIcon className="size-3" aria-hidden="true" /> Replied
     </Badge>

@@ -62,7 +62,7 @@ export function PlanCard({
       )}
     >
       {highlightPopular && (
-        <span className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground px-3 py-1 text-[10px] font-semibold tracking-wide whitespace-nowrap text-background uppercase">
+        <span className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground px-3 py-1 eyebrow whitespace-nowrap text-background">
           Most popular
         </span>
       )}

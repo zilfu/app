@@ -94,7 +94,7 @@ function PostPreview({ post }: { post: Post }) {
       </div>
 
       <div className="flex flex-col gap-4 p-4">
-        <p className="text-[15px] leading-relaxed whitespace-pre-wrap">
+        <p className="text-base leading-relaxed whitespace-pre-wrap">
           {post.content?.trim() || (
             <span className="text-muted-foreground italic">No text content</span>
           )}

@@ -89,9 +89,9 @@ export function SidebarAccountsPanel({
         {/* Keep the 16px text inset and align trailing controls with the nav's 8px edge. */}
         <div className="flex shrink-0 items-center justify-between gap-2 pt-4 pr-2 pb-3 pl-4">
           {/* Eyebrow and count, the page headers' label style. */}
-          <h3 className="flex min-w-0 items-center gap-2 text-[10px] font-medium tracking-[0.12em] text-sidebar-foreground/45 uppercase">
+          <h3 className="flex min-w-0 items-center gap-2 eyebrow text-sidebar-foreground/45">
             Accounts
-            <span className="rounded-full bg-sidebar-accent px-1.5 text-[10px] leading-4 tracking-normal text-sidebar-foreground/70 tabular-nums">
+            <span className="rounded-full bg-sidebar-accent px-1.5 text-2xs leading-4 tracking-normal text-sidebar-foreground/70 tabular-nums">
               {accounts.length}
             </span>
           </h3>
@@ -258,7 +258,7 @@ function AccountRow({
           <span className="block truncate text-xs font-medium">{account.display_name}</span>
           <span
             className={cn(
-              "block truncate text-[11px] leading-4",
+              "block truncate text-xs leading-4",
               status ? status.className : "text-sidebar-foreground/45",
             )}
           >

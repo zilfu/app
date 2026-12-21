@@ -255,7 +255,7 @@ export function NavMain({ groups, layout = "default" }: Props) {
             >
               <SidebarGroup className="px-3 py-0 group-data-[collapsible=icon]:px-2 group-data-[state=open]/collapsible:pb-2">
                 <SidebarGroupLabel asChild>
-                  <CollapsibleTrigger className="px-3 text-[11px] font-semibold tracking-[0.12em] uppercase">
+                  <CollapsibleTrigger className="px-3 eyebrow">
                     {label}
                     <ChevronRightIcon className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
                   </CollapsibleTrigger>

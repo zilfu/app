@@ -68,9 +68,7 @@ export function StatCard({
   return (
     <Card className="gap-2 p-4 text-left">
       <span className="flex items-start justify-between gap-2">
-        <span className="text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-          {label}
-        </span>
+        <span className="eyebrow text-muted-foreground">{label}</span>
 
         <span className="flex items-center gap-2.5">
           {action}
