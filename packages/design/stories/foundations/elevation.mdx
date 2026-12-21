@@ -5,7 +5,7 @@ import { ElevationLevels } from "./foundations";
 
 # Elevation
 
-Every surface has the same hairline edge, `ring-1 ring-foreground/10`. The shadow says how far it floats: the higher, the more urgent.
+Every surface has the same hairline, `ring-1 ring-foreground/10`. The shadow says how far it floats.
 
 <Unstyled>
   <ElevationLevels />
@@ -13,10 +13,10 @@ Every surface has the same hairline edge, `ring-1 ring-foreground/10`. The shado
 
 ## Controls
 
-Controls don't float, they stand on a ledge: a darker 2px edge under them (`shadow-ledge`, `shadow-ledge-primary`, `shadow-ledge-destructive`; 1px `shadow-ledge-sm` on checkboxes, radios and the switch thumb). Buttons sink onto it when pressed.
+Controls stand on a 2px ledge (`shadow-ledge`, `-primary`, `-destructive`) and sink onto it when pressed. Checkboxes, radios and the switch thumb use the 1px `shadow-ledge-sm`.
 
 ## Rules
 
-- Nothing in the page flow gets more than `shadow-xs`, except the ledge on controls.
-- Floating surfaces use `bg-popover`, never `bg-background`.
+- In the page flow, nothing above `shadow-xs` except the ledge.
+- Floating surfaces use `bg-popover`.
 - Modals dim the page with `bg-black/10` and a light blur.

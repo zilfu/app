@@ -5,11 +5,7 @@ import { RadiusRoles, RadiusScale } from "./foundations";
 
 # Radius
 
-One token, `--radius` (7px), rounds everything: controls, popovers, menus, cards and dialogs.
-
-Nested shapes are concentric: inner radius = outer radius − padding. A 4px menu item inside a 7px menu with 3px padding is the typical case.
-
-## Roles
+7px everywhere (`--radius`): controls, panels and surfaces. Items inside a panel are 4px, so they nest in its 3px padding. Pills are round.
 
 <Unstyled>
   <RadiusRoles />

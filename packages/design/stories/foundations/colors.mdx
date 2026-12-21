@@ -5,11 +5,11 @@ import { ChartRamp, ColorTable } from "./foundations";
 
 # Colors
 
-Every colour is a semantic token in `src/styles.css`, in OKLCH. Components ask for a role (`bg-card`, `text-muted-foreground`), never a raw colour, so light and dark both work. Greys carry a hint of the brand blue.
+Use a role (`bg-card`, `text-muted-foreground`), never a raw colour. Every token has a light and a dark value.
 
 ## Surfaces
 
-The canvas is grey and everything on it is white, so panels stand out without heavy shadows.
+Grey page, white panels on it.
 
 <Unstyled>
   <ColorTable
@@ -25,7 +25,7 @@ The canvas is grey and everything on it is white, so panels stand out without he
 
 ## Text
 
-Two levels. For anything secondary use `muted-foreground`, not a lighter weight.
+Two levels. Secondary text is `muted-foreground`, not a lighter weight.
 
 <Unstyled>
   <ColorTable
@@ -79,7 +79,7 @@ Two levels. For anything secondary use `muted-foreground`, not a lighter weight.
 
 ## Charts
 
-One blue ramp, light to deep. Series take the steps in order; the darkest are for emphasis.
+One blue ramp. Series take the steps in order.
 
 <Unstyled>
   <ChartRamp />

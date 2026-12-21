@@ -82,6 +82,7 @@ const categories: Category[] = [
     description: "Structure inside a page.",
     items: [
       ["Tabs", "layout-tabs--docs"],
+      ["Nav", "layout-nav--docs"],
       ["Separator", "layout-separator--docs"],
       ["Scroll area", "layout-scroll-area--docs"],
       ["Collapsible", "layout-collapsible--docs"],
@@ -123,40 +124,6 @@ export function CategoryGrid() {
                 );
               })}
             </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-const principles = [
-  {
-    title: "Calm by default",
-    body: "A soft grey canvas, white panels and one blue. Colour is spent on the main action and on what needs attention.",
-  },
-  {
-    title: "Hierarchy from restraint",
-    body: "Three weights and two text colours. Titles are semibold, labels medium, everything else regular.",
-  },
-  {
-    title: "Tokens, not values",
-    body: "Components ask for roles like bg-card and rounded-lg, so light, dark and future themes come for free.",
-  },
-];
-
-export function Principles() {
-  return (
-    <div className="gap-3 sm:grid-cols-3 grid">
-      {principles.map((item, index) => {
-        return (
-          <div
-            key={item.title}
-            className="gap-2 p-5 shadow-xs flex flex-col rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10"
-          >
-            <span className="text-xs text-muted-foreground tabular-nums">0{index + 1}</span>
-            <span className="text-base font-semibold tracking-tight">{item.title}</span>
-            <span className="text-sm text-muted-foreground">{item.body}</span>
           </div>
         );
       })}
