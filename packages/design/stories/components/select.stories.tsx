@@ -150,7 +150,7 @@ export const Sizes: Story = {
   render: () => {
     return (
       <Specimens className="w-[28rem]">
-        <Specimen label="Small">
+        <Specimen label="Small, 24px">
           <Select
             aria-label="Role"
             size="sm"
@@ -160,9 +160,19 @@ export const Sizes: Story = {
             className="w-48"
           />
         </Specimen>
-        <Specimen label="Default">
+        <Specimen label="Default, 28px">
           <Select
             aria-label="Role"
+            value="approver"
+            onValueChange={() => {}}
+            options={roles}
+            className="w-48"
+          />
+        </Specimen>
+        <Specimen label="Large, 32px">
+          <Select
+            aria-label="Role"
+            size="lg"
             value="approver"
             onValueChange={() => {}}
             options={roles}

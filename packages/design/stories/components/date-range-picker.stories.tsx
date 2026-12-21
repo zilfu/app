@@ -96,11 +96,14 @@ export const Sizes: Story = {
   render: (args) => {
     return (
       <Specimens>
-        <Specimen label="Small, in toolbars">
+        <Specimen label="Small, 24px, in toolbars">
           <DateRangePicker {...args} size="sm" />
         </Specimen>
-        <Specimen label="Default">
+        <Specimen label="Default, 28px">
           <DateRangePicker {...args} />
+        </Specimen>
+        <Specimen label="Large, 32px">
+          <DateRangePicker {...args} size="lg" />
         </Specimen>
       </Specimens>
     );

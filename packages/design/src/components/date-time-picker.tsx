@@ -20,6 +20,8 @@ interface DateTimePickerProps {
   /** Lets days before today be picked, for back-dating a post. */
   allowPast?: boolean;
   disabled?: boolean;
+  /** Trigger height, following Button: sm 24px, default 28px, lg 32px. */
+  size?: "sm" | "default" | "lg";
   defaultOpen?: boolean;
   className?: string;
 }
@@ -49,6 +51,7 @@ export function DateTimePicker({
   minuteStep = 1,
   allowPast = false,
   disabled,
+  size = "default",
   defaultOpen = false,
   className,
 }: DateTimePickerProps) {
@@ -159,11 +162,12 @@ export function DateTimePicker({
           <Button
             type="button"
             variant="outline"
+            size={size}
             disabled={disabled}
             aria-invalid={invalid}
             aria-describedby={describedBy}
             className={cn(
-              "w-full justify-start text-left gap-2 rounded-lg font-normal h-9 px-2.5 text-sm data-[size=sm]:h-8 [&_svg:not([class*='size-'])]:size-4 aria-expanded:translate-y-[2px] aria-expanded:shadow-none aria-invalid:shadow-ledge aria-invalid:focus-visible:shadow-[var(--ledge),var(--invalid-in)]",
+              "w-full justify-start text-left gap-2 rounded-lg font-normal h-7 px-2.5 text-sm data-[size=sm]:h-6 data-[size=sm]:px-2 data-[size=sm]:text-xs data-[size=lg]:h-8 data-[size=lg]:px-3 [&_svg:not([class*='size-'])]:size-3.5 data-[size=sm]:[&_svg:not([class*='size-'])]:size-3 aria-expanded:translate-y-[2px] aria-expanded:shadow-none aria-invalid:shadow-ledge aria-invalid:focus-visible:shadow-[var(--ledge),var(--invalid-in)]",
               !value && "text-muted-foreground",
             )}
           >

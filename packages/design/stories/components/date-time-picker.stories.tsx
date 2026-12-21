@@ -90,6 +90,25 @@ export const Open: Story = {
   },
 };
 
+export const Sizes: Story = {
+  decorators: fieldWidth,
+  render: (args) => {
+    return (
+      <Specimens>
+        <Specimen label="Small, 24px">
+          <DateTimePicker {...args} size="sm" value={at(2, 9, 30)} className="w-full" />
+        </Specimen>
+        <Specimen label="Default, 28px">
+          <DateTimePicker {...args} value={at(2, 9, 30)} className="w-full" />
+        </Specimen>
+        <Specimen label="Large, 32px">
+          <DateTimePicker {...args} size="lg" value={at(2, 9, 30)} className="w-full" />
+        </Specimen>
+      </Specimens>
+    );
+  },
+};
+
 export const States: Story = {
   decorators: [
     (Story) => {

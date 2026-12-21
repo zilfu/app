@@ -57,7 +57,7 @@ function Select({
   placeholder?: string;
   disabled?: boolean;
   id?: string;
-  size?: "sm" | "default";
+  size?: "sm" | "default" | "lg";
   className?: string;
   contentClassName?: string;
   /** Force the search box on or off; by default it appears for long lists. */
@@ -109,8 +109,8 @@ function Select({
           data-slot="select-trigger"
           className={cn(
             // An outline button sized like a field: it opens a menu, so it is raised (ledge,
-            // press) like every button, but keeps input height, type and corners.
-            "justify-between gap-2 rounded-lg font-normal h-9 px-2.5 text-sm data-[size=sm]:h-8 [&_svg:not([class*='size-'])]:size-4 aria-expanded:translate-y-[2px] aria-expanded:shadow-none aria-invalid:shadow-ledge aria-invalid:focus-visible:shadow-[var(--ledge),var(--invalid-in)]",
+            // press) like every button, but keeps field type and corners, at the same heights as Input.
+            "justify-between gap-2 rounded-lg font-normal h-7 px-2.5 text-sm data-[size=sm]:h-6 data-[size=sm]:px-2 data-[size=sm]:text-xs data-[size=lg]:h-8 data-[size=lg]:px-3 [&_svg:not([class*='size-'])]:size-3.5 data-[size=sm]:[&_svg:not([class*='size-'])]:size-3 aria-expanded:translate-y-[2px] aria-expanded:shadow-none aria-invalid:shadow-ledge aria-invalid:focus-visible:shadow-[var(--ledge),var(--invalid-in)]",
             className,
           )}
         >

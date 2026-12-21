@@ -18,7 +18,7 @@ interface Props extends SelectedDateRange {
   onChange: (range: SelectedDateRange) => void;
   maxDate?: string;
   className?: string;
-  size?: "sm" | "default";
+  size?: "sm" | "default" | "lg";
   align?: "start" | "center" | "end";
   includeFuturePresets?: boolean;
   defaultOpen?: boolean;
@@ -170,7 +170,7 @@ export function DateRangePicker({
           size={size}
           aria-label={`Date range (${timezone}): ${label}`}
           className={cn(
-            "justify-start text-left gap-2 rounded-lg font-normal h-9 px-2.5 text-sm data-[size=sm]:h-8 [&_svg:not([class*='size-'])]:size-4 aria-expanded:translate-y-[2px] aria-expanded:shadow-none aria-invalid:shadow-ledge aria-invalid:focus-visible:shadow-[var(--ledge),var(--invalid-in)]",
+            "justify-start text-left gap-2 rounded-lg font-normal h-7 px-2.5 text-sm data-[size=sm]:h-6 data-[size=sm]:px-2 data-[size=sm]:text-xs data-[size=lg]:h-8 data-[size=lg]:px-3 [&_svg:not([class*='size-'])]:size-3.5 data-[size=sm]:[&_svg:not([class*='size-'])]:size-3 aria-expanded:translate-y-[2px] aria-expanded:shadow-none aria-invalid:shadow-ledge aria-invalid:focus-visible:shadow-[var(--ledge),var(--invalid-in)]",
             !range && "text-muted-foreground",
             className,
           )}
