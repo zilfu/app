@@ -236,9 +236,9 @@ export function Weights() {
 export function RadiusRoles() {
   const roles = [
     {
-      role: "Fields and buttons",
-      utility: "rounded-lg · 10px, buttons 7px",
-      usage: "Inputs and selects at 10px; buttons and toggles at 7px",
+      role: "Controls",
+      utility: "rounded-[7px] · 7px",
+      usage: "Buttons, toggles, inputs, selects and date pickers",
       example: (
         <div className="gap-2 flex w-full items-center">
           <Input placeholder="Search posts" className="min-w-0 flex-1" />

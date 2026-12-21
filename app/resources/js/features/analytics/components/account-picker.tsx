@@ -69,9 +69,8 @@ export function AccountPicker({
           role="combobox"
           aria-label="Account"
           aria-expanded={open}
-          // A combobox, so it wears the Select trigger's field corners and stays pressed
-          // while open, like the date range picker beside it.
-          className="w-56 justify-between rounded-lg font-normal aria-expanded:translate-y-[2px] aria-expanded:shadow-none"
+          // A combobox, so it stays pressed while open, like the date range picker beside it.
+          className="w-56 justify-between font-normal aria-expanded:translate-y-[2px] aria-expanded:shadow-none"
         >
           {selectedAccount ? (
             <span className="flex min-w-0 items-center gap-2">
