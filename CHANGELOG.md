@@ -1,3 +1,9 @@
+## [1.28.0](https://github.com/zilfu/app/compare/v1.27.0...v1.28.0) (2026-12-21)
+
+### Features
+
+* **landing:** lead the home page with what zilfu does ([#53](https://github.com/zilfu/app/issues/53)) ([f73115c](https://github.com/zilfu/app/commit/f73115ce38c007e78efaaa3442bcbe84a327c7b5))
+
 ## [1.27.0](https://github.com/zilfu/app/compare/v1.26.0...v1.27.0) (2026-12-21)
 
 ### Features
