@@ -1,6 +1,5 @@
-import { buttonVariants } from "@zilfu/design/button";
+import { Tabs, TabsList, TabsTrigger } from "@zilfu/design/tabs";
 import { CornerUpLeftIcon, EyeOffIcon, InboxIcon, type LucideIcon } from "lucide-react";
-import { cn } from "@/shared/lib/utils";
 import type { InboxTab } from "../types";
 
 const TABS: { value: InboxTab; label: string; icon: LucideIcon; showCount: boolean }[] = [
@@ -21,60 +20,39 @@ export function InboxStatusTabs({
   onChange: (tab: InboxTab) => void;
 }) {
   return (
-    <div
-      role="tablist"
-      aria-label="Conversation status"
-      className="flex items-center gap-0.5 overflow-x-auto rounded-lg border bg-muted/30 p-0.5"
+    // Manual activation: each change is a page visit, so arrow keys only move focus.
+    <Tabs
+      value={value}
+      onValueChange={(next) => {
+        return onChange(next as InboxTab);
+      }}
+      activationMode="manual"
+      className="min-w-0"
     >
-      {TABS.map((tab) => {
-        const active = value === tab.value;
+      <TabsList aria-label="Conversation status" className="max-w-full overflow-x-auto">
+        {TABS.map((tab) => {
+          const active = value === tab.value;
 
-        return (
-          <button
-            key={tab.value}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            onClick={() => {
-              return onChange(tab.value);
-            }}
-            aria-current={active ? "page" : undefined}
-            // The shared rail makes these read as one tab set rather than a row
-            // of dropdown-like actions. Selection stays colour-only, without
-            // bringing back the persistent fill or underline. Same set as the
-            // posts page's status tabs.
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "group h-7 shrink-0 gap-2 rounded-md px-2.5 font-normal",
-              // Tabs stay flat on hover rather than lifting into an outline button.
-              "hover:not-disabled:border-transparent hover:not-disabled:bg-muted hover:not-disabled:shadow-none",
-              active ? "text-primary" : "text-foreground",
-            )}
-          >
-            <tab.icon
-              className={cn(
-                "size-3.5",
-                !active && "text-muted-foreground group-hover:text-foreground",
+          return (
+            <TabsTrigger
+              key={tab.value}
+              value={tab.value}
+              aria-current={active ? "page" : undefined}
+              className="flex-none"
+            >
+              <tab.icon className="size-3.5" />
+              {tab.label}
+              {/* Where a tab counts at all it renders 0 too: a bare label on a
+                  counted tab reads as "unknown", not "zero". */}
+              {tab.showCount && (
+                <span className="rounded-full bg-foreground/7 px-1.5 text-xs tabular-nums">
+                  {counts[tab.value] ?? 0}
+                </span>
               )}
-            />
-            {tab.label}
-            {/* Where a tab counts at all it renders 0 too: a bare label on a
-                counted tab reads as "unknown", not "zero". */}
-            {tab.showCount && (
-              <span
-                className={cn(
-                  "rounded-full px-1.5 text-xs font-medium tabular-nums transition-colors",
-                  active
-                    ? "bg-primary/10 text-primary dark:bg-primary/15"
-                    : "bg-muted text-muted-foreground",
-                )}
-              >
-                {counts[tab.value] ?? 0}
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </div>
+            </TabsTrigger>
+          );
+        })}
+      </TabsList>
+    </Tabs>
   );
 }

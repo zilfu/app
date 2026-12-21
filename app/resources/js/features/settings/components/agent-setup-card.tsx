@@ -1,7 +1,6 @@
-import { buttonVariants } from "@zilfu/design/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
+import { Tabs, TabsList, TabsTrigger } from "@zilfu/design/tabs";
 import { useState } from "react";
-import { cn } from "@/shared/lib/utils";
 import { MCP_CLIENTS } from "../domain/mcp-clients";
 import type { ApiKeyState } from "../use-cases/use-api-key";
 import { CopyBlock } from "./copy-block";
@@ -37,41 +36,23 @@ export function AgentSetupCard({ mcpUrl, apiKey }: { mcpUrl: string; apiKey: Api
           <CopyBlock label="MCP endpoint" value={mcpUrl} />
         </div>
 
-        {/**
-         * The same rail the posts page uses for its status tabs: one shared
-         * border, colour-only selection, scrolling sideways rather than
-         * wrapping — so a settings sheet and a full page look alike.
-         */}
-        <div
-          role="tablist"
-          aria-label="MCP client"
-          className="flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border bg-muted/30 p-0.5"
+        <Tabs
+          value={client.id}
+          onValueChange={(next) => {
+            return setClientId(next as typeof clientId);
+          }}
+          className="min-w-0"
         >
-          {MCP_CLIENTS.map((candidate) => {
-            const active = candidate.id === client.id;
-
-            return (
-              <button
-                key={candidate.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  return setClientId(candidate.id);
-                }}
-                className={cn(
-                  buttonVariants({ variant: "ghost", size: "sm" }),
-                  "h-7 shrink-0 rounded-md px-2.5 font-normal",
-                  // Tabs stay flat on hover rather than lifting into an outline button.
-                  "hover:not-disabled:border-transparent hover:not-disabled:bg-muted hover:not-disabled:shadow-none",
-                  active ? "text-primary" : "text-foreground",
-                )}
-              >
-                {candidate.label}
-              </button>
-            );
-          })}
-        </div>
+          <TabsList aria-label="MCP client" className="max-w-full overflow-x-auto">
+            {MCP_CLIENTS.map((candidate) => {
+              return (
+                <TabsTrigger key={candidate.id} value={candidate.id} className="flex-none">
+                  {candidate.label}
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+        </Tabs>
 
         <div className="flex flex-col gap-1.5">
           <span className="text-xs text-muted-foreground">{client.instruction}</span>
