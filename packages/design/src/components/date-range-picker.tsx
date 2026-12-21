@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { differenceInCalendarDays, format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { DateRange } from "react-day-picker";
@@ -21,9 +21,13 @@ interface Props extends SelectedDateRange {
   size?: "sm" | "default";
   align?: "start" | "center" | "end";
   includeFuturePresets?: boolean;
+  defaultOpen?: boolean;
 }
 
-const PAST_PRESETS: Array<{ label: string; range: (timezone: string) => SelectedDateRange }> = [
+const PAST_PRESETS: Array<{
+  label: string;
+  range: (timezone: string) => SelectedDateRange;
+}> = [
   {
     label: "Last 7 days",
     range: (timezone) => {
@@ -70,6 +74,18 @@ const FUTURE_PRESETS: Array<{
   },
 ];
 
+/**
+ * Focus the panel, not its first button: a ring on a preset or the
+ * previous-month arrow reads as a selection. Tab still walks into it.
+ */
+function focusPanel(event: Event) {
+  event.preventDefault();
+
+  if (event.currentTarget instanceof HTMLElement) {
+    event.currentTarget.focus();
+  }
+}
+
 function formatRangeLabel(from: Date, to: Date): string {
   return `${format(from, "LLL d, y")} – ${format(to, "LLL d, y")}`;
 }
@@ -84,8 +100,9 @@ export function DateRangePicker({
   size = "default",
   align = "start",
   includeFuturePresets = false,
+  defaultOpen = false,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
 
   const [range, setRange] = useState<DateRange | undefined>({
     from: parseDay(from),
@@ -111,6 +128,36 @@ export function DateRangePicker({
     }
   };
 
+  const selectedFrom = range?.from ? format(range.from, "yyyy-MM-dd") : undefined;
+  const selectedTo = range?.to ? format(range.to, "yyyy-MM-dd") : undefined;
+
+  const renderPreset = (preset: {
+    label: string;
+    range: (timezone: string) => SelectedDateRange;
+  }) => {
+    const presetDates = preset.range(timezone);
+    const active = presetDates.from === selectedFrom && presetDates.to === selectedTo;
+
+    return (
+      <Button
+        key={preset.label}
+        type="button"
+        variant="ghost"
+
+        aria-pressed={active}
+        className="font-normal justify-start text-muted-foreground hover:text-foreground aria-pressed:translate-y-[2px] aria-pressed:border-foreground/10 aria-pressed:bg-foreground/7 aria-pressed:text-foreground aria-pressed:shadow-none aria-pressed:hover:bg-foreground/10"
+        onClick={() => {
+          return commit(presetDates);
+        }}
+      >
+        {preset.label}
+      </Button>
+    );
+  };
+
+  const days =
+    range?.from && range.to ? differenceInCalendarDays(range.to, range.from) + 1 : undefined;
+
   const label = range?.from && range.to ? formatRangeLabel(range.from, range.to) : "Select range";
   const latestSelectable = maxDate ? parseDay(maxDate) : undefined;
 
@@ -123,70 +170,35 @@ export function DateRangePicker({
           size={size}
           aria-label={`Date range (${timezone}): ${label}`}
           className={cn(
-            "justify-start gap-2 text-left font-normal",
+            "justify-start text-left gap-2 rounded-lg font-normal h-9 px-2.5 text-sm data-[size=sm]:h-8 [&_svg:not([class*='size-'])]:size-4 aria-expanded:translate-y-[2px] aria-expanded:shadow-none aria-invalid:shadow-ledge aria-invalid:focus-visible:shadow-[var(--ledge),var(--invalid-in)]",
             !range && "text-muted-foreground",
             className,
           )}
         >
-          <CalendarIcon className="size-3.5 text-muted-foreground" />
+          <CalendarIcon className="text-muted-foreground" />
           <span className="truncate">{label}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="flex w-auto flex-col gap-0 p-0 sm:flex-row" align={align}>
-        <div className="flex flex-col gap-1 border-b p-2 sm:border-r sm:border-b-0">
+      <PopoverContent
+        className="gap-0 p-0 sm:flex-row flex w-auto flex-col"
+        align={align}
+        onOpenAutoFocus={focusPanel}
+      >
+        <div className="gap-0.5 p-2 sm:w-36 sm:border-r sm:border-b-0 flex flex-col border-b">
           {PAST_PRESETS.map((preset) => {
-            return (
-              <Button
-                key={preset.label}
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="justify-start font-normal"
-                onClick={() => {
-                  return commit(preset.range(timezone));
-                }}
-              >
-                {preset.label}
-              </Button>
-            );
+            return renderPreset(preset);
           })}
           {includeFuturePresets && (
             <>
-              <div className="my-1 h-px bg-border" />
+              <div className="-mx-2 my-1.5 h-px bg-border" />
               {FUTURE_PRESETS.map((preset) => {
-                return (
-                  <Button
-                    key={preset.label}
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="justify-start font-normal"
-                    onClick={() => {
-                      return commit(preset.range(timezone));
-                    }}
-                  >
-                    {preset.label}
-                  </Button>
-                );
+                return renderPreset(preset);
               })}
-              <div className="my-1 h-px bg-border" />
+              <div className="-mx-2 my-1.5 h-px bg-border" />
             </>
           )}
           {CALENDAR_PRESETS.map((preset) => {
-            return (
-              <Button
-                key={preset.label}
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="justify-start font-normal"
-                onClick={() => {
-                  return commit(preset.range(timezone));
-                }}
-              >
-                {preset.label}
-              </Button>
-            );
+            return renderPreset(preset);
           })}
         </div>
         <div className="flex flex-col">
@@ -205,18 +217,23 @@ export function DateRangePicker({
                 : undefined
             }
           />
-          <div className="flex justify-end gap-2 border-t p-2">
+          <div className="gap-2 p-3 flex items-center justify-end border-t">
+            <span className="text-xs mr-auto text-muted-foreground tabular-nums">
+              {days
+                ? `${days} ${days === 1 ? "day" : "days"} · ${timezone.replace(/_/g, " ")}`
+                : "Pick a start and an end day"}
+            </span>
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+
               onClick={() => {
                 return setOpen(false);
               }}
             >
               Cancel
             </Button>
-            <Button type="button" size="sm" disabled={!range?.from || !range.to} onClick={onApply}>
+            <Button type="button" disabled={!range?.from || !range.to} onClick={onApply}>
               Set range
             </Button>
           </div>

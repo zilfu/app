@@ -46,6 +46,7 @@ function Select({
   searchPlaceholder = "Search…",
   renderValue,
   align = "start",
+  defaultOpen = false,
   "aria-label": ariaLabel,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
@@ -65,11 +66,13 @@ function Select({
   /** What the trigger shows for the current choice, when not icon + label. */
   renderValue?: (option: SelectOption) => React.ReactNode;
   align?: "start" | "center" | "end";
+  /** Render with the list already open, for docs and tests. */
+  defaultOpen?: boolean;
   "aria-label"?: string;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
 }) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(defaultOpen);
   const [container, setContainer] = React.useState<HTMLElement | null>(null);
   const anchor = React.useRef<HTMLSpanElement>(null);
 
@@ -104,9 +107,14 @@ function Select({
           aria-describedby={ariaDescribedBy}
           disabled={disabled}
           data-slot="select-trigger"
-          className={cn("justify-between gap-2 font-normal", className)}
+          className={cn(
+            // An outline button sized like a field: it opens a menu, so it is raised (ledge,
+            // press) like every button, but keeps input height, type and corners.
+            "justify-between gap-2 rounded-lg font-normal h-9 px-2.5 text-sm data-[size=sm]:h-8 [&_svg:not([class*='size-'])]:size-4 aria-expanded:translate-y-[2px] aria-expanded:shadow-none aria-invalid:shadow-ledge aria-invalid:focus-visible:shadow-[var(--ledge),var(--invalid-in)]",
+            className,
+          )}
         >
-          <span className="flex min-w-0 items-center gap-2">
+          <span className="min-w-0 gap-2 flex items-center">
             {selected ? (
               renderValue ? (
                 renderValue(selected)
@@ -126,17 +134,23 @@ function Select({
       <PopoverContent
         container={container}
         align={align}
-        className={cn("w-auto min-w-(--radix-popover-trigger-width) p-0", contentClassName)}
+        className={cn(
+          "w-auto min-w-(--radix-popover-trigger-width) rounded-lg p-0",
+          contentClassName,
+        )}
       >
-        <Command>
+        {/* Panel radius matches the 10px trigger; options are inset 4px, so their radius is
+            10 - 4 = 6px and their corners run parallel to the panel's. */}
+        <Command className="rounded-lg! **:data-[slot=input-group]:rounded-[6px]!">
           {withSearch && <CommandInput placeholder={searchPlaceholder} />}
           <CommandList className="max-h-64">
             <CommandEmpty>Nothing found.</CommandEmpty>
-            <CommandGroup>
+            <CommandGroup className="py-0">
               {options.map((option) => {
                 return (
                   <CommandItem
                     key={option.value}
+                    className="rounded-[6px]"
                     value={`${option.label} ${option.value}`}
                     data-checked={option.value === value}
                     onSelect={() => {

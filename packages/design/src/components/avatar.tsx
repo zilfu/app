@@ -49,7 +49,7 @@ function AvatarFallback({
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs",
+        "flex size-full items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground group-data-[size=lg]/avatar:text-sm group-data-[size=sm]/avatar:text-[0.625rem]",
         className,
       )}
       {...props}
@@ -62,7 +62,9 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="avatar-group"
       className={cn(
-        "group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
+        // The ring is the surface colour, not the canvas: groups sit on cards, and a
+        // grey ring around grey initials left neighbours running into each other.
+        "group/avatar-group flex -space-x-1.5 has-data-[size=sm]:-space-x-1 has-data-[size=lg]:-space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-card",
         className,
       )}
       {...props}
@@ -71,11 +73,12 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) {
+  // Same hairline as Avatar, so the count reads as one more face in the stack.
   return (
     <div
       data-slot="avatar-group-count"
       className={cn(
-        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground ring-2 ring-background group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3",
+        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground ring-2 ring-card after:absolute after:inset-0 after:rounded-full after:border after:border-black/10 dark:after:border-white/15 group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3",
         className,
       )}
       {...props}

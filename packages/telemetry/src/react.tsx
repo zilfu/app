@@ -159,7 +159,6 @@ export function ConsentManager({
       {!snapshot.consent &&
         createPortal(
           <Card
-            size="sm"
             className="fixed inset-x-4 bottom-4 z-40 gap-4 shadow-lg sm:right-auto sm:w-96"
             role="region"
             aria-label="Cookie consent"

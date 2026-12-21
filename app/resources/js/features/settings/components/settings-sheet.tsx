@@ -215,6 +215,8 @@ export function SettingsSheet({
                               className={cn(
                                 buttonVariants({ variant: "ghost", size: "sm" }),
                                 "group w-full justify-start gap-2 rounded-md font-normal",
+                                // Tabs stay flat on hover rather than lifting into an outline button.
+                                "hover:not-disabled:border-transparent hover:not-disabled:bg-muted hover:not-disabled:shadow-none",
                                 isActive ? "text-primary" : "text-foreground",
                               )}
                             >

@@ -5,9 +5,13 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
+    "prebuild": "pnpm --filter @zilfu/design build",
     "build": "vite build",
+    "predev": "pnpm --filter @zilfu/design build",
     "dev": "vite",
+    "pretypecheck": "pnpm --filter @zilfu/design build",
     "typecheck": "tsc --noEmit",
+    "pretest": "pnpm --filter @zilfu/design build",
     "test": "vitest run",
     "test:watch": "vitest"
   },

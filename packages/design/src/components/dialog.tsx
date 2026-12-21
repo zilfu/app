@@ -28,7 +28,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-200 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none motion-reduce:transition-none",
+        "fixed inset-0 isolate z-50 bg-black/10 duration-200 supports-backdrop-filter:backdrop-blur-xs data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none motion-reduce:transition-none",
         className,
       )}
       {...props}
@@ -47,21 +47,27 @@ function DialogContent({
   return (
     <DialogPortal>
       <DialogOverlay />
+      {/* Radix only waits for an exit animation on this element, so it fades
+          too: without it the card below would vanish before animating out. */}
       <DialogPrimitive.Content
         data-slot="dialog-content"
-        className="group/dialog fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 outline-none"
+        className="group/dialog inset-0 p-4 fixed z-50 flex items-start justify-center overflow-y-auto duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none"
         {...props}
       >
         <div
           className={cn(
-            "relative my-auto grid w-full max-w-[calc(100%-2rem)] gap-6 rounded-xl bg-background p-6 text-sm ring-1 ring-foreground/10 duration-200 ease-out group-data-[state=open]/dialog:animate-in group-data-[state=open]/dialog:fade-in-0 group-data-[state=open]/dialog:zoom-in-95 group-data-[state=open]/dialog:slide-in-from-bottom-2 group-data-[state=closed]/dialog:animate-out group-data-[state=closed]/dialog:fade-out-0 group-data-[state=closed]/dialog:zoom-out-95 group-data-[state=closed]/dialog:slide-out-to-bottom-2 motion-reduce:animate-none motion-reduce:transition-none",
+            "relative my-auto grid w-full max-w-[calc(100%-2rem)] gap-4 sm:max-w-lg rounded-xl bg-popover text-popover-foreground shadow-xl p-4 text-sm ring-1 ring-foreground/10 duration-200 ease-out group-data-[state=open]/dialog:animate-in group-data-[state=open]/dialog:fade-in-0 group-data-[state=open]/dialog:zoom-in-95 group-data-[state=open]/dialog:slide-in-from-bottom-2 group-data-[state=closed]/dialog:animate-out group-data-[state=closed]/dialog:fade-out-0 group-data-[state=closed]/dialog:zoom-out-95 group-data-[state=closed]/dialog:slide-out-to-bottom-2 motion-reduce:animate-none motion-reduce:transition-none",
             className,
           )}
         >
           {children}
           {showCloseButton && (
             <DialogPrimitive.Close data-slot="dialog-close" asChild>
-              <Button variant="ghost" className="absolute top-4 right-4" size="icon-sm">
+              <Button
+                variant="ghost"
+                className="top-3 right-3 absolute text-muted-foreground hover:text-foreground"
+                size="icon"
+              >
                 <XIcon />
                 <span className="sr-only">Close</span>
               </Button>
@@ -75,7 +81,7 @@ function DialogContent({
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div data-slot="dialog-header" className={cn("flex flex-col gap-2", className)} {...props} />
+    <div data-slot="dialog-header" className={cn("flex flex-col gap-0.5", className)} {...props} />
   );
 }
 
@@ -107,7 +113,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("leading-none font-medium", className)}
+      className={cn("text-base leading-snug font-semibold tracking-tight", className)}
       {...props}
     />
   );

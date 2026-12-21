@@ -200,7 +200,7 @@ function FeedPostCard({
   });
 
   return (
-    <Card size="sm" className="gap-3 transition-shadow hover:shadow-md">
+    <Card className="gap-3 transition-shadow hover:shadow-md">
       <CardHeader className="items-center gap-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <AccountAvatar

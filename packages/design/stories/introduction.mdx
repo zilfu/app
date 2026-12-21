@@ -1,0 +1,39 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { CategoryGrid, Principles } from "./_shared/introduction";
+
+<Meta title="Introduction" />
+
+# Zilfu Design
+
+The design system behind Zilfu, a social media scheduler. Accessible React components on Radix, styled with Tailwind CSS v4 and a small set of tokens for colour, type, radius and elevation. Every component is documented here in light and dark.
+
+## Principles
+
+<Unstyled>
+  <Principles />
+</Unstyled>
+
+## What's inside
+
+<Unstyled>
+  <CategoryGrid />
+</Unstyled>
+
+## Using it
+
+Install `@zilfu/design`, then import the styles once in your main CSS file. They point Tailwind at the components, so no `@source` line is needed:
+
+```css
+@import "tailwindcss";
+@import "@zilfu/design/styles.css";
+```
+
+Import components by path:
+
+```tsx
+import { Button } from "@zilfu/design/button";
+
+<Button>Schedule post</Button>;
+```
+
+Switch themes with the paintbrush in the toolbar. Rules for components and stories: [`stories/CONVENTIONS.md`](https://github.com/zilfu/app/blob/main/packages/design/stories/CONVENTIONS.md).

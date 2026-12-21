@@ -10,7 +10,9 @@
     "./consent.json": "./consent.json"
   },
   "scripts": {
+    "pretypecheck": "pnpm --filter @zilfu/design build",
     "typecheck": "tsc --noEmit",
+    "pretest": "pnpm --filter @zilfu/design build",
     "test": "vitest run"
   },
   "dependencies": {

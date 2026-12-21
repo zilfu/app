@@ -4,8 +4,6 @@
 
 @source "../../../packages/telemetry/src";
 
-@source "../../../packages/design/src";
-
 @layer base {
   html {
     scroll-behavior: smooth;

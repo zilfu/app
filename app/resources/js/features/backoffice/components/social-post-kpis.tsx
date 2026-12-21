@@ -40,7 +40,6 @@ export function SocialPostKpis({
           return (
             <Card
               key={stat.social}
-              size="sm"
               role="article"
               aria-label={`${name}: ${stat.count.toLocaleString()} ${postLabel}`}
               className="gap-3"

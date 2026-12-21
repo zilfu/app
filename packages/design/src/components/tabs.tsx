@@ -17,7 +17,7 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "inline-flex h-9 w-fit items-center justify-center rounded-lg bg-muted p-[3px] text-muted-foreground",
+        "inline-flex h-8 w-fit items-stretch overflow-hidden rounded-[7px] border border-foreground/15 bg-card text-muted-foreground shadow-ledge [&>*+*]:border-l [&>*+*]:border-l-foreground/15",
         className,
       )}
       {...props}
@@ -30,7 +30,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:shadow-sm dark:text-muted-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 px-3 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow] duration-150 ease-out outline-none first:rounded-l-[6px] last:rounded-r-[6px] hover:not-disabled:bg-[color-mix(in_oklch,var(--card),var(--foreground)_4%)] hover:not-disabled:text-foreground focus-visible:shadow-[var(--focus-in)] disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:bg-foreground/7 data-[state=active]:text-foreground data-[state=active]:shadow-[inset_0_2px_0_oklch(0.17_0.006_270/8%)] data-[state=active]:hover:not-disabled:bg-foreground/9 data-[state=active]:focus-visible:shadow-[var(--focus-in)] dark:data-[state=active]:shadow-[inset_0_2px_0_rgb(0_0_0/0.3)] dark:data-[state=active]:focus-visible:shadow-[var(--focus-in)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

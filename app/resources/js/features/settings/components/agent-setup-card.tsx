@@ -62,6 +62,8 @@ export function AgentSetupCard({ mcpUrl, apiKey }: { mcpUrl: string; apiKey: Api
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "sm" }),
                   "h-7 shrink-0 rounded-md px-2.5 font-normal",
+                  // Tabs stay flat on hover rather than lifting into an outline button.
+                  "hover:not-disabled:border-transparent hover:not-disabled:bg-muted hover:not-disabled:shadow-none",
                   active ? "text-primary" : "text-foreground",
                 )}
               >

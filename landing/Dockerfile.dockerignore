@@ -20,6 +20,8 @@
 !landing/scripts
 !packages/design/package.json
 !packages/design/src
+!packages/design/tsconfig.json
+!packages/design/vite.config.ts
 !packages/telemetry/package.json
 !packages/telemetry/consent.json
 !packages/telemetry/src

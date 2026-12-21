@@ -31,6 +31,7 @@ RUN --mount=type=cache,id=zilfu-pnpm,target=/pnpm/store \
 
 FROM dependencies AS build
 COPY packages/design/src ./packages/design/src
+COPY packages/design/tsconfig.json packages/design/vite.config.ts ./packages/design/
 COPY packages/telemetry/src ./packages/telemetry/src
 COPY packages/telemetry/consent.json ./packages/telemetry/consent.json
 COPY openapi.json CHANGELOG.md ./

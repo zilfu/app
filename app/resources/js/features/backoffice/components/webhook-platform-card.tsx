@@ -27,7 +27,7 @@ export function WebhookPlatformCard({ platform }: { platform: BackofficeWebhookP
   const badge = statusBadge[platform.status];
 
   return (
-    <Card size="sm">
+    <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm capitalize">{platform.platform}</CardTitle>

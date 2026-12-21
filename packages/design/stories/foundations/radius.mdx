@@ -1,0 +1,22 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { RadiusRoles, RadiusScale } from "./foundations";
+
+<Meta title="Foundations/Radius" />
+
+# Radius
+
+All radii derive from one token, `--radius` (10px). Fields use 10px, buttons 7px, surfaces 14px.
+
+Nested shapes are concentric: inner radius = outer radius − padding. A 10px menu item inside a 14px menu with 4px padding is the typical case.
+
+## Roles
+
+<Unstyled>
+  <RadiusRoles />
+</Unstyled>
+
+## Scale
+
+<Unstyled>
+  <RadiusScale />
+</Unstyled>

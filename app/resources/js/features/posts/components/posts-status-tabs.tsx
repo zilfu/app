@@ -52,6 +52,8 @@ export function PostsStatusTabs({
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
               "group h-7 shrink-0 gap-2 rounded-md px-2.5 font-normal",
+              // Tabs stay flat on hover rather than lifting into an outline button.
+              "hover:not-disabled:border-transparent hover:not-disabled:bg-muted hover:not-disabled:shadow-none",
               active ? "text-primary" : "text-foreground",
               isErrors && "text-destructive hover:text-destructive",
             )}

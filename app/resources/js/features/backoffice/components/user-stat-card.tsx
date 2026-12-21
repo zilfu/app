@@ -16,7 +16,7 @@ export function UserStatCard({
   tone?: "default" | "destructive";
 }) {
   return (
-    <Card size="sm">
+    <Card>
       <CardContent className="flex flex-col gap-0.5">
         <span
           className={cn(

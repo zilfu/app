@@ -616,7 +616,7 @@ export function ProductTour() {
               </div>
               <Button
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label="Close tour"
                 className="-mt-0.5 -mr-1.5 text-muted-foreground"
                 onClick={() => {

@@ -5,14 +5,15 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "prebuild": "node ../scripts/api-spec.mjs --ensure",
+    "prebuild": "pnpm --filter @zilfu/design build && node ../scripts/api-spec.mjs --ensure",
     "build": "react-router build && pnpm og",
     "og": "node scripts/generate-og-images.mjs",
-    "predev": "node ../scripts/api-spec.mjs --ensure",
+    "predev": "pnpm --filter @zilfu/design build && node ../scripts/api-spec.mjs --ensure",
     "dev": "NODE_USE_SYSTEM_CA=1 react-router dev",
     "start": "react-router-serve ./build/server/index.js",
-    "pretypecheck": "node ../scripts/api-spec.mjs --ensure",
+    "pretypecheck": "pnpm --filter @zilfu/design build && node ../scripts/api-spec.mjs --ensure",
     "typecheck": "react-router typegen && tsc",
+    "pretest": "pnpm --filter @zilfu/design build",
     "test": "vitest run"
   },
   "dependencies": {

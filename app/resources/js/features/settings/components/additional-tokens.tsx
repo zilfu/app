@@ -102,7 +102,7 @@ export function AdditionalTokens({ tokens }: { tokens: Token[] }) {
               <Button
                 type="button"
                 variant="outline"
-                size="xs"
+                size="sm"
                 onClick={() => {
                   return copy(flash.new_token!);
                 }}

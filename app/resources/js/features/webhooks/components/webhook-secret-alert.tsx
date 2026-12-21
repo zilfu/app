@@ -16,7 +16,7 @@ export function WebhookSecretAlert({ secret }: { secret: string }) {
         <Button
           type="button"
           variant="outline"
-          size="xs"
+          size="sm"
           onClick={() => {
             return copy(secret);
           }}

@@ -23,7 +23,7 @@ export function WebhookEventsCard({ events }: { events: BackofficeWebhookEvent[]
   const [expanded, setExpanded] = useState<number | null>(null);
 
   return (
-    <Card size="sm">
+    <Card>
       <CardHeader>
         <CardTitle className="text-sm">Recent events</CardTitle>
       </CardHeader>

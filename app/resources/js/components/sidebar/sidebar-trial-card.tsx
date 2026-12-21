@@ -28,7 +28,7 @@ export function SidebarTrialCard() {
         {lastDay ? "Trial ends today" : `Trial ends in ${trial.days} days`}
       </p>
       <Button
-        size="xs"
+        size="sm"
         className="shrink-0"
         onClick={() => {
           return show();

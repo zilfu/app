@@ -47,6 +47,7 @@ pnpm --dir packages/cli typecheck   # after the SDK build
 ```
 
 - Pull request CI runs all of these except the SDK and CLI checks, which only run when a release is built. Run those yourself when you change `packages/sdk`, `packages/cli` or the API.
+- `packages/design` is built like a standalone library, and the app, the landing site and `packages/telemetry` use its build in `dist/`. Their `dev`, `build`, `typecheck` and `test` scripts build it first. Run `pnpm --filter @zilfu/design dev` to rebuild it while you work; `composer dev` in `app/` already does.
 - PHP tests run on SQLite in memory, so they need no database.
 - The OpenAPI contract is generated from the Laravel routes. The landing site and the SDK export it themselves before they build, so their checks need PHP, Composer and `app/vendor`.
 - `packages/sdk/src/generated/` is generated: never edit it by hand. The release regenerates it and commits it, so pull requests leave it out. The SDK build rewrites it locally: undo that with `git checkout packages/sdk/src/generated` before you commit.
@@ -64,7 +65,7 @@ pnpm --dir packages/cli typecheck   # after the SDK build
 
 ## Commits and pull requests
 
-- Commit messages follow Conventional Commits. The whole message is lowercase, the scope is required, and no line is longer than 100 characters: `fix(app): keep drafts after sign-out`. Common scopes are `app`, `landing`, `sdk`, `cli`, `ui`, `telemetry` and `all`.
+- Commit messages follow Conventional Commits. The whole message is lowercase, the scope is required, and no line is longer than 100 characters: `fix(app): keep drafts after sign-out`. Common scopes are `app`, `landing`, `sdk`, `cli`, `design`, `telemetry` and `all`.
 - A git hook checks each message when you commit; `pnpm install` sets it up. CI does not check messages, so never skip the hook.
 - Merging to `main` releases nothing. A maintainer runs the Release workflow by hand, and it makes one release from every commit merged since the last one. The types of those commits decide the version:
   - `feat` makes a minor release.

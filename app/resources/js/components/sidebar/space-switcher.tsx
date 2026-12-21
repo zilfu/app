@@ -325,7 +325,7 @@ export function SpaceSwitcher() {
                           {s.is_owner || s.role === "manager" ? (
                             <Button
                               variant="ghost"
-                              size="icon-xs"
+                              size="icon-sm"
                               className="text-muted-foreground hover:text-foreground"
                               aria-label={`Settings for ${s.name}`}
                               title="Workspace settings"

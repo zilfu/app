@@ -14,7 +14,7 @@ describe("InboxStatusTabs", () => {
     const needsReply = screen.getByRole("tab", { name: /^Needs reply\s*3$/ });
 
     expect(needsReply).toHaveAttribute("aria-selected", "true");
-    expect(needsReply).toHaveClass("h-7", "px-2.5", "hover:bg-muted", "text-primary");
+    expect(needsReply).toHaveClass("h-7", "px-2.5", "hover:not-disabled:bg-muted", "text-primary");
     expect(screen.getByRole("tab", { name: /^All open\s*0$/ })).toBeInTheDocument();
   });
 

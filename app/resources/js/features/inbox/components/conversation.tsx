@@ -380,7 +380,7 @@ function LogEntry({
             {onRetry && replyId != null && (
               <Button
                 type="button"
-                size="xs"
+                size="sm"
                 onClick={() => {
                   return onRetry(replyId);
                 }}

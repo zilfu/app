@@ -3,14 +3,14 @@ import * as React from "react";
 import { cn } from "../lib/utils";
 
 const alertVariants = cva(
-  "group/alert relative grid w-full gap-0.5 rounded-lg border px-4 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+  "group/alert relative grid w-full gap-0.5 rounded-xl px-4 py-3 ring-1 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-card text-card-foreground",
+        default: "bg-card text-card-foreground shadow-xs ring-foreground/10",
         destructive:
-          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
-        info: "border-blue-300 bg-blue-50 text-blue-900 *:data-[slot=alert-description]:text-blue-800 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-100 dark:*:data-[slot=alert-description]:text-blue-200",
+          "bg-destructive/5 text-destructive ring-destructive/25 *:data-[slot=alert-description]:text-foreground/75 *:[svg]:text-current dark:bg-destructive/10 dark:ring-destructive/30",
+        info: "bg-primary/5 text-foreground ring-primary/25 *:[svg]:text-primary dark:bg-primary/10 dark:ring-primary/30",
       },
     },
     defaultVariants: {

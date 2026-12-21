@@ -25,7 +25,7 @@ function AlertDialogOverlay({
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/10 duration-200 supports-backdrop-filter:backdrop-blur-xs data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none motion-reduce:transition-none",
         className,
       )}
       {...props}
@@ -45,9 +45,11 @@ function AlertDialogContent({
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
+      {/* Radix only waits for an exit animation on this element, so it fades
+          too: without it the card below would vanish before animating out. */}
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
-        className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 outline-none"
+        className="group/alert-dialog inset-0 p-4 fixed z-50 flex items-start justify-center overflow-y-auto duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none"
         {...props}
       >
         <div
@@ -55,7 +57,7 @@ function AlertDialogContent({
             // Narrower and tighter than `DialogContent`: this holds a question
             // and two answers, never a form, so the roomier card just made the
             // words look lost in it.
-            "relative my-auto grid w-full max-w-[calc(100%-2rem)] gap-4 rounded-xl bg-background p-5 text-sm ring-1 ring-foreground/10 duration-100 sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "relative my-auto grid w-full max-w-[calc(100%-2rem)] gap-4 rounded-xl bg-popover text-popover-foreground shadow-xl p-4 text-sm ring-1 ring-foreground/10 duration-200 ease-out sm:max-w-sm group-data-[state=open]/alert-dialog:animate-in group-data-[state=open]/alert-dialog:fade-in-0 group-data-[state=open]/alert-dialog:zoom-in-95 group-data-[state=closed]/alert-dialog:animate-out group-data-[state=closed]/alert-dialog:fade-out-0 group-data-[state=closed]/alert-dialog:zoom-out-95 motion-reduce:animate-none motion-reduce:transition-none",
             className,
           )}
         >
@@ -70,7 +72,7 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">)
   return (
     <div
       data-slot="alert-dialog-header"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("flex flex-col gap-0.5", className)}
       {...props}
     />
   );
@@ -93,7 +95,7 @@ function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn("leading-none font-medium", className)}
+      className={cn("text-base leading-snug font-semibold tracking-tight", className)}
       {...props}
     />
   );
