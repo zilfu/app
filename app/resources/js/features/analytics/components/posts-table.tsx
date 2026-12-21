@@ -1,5 +1,6 @@
 import { router } from "@inertiajs/react";
 import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
 import { Tooltip, TooltipContent, TooltipItem, TooltipTrigger } from "@zilfu/design/tooltip";
 import {
@@ -145,13 +146,14 @@ function SortableHeader({
         {column.label}
         <Tooltip>
           <TooltipTrigger asChild>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon-sm"
               aria-label={`${column.label}: ${note}`}
-              className="-m-1 shrink-0 rounded-full p-1"
+              className="-m-1"
             >
-              <InfoIcon className="size-3.5" />
-            </button>
+              <InfoIcon />
+            </Button>
           </TooltipTrigger>
           <TooltipContent rich side="bottom">
             <TooltipItem term={column.label}>

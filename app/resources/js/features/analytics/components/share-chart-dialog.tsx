@@ -125,13 +125,14 @@ export function ShareChartDialog({ image }: { image: ShareChartImageInput }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-sm"
           aria-label={`Share ${image.metricLabel} chart`}
-          className="-m-1 shrink-0 rounded-full p-1 text-muted-foreground/60 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="-m-1 text-muted-foreground/60"
         >
-          <Share2Icon className="size-3.5" />
-        </button>
+          <Share2Icon />
+        </Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-2xl">
