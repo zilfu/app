@@ -1,5 +1,6 @@
 import { Deferred } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
+import { Tabs, TabsList, TabsTrigger } from "@zilfu/design/tabs";
 import { addMonths, format, subMonths } from "date-fns";
 import { CalendarDays, ChevronLeft, ChevronRight, LayoutList, Plus, TableIcon } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -236,58 +237,29 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
               allLabel="All accounts"
               noun="accounts"
             />
-            <div
-              role="tablist"
-              aria-label="Post view"
-              data-tour="posts-view"
-              className="flex items-center gap-0.5 rounded-lg border bg-muted/30 p-0.5"
+            <Tabs
+              value={view}
+              onValueChange={(value) => {
+                return changeView(value as ViewMode);
+              }}
             >
-              <Button
-                type="button"
-                role="tab"
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Calendar view"
-                title="Calendar"
-                aria-selected={view === "calendar"}
-                onClick={() => {
-                  return changeView("calendar");
-                }}
-                className={cn("size-7 rounded-md p-0", view === "calendar" && "text-primary")}
-              >
-                <CalendarDays className="size-3.5" />
-              </Button>
-              <Button
-                type="button"
-                role="tab"
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Feed view"
-                title="Feed"
-                aria-selected={view === "feed"}
-                onClick={() => {
-                  return changeView("feed");
-                }}
-                className={cn("size-7 rounded-md p-0", view === "feed" && "text-primary")}
-              >
-                <LayoutList className="size-3.5" />
-              </Button>
-              <Button
-                type="button"
-                role="tab"
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Table view"
-                title="Table"
-                aria-selected={view === "table"}
-                onClick={() => {
-                  return changeView("table");
-                }}
-                className={cn("size-7 rounded-md p-0", view === "table" && "text-primary")}
-              >
-                <TableIcon className="size-3.5" />
-              </Button>
-            </div>
+              <TabsList aria-label="Post view" data-tour="posts-view">
+                <TabsTrigger
+                  value="calendar"
+                  aria-label="Calendar view"
+                  title="Calendar"
+                  className="px-2"
+                >
+                  <CalendarDays className="size-3.5" />
+                </TabsTrigger>
+                <TabsTrigger value="feed" aria-label="Feed view" title="Feed" className="px-2">
+                  <LayoutList className="size-3.5" />
+                </TabsTrigger>
+                <TabsTrigger value="table" aria-label="Table view" title="Table" className="px-2">
+                  <TableIcon className="size-3.5" />
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
             {canCreate && (
               <Button
                 size="sm"
