@@ -247,13 +247,13 @@ export function RadiusRoles() {
       ),
     },
     {
-      role: "Items in a panel",
-      utility: "rounded-lg · 10px",
-      usage: "Menu and command items",
+      role: "Panels and their items",
+      utility: "rounded-lg · 10px, items 7px",
+      usage: "Popovers, menus and select lists at 10px; their items at 7px",
       example: (
-        <div className="p-1 shadow-lg flex w-full flex-col rounded-xl bg-popover ring-1 ring-foreground/10">
-          <span className="px-2 py-1.5 text-sm rounded-lg bg-muted">Duplicate</span>
-          <span className="px-2 py-1.5 text-sm rounded-lg">Move to drafts</span>
+        <div className="shadow-lg flex w-full flex-col rounded-lg bg-popover p-[3px] ring-1 ring-foreground/10">
+          <span className="px-2 py-1.5 text-sm rounded-[7px] bg-muted">Duplicate</span>
+          <span className="px-2 py-1.5 text-sm rounded-[7px]">Move to drafts</span>
         </div>
       ),
     },

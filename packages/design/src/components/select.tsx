@@ -141,7 +141,7 @@ function Select({
       >
         {/* Panel radius matches the 10px trigger; options are inset 4px, so their radius is
             10 - 4 = 6px and their corners run parallel to the panel's. */}
-        <Command className="rounded-lg! **:data-[slot=input-group]:rounded-[6px]!">
+        <Command className="rounded-lg!">
           {withSearch && <CommandInput placeholder={searchPlaceholder} />}
           <CommandList className="max-h-64">
             <CommandEmpty>Nothing found.</CommandEmpty>
@@ -150,7 +150,7 @@ function Select({
                 return (
                   <CommandItem
                     key={option.value}
-                    className="rounded-[6px]"
+                    className="rounded-[7px]"
                     value={`${option.label} ${option.value}`}
                     data-checked={option.value === value}
                     onSelect={() => {

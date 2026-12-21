@@ -184,7 +184,7 @@ export function SpaceSwitcher() {
               </SidebarMenuButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              className="w-(--radix-dropdown-menu-trigger-width) min-w-80 rounded-xl p-1.5"
+              className="w-(--radix-dropdown-menu-trigger-width) min-w-80"
               align="start"
               side={isMobile ? "bottom" : "right"}
               sideOffset={4}
@@ -286,7 +286,7 @@ export function SpaceSwitcher() {
                           onClick={() => {
                             return setSpace(s.id);
                           }}
-                          className="gap-2.5 rounded-md px-2 py-1.5"
+                          className="gap-2.5 px-2 py-1.5"
                         >
                           {/**
                            * The same neutral initial the trigger shows, so a row
@@ -398,7 +398,7 @@ export function SpaceSwitcher() {
                 onClick={() => {
                   return setCreateOpen(true);
                 }}
-                className="gap-2.5 rounded-md px-2 py-1.5 text-muted-foreground"
+                className="gap-2.5 px-2 py-1.5 text-muted-foreground"
               >
                 <div className="flex size-7 items-center justify-center rounded-md border border-dashed">
                   <PlusIcon className="size-3.5" />
