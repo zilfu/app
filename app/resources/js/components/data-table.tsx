@@ -4,7 +4,7 @@ import {
   PaginationItem,
   PaginationNext,
   PaginationPrevious,
-} from "@/components/ui/pagination";
+} from "@zilfu/design/pagination";
 
 /**
  * The look shared by the app's list tables (posts, approvals, inbox), so the

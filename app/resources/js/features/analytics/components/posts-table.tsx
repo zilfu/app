@@ -1,7 +1,16 @@
-import { router } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import { Badge } from "@zilfu/design/badge";
 import { Button } from "@zilfu/design/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@zilfu/design/pagination";
 import { Tooltip, TooltipContent, TooltipItem, TooltipTrigger } from "@zilfu/design/tooltip";
 import {
   ArrowDownIcon,
@@ -11,15 +20,6 @@ import {
   LineChartIcon,
 } from "lucide-react";
 import { useMemo } from "react";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { formatShortDateTime } from "@/shared/lib/dates";
 import { formatMetricValue } from "@/shared/platforms/metrics";
 import {
@@ -411,10 +411,14 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
               <PaginationContent>
                 {current_page > 1 && (
                   <PaginationItem>
-                    <PaginationPrevious
-                      href={pageUrl(current_page - 1)}
-                      only={POSTS_RELOAD_PROPS}
-                    />
+                    <PaginationPrevious asChild>
+                      <Link
+                        href={pageUrl(current_page - 1)}
+                        only={POSTS_RELOAD_PROPS}
+                        preserveScroll
+                        preserveState
+                      />
+                    </PaginationPrevious>
                   </PaginationItem>
                 )}
 
@@ -427,12 +431,18 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
                   ) : (
                     <PaginationItem key={page}>
                       <PaginationLink
-                        href={pageUrl(page)}
-                        only={POSTS_RELOAD_PROPS}
+                        asChild
                         isActive={page === current_page}
                         aria-label={`Go to page ${page}`}
                       >
-                        {page}
+                        <Link
+                          href={pageUrl(page)}
+                          only={POSTS_RELOAD_PROPS}
+                          preserveScroll
+                          preserveState
+                        >
+                          {page}
+                        </Link>
                       </PaginationLink>
                     </PaginationItem>
                   );
@@ -440,7 +450,14 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
 
                 {current_page < last_page && (
                   <PaginationItem>
-                    <PaginationNext href={pageUrl(current_page + 1)} only={POSTS_RELOAD_PROPS} />
+                    <PaginationNext asChild>
+                      <Link
+                        href={pageUrl(current_page + 1)}
+                        only={POSTS_RELOAD_PROPS}
+                        preserveScroll
+                        preserveState
+                      />
+                    </PaginationNext>
                   </PaginationItem>
                 )}
               </PaginationContent>
