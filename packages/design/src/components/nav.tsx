@@ -7,6 +7,11 @@ function NavList({ className, ...props }: React.ComponentProps<"ul">) {
   return <ul data-slot="nav-list" className={cn("flex flex-col gap-0.5", className)} {...props} />;
 }
 
+/** One entry in a NavList. Positions a NavAction against its row. */
+function NavListItem({ className, ...props }: React.ComponentProps<"li">) {
+  return <li data-slot="nav-list-item" className={cn("relative", className)} {...props} />;
+}
+
 /** The eyebrow over a group of nav items. */
 function NavLabel({ className, ...props }: React.ComponentProps<"p">) {
   return (
@@ -45,4 +50,43 @@ function NavItem({
   );
 }
 
-export { NavItem, NavLabel, NavList };
+/**
+ * A count at the end of a row, such as unread messages. Put it inside the NavItem;
+ * it takes the row's ink, so it is quiet at rest and full on the current page.
+ * It is aria-hidden: say the count in the item's `aria-label` instead.
+ */
+function NavBadge({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      aria-hidden
+      data-slot="nav-badge"
+      className={cn("ml-auto pr-1 text-xs tabular-nums", className)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * A second target on a row, such as a shortcut to what needs attention. It sits
+ * beside the NavItem (a link can't hold another link), so place it in a NavListItem.
+ */
+function NavAction({
+  className,
+  asChild = false,
+  ...props
+}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "button";
+
+  return (
+    <Comp
+      data-slot="nav-action"
+      className={cn(
+        "absolute top-1/2 right-0.5 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:shadow-[var(--focus-in)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export { NavAction, NavBadge, NavItem, NavLabel, NavList, NavListItem };

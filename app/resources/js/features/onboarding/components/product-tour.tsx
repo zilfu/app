@@ -1,11 +1,11 @@
 import { router, usePage } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@zilfu/design/popover";
+import { useSidebar } from "@zilfu/design/sidebar";
 import { XIcon } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { createPortal } from "react-dom";
-import { useSidebar } from "@/components/ui/sidebar";
 import { MOBILE_BREAKPOINT } from "@/shared/hooks/use-mobile";
 import { useProductTour } from "@/shared/hooks/use-product-tour";
 import {

@@ -1,5 +1,6 @@
 import { usePage, usePoll } from "@inertiajs/react";
 import * as Sentry from "@sentry/react";
+import { SidebarInset, SidebarProvider } from "@zilfu/design/sidebar";
 import { Skeleton } from "@zilfu/design/skeleton";
 import { lazy, Suspense, useMemo } from "react";
 import type { CSSProperties, ReactNode } from "react";
@@ -7,7 +8,6 @@ import { APP_BANNER_HEIGHT, AppBanners } from "@/components/app-banners";
 import { ErrorFallback } from "@/components/error-fallback";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { MobileBar } from "@/components/sidebar/mobile-bar";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { OAuthToast } from "@/features/accounts";
 import { PlanPickerDialog, TrialOfferDialog } from "@/features/billing";
 import { ProductTour } from "@/features/onboarding";

@@ -83,6 +83,7 @@ const categories: Category[] = [
     items: [
       ["Tabs", "layout-tabs--docs"],
       ["Nav", "layout-nav--docs"],
+      ["Sidebar", "layout-sidebar--docs"],
       ["Pagination", "layout-pagination--docs"],
       ["Separator", "layout-separator--docs"],
       ["Scroll area", "layout-scroll-area--docs"],

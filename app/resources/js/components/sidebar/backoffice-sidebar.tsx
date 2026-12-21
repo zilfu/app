@@ -1,4 +1,6 @@
 import { Link, router } from "@inertiajs/react";
+import { NavItem, NavList, NavListItem } from "@zilfu/design/nav";
+import { Sidebar, SidebarFooter, useSidebar } from "@zilfu/design/sidebar";
 import {
   ArrowLeftIcon,
   FileTextIcon,
@@ -10,14 +12,6 @@ import {
 import { useEffect } from "react";
 import { NavMain } from "@/components/sidebar/nav-main";
 import type { NavGroup } from "@/components/sidebar/nav-main";
-import {
-  Sidebar,
-  SidebarFooter,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
 import { cn } from "@/shared/lib/utils";
 
 /**
@@ -75,7 +69,7 @@ export function BackofficeSidebar({ className, ...props }: React.ComponentProps<
       )}
       {...props}
     >
-      <div className="flex size-full min-h-0 flex-col overflow-hidden bg-sidebar py-2 shadow-lg ring-1 ring-sidebar-border">
+      <div className="flex size-full min-h-0 flex-col overflow-hidden bg-sidebar pt-2 shadow-lg ring-1 ring-sidebar-border">
         {/* `min-h-0` + the scroll live on this column so a short window
             scrolls the pages rather than painting them over the footer. */}
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -97,27 +91,23 @@ export function BackofficeSidebar({ className, ...props }: React.ComponentProps<
           </header>
           <section className="shrink-0 border-b border-sidebar-border pt-2 pb-4">
             <nav aria-label="Backoffice" className="flex flex-col gap-0.5">
-              <NavMain groups={groups} layout="panel" />
+              <NavMain groups={groups} />
             </nav>
           </section>
         </div>
         <SidebarFooter className="shrink-0 p-2 pt-2">
           {/* The one row that leaves the section, sized like the app's
               footer rows: a way out, not another destination. */}
-          <SidebarMenu className="gap-0.5">
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                tooltip="Back to app"
-                className="h-8 gap-2 rounded-lg px-2 text-sidebar-foreground/60"
-              >
+          <NavList>
+            <NavListItem>
+              <NavItem asChild>
                 <Link href="/posts">
                   <ArrowLeftIcon />
                   <span>Back to app</span>
                 </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+              </NavItem>
+            </NavListItem>
+          </NavList>
         </SidebarFooter>
       </div>
     </Sidebar>

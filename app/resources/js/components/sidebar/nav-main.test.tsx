@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
 import { render, screen } from "@testing-library/react";
-import { TooltipProvider } from "@zilfu/design/tooltip";
 import {
   BuildingIcon,
   FileTextIcon,
@@ -9,8 +8,7 @@ import {
   TriangleAlertIcon,
   WebhookIcon,
 } from "lucide-react";
-import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import { afterEach, expect, it, vi } from "vitest";
 import { resetInertia, setPageUrl } from "@/test/inertia";
 import type { NavGroup } from "./nav-main";
 import { NavMain } from "./nav-main";
@@ -19,32 +17,12 @@ vi.mock("@inertiajs/react", async () => {
   return await import("@/test/inertia");
 });
 
-// jsdom ships no matchMedia, and SidebarProvider's useIsMobile reaches for it.
-beforeAll(() => {
-  vi.stubGlobal("matchMedia", (query: string) => {
-    return {
-      matches: false,
-      media: query,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    };
-  });
-});
-
 afterEach(() => {
   return resetInertia();
 });
 
-/** Mirrors the real tree: app.tsx wraps everything in TooltipProvider, which
- * SidebarMenuButton's `tooltip` prop depends on. */
 function renderNav(groups: NavGroup[]) {
-  return render(
-    <TooltipProvider>
-      <SidebarProvider>
-        <NavMain groups={groups} />
-      </SidebarProvider>
-    </TooltipProvider>,
-  );
+  return render(<NavMain groups={groups} />);
 }
 
 /** The action goes somewhere the row does not, so it is a link of its own —
@@ -97,12 +75,7 @@ it("shows a count as a badge and says what it counts in the link's name", () => 
   ]);
 
   expect(screen.getByRole("link", { name: "Inbox — 7 waiting on a reply" })).toBeInTheDocument();
-  expect(screen.getByText("7")).toHaveClass(
-    "-translate-y-1/2",
-    "text-primary",
-    "peer-data-[size=default]/menu-button:top-1/2",
-    "peer-data-active/menu-button:text-primary",
-  );
+  expect(screen.getByText("7")).toHaveAttribute("data-slot", "nav-badge");
 });
 
 /** Zero is not news — an empty inbox should look like every other quiet row. */
@@ -147,21 +120,18 @@ it("caps the badge at 99+", () => {
   expect(screen.getByRole("link", { name: "Inbox — 214 waiting on a reply" })).toBeInTheDocument();
 });
 
-it("renders no label for a group that has no items", () => {
+it("lists every group's items as one menu", () => {
   renderNav([
     { items: [{ title: "Posts", url: "/posts", icon: FileTextIcon }] },
-    { label: "Developer", items: [] },
+    { items: [] },
+    { items: [{ title: "Webhooks", url: "/webhooks", icon: WebhookIcon }] },
   ]);
 
-  expect(screen.queryByText("Developer")).not.toBeInTheDocument();
-});
-
-it("labels a group that has items", () => {
-  renderNav([
-    { label: "Developer", items: [{ title: "Webhooks", url: "/webhooks", icon: WebhookIcon }] },
-  ]);
-
-  expect(screen.getByText("Developer")).toBeInTheDocument();
+  expect(
+    screen.getAllByRole("link").map((link) => {
+      return link.textContent;
+    }),
+  ).toEqual(["Posts", "Webhooks"]);
 });
 
 /** Drilling into a record is still being on that record's page — the row you

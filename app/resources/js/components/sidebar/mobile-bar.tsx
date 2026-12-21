@@ -1,6 +1,6 @@
 import { Button } from "@zilfu/design/button";
+import { useSidebar } from "@zilfu/design/sidebar";
 import { PanelLeftIcon } from "lucide-react";
-import { useSidebar } from "@/components/ui/sidebar";
 
 /**
  * The shell's bar below `md`, where the sidebar becomes a sheet and this is the

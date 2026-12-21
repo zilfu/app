@@ -1,7 +1,7 @@
 import { Button } from "@zilfu/design/button";
+import { useSidebar } from "@zilfu/design/sidebar";
 import { SquarePenIcon } from "lucide-react";
 import { useEffect } from "react";
-import { useSidebar } from "@/components/ui/sidebar";
 import { useCreatePostDialog } from "@/shared/hooks/use-create-post-dialog";
 import { usePermissions } from "@/shared/hooks/use-permissions";
 

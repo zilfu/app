@@ -142,6 +142,10 @@
       "types": "./dist/components/pagination.d.ts",
       "default": "./dist/components/pagination.js"
     },
+    "./sidebar": {
+      "types": "./dist/components/sidebar.d.ts",
+      "default": "./dist/components/sidebar.js"
+    },
     "./tabs": {
       "types": "./dist/components/tabs.d.ts",
       "default": "./dist/components/tabs.js"

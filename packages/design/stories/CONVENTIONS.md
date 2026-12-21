@@ -105,6 +105,8 @@ Focus is shown only for keyboard focus, and it lives _inside_ the control so the
 
 Every surface pads its content by 16px (`p-4`, or `px-4` + `py-4`): Card, Dialog, Alert dialog, Sheet, Popover, Hover card, Surface. There is one card size; no 24px variant. Close buttons in Dialog and Sheet sit at `top-3 right-3`, centred on the title line.
 
+Navigation rows are always Nav (`NavList`, `NavListItem`, `NavItem`, `NavBadge`, `NavAction`), wherever they sit. Sidebar is only the shell around them: open state, ⌘B, the phone sheet, and its header, content and footer.
+
 ## Stories
 
 ### Files and titles
@@ -120,7 +122,7 @@ One file per component, named after it: `stories/components/<component>.stories.
 | Overlays     | Dialog, Alert dialog, Sheet, Popover, Tooltip, Hover card, Dropdown menu, Command |
 | Feedback     | Alert, Toast, Empty, Skeleton                                                     |
 | Data display | Card, Table, Chart, Avatar, Badge                                                 |
-| Layout       | Tabs, Nav, Pagination, Separator, Scroll area, Collapsible                        |
+| Layout       | Tabs, Nav, Sidebar, Pagination, Separator, Scroll area, Collapsible               |
 
 Titles are in sentence case: `Overlays/Alert dialog`, not `Overlays/AlertDialog`.
 

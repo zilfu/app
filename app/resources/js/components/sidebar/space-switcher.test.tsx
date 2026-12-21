@@ -2,8 +2,8 @@
 
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { SidebarProvider } from "@zilfu/design/sidebar";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import { SidebarProvider } from "@/components/ui/sidebar";
 import type { Space } from "@/shared/types";
 import { resetInertia, router, setPageProps } from "@/test/inertia";
 import { groupSpacesByOrganization, SpaceSwitcher } from "./space-switcher";

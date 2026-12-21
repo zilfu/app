@@ -2,9 +2,10 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { NavList } from "@zilfu/design/nav";
+import { SidebarProvider } from "@zilfu/design/sidebar";
 import { TooltipProvider } from "@zilfu/design/tooltip";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { SidebarMenu, SidebarProvider } from "@/components/ui/sidebar";
 import { NavSupport } from "./nav-support";
 
 const { openSupportChat } = vi.hoisted(() => {
@@ -39,9 +40,9 @@ function renderSupport() {
     <TooltipProvider>
       <SidebarProvider>
         {/* The component is a row; the footer owns the list it sits in. */}
-        <SidebarMenu>
+        <NavList>
           <NavSupport />
-        </SidebarMenu>
+        </NavList>
       </SidebarProvider>
     </TooltipProvider>,
   );

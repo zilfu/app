@@ -2,10 +2,10 @@
 
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { SidebarProvider, SidebarTrigger } from "@zilfu/design/sidebar";
 import { TooltipProvider } from "@zilfu/design/tooltip";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ConfirmationProvider } from "@/components/confirmation-provider";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import type { OrganizationRole, SpacePermission } from "@/shared/types";
 import { resetInertia, router, setPageProps } from "@/test/inertia";
 import { AppSidebar } from "./app-sidebar";
