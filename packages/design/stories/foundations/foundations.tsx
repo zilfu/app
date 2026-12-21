@@ -237,7 +237,7 @@ export function RadiusRoles() {
   const roles = [
     {
       role: "Controls",
-      utility: "rounded-[7px] · 7px",
+      utility: "rounded-lg · 7px",
       usage: "Buttons, toggles, inputs, selects and date pickers",
       example: (
         <div className="gap-2 flex w-full items-center">
@@ -247,24 +247,24 @@ export function RadiusRoles() {
       ),
     },
     {
-      role: "Panels and their items",
-      utility: "rounded-lg · 10px, items 7px",
-      usage: "Popovers, menus and select lists at 10px; their items at 7px",
+      role: "Surfaces",
+      utility: "rounded-lg · 7px",
+      usage: "Cards, alerts, dialogs and sheets",
       example: (
-        <div className="shadow-lg flex w-full flex-col rounded-lg bg-popover p-[3px] ring-1 ring-foreground/10">
-          <span className="px-2 py-1.5 text-sm rounded-[7px] bg-muted">Duplicate</span>
-          <span className="px-2 py-1.5 text-sm rounded-[7px]">Move to drafts</span>
+        <div className="h-20 p-3 shadow-xs flex w-full flex-col justify-end rounded-lg bg-card ring-1 ring-foreground/10">
+          <span className="text-sm font-semibold">Weekly digest</span>
+          <span className="text-xs text-muted-foreground">Every Monday</span>
         </div>
       ),
     },
     {
-      role: "Surfaces",
-      utility: "rounded-xl · 14px",
-      usage: "Cards, alerts, popovers, menus, dialogs",
+      role: "Panels and their items",
+      utility: "rounded-lg · 7px, items rounded-sm · 4px",
+      usage: "Popovers, menus and select lists; their items sit 3px in",
       example: (
-        <div className="h-20 p-3 shadow-xs flex w-full flex-col justify-end rounded-xl bg-card ring-1 ring-foreground/10">
-          <span className="text-sm font-semibold">Weekly digest</span>
-          <span className="text-xs text-muted-foreground">Every Monday</span>
+        <div className="shadow-lg flex w-full flex-col rounded-lg bg-popover p-[3px] ring-1 ring-foreground/10">
+          <span className="px-2 py-1.5 text-sm rounded-sm bg-muted">Duplicate</span>
+          <span className="px-2 py-1.5 text-sm rounded-sm">Move to drafts</span>
         </div>
       ),
     },
@@ -308,13 +308,8 @@ export function RadiusRoles() {
 
 export function RadiusScale() {
   const scale = [
-    ["sm", "6px"],
-    ["md", "8px"],
-    ["lg", "10px"],
-    ["xl", "14px"],
-    ["2xl", "18px"],
-    ["3xl", "22px"],
-    ["4xl", "26px"],
+    ["sm", "4px"],
+    ["lg", "7px"],
   ];
 
   return (

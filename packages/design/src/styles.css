@@ -40,7 +40,7 @@
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
   --chart-6: oklch(0.371 0.169 266.752);
-  --radius: 0.625rem;
+  --radius: 7px;
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.17 0.006 270);
   --sidebar-primary: oklch(0.546 0.245 262.881);
@@ -153,13 +153,15 @@
   --shadow-ledge-destructive: var(--ledge-destructive);
   --shadow-ledge-sm: var(--ledge-sm);
   --shadow-ledge-sm-primary: var(--ledge-sm-primary);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* One radius for controls, panels and surfaces. Only items nested inside a
+     panel step down, by the panel's 3px inset, so their corners run parallel. */
+  --radius-sm: calc(var(--radius) - 3px);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
 }
 
 @layer base {

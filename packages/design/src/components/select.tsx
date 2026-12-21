@@ -150,7 +150,7 @@ function Select({
                 return (
                   <CommandItem
                     key={option.value}
-                    className="rounded-[7px]"
+                    className="rounded-sm"
                     value={`${option.label} ${option.value}`}
                     data-checked={option.value === value}
                     onSelect={() => {

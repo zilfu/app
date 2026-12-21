@@ -21,17 +21,15 @@ Never put a panel in `bg-background`: on the grey canvas it disappears. In dark 
 
 ### Radius
 
-A few radii carry the system. Nested corners get the smaller one.
+One radius carries the system: 7px, the `--radius` token. Controls, panels and surfaces all use it, so `rounded-lg` and `rounded-xl` both resolve to 7px.
 
-| Role                 | Class           | Size                                                                                                                                      |
-| -------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Controls             | `rounded-[7px]` | 7px: Button, Toggle, Toggle group, Input, Textarea, Input group, Select, date pickers                                                     |
-| Floating panels      | `rounded-lg`    | 10px: Popover, Dropdown menu, Select and command lists, Hover card, date picker popovers                                                  |
-| Items inside a panel | `rounded-[7px]` | 7px: menu, command and Select items, calendar days, tab triggers. Panels and tab lists inset their items 3px, so the corners run parallel |
-| Surfaces             | `rounded-xl`    | 14px: Card, Alert, Dialog, Sheet, Empty                                                                                                   |
-| Pills                | `rounded-full`  | Badge, Avatar, Switch                                                                                                                     |
+| Role                 | Class          | Size                                                                                                           |
+| -------------------- | -------------- | -------------------------------------------------------------------------------------------------------------- |
+| Everything           | `rounded-lg`   | 7px: Button, Toggle, Input, Textarea, Select, date pickers, Popover, Dropdown menu, Card, Alert, Dialog, Sheet |
+| Items inside a panel | `rounded-sm`   | 4px: menu, command and Select items. Panels inset their items 3px, so the corners run parallel                 |
+| Pills                | `rounded-full` | Badge, Avatar, Switch                                                                                          |
 
-Nested corners are concentric: an item's radius is its panel's radius minus the gap between them, so the curves run parallel. Floating panels sit one step above the 7px controls at 10px, not at the 14px surface radius, so a menu opened from a button reads as part of the same set.
+Nested corners are concentric: an item's radius is its panel's radius minus the gap between them, so the curves run parallel. Joined items, such as tab triggers and toggle group items, share the outer 7px corners instead.
 
 ### Elevation
 
