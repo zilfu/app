@@ -49,7 +49,7 @@ it("heads the page and counts the team on its tab", () => {
 
   expect(screen.getByRole("heading", { name: "Organization" })).toBeInTheDocument();
   expect(screen.getByText("The brand every client report carries.")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Team2" })).toHaveAttribute(
+  expect(screen.getByRole("tab", { name: "Team2" })).toHaveAttribute(
     "href",
     "/settings/organization/team",
   );
@@ -58,21 +58,21 @@ it("heads the page and counts the team on its tab", () => {
 it("marks the tab being viewed", () => {
   renderFrame({ active: "team" });
 
-  expect(screen.getByRole("link", { name: "Team2" })).toHaveAttribute("aria-current", "page");
-  expect(screen.getByRole("link", { name: "Details" })).not.toHaveAttribute("aria-current");
+  expect(screen.getByRole("tab", { name: "Team2" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("tab", { name: "Details" })).not.toHaveAttribute("aria-current");
 });
 
 /** A member of someone else's organization has a team to read and no brand to change. */
 it("hides the details tab from someone who cannot manage the organization", () => {
   renderFrame({ active: "team", canManageOrganization: false });
 
-  expect(screen.queryByRole("link", { name: "Details" })).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Team2" })).toBeInTheDocument();
+  expect(screen.queryByRole("tab", { name: "Details" })).not.toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: "Team2" })).toBeInTheDocument();
 });
 
 it("hides the team tab from someone who cannot see the roster", () => {
   renderFrame({ canViewMembers: false });
 
-  expect(screen.queryByRole("link", { name: /Team/ })).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Details" })).toBeInTheDocument();
+  expect(screen.queryByRole("tab", { name: /Team/ })).not.toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: "Details" })).toBeInTheDocument();
 });
