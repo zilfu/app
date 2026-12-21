@@ -9,6 +9,7 @@ import {
   Code,
   GitPullRequest,
   Link as LinkIcon,
+  MessageCircleReply,
   MessageSquareQuote,
   Plus,
   Server,
@@ -21,7 +22,6 @@ import {
 import { useEffect, useRef, useState } from "react";
 import {
   FaFacebookF,
-  FaGithub,
   FaInstagram,
   FaLinkedinIn,
   FaPinterestP,
@@ -780,21 +780,6 @@ export default function Page() {
           <h1 className="sr-only">Zilfu, the social media scheduler</h1>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
             <a
-              href={repositoryUrl}
-              target="_blank"
-              rel="noopener"
-              className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <FaGithub className="size-4 text-foreground" aria-hidden />
-              <span>
-                <span className="font-medium text-foreground">Open source</span> on GitHub
-              </span>
-              <ArrowRight
-                className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                aria-hidden
-              />
-            </a>
-            <a
               href="https://www.uneed.best/tool/zilfu"
               target="_blank"
               rel="noopener"
@@ -811,30 +796,32 @@ export default function Page() {
             </a>
           </div>
           <p className="mt-6 max-w-4xl text-[clamp(1.625rem,3.2vw,2.625rem)] leading-[1.3] font-medium tracking-tight text-pretty text-muted-foreground">
-            <span className="text-foreground">Sunset on the beach. Your post just went live.</span>{" "}
-            The week{" "}
+            <span className="text-foreground">Your whole social media, on autopilot.</span>{" "}
             <span className="whitespace-nowrap">
-              sits{" "}
               <InlineChip icon={Check} to="/features/approvals">
-                approved
+                Approvals
               </InlineChip>
+              ,
             </span>{" "}
             <span className="whitespace-nowrap">
-              on the{" "}
+              a{" "}
               <InlineChip icon={CalendarDays} to="/features/scheduling">
                 calendar
               </InlineChip>
               ,
             </span>{" "}
+            <InlineChip icon={MessageCircleReply} to="/features/inbox">
+              replies
+            </InlineChip>{" "}
             <span className="whitespace-nowrap">
               and{" "}
               <InlineChip icon={ChartNoAxesColumn} to="/features/analytics">
                 analytics
               </InlineChip>
             </span>{" "}
-            keep score. Meet <span className="text-foreground">Zilfu,</span> your social companion,{" "}
+            in one place.{" "}
             <span className="whitespace-nowrap">
-              on call in <RotatingTool />
+              Or just ask <RotatingTool />
             </span>
           </p>
           <div className="mt-10">
