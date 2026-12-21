@@ -29,7 +29,7 @@ export function PostsStatusTabs({
       activationMode="manual"
       className="min-w-0"
     >
-      <TabsList size="sm" aria-label="Post status" className="max-w-full overflow-x-auto">
+      <TabsList aria-label="Post status" className="max-w-full overflow-x-auto">
         {STATUS_TABS.map((tab) => {
           const active = value === tab.value;
           const count = counts[tab.value];

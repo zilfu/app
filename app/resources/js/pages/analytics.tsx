@@ -213,7 +213,7 @@ function Analytics({
                   spaceName={space_name}
                 />
               )}
-              <Button variant="outline" size="sm" asChild>
+              <Button variant="outline" asChild>
                 <a href={exportUrl(from, to, account_id)}>
                   <DownloadIcon className="size-3.5" />
                   Export CSV

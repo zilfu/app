@@ -66,7 +66,6 @@ export function AccountPicker({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          size="sm"
           role="combobox"
           aria-label="Account"
           aria-expanded={open}

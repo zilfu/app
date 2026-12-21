@@ -168,7 +168,7 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
               <div className="flex items-center gap-1">
                 <Button
                   variant="outline"
-                  size="icon-sm"
+                  size="icon"
                   aria-label="Previous month"
                   onClick={() => {
                     return setCalendarMonth((month) => {
@@ -180,7 +180,7 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
                 </Button>
                 <Button
                   variant="outline"
-                  size="icon-sm"
+                  size="icon"
                   aria-label="Next month"
                   onClick={() => {
                     return setCalendarMonth((month) => {
@@ -193,8 +193,6 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
               </div>
               <Button
                 variant="outline"
-                size="sm"
-                className="text-xs"
                 onClick={() => {
                   return setCalendarMonth(new Date());
                 }}
@@ -241,36 +239,25 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
                 return changeView(value as ViewMode);
               }}
             >
-              <TabsList size="sm" aria-label="Post view" data-tour="posts-view">
+              <TabsList aria-label="Post view" data-tour="posts-view">
                 <TabsTrigger
                   value="calendar"
                   aria-label="Calendar view"
                   title="Calendar"
-                  className="group-data-[size=sm]/tabs-list:px-1.5"
+                  className="px-2"
                 >
                   <CalendarDays />
                 </TabsTrigger>
-                <TabsTrigger
-                  value="feed"
-                  aria-label="Feed view"
-                  title="Feed"
-                  className="group-data-[size=sm]/tabs-list:px-1.5"
-                >
+                <TabsTrigger value="feed" aria-label="Feed view" title="Feed" className="px-2">
                   <LayoutList />
                 </TabsTrigger>
-                <TabsTrigger
-                  value="table"
-                  aria-label="Table view"
-                  title="Table"
-                  className="group-data-[size=sm]/tabs-list:px-1.5"
-                >
+                <TabsTrigger value="table" aria-label="Table view" title="Table" className="px-2">
                   <TableIcon />
                 </TabsTrigger>
               </TabsList>
             </Tabs>
             {canCreate && (
               <Button
-                size="sm"
                 onClick={() => {
                   return setDialogOpen(true);
                 }}

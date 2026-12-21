@@ -23,7 +23,7 @@ export function TabRail<T extends string>({
   value: T;
   onChange: (value: T) => void;
   label: string;
-  /** "sm" beside a toolbar of small buttons, as on the users list. */
+  /** Match the buttons beside the bar; the app's toolbars use the default. */
   size?: "sm" | "default" | "lg";
 }) {
   return (

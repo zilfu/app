@@ -27,7 +27,7 @@ export function ApprovalStatusTabs({
       activationMode="manual"
       className="min-w-0"
     >
-      <TabsList size="sm" aria-label="Approval status" className="max-w-full overflow-x-auto">
+      <TabsList aria-label="Approval status" className="max-w-full overflow-x-auto">
         {TABS.map((tab) => {
           const active = value === tab.value;
 

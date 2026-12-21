@@ -41,7 +41,6 @@ export function DateRangePicker({ from, to, accountId, timezone }: Props) {
       to={to}
       timezone={timezone}
       maxDate={todayIn(timezone)}
-      size="sm"
       align="end"
       onChange={(range) => {
         return applyRange(range.from, range.to, accountId);

@@ -53,7 +53,6 @@ function Posts({
             from={filters.from}
             to={filters.to}
             timezone="UTC"
-            size="sm"
             includeFuturePresets
             onChange={(range) => {
               return visit(range);
@@ -71,7 +70,7 @@ function Posts({
             noun="statuses"
           />
           {filtered && (
-            <Button variant="ghost" size="sm" className="font-normal sm:ml-auto" asChild>
+            <Button variant="ghost" className="font-normal sm:ml-auto" asChild>
               <Link href={URL}>Reset</Link>
             </Button>
           )}

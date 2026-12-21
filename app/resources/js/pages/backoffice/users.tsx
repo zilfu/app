@@ -255,7 +255,6 @@ function Users({ users, counts, filters, sort, plans }: Props) {
               }}
               placeholder="Name, email, org…"
               aria-label="Search users"
-              size="sm"
               className="w-56 pl-8"
             />
           </form>
@@ -276,7 +275,6 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                 </span>
                 <Button
                   variant="outline"
-                  size="sm"
                   className="text-destructive hover:text-destructive"
                   onClick={() => {
                     void removeMany([...checked], {
@@ -290,7 +288,6 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                 </Button>
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={() => {
                     return setChecked(new Set());
                   }}

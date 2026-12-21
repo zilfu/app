@@ -21,7 +21,6 @@ export function UserRoleTabs({
 }) {
   return (
     <TabRail
-      size="sm"
       label="Organization role"
       value={value}
       onChange={onChange}

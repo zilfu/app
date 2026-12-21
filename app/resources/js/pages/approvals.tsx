@@ -176,13 +176,7 @@ function Approvals({ space, accounts, filters, counts, reviews, selected }: Prop
               allLabel="All accounts"
               noun="accounts"
             />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8"
-              aria-label="Refresh approvals"
-              onClick={refresh}
-            >
+            <Button variant="ghost" size="icon" aria-label="Refresh approvals" onClick={refresh}>
               <RefreshCwIcon className={cn("size-3.5", reloading && "animate-spin")} />
             </Button>
           </div>

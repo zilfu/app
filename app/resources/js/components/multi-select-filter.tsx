@@ -73,11 +73,7 @@ export function MultiSelectFilter({
          * thing that says which accounts are in view, so it has to be readable
          * rather than tastefully faint. The icon carries the quieter tone.
          */}
-        <Button
-          variant="outline"
-          size="sm"
-          className={cn("max-w-56 gap-1.5 font-normal", className)}
-        >
+        <Button variant="outline" className={cn("max-w-56 gap-1.5 font-normal", className)}>
           <ListFilterIcon className="size-3.5 shrink-0 text-muted-foreground" />
           <span className="truncate">{label}</span>
           <ChevronDownIcon className="size-3.5 shrink-0 opacity-50" />

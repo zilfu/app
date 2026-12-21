@@ -146,7 +146,7 @@ export function ShareReportSheet({ reports, accounts, accountId, from, to, space
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline">
           <Share2Icon className="size-3.5" />
           Share report
         </Button>

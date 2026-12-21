@@ -46,7 +46,6 @@ export function SingleSelectFilter<T extends string>({
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          size="sm"
           aria-label={label}
           className={cn("max-w-56 gap-1.5 font-normal", className)}
         >
