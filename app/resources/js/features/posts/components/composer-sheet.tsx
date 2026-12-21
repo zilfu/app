@@ -1,6 +1,6 @@
-import { Alert, AlertDescription, AlertTitle } from "@zilfu/ui/alert";
-import { Button } from "@zilfu/ui/button";
-import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@zilfu/ui/sheet";
+import { Alert, AlertDescription, AlertTitle } from "@zilfu/design/alert";
+import { Button } from "@zilfu/design/button";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@zilfu/design/sheet";
 import { AlertTriangleIcon, XIcon } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";

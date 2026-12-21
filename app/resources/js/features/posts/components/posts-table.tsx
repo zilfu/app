@@ -1,7 +1,7 @@
 import { router } from "@inertiajs/react";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { ExternalLinkIcon, EyeIcon, PencilIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
 import { AccountAvatar } from "@/components/account-avatar";
 import {
@@ -123,7 +123,7 @@ function PostsTable({
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
                   {post.scheduled_at == null && isImported(post) ? (
-                    <Badge variant="secondary" className="shrink-0 text-[10px]">
+                    <Badge variant="secondary" className="shrink-0 text-2xs">
                       Imported
                     </Badge>
                   ) : (

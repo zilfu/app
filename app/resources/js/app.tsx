@@ -1,9 +1,9 @@
 import "../css/app.css";
 import { createInertiaApp, type ResolvedComponent, router } from "@inertiajs/react";
 import * as Sentry from "@sentry/react";
+import { Toaster } from "@zilfu/design/sonner";
+import { TooltipProvider } from "@zilfu/design/tooltip";
 import { ConsentManager } from "@zilfu/telemetry/react";
-import { Toaster } from "@zilfu/ui/sonner";
-import { TooltipProvider } from "@zilfu/ui/tooltip";
 import { resolvePageComponent } from "laravel-vite-plugin/inertia-helpers";
 import { createRoot } from "react-dom/client";
 import { ConfirmationProvider } from "@/components/confirmation-provider";

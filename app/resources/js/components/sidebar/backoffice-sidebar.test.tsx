@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
 import { render, screen } from "@testing-library/react";
-import { TooltipProvider } from "@zilfu/ui/tooltip";
+import { SidebarProvider } from "@zilfu/design/sidebar";
+import { TooltipProvider } from "@zilfu/design/tooltip";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import { SidebarProvider } from "@/components/ui/sidebar";
 import { resetInertia, setPageProps } from "@/test/inertia";
 import { BackofficeSidebar } from "./backoffice-sidebar";
 

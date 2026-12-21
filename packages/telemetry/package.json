@@ -10,11 +10,13 @@
     "./consent.json": "./consent.json"
   },
   "scripts": {
+    "pretypecheck": "pnpm --filter @zilfu/design build",
     "typecheck": "tsc --noEmit",
+    "pretest": "pnpm --filter @zilfu/design build",
     "test": "vitest run"
   },
   "dependencies": {
-    "@zilfu/ui": "workspace:*",
+    "@zilfu/design": "workspace:*",
     "posthog-js": "^1.372.1"
   },
   "devDependencies": {

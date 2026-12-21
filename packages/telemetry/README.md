@@ -2,7 +2,7 @@
 
 Shared browser consent, PostHog, and React consent UI for the Laravel app and landing.
 Each application creates one controller with explicit public configuration. Construction is safe
-during SSR; `ConsentManager` starts the controller after mounting. Both consent surfaces use `@zilfu/ui` components and inherit the host theme.
+during SSR; `ConsentManager` starts the controller after mounting. Both consent surfaces use `@zilfu/design` components and inherit the host theme.
 Include `packages/telemetry/src` in each app's Tailwind sources.
 
 ```tsx

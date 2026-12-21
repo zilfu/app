@@ -1,7 +1,7 @@
 import { Link } from "@inertiajs/react";
-import { Badge } from "@zilfu/ui/badge";
-import { Switch } from "@zilfu/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Badge } from "@zilfu/design/badge";
+import { Switch } from "@zilfu/design/switch";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { DATA_TABLE_CLASS, DATA_TABLE_HEADER_CLASS, EDGE_TO_EDGE } from "@/components/data-table";
 import { PAGE_SHELL_FLUSH_SCROLLER, PageShell } from "@/components/page-shell";
 import { useSetFlag } from "@/features/backoffice";

@@ -1,6 +1,6 @@
-import { Alert, AlertDescription, AlertTitle } from "@zilfu/ui/alert";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@zilfu/design/alert";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
 import { InfoIcon, SparklesIcon } from "lucide-react";
 import { labelOf, PlanCard, POPULAR_PLAN, UsageStat, useBillingActions } from "@/features/billing";
 import type { SubscriptionInfo } from "@/features/billing";
@@ -91,9 +91,7 @@ function Subscription({ subscription }: Props) {
       {/* Current plan + usage */}
       <div className="flex flex-col gap-6 rounded-xl border bg-muted/30 p-6 sm:flex-row sm:items-stretch">
         <div className="flex flex-col gap-1 sm:w-56">
-          <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-            Current plan
-          </span>
+          <span className="eyebrow text-muted-foreground">Current plan</span>
           <div className="flex items-center gap-2">
             <span className="text-2xl font-semibold tracking-tight">
               {subscription.is_gifted && currentPlan === "none"
@@ -101,7 +99,7 @@ function Subscription({ subscription }: Props) {
                 : labelOf(subscription.plans, currentPlan)}
             </span>
             {subscription.is_gifted && (
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-2xs">
                 Gifted
               </Badge>
             )}

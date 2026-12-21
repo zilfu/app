@@ -1,11 +1,11 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@zilfu/ui/dropdown-menu";
+} from "@zilfu/design/dropdown-menu";
 import { ChevronDownIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
@@ -46,7 +46,6 @@ export function SingleSelectFilter<T extends string>({
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          size="sm"
           aria-label={label}
           className={cn("max-w-56 gap-1.5 font-normal", className)}
         >

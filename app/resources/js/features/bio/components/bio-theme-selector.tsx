@@ -1,5 +1,5 @@
-import { Checkbox } from "@zilfu/ui/checkbox";
-import { Label } from "@zilfu/ui/label";
+import { Checkbox } from "@zilfu/design/checkbox";
+import { Label } from "@zilfu/design/label";
 import { cn } from "@/shared/lib/utils";
 import type { BioThemeOption } from "../types";
 

@@ -1,11 +1,11 @@
 import { router, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Popover, PopoverAnchor, PopoverContent } from "@zilfu/ui/popover";
+import { Button } from "@zilfu/design/button";
+import { Popover, PopoverAnchor, PopoverContent } from "@zilfu/design/popover";
+import { useSidebar } from "@zilfu/design/sidebar";
 import { XIcon } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { createPortal } from "react-dom";
-import { useSidebar } from "@/components/ui/sidebar";
 import { MOBILE_BREAKPOINT } from "@/shared/hooks/use-mobile";
 import { useProductTour } from "@/shared/hooks/use-product-tour";
 import {
@@ -616,7 +616,7 @@ export function ProductTour() {
               </div>
               <Button
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label="Close tour"
                 className="-mt-0.5 -mr-1.5 text-muted-foreground"
                 onClick={() => {

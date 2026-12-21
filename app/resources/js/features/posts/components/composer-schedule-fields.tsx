@@ -1,5 +1,6 @@
-import { Button } from "@zilfu/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@zilfu/ui/popover";
+import { Button } from "@zilfu/design/button";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@zilfu/design/input-group";
+import { Popover, PopoverContent, PopoverTrigger } from "@zilfu/design/popover";
 import * as chrono from "chrono-node";
 import {
   addDays,
@@ -112,14 +113,11 @@ function SchedulePicker({
   // ways of picking a moment read as one.
   return (
     <div className="mx-1.5 mb-1.5 flex flex-col gap-0.5">
-      {/* A faint outline and no fill: a field, but one that sits back and
-          leaves the rows under it to carry the weight. */}
-      <div className="relative mb-1.5">
-        <SearchIcon
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
-        />
-        <input
+      <InputGroup className="mb-1.5">
+        <InputGroupAddon>
+          <SearchIcon aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput
           type="text"
           // oxlint-disable-next-line jsx-a11y/no-autofocus -- opening this choice means typing a moment
           autoFocus
@@ -143,9 +141,8 @@ function SchedulePicker({
               choose(first);
             }
           }}
-          className="h-8 w-full rounded-md border border-border/50 bg-transparent pr-2.5 pl-8 text-xs transition-colors outline-none placeholder:text-muted-foreground/70 hover:border-border focus-visible:border-foreground/25"
         />
-      </div>
+      </InputGroup>
 
       {suggestions.length === 0 ? (
         <p className="py-1.5 pr-2.5 pl-8 text-xs text-muted-foreground">
@@ -168,7 +165,7 @@ function SchedulePicker({
                   return choose(date);
                 }}
                 className={cn(
-                  "flex shrink-0 cursor-pointer items-center justify-between gap-3 rounded-md py-1.5 pr-2.5 pl-8 text-left text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-40",
+                  "flex shrink-0 cursor-pointer items-center justify-between gap-3 rounded-sm py-1.5 pr-2.5 pl-8 text-left text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-40",
                   picked
                     ? "bg-background text-foreground shadow-xs"
                     : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
@@ -205,7 +202,7 @@ function Choice({
   children?: ReactNode;
 }) {
   return (
-    <div className={cn("rounded-md transition-colors", active && "bg-muted")}>
+    <div className={cn("rounded-sm transition-colors", active && "bg-muted")}>
       <button
         type="button"
         role="radio"
@@ -213,7 +210,7 @@ function Choice({
         aria-label={label}
         onClick={onSelect}
         className={cn(
-          "flex w-full cursor-pointer items-center gap-3 rounded-md px-2.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "flex w-full cursor-pointer items-center gap-3 rounded-sm px-2.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
           !active && "hover:bg-muted/50",
         )}
       >
@@ -296,8 +293,9 @@ export function ComposerSendButton({
     <div ref={setContainer} className="flex shrink-0 items-center">
       <Button
         type="submit"
+        size="lg"
         disabled={disabled}
-        className={cn("h-9 gap-1.5 border-0 px-4", canChoose && "rounded-r-none")}
+        className={cn(canChoose && "rounded-r-none")}
       >
         {label}
         {/* Part of what the button says, but not its name: the name stays the
@@ -322,14 +320,15 @@ export function ComposerSendButton({
           <PopoverTrigger asChild>
             <Button
               type="button"
-              size="icon"
+              size="icon-lg"
               aria-label={moment ? `Choose when (now ${moment})` : "Choose when"}
               aria-invalid={atMark !== undefined}
               aria-describedby={atMark}
               disabled={disabled}
-              className="h-9 w-8 rounded-l-none border-0 aria-invalid:ring-2 aria-invalid:ring-destructive/40"
+              // Joined to the send button: one control, split by a hairline.
+              className="rounded-l-none border-l-primary-foreground/25"
             >
-              <ChevronDownIcon className="size-4" />
+              <ChevronDownIcon />
             </Button>
           </PopoverTrigger>
           <PopoverContent
@@ -337,7 +336,7 @@ export function ComposerSendButton({
             align="end"
             side="top"
             sideOffset={8}
-            className="w-80 gap-0 p-1.5"
+            className="w-80 gap-0 p-[3px]"
             onOpenAutoFocus={(event) => {
               return event.preventDefault();
             }}
@@ -397,7 +396,7 @@ export function ComposerSendButton({
                             setOpen(false);
                           }}
                           className={cn(
-                            "flex shrink-0 cursor-pointer items-center justify-between gap-3 rounded-md py-1.5 pr-2.5 pl-8 text-left text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            "flex shrink-0 cursor-pointer items-center justify-between gap-3 rounded-sm py-1.5 pr-2.5 pl-8 text-left text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             picked
                               ? "bg-background text-foreground shadow-xs"
                               : "text-muted-foreground hover:bg-background/60 hover:text-foreground",

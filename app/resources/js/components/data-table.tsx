@@ -4,7 +4,7 @@ import {
   PaginationItem,
   PaginationNext,
   PaginationPrevious,
-} from "@/components/ui/pagination";
+} from "@zilfu/design/pagination";
 
 /**
  * The look shared by the app's list tables (posts, approvals, inbox), so the
@@ -18,8 +18,7 @@ import {
  */
 export const DATA_TABLE_CLASS = "table-fixed [&_tbody_tr]:h-12 [&_td]:px-3 [&_th]:px-3";
 
-export const DATA_TABLE_HEADER_CLASS =
-  "text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase [&_tr]:hover:bg-transparent";
+export const DATA_TABLE_HEADER_CLASS = "eyebrow text-muted-foreground [&_tr]:hover:bg-transparent";
 
 /**
  * For a table that runs the full width of its page: every row line spans the

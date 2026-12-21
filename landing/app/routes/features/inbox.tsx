@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { cn } from "@zilfu/ui/utils";
+import { Button } from "@zilfu/design/button";
+import { cn } from "@zilfu/design/utils";
 import { Archive, ArrowRight, Inbox, MousePointer2, Plus, Send } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaThreads } from "react-icons/fa6";
 import { FinalCta } from "~/components/final-cta";

@@ -19,7 +19,8 @@
     "app/boost.json",
     "packages/sdk/src/generated/**",
     "**/dist/**",
-    "landing/build/**"
+    "landing/build/**",
+    "**/storybook-static/**"
   ],
   "printWidth": 100,
   "semi": true,
@@ -55,10 +56,10 @@
       }
     },
     {
-      "files": ["packages/ui/**"],
+      "files": ["packages/design/**"],
       "options": {
         "sortTailwindcss": {
-          "stylesheet": "./landing/app/styles/index.css"
+          "stylesheet": "./packages/design/src/styles.css"
         }
       }
     }

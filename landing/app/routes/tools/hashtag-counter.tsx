@@ -1,8 +1,8 @@
-import { Badge } from "@zilfu/ui/badge";
-import { Card, CardContent } from "@zilfu/ui/card";
-import { Label } from "@zilfu/ui/label";
-import { Textarea } from "@zilfu/ui/textarea";
-import { cn } from "@zilfu/ui/utils";
+import { Badge } from "@zilfu/design/badge";
+import { Card, CardContent } from "@zilfu/design/card";
+import { Label } from "@zilfu/design/label";
+import { Textarea } from "@zilfu/design/textarea";
+import { cn } from "@zilfu/design/utils";
 import { useState } from "react";
 import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";

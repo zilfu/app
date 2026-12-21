@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/design/card";
 import { formatDate } from "@/shared/lib/dates";
 import type { BackofficeSpace } from "../types";
 

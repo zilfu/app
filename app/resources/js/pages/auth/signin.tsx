@@ -1,7 +1,7 @@
 import { Head, useForm } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
+import { Button } from "@zilfu/design/button";
+import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
 import { LoaderCircleIcon } from "lucide-react";
 import { GoogleButton } from "@/features/auth";
 import { AuthLayout } from "@/layouts/auth-layout";
@@ -37,10 +37,10 @@ export default function SignIn() {
             <Field data-invalid={Boolean(form.errors.email)}>
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
+                size="lg"
                 id="email"
                 type="email"
                 name="email"
-                className="h-10"
                 autoComplete="email"
                 placeholder="you@example.com"
                 required
@@ -57,10 +57,10 @@ export default function SignIn() {
             <Field data-invalid={Boolean(form.errors.password)}>
               <FieldLabel htmlFor="password">Password</FieldLabel>
               <Input
+                size="lg"
                 id="password"
                 type="password"
                 name="password"
-                className="h-10"
                 autoComplete="current-password"
                 required
                 aria-invalid={Boolean(form.errors.password)}

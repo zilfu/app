@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { Field, FieldLabel } from "@zilfu/ui/field";
+import { Button } from "@zilfu/design/button";
+import { Field, FieldLabel } from "@zilfu/design/field";
 import {
   AlertTriangleIcon,
   CheckCheckIcon,
@@ -163,14 +163,8 @@ export function ComposerAccountPicker({
         {/* A control, not a face: text on the far right, so it never reads
             as one more account in the row. */}
         {accounts.length > 1 && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="ml-auto h-7 gap-1.5 px-2.5 text-xs"
-            onClick={selectAll}
-          >
-            {allSelected ? <XIcon className="size-3" /> : <CheckCheckIcon className="size-3" />}
+          <Button type="button" variant="outline" className="ml-auto" onClick={selectAll}>
+            {allSelected ? <XIcon /> : <CheckCheckIcon />}
             {allSelected ? "Clear" : "Select all"}
           </Button>
         )}

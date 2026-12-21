@@ -1,7 +1,7 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
+import { useSidebar } from "@zilfu/design/sidebar";
 import { SquarePenIcon } from "lucide-react";
 import { useEffect } from "react";
-import { useSidebar } from "@/components/ui/sidebar";
 import { useCreatePostDialog } from "@/shared/hooks/use-create-post-dialog";
 import { usePermissions } from "@/shared/hooks/use-permissions";
 
@@ -70,7 +70,8 @@ export function NavCreatePost() {
   return (
     <div className="px-2 pb-2">
       <Button
-        className="h-9 w-full cursor-pointer justify-start gap-2 rounded-lg px-3"
+        size="lg"
+        className="w-full cursor-pointer justify-start"
         aria-keyshortcuts="C"
         data-tour="new-post"
         onClick={open}
@@ -79,7 +80,7 @@ export function NavCreatePost() {
         New post
         <kbd
           aria-hidden="true"
-          className="ml-auto rounded border border-primary-foreground/25 px-1.5 font-sans text-[10px] leading-4 font-medium text-primary-foreground/80"
+          className="ml-auto rounded border border-primary-foreground/25 px-1.5 font-sans text-2xs leading-4 font-medium text-primary-foreground/80"
         >
           C
         </kbd>

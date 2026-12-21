@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@zilfu/ui/card";
+import { Card, CardContent } from "@zilfu/design/card";
 import { formatMetricValue } from "@/shared/platforms/metrics";
 import { platformNetworkName } from "@/shared/platforms/registry";
 import { ANALYTICS_CHART_COLOR, ANALYTICS_SHARE_CHART_COLOR } from "../domain/chart-style";

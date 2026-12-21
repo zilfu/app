@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { Checkbox } from "@zilfu/ui/checkbox";
+import { Button } from "@zilfu/design/button";
+import { Checkbox } from "@zilfu/design/checkbox";
 import { CheckIcon } from "lucide-react";
 import { AccountAvatar } from "@/components/account-avatar";
 import { ConnectShell } from "@/components/connect-shell";
@@ -94,12 +94,12 @@ export default function ConnectImport({
                   <AccountAvatar social={social} src={page.picture} name={page.name} />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{page.name}</span>
                   {unavailable ? (
-                    <span className="shrink-0 text-[11px] text-muted-foreground">
+                    <span className="shrink-0 text-xs text-muted-foreground">
                       Connected elsewhere
                     </span>
                   ) : (
                     alreadyImported && (
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                         <CheckIcon className="size-3" /> Already shared
                       </span>
                     )

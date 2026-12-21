@@ -1,6 +1,6 @@
-import { Badge } from "@zilfu/ui/badge";
-import { Switch } from "@zilfu/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Badge } from "@zilfu/design/badge";
+import { Switch } from "@zilfu/design/switch";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { DATA_TABLE_HEADER_CLASS } from "@/components/data-table";
 import type { BackofficeUserFlag } from "../types";
 import { useSetFlag } from "../use-cases/use-set-flag";

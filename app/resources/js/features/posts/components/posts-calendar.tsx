@@ -13,8 +13,8 @@ import {
   type DragStartEvent,
   type CollisionDetection,
 } from "@dnd-kit/core";
-import { Button } from "@zilfu/ui/button";
-import { Skeleton } from "@zilfu/ui/skeleton";
+import { Button } from "@zilfu/design/button";
+import { Skeleton } from "@zilfu/design/skeleton";
 import {
   startOfMonth,
   endOfMonth,
@@ -175,8 +175,8 @@ function CalendarPostContent({ post }: { post: Post }) {
 
   return (
     <>
-      <span className="truncate text-[12px] leading-4">{post.content || "No content"}</span>
-      <span className="flex min-w-0 items-center justify-between gap-2 text-[11px] text-muted-foreground">
+      <span className="truncate text-xs leading-4">{post.content || "No content"}</span>
+      <span className="flex min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="flex min-w-0 items-center gap-1.5">
           {status === "2" && (
             <TriangleAlertIcon className="size-3 shrink-0 text-destructive" aria-hidden />
@@ -421,7 +421,7 @@ function DayCell({
         {canCreate && !isPastDay && (
           <Button
             size="icon-sm"
-            className="size-6 cursor-pointer opacity-0 transition-opacity group-hover:opacity-100"
+            className="cursor-pointer opacity-0 transition-opacity group-hover:opacity-100"
             onClick={() => {
               return onPlusClick(day);
             }}

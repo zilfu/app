@@ -1,11 +1,11 @@
 import { usePage } from "@inertiajs/react";
 import * as Sentry from "@sentry/react";
+import { SidebarInset, SidebarProvider } from "@zilfu/design/sidebar";
 import type { CSSProperties, ReactNode } from "react";
 import { APP_BANNER_HEIGHT, AppBanners } from "@/components/app-banners";
 import { ErrorFallback } from "@/components/error-fallback";
 import { BackofficeSidebar } from "@/components/sidebar/backoffice-sidebar";
 import { MobileBar } from "@/components/sidebar/mobile-bar";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { useAppBanners } from "@/shared/hooks/use-app-banners";
 
 /**

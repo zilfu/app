@@ -1,6 +1,12 @@
 import { router } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@zilfu/ui/sheet";
+import { Button } from "@zilfu/design/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@zilfu/design/sheet";
 import { RefreshCwIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { EDGE_TO_EDGE } from "@/components/data-table";
@@ -170,13 +176,7 @@ function Approvals({ space, accounts, filters, counts, reviews, selected }: Prop
               allLabel="All accounts"
               noun="accounts"
             />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8"
-              aria-label="Refresh approvals"
-              onClick={refresh}
-            >
+            <Button variant="ghost" size="icon" aria-label="Refresh approvals" onClick={refresh}>
               <RefreshCwIcon className={cn("size-3.5", reloading && "animate-spin")} />
             </Button>
           </div>

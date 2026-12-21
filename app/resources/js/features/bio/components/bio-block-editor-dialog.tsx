@@ -1,10 +1,16 @@
-import { Button } from "@zilfu/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@zilfu/ui/dialog";
-import { Field, FieldContent, FieldGroup, FieldLabel } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
-import { Label } from "@zilfu/ui/label";
-import { RadioGroup, RadioGroupItem } from "@zilfu/ui/radio-group";
-import { Textarea } from "@zilfu/ui/textarea";
+import { Button } from "@zilfu/design/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@zilfu/design/dialog";
+import { Field, FieldContent, FieldGroup, FieldLabel } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
+import { Label } from "@zilfu/design/label";
+import { RadioGroup, RadioGroupItem } from "@zilfu/design/radio-group";
+import { Textarea } from "@zilfu/design/textarea";
 import { ImageIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { BioBlock } from "../types";

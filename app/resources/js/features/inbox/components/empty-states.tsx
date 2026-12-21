@@ -1,5 +1,5 @@
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
-import { Skeleton } from "@zilfu/ui/skeleton";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
+import { Skeleton } from "@zilfu/design/skeleton";
 import { MessagesSquareIcon } from "lucide-react";
 import { useSocials } from "@/shared/platforms/use-socials";
 import type { InboxTab } from "../types";

@@ -1,5 +1,5 @@
 import { router } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   Command,
   CommandEmpty,
@@ -7,8 +7,8 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@zilfu/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@zilfu/ui/popover";
+} from "@zilfu/design/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@zilfu/design/popover";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { useState } from "react";
 import { AccountAvatar } from "@/components/account-avatar";
@@ -66,11 +66,11 @@ export function AccountPicker({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          size="sm"
           role="combobox"
           aria-label="Account"
           aria-expanded={open}
-          className="w-56 justify-between font-normal"
+          // A combobox, so it stays pressed while open, like the date range picker beside it.
+          className="w-56 justify-between font-normal aria-expanded:translate-y-[2px] aria-expanded:shadow-none"
         >
           {selectedAccount ? (
             <span className="flex min-w-0 items-center gap-2">
@@ -78,7 +78,7 @@ export function AccountPicker({
                 social={selectedAccount.social}
                 src={selectedAccount.avatar}
                 name={selectedAccount.display_name}
-                size="xs"
+                size="2xs"
               />
               <span className="truncate">{selectedAccount.display_name}</span>
             </span>

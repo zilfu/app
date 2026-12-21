@@ -1,8 +1,8 @@
 import { router, useForm } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Field, FieldError, FieldLabel } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
-import { Switch } from "@zilfu/ui/switch";
+import { Button } from "@zilfu/design/button";
+import { Field, FieldError, FieldLabel } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
+import { Switch } from "@zilfu/design/switch";
 import { ImageIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { useRef } from "react";
 import {
@@ -266,7 +266,7 @@ function OrganizationSettings({
                       <Input
                         aria-label="Accent hex value"
                         type="text"
-                        className="h-8 w-28 font-mono text-xs"
+                        className="w-28 font-mono"
                         value={form.data.accent}
                         onChange={(e) => {
                           return form.setData("accent", e.target.value);

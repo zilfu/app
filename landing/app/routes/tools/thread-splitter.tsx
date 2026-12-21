@@ -1,10 +1,10 @@
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
-import { Card, CardContent } from "@zilfu/ui/card";
-import { FieldLegend, FieldSet } from "@zilfu/ui/field";
-import { Label } from "@zilfu/ui/label";
-import { Textarea } from "@zilfu/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@zilfu/ui/toggle-group";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import { Card, CardContent } from "@zilfu/design/card";
+import { FieldLegend, FieldSet } from "@zilfu/design/field";
+import { Label } from "@zilfu/design/label";
+import { Textarea } from "@zilfu/design/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@zilfu/design/toggle-group";
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";

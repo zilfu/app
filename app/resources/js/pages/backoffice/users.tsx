@@ -1,9 +1,9 @@
 import { Link, router, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Checkbox } from "@zilfu/ui/checkbox";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
-import { Input } from "@zilfu/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Button } from "@zilfu/design/button";
+import { Checkbox } from "@zilfu/design/checkbox";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
+import { Input } from "@zilfu/design/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import {
   ChevronRightIcon,
   ClockIcon,
@@ -255,7 +255,7 @@ function Users({ users, counts, filters, sort, plans }: Props) {
               }}
               placeholder="Name, email, org…"
               aria-label="Search users"
-              className="h-8 w-56 pl-8 text-sm"
+              className="w-56 pl-8"
             />
           </form>
         </div>
@@ -275,8 +275,7 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                 </span>
                 <Button
                   variant="outline"
-                  size="sm"
-                  className="h-8 text-xs text-destructive hover:text-destructive"
+                  className="text-destructive hover:text-destructive"
                   onClick={() => {
                     void removeMany([...checked], {
                       onSuccess: () => {
@@ -289,8 +288,6 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                 </Button>
                 <Button
                   variant="outline"
-                  size="sm"
-                  className="h-8 text-xs"
                   onClick={() => {
                     return setChecked(new Set());
                   }}
