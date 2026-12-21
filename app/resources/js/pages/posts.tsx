@@ -165,32 +165,30 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
             <div className="flex items-center gap-2">
               {/* The month itself is the headline above, so the stepper
                   carries only the arrows. */}
-              <div className="flex items-center gap-0.5 rounded-lg border bg-muted/30 p-0.5">
+              <div className="flex items-center gap-1">
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="icon-sm"
                   aria-label="Previous month"
-                  className="size-7 rounded-md p-0"
                   onClick={() => {
                     return setCalendarMonth((month) => {
                       return subMonths(month, 1);
                     });
                   }}
                 >
-                  <ChevronLeft className="size-3.5" />
+                  <ChevronLeft />
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="icon-sm"
                   aria-label="Next month"
-                  className="size-7 rounded-md p-0"
                   onClick={() => {
                     return setCalendarMonth((month) => {
                       return addMonths(month, 1);
                     });
                   }}
                 >
-                  <ChevronRight className="size-3.5" />
+                  <ChevronRight />
                 </Button>
               </div>
               <Button
