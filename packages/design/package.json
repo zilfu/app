@@ -134,6 +134,10 @@
       "types": "./dist/components/table.d.ts",
       "default": "./dist/components/table.js"
     },
+    "./nav": {
+      "types": "./dist/components/nav.d.ts",
+      "default": "./dist/components/nav.js"
+    },
     "./tabs": {
       "types": "./dist/components/tabs.d.ts",
       "default": "./dist/components/tabs.js"

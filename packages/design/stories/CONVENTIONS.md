@@ -120,7 +120,7 @@ One file per component, named after it: `stories/components/<component>.stories.
 | Overlays     | Dialog, Alert dialog, Sheet, Popover, Tooltip, Hover card, Dropdown menu, Command |
 | Feedback     | Alert, Toast, Empty, Skeleton                                                     |
 | Data display | Card, Table, Chart, Avatar, Badge                                                 |
-| Layout       | Tabs, Separator, Scroll area, Collapsible                                         |
+| Layout       | Tabs, Nav, Separator, Scroll area, Collapsible                                    |
 
 Titles are in sentence case: `Overlays/Alert dialog`, not `Overlays/AlertDialog`.
 
