@@ -98,6 +98,63 @@ export const Variants: Story = {
   },
 };
 
+export const Sizes: Story = {
+  render: () => {
+    return (
+      <Specimens>
+        <Specimen label="Small, 24px">
+          <InputGroup size="sm">
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput aria-label="Search posts" placeholder="Search posts" />
+          </InputGroup>
+          <InputGroup size="sm">
+            <InputGroupInput aria-label="Approval link" defaultValue="zilfu.com/a/k2f9x" readOnly />
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton size="icon-xs" aria-label="Copy link">
+                <CopyIcon />
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
+        </Specimen>
+        <Specimen label="Default, 28px">
+          <InputGroup>
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput aria-label="Search posts" placeholder="Search posts" />
+          </InputGroup>
+          <InputGroup>
+            <InputGroupInput aria-label="Approval link" defaultValue="zilfu.com/a/k2f9x" readOnly />
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton size="icon-xs" aria-label="Copy link">
+                <CopyIcon />
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
+        </Specimen>
+        <Specimen label="Large, 32px">
+          <InputGroup size="lg">
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput aria-label="Search posts" placeholder="Search posts" />
+          </InputGroup>
+          <InputGroup size="lg">
+            <InputGroupInput aria-label="Approval link" defaultValue="zilfu.com/a/k2f9x" readOnly />
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton size="icon-xs" aria-label="Copy link">
+                <CopyIcon />
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
+        </Specimen>
+      </Specimens>
+    );
+  },
+};
+
 export const States: Story = {
   render: () => {
     return (

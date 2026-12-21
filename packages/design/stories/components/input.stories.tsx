@@ -48,6 +48,24 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const Sizes: Story = {
+  render: () => {
+    return (
+      <Specimens>
+        <Specimen label="Small, 24px">
+          <Input size="sm" aria-label="Post title" placeholder="Post title" />
+        </Specimen>
+        <Specimen label="Default, 28px">
+          <Input aria-label="Post title" placeholder="Post title" />
+        </Specimen>
+        <Specimen label="Large, 32px">
+          <Input size="lg" aria-label="Post title" placeholder="Post title" />
+        </Specimen>
+      </Specimens>
+    );
+  },
+};
+
 export const States: Story = {
   decorators: [
     (Story) => {
