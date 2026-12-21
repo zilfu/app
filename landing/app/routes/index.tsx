@@ -9,6 +9,7 @@ import {
   Code,
   GitPullRequest,
   Link as LinkIcon,
+  MessageCircleReply,
   MessageSquareQuote,
   Plus,
   Server,
@@ -811,30 +812,32 @@ export default function Page() {
             </a>
           </div>
           <p className="mt-6 max-w-4xl text-[clamp(1.625rem,3.2vw,2.625rem)] leading-[1.3] font-medium tracking-tight text-pretty text-muted-foreground">
-            <span className="text-foreground">Sunset on the beach. Your post just went live.</span>{" "}
-            The week{" "}
+            <span className="text-foreground">Your whole social media, on autopilot.</span>{" "}
             <span className="whitespace-nowrap">
-              sits{" "}
               <InlineChip icon={Check} to="/features/approvals">
-                approved
+                Approvals
               </InlineChip>
+              ,
             </span>{" "}
             <span className="whitespace-nowrap">
-              on the{" "}
+              a{" "}
               <InlineChip icon={CalendarDays} to="/features/scheduling">
                 calendar
               </InlineChip>
               ,
             </span>{" "}
+            <InlineChip icon={MessageCircleReply} to="/features/inbox">
+              replies
+            </InlineChip>{" "}
             <span className="whitespace-nowrap">
               and{" "}
               <InlineChip icon={ChartNoAxesColumn} to="/features/analytics">
                 analytics
               </InlineChip>
             </span>{" "}
-            keep score. Meet <span className="text-foreground">Zilfu,</span> your social companion,{" "}
+            in one place.{" "}
             <span className="whitespace-nowrap">
-              on call in <RotatingTool />
+              Now inside <RotatingTool />
             </span>
           </p>
           <div className="mt-10">

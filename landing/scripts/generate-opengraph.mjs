@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
-import { CalendarDays, ChartNoAxesColumn, Check, Trophy } from "lucide-react";
+import { CalendarDays, ChartNoAxesColumn, Check, MessageCircleReply, Trophy } from "lucide-react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -56,16 +56,14 @@ const SPACE = 0.26;
  * is frozen on its first entry, Claude.
  */
 const COPY = [
-  { text: "Sunset on the beach. Your post just went live.", color: FOREGROUND },
-  { text: "The week sits", color: MUTED },
-  { chip: Check, text: "approved" },
-  { text: "on the", color: MUTED },
+  { text: "Your whole social media, on autopilot.", color: FOREGROUND },
+  { chip: Check, text: "Approvals," },
+  { text: "a", color: MUTED },
   { chip: CalendarDays, text: "calendar," },
+  { chip: MessageCircleReply, text: "replies" },
   { text: "and", color: MUTED },
   { chip: ChartNoAxesColumn, text: "analytics" },
-  { text: "keep score. Meet", color: MUTED },
-  { text: "Zilfu,", color: FOREGROUND },
-  { text: "your social companion, on call in", color: MUTED },
+  { text: "in one place. Now inside", color: MUTED },
   { chip: SiClaude, text: "Claude" },
 ];
 

@@ -10,6 +10,18 @@ function render(node: React.ReactNode) {
   return renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>);
 }
 
+describe("hero", () => {
+  it("says what zilfu does, with a chip for each feature", () => {
+    const html = render(<Page />);
+
+    expect(html).toContain("Your whole social media, on autopilot.");
+    expect(html).toContain("Now inside");
+    for (const path of ["approvals", "scheduling", "inbox", "analytics"]) {
+      expect(html).toContain(`href="/features/${path}"`);
+    }
+  });
+});
+
 describe("open source", () => {
   it("is on the home page, with links to the repository and the license", () => {
     const html = render(<Page />);
