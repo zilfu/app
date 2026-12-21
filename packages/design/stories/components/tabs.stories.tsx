@@ -71,6 +71,24 @@ export const Variants: Story = {
             </TabsList>
           </Tabs>
         </Specimen>
+        <Specimen label="Small, beside small buttons">
+          <Tabs defaultValue="scheduled">
+            <TabsList size="sm">
+              <TabsTrigger value="scheduled">
+                <CalendarClockIcon />
+                Scheduled <Count>12</Count>
+              </TabsTrigger>
+              <TabsTrigger value="drafts">
+                <FileTextIcon />
+                Drafts <Count>5</Count>
+              </TabsTrigger>
+              <TabsTrigger value="published">
+                <CheckCircle2Icon />
+                Published <Count>42</Count>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </Specimen>
         <Specimen label="Disabled tab">
           <Tabs defaultValue="scheduled">
             <TabsList>

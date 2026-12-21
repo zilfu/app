@@ -29,7 +29,7 @@ export function PostsStatusTabs({
       activationMode="manual"
       className="min-w-0"
     >
-      <TabsList aria-label="Post status" className="max-w-full overflow-x-auto">
+      <TabsList size="sm" aria-label="Post status" className="max-w-full overflow-x-auto">
         {STATUS_TABS.map((tab) => {
           const active = value === tab.value;
           const count = counts[tab.value];
@@ -52,7 +52,7 @@ export function PostsStatusTabs({
                   "text-destructive hover:not-disabled:text-destructive data-[state=active]:text-destructive",
               )}
             >
-              <tab.icon className="size-3.5" />
+              <tab.icon />
               {tab.label}
               <span
                 className={cn(

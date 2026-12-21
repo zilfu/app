@@ -241,20 +241,30 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
                 return changeView(value as ViewMode);
               }}
             >
-              <TabsList aria-label="Post view" data-tour="posts-view">
+              <TabsList size="sm" aria-label="Post view" data-tour="posts-view">
                 <TabsTrigger
                   value="calendar"
                   aria-label="Calendar view"
                   title="Calendar"
-                  className="px-2"
+                  className="group-data-[size=sm]/tabs-list:px-1.5"
                 >
-                  <CalendarDays className="size-3.5" />
+                  <CalendarDays />
                 </TabsTrigger>
-                <TabsTrigger value="feed" aria-label="Feed view" title="Feed" className="px-2">
-                  <LayoutList className="size-3.5" />
+                <TabsTrigger
+                  value="feed"
+                  aria-label="Feed view"
+                  title="Feed"
+                  className="group-data-[size=sm]/tabs-list:px-1.5"
+                >
+                  <LayoutList />
                 </TabsTrigger>
-                <TabsTrigger value="table" aria-label="Table view" title="Table" className="px-2">
-                  <TableIcon className="size-3.5" />
+                <TabsTrigger
+                  value="table"
+                  aria-label="Table view"
+                  title="Table"
+                  className="group-data-[size=sm]/tabs-list:px-1.5"
+                >
+                  <TableIcon />
                 </TabsTrigger>
               </TabsList>
             </Tabs>

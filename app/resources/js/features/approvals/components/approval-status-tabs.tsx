@@ -27,7 +27,7 @@ export function ApprovalStatusTabs({
       activationMode="manual"
       className="min-w-0"
     >
-      <TabsList aria-label="Approval status" className="max-w-full overflow-x-auto">
+      <TabsList size="sm" aria-label="Approval status" className="max-w-full overflow-x-auto">
         {TABS.map((tab) => {
           const active = value === tab.value;
 
@@ -38,7 +38,7 @@ export function ApprovalStatusTabs({
               aria-current={active ? "page" : undefined}
               className="flex-none"
             >
-              <tab.icon className="size-3.5" />
+              <tab.icon />
               {tab.label}
               <span className="rounded-full bg-foreground/7 px-1.5 text-xs tabular-nums">
                 {counts[tab.value] ?? 0}
