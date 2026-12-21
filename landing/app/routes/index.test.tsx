@@ -15,7 +15,7 @@ describe("hero", () => {
     const html = render(<Page />);
 
     expect(html).toContain("Your whole social media, on autopilot.");
-    expect(html).toContain("Now inside");
+    expect(html).toContain("Or just ask");
     for (const path of ["approvals", "scheduling", "inbox", "analytics"]) {
       expect(html).toContain(`href="/features/${path}"`);
     }

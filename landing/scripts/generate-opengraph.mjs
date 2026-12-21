@@ -63,7 +63,7 @@ const COPY = [
   { chip: MessageCircleReply, text: "replies" },
   { text: "and", color: MUTED },
   { chip: ChartNoAxesColumn, text: "analytics" },
-  { text: "in one place. Now inside", color: MUTED },
+  { text: "in one place. Or just ask", color: MUTED },
   { chip: SiClaude, text: "Claude" },
 ];
 

@@ -821,7 +821,7 @@ export default function Page() {
             </span>{" "}
             in one place.{" "}
             <span className="whitespace-nowrap">
-              Now inside <RotatingTool />
+              Or just ask <RotatingTool />
             </span>
           </p>
           <div className="mt-10">
