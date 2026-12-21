@@ -22,7 +22,6 @@ import {
 import { useEffect, useRef, useState } from "react";
 import {
   FaFacebookF,
-  FaGithub,
   FaInstagram,
   FaLinkedinIn,
   FaPinterestP,
@@ -780,21 +779,6 @@ export default function Page() {
         <section className="pt-16 sm:pt-24">
           <h1 className="sr-only">Zilfu, the social media scheduler</h1>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-            <a
-              href={repositoryUrl}
-              target="_blank"
-              rel="noopener"
-              className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <FaGithub className="size-4 text-foreground" aria-hidden />
-              <span>
-                <span className="font-medium text-foreground">Open source</span> on GitHub
-              </span>
-              <ArrowRight
-                className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                aria-hidden
-              />
-            </a>
             <a
               href="https://www.uneed.best/tool/zilfu"
               target="_blank"

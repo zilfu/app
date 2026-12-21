@@ -26,7 +26,6 @@ describe("open source", () => {
   it("is on the home page, with links to the repository and the license", () => {
     const html = render(<Page />);
 
-    expect(html).toContain("Open source</span> on GitHub");
     expect(html).toContain(`href="${repositoryUrl}"`);
     expect(html).toContain(`href="${repositoryUrl}/blob/main/LICENSE"`);
     expect(html).toContain("Is Zilfu open source?");
