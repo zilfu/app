@@ -214,7 +214,7 @@
   text-transform: uppercase;
 }
 
-/* The selected segment of a joined control: the shared tint, a faint edge, flat.
+/* The selected segment of a joined control: the shared tint, a faint edge, flat. It still sinks on click like any control (lib/press).
    Apply it under the control's own state variant, e.g. `data-[state=on]:selected`. */
 @utility selected {
   border-color: color-mix(in oklch, var(--foreground) 10%, transparent);
@@ -223,7 +223,6 @@
   background-color: color-mix(in oklch, var(--foreground) 7%, transparent);
   color: var(--foreground);
   box-shadow: none;
-  translate: none;
   &:hover:not(:disabled) {
     background-color: color-mix(in oklch, var(--foreground) 9%, transparent);
   }

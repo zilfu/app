@@ -1,10 +1,14 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import * as React from "react";
+import { press } from "../lib/press";
 import { cn } from "../lib/utils";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-[7px] border border-transparent font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate] duration-150 ease-out outline-none select-none cursor-pointer active:not-disabled:translate-y-[2px] active:not-disabled:shadow-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:shadow-[var(--ledge),var(--invalid-in)] [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  [
+    "group/button inline-flex shrink-0 items-center justify-center rounded-[7px] border border-transparent font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate] duration-150 ease-out outline-none select-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:shadow-[var(--ledge),var(--invalid-in)] [&_svg]:pointer-events-none [&_svg]:shrink-0",
+    press,
+  ],
   {
     variants: {
       variant: {

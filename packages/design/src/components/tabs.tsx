@@ -1,5 +1,6 @@
 import { Tabs as TabsPrimitive } from "radix-ui";
 import * as React from "react";
+import { press } from "../lib/press";
 import { cn } from "../lib/utils";
 
 function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
@@ -36,7 +37,8 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 px-3 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow] duration-150 ease-out outline-none first:rounded-l-[6px] last:rounded-r-[6px] hover:not-disabled:bg-[color-mix(in_oklch,var(--card),var(--foreground)_4%)] hover:not-disabled:text-foreground focus-visible:shadow-[var(--focus-in)] disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:selected data-[state=active]:focus-visible:shadow-[var(--focus-in)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 group-data-[size=sm]/tabs-list:gap-1 group-data-[size=sm]/tabs-list:px-2.5 group-data-[size=sm]/tabs-list:text-xs group-data-[size=sm]/tabs-list:[&_svg:not([class*='size-'])]:size-3 group-data-[size=lg]/tabs-list:px-3.5 group-data-[size=lg]/tabs-list:text-sm",
+        "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 px-3 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow,translate] duration-150 ease-out outline-none first:rounded-l-[6px] last:rounded-r-[6px] hover:not-disabled:bg-[color-mix(in_oklch,var(--card),var(--foreground)_4%)] hover:not-disabled:text-foreground focus-visible:shadow-[var(--focus-in)] disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:selected data-[state=active]:focus-visible:shadow-[var(--focus-in)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 group-data-[size=sm]/tabs-list:gap-1 group-data-[size=sm]/tabs-list:px-2.5 group-data-[size=sm]/tabs-list:text-xs group-data-[size=sm]/tabs-list:[&_svg:not([class*='size-'])]:size-3 group-data-[size=lg]/tabs-list:px-3.5 group-data-[size=lg]/tabs-list:text-sm",
+        press,
         className,
       )}
       {...props}
