@@ -100,12 +100,7 @@ export function SidebarAccountsPanel({
               account", and a second sheet holding a copy of it meant two places
               to keep the list of networks right. */}
           {canManageAccounts && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="group/connect h-6 gap-1 rounded-full px-2 text-[11px]"
-              asChild
-            >
+            <Button variant="outline" size="sm" className="group/connect" asChild>
               <Link
                 href={accountsPanelUrl}
                 only={SETTINGS_PANEL_PROPS}
@@ -115,7 +110,10 @@ export function SidebarAccountsPanel({
                 title="Connect account"
                 data-tour="connect"
               >
-                <PlusIcon className="size-3 transition-transform duration-200 group-hover/connect:rotate-90" />
+                <PlusIcon
+                  data-icon="inline-start"
+                  className="transition-transform duration-200 group-hover/connect:rotate-90"
+                />
                 Connect
               </Link>
             </Button>
