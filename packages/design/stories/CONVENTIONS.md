@@ -105,7 +105,7 @@ Focus is shown only for keyboard focus, and it lives _inside_ the control so the
 
 Every surface pads its content by 16px (`p-4`, or `px-4` + `py-4`): Card, Dialog, Alert dialog, Sheet, Popover, Hover card, Surface. There is one card size; no 24px variant. Close buttons in Dialog and Sheet sit at `top-3 right-3`, centred on the title line.
 
-Navigation rows are always Nav (`NavList`, `NavListItem`, `NavItem`, `NavBadge`, `NavAction`), wherever they sit. Sidebar is only the shell around them: open state, ⌘B, the phone sheet, and its header, content and footer.
+Navigation rows are always Nav (`NavList`, `NavListItem`, `NavItem`, `NavBadge`, `NavAction`), wherever they sit. Sidebar is only the shell around them: open state, ⌘B, the phone sheet, its header, content and footer, and `SidebarSwitcher` for the menus that open from the header and footer.
 
 ## Stories
 

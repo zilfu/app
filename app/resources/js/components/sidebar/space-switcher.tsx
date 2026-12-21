@@ -9,11 +9,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@zilfu/design/dropdown-menu";
-import { useSidebar } from "@zilfu/design/sidebar";
+import { SidebarSwitcher, useSidebar } from "@zilfu/design/sidebar";
 import {
   Building2Icon,
   CheckIcon,
-  ChevronsUpDownIcon,
   LockKeyholeIcon,
   PlusIcon,
   SettingsIcon,
@@ -142,9 +141,7 @@ export function SpaceSwitcher() {
       <div className="w-full min-w-0">
         <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
           <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className="flex h-12 w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-lg py-0 pr-2 pl-1.5 text-left text-sm text-sidebar-foreground transition-colors duration-150 outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:shadow-[var(--focus-in)] data-[state=open]:bg-sidebar-accent [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            <SidebarSwitcher
               aria-label={`Switch workspace: ${space.name}`}
               aria-description={organization?.name}
               title={space.name}
@@ -170,11 +167,7 @@ export function SpaceSwitcher() {
                 )}
                 <span className="truncate text-sm leading-5 font-semibold">{space.name}</span>
               </span>
-              <ChevronsUpDownIcon
-                aria-hidden="true"
-                className="size-3.5! shrink-0 self-center text-muted-foreground"
-              />
-            </button>
+            </SidebarSwitcher>
           </DropdownMenuTrigger>
           <DropdownMenuContent
             className="w-(--radix-dropdown-menu-trigger-width) min-w-80"

@@ -15,6 +15,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@zilfu/design/empty";
+import { SidebarContent, SidebarHeader } from "@zilfu/design/sidebar";
 import {
   AtSignIcon,
   ExternalLinkIcon,
@@ -72,10 +73,10 @@ export function SidebarAccountsPanel({
     // `min-h-0` lets this column shrink past its content when the viewport is
     // short, so it has to own the overflow: without `overflow-y-auto` the rows
     // that cannot shrink (header, navigation) paint straight over the footer.
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <header aria-label="Workspace selector" className="flex h-12 shrink-0 items-center px-2 py-2">
-        {header}
-      </header>
+    <SidebarContent className="gap-0 pt-2">
+      <SidebarHeader asChild className="h-12 shrink-0 flex-row items-center">
+        <header aria-label="Workspace selector">{header}</header>
+      </SidebarHeader>
 
       {navigation && (
         <section className="shrink-0 border-b border-sidebar-border pt-2 pb-4">
@@ -177,7 +178,7 @@ export function SidebarAccountsPanel({
           </nav>
         )}
       </section>
-    </div>
+    </SidebarContent>
   );
 }
 

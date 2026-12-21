@@ -23,7 +23,6 @@ import { SidebarTrialCard } from "@/components/sidebar/sidebar-trial-card";
 import { SpaceSwitcher } from "@/components/sidebar/space-switcher";
 import { usePermissions } from "@/shared/hooks/use-permissions";
 import { useStorage } from "@/shared/hooks/use-storage";
-import { cn } from "@/shared/lib/utils";
 
 export function AppSidebar({ className, ...props }: React.ComponentProps<typeof Sidebar>) {
   const page = usePage();
@@ -148,44 +147,34 @@ export function AppSidebar({ className, ...props }: React.ComponentProps<typeof 
   ]);
 
   return (
-    <Sidebar
-      collapsible="offcanvas"
-      variant="floating"
-      className={cn(
-        "p-0 [&_[data-slot=sidebar-inner]]:overflow-visible [&_[data-slot=sidebar-inner]]:bg-transparent [&_[data-slot=sidebar-inner]]:shadow-none [&_[data-slot=sidebar-inner]]:ring-0",
-        className,
-      )}
-      {...props}
-    >
-      <div className="flex size-full min-h-0 flex-col overflow-hidden bg-sidebar pt-2 shadow-lg ring-1 ring-sidebar-border">
-        <SidebarAccountsPanel
-          accounts={sidebar_accounts}
-          canManageAccounts={canManageAccounts}
-          header={<SpaceSwitcher />}
-          navigation={
-            <>
-              <NavCreatePost />
-              <nav aria-label="Workspace menu" className="flex flex-col gap-0.5">
-                <NavMain groups={groups} />
-                <NavList className="px-2">
-                  <NavSettings />
-                </NavList>
-              </nav>
-            </>
-          }
-          postsUrl={postsUrl}
-        />
-        <SidebarFooter className="shrink-0 p-2 pt-2">
-          <SidebarTrialCard />
-          <nav aria-label="Contextual support">
-            <NavList>
-              <NavSupport />
-              <NavFeedback />
-            </NavList>
-          </nav>
-          <NavUser />
-        </SidebarFooter>
-      </div>
+    <Sidebar collapsible="offcanvas" variant="floating" className={className} {...props}>
+      <SidebarAccountsPanel
+        accounts={sidebar_accounts}
+        canManageAccounts={canManageAccounts}
+        header={<SpaceSwitcher />}
+        navigation={
+          <>
+            <NavCreatePost />
+            <nav aria-label="Workspace menu" className="flex flex-col gap-0.5">
+              <NavMain groups={groups} />
+              <NavList className="px-2">
+                <NavSettings />
+              </NavList>
+            </nav>
+          </>
+        }
+        postsUrl={postsUrl}
+      />
+      <SidebarFooter className="shrink-0 p-2 pt-2">
+        <SidebarTrialCard />
+        <nav aria-label="Contextual support">
+          <NavList>
+            <NavSupport />
+            <NavFeedback />
+          </NavList>
+        </nav>
+        <NavUser />
+      </SidebarFooter>
     </Sidebar>
   );
 }

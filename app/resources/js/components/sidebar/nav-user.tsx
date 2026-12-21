@@ -8,11 +8,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@zilfu/design/dropdown-menu";
-import { useSidebar } from "@zilfu/design/sidebar";
+import { SidebarSwitcher, useSidebar } from "@zilfu/design/sidebar";
 import { toggleVariants } from "@zilfu/design/toggle";
 import {
   Building2,
-  ChevronsUpDown,
   Compass,
   Cookie,
   CreditCard,
@@ -58,10 +57,7 @@ export function NavUser() {
       <DropdownMenuTrigger asChild>
         {/* A flat row like the workspace switcher at the top, so the
                 sidebar opens and closes on the same shape. */}
-        <button
-          type="button"
-          className="flex h-12 w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-lg px-1.5 text-left text-sm transition-colors duration-150 outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:shadow-[var(--focus-in)] data-[state=open]:bg-sidebar-accent [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
-        >
+        <SidebarSwitcher>
           {/* No rounded-lg: Avatar's ring is a hardcoded `after:rounded-full`,
                   so overriding the root radius leaves a square in a circle. */}
           <Avatar>
@@ -71,8 +67,7 @@ export function NavUser() {
             <span className="truncate text-sm font-semibold">{user.name}</span>
             <span className="truncate text-xs text-muted-foreground">{user.email}</span>
           </div>
-          <ChevronsUpDown className="ml-auto size-3.5! text-muted-foreground" />
-        </button>
+        </SidebarSwitcher>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         className="w-(--radix-dropdown-menu-trigger-width) min-w-64"

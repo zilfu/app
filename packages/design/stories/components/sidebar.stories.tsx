@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   BarChart3Icon,
   CheckCircle2Icon,
-  ChevronsUpDownIcon,
   FileTextIcon,
   InboxIcon,
   LifeBuoyIcon,
@@ -19,6 +18,7 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarProvider,
+  SidebarSwitcher,
   SidebarTrigger,
 } from "../../src/components/sidebar";
 
@@ -30,7 +30,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The shell around the app's main navigation: it holds the open state, toggles with ⌘B, slides in as a sheet below 768px and remembers its state in a cookie. It has a header, content and footer; fill the rows with Nav.",
+          "The shell around the app's main navigation: it holds the open state, toggles with ⌘B, slides in as a sheet below 768px and remembers its state in a cookie. It has a header, content and footer: fill the rows with Nav, and use SidebarSwitcher for the workspace and user menus. The floating variant is the app's raised card.",
       },
       story: { inline: false, height: "520px" },
     },
@@ -44,17 +44,13 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** A flat 48px row, the shape of the workspace switcher and the user menu. */
-const switcherRow =
-  "flex h-12 w-full cursor-pointer items-center gap-2.5 rounded-lg px-1.5 text-left text-sm outline-none transition-colors hover:bg-sidebar-accent focus-visible:shadow-[var(--focus-in)]";
-
 export const Default: Story = {
   render: () => {
     return (
       <SidebarProvider className="min-h-[520px]">
-        <Sidebar collapsible="offcanvas">
+        <Sidebar variant="floating" collapsible="offcanvas">
           <SidebarHeader>
-            <button type="button" className={switcherRow}>
+            <SidebarSwitcher>
               <span className="size-8 font-semibold flex shrink-0 items-center justify-center rounded-lg border bg-sidebar-accent text-sidebar-foreground/80">
                 A
               </span>
@@ -62,10 +58,9 @@ export const Default: Story = {
                 <span className="truncate eyebrow text-muted-foreground">Acme Inc</span>
                 <span className="leading-5 font-semibold truncate">Acme Studio</span>
               </span>
-              <ChevronsUpDownIcon className="size-3.5 shrink-0 text-muted-foreground" />
-            </button>
+            </SidebarSwitcher>
           </SidebarHeader>
-          <SidebarContent className="px-2">
+          <SidebarContent className="px-2 pt-2">
             <nav aria-label="Workspace menu">
               <NavList>
                 <NavListItem>
@@ -126,7 +121,7 @@ export const Default: Story = {
                 </NavItem>
               </NavListItem>
             </NavList>
-            <button type="button" className={switcherRow}>
+            <SidebarSwitcher>
               <Avatar>
                 <AvatarFallback>TU</AvatarFallback>
               </Avatar>
@@ -134,8 +129,7 @@ export const Default: Story = {
                 <span className="font-semibold truncate">Test User</span>
                 <span className="text-xs truncate text-muted-foreground">test@example.test</span>
               </span>
-              <ChevronsUpDownIcon className="size-3.5 shrink-0 text-muted-foreground" />
-            </button>
+            </SidebarSwitcher>
           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
