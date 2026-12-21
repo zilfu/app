@@ -118,7 +118,7 @@ function LinkField({
   };
 
   return (
-    <InputGroup className="h-9 min-w-0">
+    <InputGroup className="min-w-0">
       <InputGroupInput
         readOnly
         value={url}

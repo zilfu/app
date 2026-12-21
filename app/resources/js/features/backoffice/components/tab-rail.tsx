@@ -17,11 +17,14 @@ export function TabRail<T extends string>({
   value,
   onChange,
   label,
+  size = "default",
 }: {
   items: TabRailItem<T>[];
   value: T;
   onChange: (value: T) => void;
   label: string;
+  /** "sm" beside a toolbar of small buttons, as on the users list. */
+  size?: "sm" | "default" | "lg";
 }) {
   return (
     // Manual activation: callers may visit a page per change, so arrow keys only move focus.
@@ -33,11 +36,11 @@ export function TabRail<T extends string>({
       activationMode="manual"
       className="min-w-0"
     >
-      <TabsList aria-label={label} className="max-w-full overflow-x-auto">
+      <TabsList size={size} aria-label={label} className="max-w-full overflow-x-auto">
         {items.map((tab) => {
           return (
             <TabsTrigger key={tab.value} value={tab.value} className="flex-none">
-              <tab.icon className="size-3.5" />
+              <tab.icon />
               {tab.label}
               {tab.count !== undefined && (
                 <span className="rounded-full bg-foreground/7 px-1.5 text-xs tabular-nums">
