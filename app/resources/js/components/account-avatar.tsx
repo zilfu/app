@@ -4,7 +4,7 @@ import { cn } from "@/shared/lib/utils";
 import { platformNetworkName } from "@/shared/platforms/registry";
 import { useSocials } from "@/shared/platforms/use-socials";
 
-export type AccountAvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type AccountAvatarSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl";
 
 /**
  * Every size the mark comes in, with the badge and its glyph scaled to match.
@@ -17,6 +17,13 @@ const SIZES: Record<
   AccountAvatarSize,
   { root: string; badge: string; icon: string; fallback: string }
 > = {
+  // Fits inside a 24px control (a small button or select) with its badge.
+  "2xs": {
+    root: "size-[18px]",
+    badge: "-right-0.5 -bottom-0.5 size-3 rounded-[0.25rem]",
+    icon: "size-[7px]",
+    fallback: "text-[9px]",
+  },
   xs: {
     root: "size-6",
     badge: "-right-0.5 -bottom-0.5 size-3.5 rounded-[0.3rem]",

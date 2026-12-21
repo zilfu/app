@@ -48,3 +48,11 @@ it("names the account and network only when asked", () => {
   rerender(<AccountAvatar social="facebook" name="Atlas Coffee" announceNetwork />);
   expect(screen.getByText("Atlas Coffee on Facebook")).toBeInTheDocument();
 });
+
+/** The smallest size has to fit, badge and all, inside a 24px button. */
+it("keeps its badge at the smallest size", () => {
+  const { container } = render(<AccountAvatar social="instagram" name="Atlas Coffee" size="2xs" />);
+
+  expect(container.querySelector('[data-size="2xs"]')).toHaveClass("size-[18px]");
+  expect(badge(container)).toBeInTheDocument();
+});

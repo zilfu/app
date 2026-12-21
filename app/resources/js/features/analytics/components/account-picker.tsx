@@ -80,7 +80,7 @@ export function AccountPicker({
                 social={selectedAccount.social}
                 src={selectedAccount.avatar}
                 name={selectedAccount.display_name}
-                size="xs"
+                size="2xs"
               />
               <span className="truncate">{selectedAccount.display_name}</span>
             </span>
