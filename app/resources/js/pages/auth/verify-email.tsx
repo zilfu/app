@@ -1,5 +1,4 @@
-import { Head, Link, router, usePage } from "@inertiajs/react";
-import { Alert, AlertDescription } from "@zilfu/design/alert";
+import { Head, Link, router } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
 import { LoaderCircleIcon, MailIcon } from "lucide-react";
 import { useState } from "react";
@@ -14,7 +13,6 @@ interface VerifyEmailProps {
  * starts the free trial, so this is the step between signing up and the app.
  */
 export default function VerifyEmail({ email }: VerifyEmailProps) {
-  const { flash } = usePage().props;
   const [sending, setSending] = useState(false);
 
   const resend = () => {
@@ -45,12 +43,6 @@ export default function VerifyEmail({ email }: VerifyEmailProps) {
             to continue.
           </p>
         </div>
-
-        {flash.success && (
-          <Alert role="status">
-            <AlertDescription>{flash.success}</AlertDescription>
-          </Alert>
-        )}
 
         <Button size="lg" variant="outline" className="w-full" onClick={resend} disabled={sending}>
           {sending && <LoaderCircleIcon className="animate-spin" aria-hidden="true" />}

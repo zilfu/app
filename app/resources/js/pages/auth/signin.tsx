@@ -1,4 +1,4 @@
-import { Head, useForm } from "@inertiajs/react";
+import { Head, Link, useForm } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
 import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@zilfu/design/field";
 import { Input } from "@zilfu/design/input";
@@ -55,7 +55,15 @@ export default function SignIn() {
             </Field>
 
             <Field data-invalid={Boolean(form.errors.password)}>
-              <FieldLabel htmlFor="password">Password</FieldLabel>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <Link
+                  href="/forgot-password"
+                  className="rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <Input
                 size="lg"
                 id="password"
