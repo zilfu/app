@@ -3,10 +3,10 @@ title: X
 description: How X (Twitter) works in Zilfu for accounts that are already connected.
 section: Networks
 order: 380
-updated_at: 2026-12-04
+updated_at: 2026-12-22
 ---
 
-> **You cannot connect a new X account.** Accounts that were connected earlier keep working, and you can reconnect them.
+> **You cannot connect a new X account.** Accounts that were connected earlier keep working, and you can reconnect them. On [your own server](/docs/self-hosting-networks), you can connect new ones.
 
 ## What you can post
 
