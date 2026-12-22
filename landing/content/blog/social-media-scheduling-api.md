@@ -68,7 +68,7 @@ Instagram is the one that surprises people, because it feels like it should. Its
 
 Facebook Pages is the exception, and it is a real one. Its feed endpoint takes `scheduled_publish_time`, described as a **"UNIX timestamp indicating when post should go live. Must be date between 10 minutes and 75 days from the time of the API request"** ([Meta](https://developers.facebook.com/docs/graph-api/reference/page/feed/)). One endpoint, out of seven networks.
 
-So when you buy a social media scheduling API, the timestamp handling, the retry after a failure, the token refresh and the per-network payload translation are the things you are actually buying. The publish call itself is the easy part.
+So when you buy a social media scheduling API, the timestamp handling, the retry after a failure, the token refresh and the per-network payload translation are the things you are actually buying. The publish call itself is the easy part. Our guide on [how to schedule social media posts with an API](/blog/how-to-schedule-social-media-posts-with-an-api) shows what that looks like in code.
 
 > **Worth knowing:** Zilfu sells one of the tools compared here, so read this as an argument rather than a verdict. What we can do instead of asking for trust is quote each vendor's own documentation and show where the numbers came from, which is what the rest of this page does.
 
