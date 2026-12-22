@@ -193,7 +193,7 @@ zilfu posts create --space 1 --account 12 --account 13 \
 Five honest limits. The first two are Instagram-specific; the rest apply everywhere.
 
 - **No AI label**, since we do not yet send `is_ai_generated`.
-- **First comments need a reconnect** if your Instagram account was connected before 28 July 2026, because the permission carrying them was approved on that date and older connections lack it.
+- **First comments need a reconnect** if your Instagram account was connected before 28 July 2026, because the permission carrying them was approved on that date and older connections lack it. Our guide on [how to schedule a first comment](/blog/how-to-schedule-a-first-comment) has the steps.
 - **No Stories**, on Instagram or any other network, although Meta's API supports them.
 - **No AI writer**, so the content is yours to bring.
 - **Minute resolution, not second**, because the dispatcher runs on a one-minute tick and Instagram's processing adds its own delay once the container is with Meta.
