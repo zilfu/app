@@ -141,7 +141,7 @@ export const featureGroups = [
       {
         label: "Account analytics",
         description:
-          "Follower and post metrics for each account, in that network’s own terms, refreshed every four hours. Which metrics a network reports varies, and X analytics are paused while they are reworked.",
+          "Follower and post metrics for each account, in that network’s own terms, refreshed every four hours. Which metrics a network reports varies.",
         kind: "included",
       },
       {

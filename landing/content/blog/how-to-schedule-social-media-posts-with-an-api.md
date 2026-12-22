@@ -359,7 +359,7 @@ Zilfu suits you if you or your team post to your own accounts and want to automa
 It is not the right choice in these cases:
 
 - **You are building posting into your own product.** If thousands of customers need to connect their accounts, look at services made for that, such as Ayrshare, bundle.social or Post for Me.
-- **You need YouTube, Bluesky or Reddit.** You can connect Instagram, Facebook, Threads, TikTok, LinkedIn and Pinterest. X only works for accounts connected in the past.
+- **You need YouTube, Bluesky or Reddit.** You can connect Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest and X.
 - **You need to connect accounts by API.** In Zilfu, that only happens in the app.
 
 Our [comparison of social media APIs](/blog/social-media-scheduling-api) covers eight tools, their limits and their prices.

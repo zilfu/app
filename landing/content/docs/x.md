@@ -1,12 +1,21 @@
 ---
 title: X
-description: How X (Twitter) works in Zilfu for accounts that are already connected.
+description: Connect an X (Twitter) account to Zilfu and publish text, images, videos, and multi-part threads.
 section: Networks
 order: 380
-updated_at: 2026-12-04
+updated_at: 2026-12-22
 ---
 
-> **You cannot connect a new X account.** Accounts that were connected earlier keep working, and you can reconnect them.
+Zilfu publishes text, images, videos, and multi-part threads to X. It also collects analytics.
+
+## Connect
+
+Any X account works.
+
+1. Open [**Settings → Accounts**](/accounts) and choose **X**.
+2. Sign in and allow every permission.
+
+You connect one account at a time.
 
 ## What you can post
 
@@ -18,9 +27,13 @@ Text is always required. X counts an emoji, and most characters outside the Lati
 
 To publish a multi-part thread, use an [AI assistant](/docs/mcp-prompts), the [API](/docs/api-recipes#publish-a-thread), or the [CLI](/docs/cli-commands#zilfu-posts-create).
 
+## Also available
+
+- [Analytics](/docs/analytics): impressions, likes, replies, reposts, quotes, bookmarks, and followers
+
 ## Not available
 
-Follow-up comments, the inbox, and the import of earlier posts do not work with X. Collecting analytics is paused.
+Follow-up comments, the inbox, and the import of earlier posts do not work with X.
 
 ## Common errors
 

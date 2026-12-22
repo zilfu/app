@@ -107,7 +107,7 @@ export function llmsFullTxt(pricing: Pricing | null) {
       : ["## Pricing", "", `Current plans and prices: ${siteOrigin}/pricing`, ""]),
     "## Supported networks",
     "",
-    "Instagram, TikTok, LinkedIn, Threads, Pinterest, and Facebook. X is available to workspaces that already have an X account connected, and new X accounts cannot be added. YouTube is in development.",
+    "Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X. YouTube is in development.",
     "",
     ...index(),
     "# Zilfu documentation",
