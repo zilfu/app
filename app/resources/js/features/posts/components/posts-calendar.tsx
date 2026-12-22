@@ -33,7 +33,7 @@ import { $fetch } from "@/shared/lib/api";
 import { cn } from "@/shared/lib/utils";
 import { platformNetworkName } from "@/shared/platforms/registry";
 import { useSocials } from "@/shared/platforms/use-socials";
-import type { Post, Slot, Space } from "@/shared/types";
+import type { Paginated, Post, Slot, Space } from "@/shared/types";
 import { EDITABLE_STATUSES, statusLabel } from "../domain/post-status";
 
 function jsToDbDow(d: number): number {
@@ -500,6 +500,45 @@ function CalendarGridSkeleton() {
   );
 }
 
+/** The most the posts endpoint returns in one page. */
+const POSTS_PER_PAGE = 200;
+
+/**
+ * Every post matching the query, however many pages that takes.
+ *
+ * The first page says how many there are; the rest load together. Keyed by id
+ * because a post created or moved between two requests shifts the pages, and
+ * the same card twice would clash on its React key.
+ */
+async function fetchAllPosts(spaceId: number, params: URLSearchParams): Promise<Post[]> {
+  const fetchPage = (page: number) => {
+    const query = new URLSearchParams(params);
+
+    query.set("per_page", String(POSTS_PER_PAGE));
+    query.set("page", String(page));
+
+    return $fetch<Paginated<Post>>(`/spaces/${spaceId}/posts?${query.toString()}`);
+  };
+
+  const first = await fetchPage(1);
+
+  const rest = await Promise.all(
+    Array.from({ length: first.meta.last_page - 1 }, (_, i) => {
+      return fetchPage(i + 2);
+    }),
+  );
+
+  const byId = new Map<number, Post>();
+
+  for (const { data } of [first, ...rest]) {
+    for (const post of data) {
+      byId.set(post.id, post);
+    }
+  }
+
+  return [...byId.values()];
+}
+
 function PostsCalendar({
   space,
   currentMonth,
@@ -549,13 +588,17 @@ function PostsCalendar({
   const accountIdsKey = filters.account_ids.join(",");
 
   useEffect(() => {
+    // A busy month takes several requests, so a quick flip to the next one can
+    // finish first: whatever answers after the month changed is dropped.
+    let stale = false;
+
     setLoadingPosts(true);
     const from = format(calendarStart, "yyyy-MM-dd 00:00:00");
     const to = format(calendarEnd, "yyyy-MM-dd 23:59:59");
 
     // Build the query by hand so array filters use PHP's `key[]=` bracket syntax;
     // ofetch's serializer emits repeated bare keys, which Laravel collapses to one.
-    const params = new URLSearchParams({ from, to, per_page: "200" });
+    const params = new URLSearchParams({ from, to });
 
     for (const status of filters.statuses) {
       params.append("statuses[]", status);
@@ -565,16 +608,24 @@ function PostsCalendar({
       params.append("account_ids[]", id);
     }
 
-    $fetch<{ data: Post[] }>(`/spaces/${space.id}/posts?${params.toString()}`)
-      .then((json) => {
-        return setPosts(json.data ?? []);
+    fetchAllPosts(space.id, params)
+      .then((loaded) => {
+        if (!stale) {
+          setPosts(loaded);
+        }
       })
       .catch((e) => {
         return console.error("Failed to fetch posts", e);
       })
       .finally(() => {
-        return setLoadingPosts(false);
+        if (!stale) {
+          setLoadingPosts(false);
+        }
       });
+
+    return () => {
+      stale = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [space.id, currentMonth, statusesKey, accountIdsKey, refreshKey]);
 
