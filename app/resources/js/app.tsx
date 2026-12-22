@@ -34,12 +34,14 @@ installDomGuards();
 const { sentryDsn, clientPage } = telemetryConfig();
 
 /**
- * Connect-link and client-picker URLs carry a live credential in the path, so
- * it is cut out of everything Sentry sends: the event URL and the navigation
+ * Connect-link, client-picker and password reset URLs carry a live credential
+ * in the path (and the reset link an email in the query), so it is cut out of everything Sentry sends: the event URL and the navigation
  * breadcrumbs that repeat it.
  */
 function redactTokens(url: string): string {
-  return url.replace(/\/(connect|oauth\/import)\/[^/?#]+/g, "/$1/[token]");
+  return url
+    .replace(/\/(connect|oauth\/import)\/[^/?#]+/g, "/$1/[token]")
+    .replace(/\/reset-password\/[^#]+/g, "/reset-password/[token]");
 }
 
 if (sentryDsn) {

@@ -216,6 +216,14 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(3)->by($request->ip());
         });
 
+        /** Capped per address as well, so nobody's inbox can be flooded from many IPs. */
+        RateLimiter::for('password-link', function (Request $request) {
+            return [
+                Limit::perMinute(5)->by('ip|'.$request->ip()),
+                Limit::perHour(5)->by('email|'.Str::lower((string) $request->input('email'))),
+            ];
+        });
+
         RateLimiter::for('oauth', function (Request $request) {
             return $request->user()
                 ? Limit::perMinute(20)->by('oauth|user|'.$request->user()->id)

@@ -3,7 +3,7 @@ title: Troubleshooting
 description: Find out why a post failed, fix it, and send it again. Also covers connections, sign-in, and missing posts.
 section: Using Zilfu
 order: 295
-updated_at: 2026-12-04
+updated_at: 2026-12-22
 ---
 
 ## A post failed
@@ -55,6 +55,16 @@ It was published as private. Posts created with the API or an AI assistant are p
 | "Instagram requires a Business or Creator account." | Change the account type in the Instagram app                                                |
 | "No Facebook Pages were shared with Zilfu."         | Try again and tick your Pages                                                               |
 | "You've reached the … plan limit"                   | [Delete an account](/docs/accounts#delete-an-account) or choose a larger plan               |
+
+## I forgot my password
+
+1. On the [sign-in page](https://app.zilfu.app/signin), select **Forgot password?**
+2. Enter your email address.
+3. Open the link in the email and choose a new password.
+
+The link works once, for one hour. If no email arrives, look in your spam folder, and check that you used the address of your account.
+
+A new password signs you out on every device. Your API keys keep working, unless you had never confirmed your email address. In that case, copy the new key from [Settings → REST APIs](/settings/api).
 
 ## I can't see a button or a page
 

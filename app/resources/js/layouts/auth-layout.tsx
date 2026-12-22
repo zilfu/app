@@ -37,6 +37,11 @@ export function AuthLayout({ title, subtitle, alternate, children }: AuthLayoutP
                 <AlertDescription>{flash.error}</AlertDescription>
               </Alert>
             )}
+            {flash.success && (
+              <Alert role="status">
+                <AlertDescription>{flash.success}</AlertDescription>
+              </Alert>
+            )}
             {children}
           </CardContent>
         </Card>

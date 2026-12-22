@@ -67,6 +67,11 @@ describe.each([
       expect(screen.getByLabelText("Password")).toHaveAccessibleDescription(
         "Use at least 8 characters.",
       );
+    } else {
+      expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveAttribute(
+        "href",
+        "/forgot-password",
+      );
     }
   });
 
