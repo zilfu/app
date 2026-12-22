@@ -65,6 +65,8 @@ class PostController extends Controller
             }))
             ->with(['account', 'children.media', 'scheduledComments', 'media'])
             ->latest('scheduled_at')
+            // A cluster shares one scheduled time, so without a tiebreaker a post could repeat on, or fall between, two pages.
+            ->latest('id')
             ->paginate(min((int) ($validated['per_page'] ?? 15), 200));
 
         return PostResource::collection($posts);

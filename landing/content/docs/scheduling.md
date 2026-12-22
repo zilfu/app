@@ -3,7 +3,7 @@ title: Scheduling
 description: Schedule posts for a date and time, set up weekly posting times, and move posts in the calendar.
 section: Using Zilfu
 order: 220
-updated_at: 2026-12-04
+updated_at: 2026-12-22
 ---
 
 You can give a post an exact date and time, or let it take the next free time in a weekly schedule.
@@ -35,6 +35,10 @@ Deleting a posting time does not move posts that already use it.
 Posting times use the timezone of your **organization**. The owner can change it in [Organization settings](/settings/organization). It applies to every workspace, and posts already scheduled keep their time.
 
 The calendar and the date picker use the timezone of **your computer**. If your computer and your organization are in different timezones, check the time on the post before you save.
+
+## See every post on a busy day
+
+A day in the calendar shows up to six items. When there are more, select **+2 more** (or whatever the number is) at the bottom of the day to see the rest. Posts behind that button still go out on time.
 
 ## Move a post in the calendar
 
