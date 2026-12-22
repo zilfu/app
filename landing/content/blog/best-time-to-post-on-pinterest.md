@@ -1,13 +1,13 @@
 ---
-title: "Best Time to Post on Pinterest 2026: 8pm, 10am or Neither"
-excerpt: "Best time to post on Pinterest: 8pm or 10am, depending on who you ask. The largest Pinterest-only study, 1.2 million Pins, found timing did not predict success."
+title: "Best Time to Post on Pinterest in 2026, Day by Day"
+excerpt: "Post on Pinterest on Tuesday around 12pm, or on a weekday between 10am and 1pm. The best hour for each day, which studies agree, and how much it matters."
 related:
   - best-time-to-post-on-instagram
   - best-time-to-post-on-x-twitter
   - best-time-to-post-on-tiktok
 category: Playbook
 published_at: 2026-06-21
-updated_at: 2026-10-19
+updated_at: 2026-12-22
 read_minutes: 22
 author:
   name: Maria
@@ -19,9 +19,15 @@ funnel:
   - landing.for.business
 faq:
   - q: What is the best time to post on Pinterest in 2026?
-    a: "There are two incompatible answers. [Sprout Social](https://sproutsocial.com/insights/best-times-to-post-on-social-media/) says <strong>Tuesday to Thursday, 10am to 1pm</strong> from nearly 2 billion engagements. Almost every other page says <strong>8pm</strong>, and those pages trace back to one [CoSchedule](https://coschedule.com/social-media-marketing/best-times-to-post-on-pinterest) dataset collected in mid-2022. The two answers are ten hours apart."
+    a: "<strong>Tuesday around 12pm</strong>, in your audience's time zone, is the time with the best support. If you cannot do Tuesday, choose another weekday between 10am and 1pm. This comes from [Sprout Social](https://sproutsocial.com/insights/best-times-to-post-on-social-media/) and [Hootsuite](https://blog.hootsuite.com/best-time-to-post-on-social-media/). [CoSchedule](https://coschedule.com/social-media-marketing/best-times-to-post-on-pinterest) says 8pm, but its data is from mid-2022."
   - q: Does the time you post on Pinterest actually matter?
-    a: "The largest Pinterest-only study says no. [Tailwind](https://www.tailwindapp.com/pinterest/scheduling-and-publishing), a Pinterest partner since 2012, studied 1.2 million organic Pins from more than 17,000 accounts published between 2023 and 2024 and concluded that <strong>timing did not predict success</strong>. It measured outbound clicks, which is traffic rather than vanity engagement."
+    a: 'Less than on other networks. [Tailwind](https://www.tailwindapp.com/pinterest/scheduling-and-publishing), which studied 1.2 million organic Pins from more than 17,000 accounts, names no best time and says that <strong>"it doesn''t matter as much as you think"</strong>. People find Pins through search for months, so a clear title and a good image do more than the right hour.'
+  - q: What are the busiest hours on Pinterest?
+    a: "Pinterest does not publish them. The hours in studies show when posts from their own customers got the most engagement, which is not the same as when most people are online. Late morning on weekdays is the range where two studies agree."
+  - q: Which time zone should I use for Pinterest posting times?
+    a: "The time zone of most of your audience. If you are in Paris and most of your readers are in New York, 12pm for them is 6pm for you. If your audience is spread over many countries, choose the largest group and keep the same time every week."
+  - q: What is the worst time to post on Pinterest?
+    a: "The studies do not agree on a worst hour. Sprout Social calls the weekend the worst part of the week, while one CoSchedule page puts Sunday first. The middle of the night is a weak choice in most data, but a Pin published then can still be found later."
   - q: What is the best day to post on Pinterest?
     a: "<strong>Tuesday</strong>, the only day named by every source that names days. It appears in Sprout Social's, Hootsuite's, Later's and both of CoSchedule's best-day lists, including the two CoSchedule pages that contradict each other on four of the seven days. Sunday is the single best day on one CoSchedule page and the single worst on the other."
   - q: Is 8pm really the best time to post on Pinterest?
@@ -46,47 +52,131 @@ faq:
     a: 'Because most of them are not independent measurements. Four of the page-one results reprint one CoSchedule dataset. Only four published a dataset that can be checked at all, and just one of those, Tailwind, states a Pinterest-specific sample size. Buffer, which has the largest stated post corpus in the category at 52 million, <a href="https://buffer.com/resources/best-time-to-post-on-social-media/">left Pinterest out of its 2026 study entirely</a>.'
 ---
 
-The best time to post on Pinterest is **Tuesday to Thursday, 10am to 1pm** if you trust Sprout Social's two billion engagements, and **8pm** if you trust the number nearly every other page prints. Those answers sit ten hours apart. The largest study run on Pinterest alone went looking for whether either one matters.
+The best time to post on Pinterest is **Tuesday around 12pm**, in your audience's time zone. If Tuesday does not work for you, post on another weekday between **10am and 1pm**. Two large studies support those hours. Many pages say 8pm instead, but most of them repeat one set of data from 2022.
+
+Do not worry too much about the exact hour. People find Pins through search for weeks and months, so timing matters less here than on other networks.
 
 > **Key takeaways**
 >
-> - Tailwind's 1.2 million Pins found timing did not predict success.
-> - Tuesday is the only day in all five best-day lists. No hour survives.
-> - Every 8pm answer on page one traces to one CoSchedule dataset.
-> - Buffer sells Pinterest scheduling and left it out of its study.
-> - Pinterest's ranking paper treats content age as a bias, not a boost.
+> - Best time: Tuesday around 12pm. Best range: weekdays from 10am to 1pm.
+> - Tuesday is the only day in all five lists of best days that we compared.
+> - No hour of the week is named by all three studies that publish a time for each day.
+> - The 8pm answer comes from one CoSchedule study with data from mid-2022.
+> - Tailwind studied 1.2 million Pins and names no best time at all.
 
-## What is the best time to post on Pinterest?
+## Best times to post on Pinterest, by day
 
-Five organisations publish an answer. Four of them fall into two camps ten hours apart, and the fifth says the question has no answer.
+Use this table if you want a time for each day. "Good support" means that at least two studies name the hour.
+
+| Day       | Best time | Second choice | Support                                            |
+| --------- | --------- | ------------- | -------------------------------------------------- |
+| Monday    | 10am      | 2pm           | Good: Sprout Social and Hootsuite                  |
+| Tuesday   | **12pm**  | 10am          | Good: Sprout Social and Hootsuite                  |
+| Wednesday | 10am      | 3pm           | Good: Sprout Social and Hootsuite                  |
+| Thursday  | 2pm       | 6pm           | Good: Sprout Social and CoSchedule                 |
+| Friday    | 12pm      | 10am          | Weak: each study says something different          |
+| Saturday  | 1pm       | 11pm          | Weak: Sprout Social calls it one of the worst days |
+| Sunday    | 4pm       | 8pm           | Weak: Sprout Social calls it one of the worst days |
+
+All times are in your audience's time zone. If you live in Paris and most of your readers are in New York, their 12pm is your 6pm.
+
+If you pin once a week, which is what Pinterest recommends, choose Tuesday at 12pm and keep it. The rest of this page shows where these times come from, and why they do not match everywhere.
+
+## Which studies are these times based on?
+
+Five companies publish an answer. Four of them fall into two groups about ten hours apart, and the fifth names no time at all.
 
 ![Five sources plotted on one 6am to 11pm axis: Sprout Social spans 10am to 1pm, Hootsuite marks 12pm, CoSchedule marks 8pm, Later spans 8pm to 11pm, and Tailwind spans the full width labelled no best time found](/images/articles/pinterest-one-question-five-answers.svg)
 
-- **Sprout Social** analysed nearly **2 billion engagements** across roughly 307,000 profiles between 27 November 2025 and 27 February 2026, and lands on **Tuesday to Thursday, 10am to 1pm** local time ([Sprout Social](https://sproutsocial.com/insights/best-times-to-post-on-social-media/), 2026).
-- **CoSchedule** names **8pm** its top hour, then 4pm, 9pm, 3pm and 2pm, from research it describes only as "proprietary research… conducted in mid-2022" ([CoSchedule](https://coschedule.com/social-media-marketing/best-times-to-post-on-pinterest), 2024).
-- **Hootsuite** analysed **over 1 million posts** with a data science partner and says **12pm on Tuesdays and Fridays** ([Hootsuite](https://blog.hootsuite.com/best-time-to-post-on-social-media/), 2025).
-- **Later** says **Tuesday through Friday, 8pm to 11pm**, with no sample size, window or method stated for its Pinterest figures ([Later](https://later.com/blog/best-time-to-post-on-social-media/), 2026).
-- **Tailwind** studied **1.2 million organic Pins** from more than 17,000 accounts and concluded there is no best time at all ([Tailwind](https://www.tailwindapp.com/pinterest/scheduling-and-publishing), 2026).
+- **Sprout Social** studied nearly **2 billion engagements** on about 307,000 profiles, from 27 November 2025 to 27 February 2026. It recommends **Tuesday to Thursday, 10am to 1pm** ([Sprout Social](https://sproutsocial.com/insights/best-times-to-post-on-social-media/), 2026).
+- **Hootsuite** studied **more than 1 million posts** and says **12pm on Tuesdays and Fridays** ([Hootsuite](https://blog.hootsuite.com/best-time-to-post-on-social-media/), updated in October 2026).
+- **CoSchedule** puts **8pm** first, then 4pm, 9pm, 3pm and 2pm. The research was done in mid-2022 ([CoSchedule](https://coschedule.com/social-media-marketing/best-times-to-post-on-pinterest)).
+- **Later** says **Tuesday to Friday, 8pm to 11pm**, but gives no sample size or method ([Later](https://later.com/blog/best-time-to-post-on-social-media/), 2026).
+- **Tailwind** studied **1.2 million organic Pins** from more than 17,000 accounts and does not name a best time ([Tailwind](https://www.tailwindapp.com/pinterest/scheduling-and-publishing), 2026).
 
-Sprout's headline window closes at 1pm. Later's opens at 8pm. Neither headline touches the other, and seven hours sit between them. This is not the usual argument about which hour is marginally better; it is a disagreement about which half of the day to work in. Sprout does name scattered afternoon hours further down its own table, which turns out to be the first crack in it. Whichever peak hours you believe, the practical range across the four that name a time runs from early morning to late evening.
+We put Sprout Social and Hootsuite first because their data is more recent, and because they describe how much of it they have. Neither says how many of the posts were on Pinterest.
 
-> **Worth knowing:** every company whose timing numbers appear on this page, Pinterest excepted, sells social media software or marketing services, and each one has a commercial interest in "when to post" being a hard problem. That does not make the numbers wrong. It does mean the most useful finding here comes from Tailwind saying the thing that helps it least.
+> **Worth knowing:** every company whose numbers appear here, except Pinterest, sells social media tools or marketing services. So do we. That does not make the numbers wrong, but these companies gain when "when to post" looks like a hard question.
 
-## The biggest Pinterest-only study found timing did not predict anything
+## What does each study say, day by day?
 
-Tailwind has been a Pinterest partner since 2012, which makes what it published worth more than its ranking position suggests.
+Here are the three studies that publish a time for each day, side by side. **Do not average these columns.** Sprout reports local time, Hootsuite says its times are "normalized across 118 countries" and time-zone agnostic, and CoSchedule tells you to apply its numbers in your audience's zone. Those are three different quantities and blending them produces a figure none of them measured. Both of the stated sample sizes are also cross-network totals: neither Sprout nor Hootsuite publishes how much of its data is Pinterest, and Pinterest is very likely the smallest of the six networks Sprout covers. The [cross-platform comparison](/blog/best-time-to-post-on-social-media) lines Pinterest up against the other six networks.
 
-Its study covers **1.2 million organic Pins published by 17,000+ accounts between 2023 and 2024**, with paid Pins excluded. It measured success by outbound click volume, which is traffic to your own site rather than saves or impressions. It also discloses its own sampling bias: **26% of the Pins were scheduled through Tailwind and 74% were not**.
+| Day       | Sprout Social (2B, six networks) | Hootsuite (1M+, all networks) | CoSchedule (mid-2022) |
+| --------- | -------------------------------- | ----------------------------- | --------------------- |
+| Monday    | 10am to 12pm, and 2pm to 3pm     | 10am                          | 8pm, 4pm, 2pm         |
+| Tuesday   | 7am, and 10am to 1pm             | 12pm                          | 8pm, 9pm, 3pm         |
+| Wednesday | 8am to 1pm, and 3pm              | 10am                          | 2pm, 4pm, 3pm         |
+| Thursday  | 10am to 11am, and 2pm to 4pm     | 6pm                           | 8pm, 2pm, 6pm         |
+| Friday    | 10am to 11am                     | 12pm                          | 4pm, 3pm, 2pm         |
+| Saturday  | Worst day, no window given       | 1pm                           | 11pm, 6pm, 7pm        |
+| Sunday    | Worst day, no window given       | 4pm                           | 8pm, 12pm, 9pm        |
 
-It is the only page here that quantifies its own sampling bias. The finding, as its Pinterest page summarises Finding #14 of the benchmark study:
+Count the hours any two sources share and the week splits four days to three. Monday, Wednesday and Thursday each have two points of contact. Tuesday has one. **Friday, Saturday and Sunday have none at all.**
 
-> "There is no universal best time to post on Pinterest. Different content types attract audiences at different times, and trends change as audiences evolve."
+One result is worth sitting with. Across all seven days and all three sources, **there is not a single hour that all three name.** Not one. Every point of contact in the table above is a pair, never a trio.
 
-And directly beneath it, four words: **"Timing didn't predict success."** What did, according to the same study, was consistency and fresh content with alt text on every Pin.
+### Best time to post on Pinterest on Monday
 
-Tailwind is not alone in saying so, and this is the part the SERP hides. Two of the vendors that do publish a Pinterest schedule undercut it on the same page. Hootsuite prints its seven-day table and then heads the next subsection **"Focus on SEO over timing"**, with its own strategist adding that "the platform prioritizes your SEO strategy over the time you post". Later gives an 8pm to 11pm window directly after saying Pinterest "functions more like a search engine than a social platform, which makes timing less critical".
+**10am** is the best-supported Monday hour: it is Hootsuite's only Monday slot and it sits inside Sprout's 10am to 12pm window. A second option is **2pm**, CoSchedule's third-ranked Monday hour, which lands inside Sprout's 2pm to 3pm window. Both points of contact run through Sprout. CoSchedule names 8pm its Monday peak and nothing else supports it.
 
-One caveat worth stating plainly. Tailwind also reports that high-traffic Pins were "up to 54% more likely" to have been published through Tailwind. That is a vendor claiming its own customers do better. Nothing controls for the fact that people who pay for a scheduler already differ from people who do not. Take the null result, which cuts against Tailwind's commercial interest. Leave the 54%.
+### Best time to post on Pinterest on Tuesday
+
+**12pm** is the Tuesday hour with the most behind it: Hootsuite names it outright and it falls inside Sprout's 10am to 1pm window. Sprout adds an early **7am** slot. CoSchedule goes elsewhere entirely with **8pm, 9pm and 3pm**. Tuesday is the one day every source puts on its best-days list, as the next section shows, but that agreement stops at the day. On the hour, only Sprout and Hootsuite meet.
+
+### Best time to post on Pinterest on Wednesday
+
+Wednesday has Sprout's widest window of the week, **8am to 1pm**, plus a separate 3pm slot. Both of the other sources touch it. Hootsuite's **10am** falls inside the wide window, and CoSchedule's third-ranked **3pm** lands on Sprout's separate 3pm slot exactly. Wednesday gives you the widest margin for error on the hour, where Tuesday gives you the firmest footing on the day.
+
+### Best time to post on Pinterest on Thursday
+
+**2pm** is the best-supported Thursday hour, sitting in Sprout's 2pm to 4pm block and ranking second on CoSchedule's Thursday list. **6pm** is the runner-up, named by Hootsuite and ranked third by CoSchedule. Thursday is the only day where the two sources that are not Sprout agree with each other. It is also where Sprout's headline breaks: its table runs 10am to 11am and then 2pm to 4pm, leaving a hole in the middle of the window the headline claims.
+
+### Best time to post on Pinterest on Friday
+
+Friday has no agreed hour at all. Sprout gives **10am to 11am**, Hootsuite says **12pm** and calls Friday its best day, and CoSchedule says **4pm, 3pm and 2pm**. No two of the three share an hour. Friday is the only day where all three sources name times and none of them overlap, since the weekend rows are empty for Sprout rather than contradictory. CoSchedule's Friday list also puts 3am in seventh place, which we look at below, so this is the least trustworthy row in the table. Treat anything you post on a Friday as your own experiment.
+
+### Best time to post on Pinterest on Saturday
+
+**1pm** and **11pm** are the two Saturday candidates, and they come from sources that disagree about whether to post at all. Hootsuite gives 1pm and defends it, arguing weekend afternoons are when people act on what they saved. CoSchedule ranks 11pm first on Saturday, the same hour it ranks 24th and last on Friday, while separately naming Saturday one of its three worst days. Sprout omits Saturday entirely and files the weekend under worst days. CoSchedule's top-ranked hour for the day sits on a day the same page tells you to avoid.
+
+### Best time to post on Pinterest on Sunday
+
+**8pm** is CoSchedule's top Sunday hour and **4pm** is Hootsuite's, with Sprout naming none because it files the weekend under worst days. Sunday is where that contradiction bites hardest: CoSchedule's Pinterest page ranks it the **best day of the week**, while CoSchedule's social media page lists Sunday among the worst. If you sell to consumers planning their week, Sunday evening is a reasonable bet. Just know you are betting on one four-year-old dataset that its own publisher contradicts.
+
+## What is the best day to post on Pinterest?
+
+**Tuesday, and it is the only day that survives.** Take each source's best-days list and intersect them, the same method the [X article](/blog/best-time-to-post-on-x-twitter) uses to land on Wednesday and Thursday there:
+
+| Source                        | Best days as printed      |
+| ----------------------------- | ------------------------- |
+| Sprout Social                 | Monday to Friday          |
+| CoSchedule, Pinterest page    | Sunday, Monday, Tuesday   |
+| CoSchedule, social media page | Friday, Tuesday, Thursday |
+| Hootsuite                     | Tuesday and Friday        |
+| Later                         | Tuesday to Friday         |
+
+**Tuesday is in all five sets, including both of CoSchedule's mutually contradictory pages.** Friday is next at four, and nothing else clears three.
+
+Two honest caveats. Sprout's contribution is weak, because its best-days row names every weekday, so the work here is really done by CoSchedule, Hootsuite and Later. And Hootsuite's own summary table drops Tuesday and prints Friday alone, even though its per-day list puts Tuesday and Friday at the same hour. The intersection holds on what the detailed tables print rather than on what the summary boxes say.
+
+**The day has an answer and the hour does not.** No hour anywhere in the week is named by all three sources with per-day tables, which is why the table at the top says how much support each time has.
+
+## Does posting time matter on Pinterest?
+
+A little, but less than on other networks. The best evidence comes from Tailwind, a Pinterest partner since 2012. It studied **1.2 million organic Pins from more than 17,000 accounts** and measured visits to websites, not only views.
+
+Its page about posting times does not give a best hour. It says **"it doesn't matter as much as you think"** and **"We don't chase a single best time"** ([Tailwind](https://www.tailwindapp.com/pinterest/scheduling-and-publishing)).
+
+Two of the companies that do publish times say something similar. Hootsuite follows its table with a section called **"Focus on SEO over timing"**. Later says that Pinterest "functions more like a search engine than a social platform, which makes timing less critical".
+
+Be careful with one number on Tailwind's page. It says that Pins with a lot of traffic were "up to 54% more likely" to have been published with Tailwind. Tailwind itself calls this "a correlation, not a controlled experiment". People who pay for a scheduling tool often work differently from people who do not.
+
+What helps more than the hour:
+
+- **A clear title** with the words people search for.
+- **A steady rhythm.** Pinterest recommends new content every week.
+- **Early seasonal Pins.** Pinterest says to plan [45 to 60 days ahead](https://create.pinterest.com/fundamentals/).
 
 ## Where does the 8pm answer actually come from?
 
@@ -100,7 +190,7 @@ One dataset, collected in mid-2022, reprinted by four of the eight page-one resu
 
 **Pin Generator**, at rank six, reproduces CoSchedule's hourly ranking on **all seven days, in exact rank order**, truncated to the first 11 to 14 hours of each. Its one outbound citation on the page is the CoSchedule article. **QuickFrame**, at rank two, names CoSchedule four times and links to it zero times. **Outfy**, at rank seven, presents the same best days as a finding from "50,000+ Pinterest users on Outfy".
 
-**Social Champ**, at rank eight, is the one to be careful with. It publishes a comparison table crediting Tailwind with "Evenings (8 to 11 PM); weekends" and Later with weekends. Tailwind's published position is that timing did not predict success. Later's published recommendation is Tuesday to Friday, which are weekdays. Both attributions are wrong on the page that presents itself as the data-backed study.
+**Social Champ**, at rank eight, is the one to be careful with. It publishes a comparison table crediting Tailwind with "Evenings (8 to 11 PM); weekends" and Later with weekends. Tailwind does not name a best time. Later's published recommendation is Tuesday to Friday, which are weekdays. Both attributions are wrong on the page that presents itself as the data-backed study.
 
 ## CoSchedule's own numbers put 3am in Friday's top seven
 
@@ -139,70 +229,6 @@ Buffer has not dropped Pinterest as a product. It actively markets Pinterest sch
 > "The 'best time to post' feature in Analyze is not available for Pinterest at this time."
 
 A company with 52 million posts of publishing data, that sells Pinterest scheduling, neither collected Pinterest for its study nor ships the feature in its product. Its Pinterest help page then sends readers who want timing advice to the study that leaves Pinterest out.
-
-## When is the best time to post on Pinterest each day?
-
-The three sources that publish per-day numbers, side by side. **Do not average these columns.** Sprout reports local time, Hootsuite says its times are "normalized across 118 countries" and time-zone agnostic, and CoSchedule tells you to apply its numbers in your audience's zone. Those are three different quantities and blending them produces a figure none of them measured. Both of the stated sample sizes are also cross-network totals: neither Sprout nor Hootsuite publishes how much of its data is Pinterest, and Pinterest is very likely the smallest of the six networks Sprout covers. The [cross-platform comparison](/blog/best-time-to-post-on-social-media) lines Pinterest up against the other six networks.
-
-| Day       | Sprout Social (2B, six networks) | Hootsuite (1M+, all networks) | CoSchedule (mid-2022) |
-| --------- | -------------------------------- | ----------------------------- | --------------------- |
-| Monday    | 10am to 12pm, and 2pm to 3pm     | 10am                          | 8pm, 4pm, 2pm         |
-| Tuesday   | 7am, and 10am to 1pm             | 12pm                          | 8pm, 9pm, 3pm         |
-| Wednesday | 8am to 1pm, and 3pm              | 10am                          | 2pm, 4pm, 3pm         |
-| Thursday  | 10am to 11am, and 2pm to 4pm     | 6pm                           | 8pm, 2pm, 6pm         |
-| Friday    | 10am to 11am                     | 12pm                          | 4pm, 3pm, 2pm         |
-| Saturday  | Worst day, no window given       | 1pm                           | 11pm, 6pm, 7pm        |
-| Sunday    | Worst day, no window given       | 4pm                           | 8pm, 12pm, 9pm        |
-
-Count the hours any two sources share and the week splits four days to three. Monday, Wednesday and Thursday each have two points of contact. Tuesday has one. **Friday, Saturday and Sunday have none at all.**
-
-One result is worth sitting with. Across all seven days and all three sources, **there is not a single hour that all three name.** Not one. Every point of contact in the table above is a pair, never a trio.
-
-### Best time to post on Pinterest on Monday
-
-**10am** is the best-supported Monday hour: it is Hootsuite's only Monday slot and it sits inside Sprout's 10am to 12pm window. A second option is **2pm**, CoSchedule's third-ranked Monday hour, which lands inside Sprout's 2pm to 3pm window. Both points of contact run through Sprout. CoSchedule names 8pm its Monday peak and nothing else supports it.
-
-### Best time to post on Pinterest on Tuesday
-
-**12pm** is the Tuesday hour with the most behind it: Hootsuite names it outright and it falls inside Sprout's 10am to 1pm window. Sprout adds an early **7am** slot. CoSchedule goes elsewhere entirely with **8pm, 9pm and 3pm**. Tuesday is the one day every source puts on its best-days list, as the next section shows, but that agreement stops at the day. On the hour, only Sprout and Hootsuite meet.
-
-### Best time to post on Pinterest on Wednesday
-
-Wednesday has Sprout's widest window of the week, **8am to 1pm**, plus a separate 3pm slot. Both of the other sources touch it. Hootsuite's **10am** falls inside the wide window, and CoSchedule's third-ranked **3pm** lands on Sprout's separate 3pm slot exactly. Wednesday gives you the widest margin for error on the hour, where Tuesday gives you the firmest footing on the day.
-
-### Best time to post on Pinterest on Thursday
-
-**2pm** is the best-supported Thursday hour, sitting in Sprout's 2pm to 4pm block and ranking second on CoSchedule's Thursday list. **6pm** is the runner-up, named by Hootsuite and ranked third by CoSchedule. Thursday is the only day where the two sources that are not Sprout agree with each other. It is also where Sprout's headline breaks: its table runs 10am to 11am and then 2pm to 4pm, leaving a hole in the middle of the window the headline claims.
-
-### Best time to post on Pinterest on Friday
-
-Friday has no agreed hour at all. Sprout gives **10am to 11am**, Hootsuite says **12pm** and calls Friday its best day, and CoSchedule says **4pm, 3pm and 2pm**. No two of the three share an hour. Friday is the only day where all three sources name times and none of them overlap, since the weekend rows are empty for Sprout rather than contradictory. It is also the row that puts 3am seventh, so it is the least trustworthy in the table. Treat anything you post on a Friday as your own experiment.
-
-### Best time to post on Pinterest on Saturday
-
-**1pm** and **11pm** are the two Saturday candidates, and they come from sources that disagree about whether to post at all. Hootsuite gives 1pm and defends it, arguing weekend afternoons are when people act on what they saved. CoSchedule ranks 11pm first on Saturday, the same hour it ranks 24th and last on Friday, while separately naming Saturday one of its three worst days. Sprout omits Saturday entirely and files the weekend under worst days. CoSchedule's top-ranked hour for the day sits on a day the same page tells you to avoid.
-
-### Best time to post on Pinterest on Sunday
-
-**8pm** is CoSchedule's top Sunday hour and **4pm** is Hootsuite's, with Sprout naming none because it files the weekend under worst days. Sunday is where that contradiction bites hardest: CoSchedule's Pinterest page ranks it the **best day of the week**, while CoSchedule's social media page lists Sunday among the worst. If you sell to consumers planning their week, Sunday evening is a reasonable bet. Just know you are betting on one four-year-old dataset that its own publisher contradicts.
-
-## What is the best day to post on Pinterest?
-
-**Tuesday, and it is the only day that survives.** Take each source's best-days list and intersect them, the same method the [X article](/blog/best-time-to-post-on-x-twitter) uses to land on Wednesday and Thursday there:
-
-| Source                        | Best days as printed      |
-| ----------------------------- | ------------------------- |
-| Sprout Social                 | Monday to Friday          |
-| CoSchedule, Pinterest page    | Sunday, Monday, Tuesday   |
-| CoSchedule, social media page | Friday, Tuesday, Thursday |
-| Hootsuite                     | Tuesday and Friday        |
-| Later                         | Tuesday to Friday         |
-
-**Tuesday is in all five sets, including both of CoSchedule's mutually contradictory pages.** Friday is next at four, and nothing else clears three.
-
-Two honest caveats. Sprout's contribution is weak, because its best-days row names every weekday, so the work here is really done by CoSchedule, Hootsuite and Later. And Hootsuite's own summary table drops Tuesday and prints Friday alone, even though its per-day list puts Tuesday and Friday at the same hour. The intersection holds on what the detailed tables print rather than on what the summary boxes say.
-
-**The day has an answer and the hour does not.** No hour anywhere in the week is named by all three sources with per-day tables, which is why the rest of this article is about provenance rather than a schedule.
 
 ## Does Pinterest say when to post?
 
@@ -277,7 +303,7 @@ Pinterest is the one network in this series where the test design matters more t
 2. **Measure outbound clicks, not impressions.** Tailwind used outbound clicks precisely because it is the metric that reflects traffic rather than browsing. Pinterest reports impressions, saves, Pin clicks and outbound clicks separately, and they can move independently.
 3. **Hold the Pin itself constant.** Same board, same aspect ratio, same keyword-led title and description. Pinterest's own distribution list is dominated by relevance factors, so an untitled Pin at the perfect hour tells you nothing.
 4. **Read the results late, then read them again.** This is the big one. Pinterest states there is no set engagement window, and [per-post analytics](/features/analytics) report Pinterest metrics over a rolling 90 days. A Pin's numbers keep moving for months. Comparing a 10am Pin and an 8pm Pin at 24 hours measures the first few hours of home-feed distribution and almost nothing about the Pin.
-5. **Expect the answer to be "it does not matter much".** That is what the largest study found, and it is a genuinely useful result: it frees you to spend the effort on cadence and keywords instead.
+5. **Expect the answer to be "it does not matter much".** That is what Tailwind says after studying 1.2 million Pins, and it is a genuinely useful result: it frees you to spend the effort on cadence and keywords instead.
 
 ## How do you hold those slots without doing it by hand?
 
@@ -293,7 +319,7 @@ Running this across several Pinterest accounts works the same way, one workspace
 
 ## Start with cadence, not the clock
 
-The honest summary is that this question has a weaker answer than the internet's confidence suggests. **The largest Pinterest-only study, 1.2 million Pins, found that timing did not predict success.** The vendor with the largest stated post corpus in the category excluded Pinterest from its study and does not ship the feature in its product. The most-repeated hour on the internet traces to one undisclosed dataset from mid-2022 that contradicts itself within its own tables and across its own pages.
+The honest summary is that this question has a weaker answer than the internet's confidence suggests. **Tailwind, which studied 1.2 million Pins, does not name a best time and says timing matters less than you think.** The vendor with the largest stated post corpus in the category excluded Pinterest from its study and does not ship the feature in its product. The most-repeated hour on the internet traces to one undisclosed dataset from mid-2022 that contradicts itself within its own tables and across its own pages.
 
 So take the thing Tailwind and Pinterest itself agree on: **post consistently and make the Pin findable.** Weekly is Pinterest's own number. If you want a starting slot while you build that habit, **Tuesday around midday** is the best-supported guess: Tuesday is the only day named by every source that names days, and 12pm is the only Tuesday hour with more than one source behind it. CoSchedule dissents and says 8pm, which is exactly the test to run. Zilfu's [plans](/pricing) start at $19/month for 10 connected accounts, with unlimited posts, team members, approvals, and API access.
 
@@ -301,14 +327,14 @@ Pinterest is the network most often left out of these studies altogether. The [c
 
 ## Sources
 
-All sources retrieved 1 August 2026.
+Sprout Social, Hootsuite, Tailwind and Pinterest's help pages were checked again on 21 and 22 December 2026. All other sources were retrieved on 1 August 2026.
 
-- **Tailwind.** [The best time to post on Pinterest](https://www.tailwindapp.com/pinterest/scheduling-and-publishing). Originally published January 2021, last updated March 2026. 1.2 million organic Pins across 17,000+ accounts, 2023 to 2024, paid Pins excluded, measured by outbound clicks. The only page in this set that discloses its own sampling bias.
+- **Tailwind.** [The best time to post on Pinterest](https://www.tailwindapp.com/pinterest/scheduling-and-publishing). Originally published January 2021, last updated March 2026, read again on 21 December 2026. 1.2 million organic Pins across 17,000+ accounts, measured by outbound clicks. It says that 26% of the Pins were scheduled with Tailwind.
 - **Sprout Social.** [Best times to post on social media](https://sproutsocial.com/insights/best-times-to-post-on-social-media/). Published 31 March 2026, nearly 2 billion engagements across roughly 307,000 profiles, 27 November 2025 to 27 February 2026. Sample spans six networks; no Pinterest-only figure is given.
 - **Sprout Social.** [How to schedule Pinterest posts for maximum reach](https://sproutsocial.com/insights/schedule-pinterest-posts/). Published 25 February 2026. Source for the weekend statement that contradicts the study page.
 - **CoSchedule.** [Best times to post on Pinterest](https://coschedule.com/social-media-marketing/best-times-to-post-on-pinterest). Published 5 February 2024, updated 2 May 2024, data described only as conducted in mid-2022. No sample size stated. Source for the full 24-hour per-day rankings.
 - **CoSchedule.** [Best times to post on social media](https://coschedule.com/blog/best-times-to-post-on-social-media). Source for the Pinterest best-day list that contradicts the page above.
-- **Hootsuite.** [Best time to post on social media](https://blog.hootsuite.com/best-time-to-post-on-social-media/). Published 19 November 2025, over 1 million posts with Critical Truth; times normalised across 118 countries. Its own advice for this network is to focus on search over timing.
+- **Hootsuite.** [Best time to post on social media](https://blog.hootsuite.com/best-time-to-post-on-social-media/). Published 19 November 2025, updated 14 October 2026, over 1 million posts with Critical Truth; times normalised across 118 countries. Its own advice for this network is to focus on search over timing.
 - **SocialPilot.** [Best times to post on social media](https://www.socialpilot.co/insights/best-times-to-post-on-social-media). Published 2 December 2025. Its Pinterest section states its numbers came from other websites' studies rather than its own dataset.
 - **Later.** [Best time to post on social media](https://later.com/blog/best-time-to-post-on-social-media/). Updated 6 May 2026. Gives Pinterest one line and no per-day table.
 - **Buffer.** [The best time to post on social media in 2026](https://buffer.com/resources/best-time-to-post-on-social-media/). Published 25 March 2026, 52 million posts. Pinterest appears nowhere in the body or the methodology.
