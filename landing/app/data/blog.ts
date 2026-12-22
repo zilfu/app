@@ -47,7 +47,7 @@ export const funnelLinks: Record<string, { href: string; anchor: string; blurb: 
   "landing.features.first-comment": {
     href: "/features/first-comment",
     anchor: "Auto-post the first comment",
-    blurb: "Schedule a follow-up comment on Threads, Instagram, and Facebook.",
+    blurb: "Schedule a follow-up comment on Instagram, Facebook, LinkedIn, and Threads.",
   },
   "landing.for.agencies": {
     href: "/for/agencies",
