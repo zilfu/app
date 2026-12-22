@@ -84,7 +84,7 @@ export const comparisons = [
     name: "Vista Social",
     path: "/vs/vista-social",
     blurb:
-      "At $79 you get 15 profiles, 3 users and a $29/mo X add-on. Zilfu Business is 100 accounts, unlimited users, X included.",
+      "At $79 you get 15 profiles, 3 users and a $29/mo X add-on. Zilfu Business is 100 accounts and unlimited users, but takes no new X accounts.",
   },
   {
     name: "Planable",

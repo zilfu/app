@@ -7,7 +7,7 @@ related:
   - how-to-post-to-multiple-social-media-accounts-at-once
 category: Guide
 published_at: 2026-08-08
-updated_at: 2026-10-19
+updated_at: 2026-12-22
 read_minutes: 12
 author:
   name: Maria
@@ -21,7 +21,7 @@ faq:
   - q: What is a social media analytics API?
     a: "It is an HTTP interface that returns the metrics a network already collected about your own posts. It is a read surface, not a write one, and it is gated differently: publishing is usually gated on an app audit, while analytics is gated on **who owns the post, how old it is, and how many followers the account has**. Instagram withholds some metrics below 100 followers; X returns organic metrics only for posts from the last 30 days."
   - q: Which social networks report how many people saw a post?
-    a: "Three of the seven Zilfu reads. **Instagram and Facebook expose reach, and LinkedIn exposes `uniqueImpressionsCount`.** X, Threads, TikTok and Pinterest report appearances only, through `impression_count`, `views`, `view_count` and `IMPRESSION`. That matters because an engagement rate divided by an appearance count is not the same statistic as one divided by a people count, and the two are not comparable."
+    a: "Three of the seven compared here. **Instagram and Facebook expose reach, and LinkedIn exposes `uniqueImpressionsCount`.** X, Threads, TikTok and Pinterest report appearances only, through `impression_count`, `views`, `view_count` and `IMPRESSION`. That matters because an engagement rate divided by an appearance count is not the same statistic as one divided by a people count, and the two are not comparable."
   - q: Does LinkedIn's engagement field divide by people or by impressions?
     a: 'By impressions. LinkedIn''s own schema defines `engagement` as **"Number of organic clicks, likes, comments, and shares over impressions"**, and its published sample response confirms it: clicks 109,276 plus likes 52 plus comments 70 plus shares 0, over `impressionCount` 14,490,816, matches the stated 0.007549471334119487 digit for digit. `uniqueImpressionsCount` sits in the same object and goes unused.'
   - q: How far back can a social media analytics API read?
@@ -143,7 +143,7 @@ For the write side of this decision, our [social media APIs comparison](/blog/so
 
 ## Where Zilfu fits, and where it does not
 
-Zilfu reads seven networks: Facebook, Instagram, LinkedIn, Pinterest, Threads, TikTok and X. Analytics are on [every plan](/pricing), which covers two connected accounts without a card, and the same numbers come back over REST and over the [MCP server](/features/api) so an agent can read them.
+Zilfu reads six networks: Facebook, Instagram, LinkedIn, Pinterest, Threads and TikTok. It does not collect X analytics at the moment. Analytics are on [every plan](/pricing), from $19 a month for 10 connected accounts, and the same numbers come back over REST and over the [MCP server](/features/api) so an agent can read them.
 
 Collection runs every four hours and the dashboard shows the last collection time, because the alternative is implying a freshness the networks do not provide. Each network keeps its own units, with a plain-English definition on every metric, which is the direct result of the mislabelling described above.
 

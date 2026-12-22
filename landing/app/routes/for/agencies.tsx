@@ -34,7 +34,6 @@ import {
   FaPinterestP,
   FaThreads,
   FaTiktok,
-  FaXTwitter,
 } from "react-icons/fa6";
 import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";
@@ -93,7 +92,8 @@ const faq = [
   },
   {
     question: "Which networks does Zilfu support?",
-    answer: "Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X.",
+    answer:
+      "Instagram, TikTok, LinkedIn, Threads, Pinterest, and Facebook. New X accounts can't be connected right now.",
   },
 ];
 
@@ -182,7 +182,7 @@ const roster: { name: string; color: string; accounts: [IconType, number][] }[] 
     color: "bg-[#2d8a4f]",
     accounts: [
       [FaLinkedinIn, 2],
-      [FaXTwitter, 1],
+      [FaThreads, 1],
     ],
   },
   {

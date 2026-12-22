@@ -213,7 +213,8 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     title: "Channels",
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
-      ["Threads, Pinterest, X", "Yes", "Yes", null],
+      ["Threads, Pinterest", "Yes", "Yes", null],
+      ["X", "No new accounts", "Yes", "planable"],
       ["YouTube", "Coming soon", "Yes", "planable"],
       ["Google Business", "Not yet", "Yes", "planable"],
       ["Link in bio", "Included", "None", "zilfu"],

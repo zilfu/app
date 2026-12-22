@@ -7,7 +7,7 @@ related:
   - best-time-to-post-on-instagram
 category: Playbook
 published_at: 2026-06-21
-updated_at: 2026-10-19
+updated_at: 2026-12-22
 read_minutes: 22
 author:
   name: Maria
@@ -213,7 +213,7 @@ The cross-platform answer above is not the answer for any individual network, an
 
 Two things follow from that table. The first is that **the cross-platform answer matches almost none of the per-network ones**. Wednesday early afternoon is not Facebook's morning, not X's mid-morning, not TikTok's Thursday. It is the centre of mass of seven different distributions, and the centre of mass is not where any of them lives.
 
-The second is a coverage problem nobody mentions. **Only one of the six datasets covers all seven networks Zilfu publishes to, and it is the smallest of them.** Buffer, the largest, omits Pinterest entirely. Sprout, SocialPilot and CoSchedule omit Threads, and Metricool omits both. That leaves Hootsuite, at 1 million posts, as the only study covering the full set. Threads appears in two of the six datasets; Pinterest in four.
+The second is a coverage problem nobody mentions. **Only one of the six datasets covers all seven networks in this article, and it is the smallest of them.** Buffer, the largest, omits Pinterest entirely. Sprout, SocialPilot and CoSchedule omit Threads, and Metricool omits both. That leaves Hootsuite, at 1 million posts, as the only study covering the full set. Threads appears in two of the six datasets; Pinterest in four.
 
 ## Do the platforms themselves say when to post?
 
@@ -299,7 +299,7 @@ Two cautions. Use **your audience's** time zone, not yours, which both large stu
 
 The reason most teams never act on any of this is not that they disagree with it. It is that seven networks with seven different answers, in the audience's time zone, is a spreadsheet nobody maintains past week three.
 
-Zilfu turns that into recurring weekly slots. You define each network's slots once, Facebook's weekday mornings, Wednesday early afternoon for the cross-platform default, Pinterest's Tuesday midday, and posts fill the next open window per network automatically. [Scheduling across all seven networks](/features/scheduling) is the whole product rather than a tier, and there is no per-network cap, so several Facebook pages or two LinkedIn organisations sit in one workspace and your plan caps the total rather than the per-network count. That is what makes a genuinely per-network schedule practical instead of theoretical.
+Zilfu turns that into recurring weekly slots. You define each network's slots once, Facebook's weekday mornings, Wednesday early afternoon for the cross-platform default, Pinterest's Tuesday midday, and posts fill the next open window per network automatically. [Scheduling across six networks](/features/scheduling), every one here except X, is the whole product rather than a tier, and there is no per-network cap, so several Facebook pages or two LinkedIn organisations sit in one workspace and your plan caps the total rather than the per-network count. That is what makes a genuinely per-network schedule practical instead of theoretical.
 
 Once posts have run, [per-post analytics](/features/analytics) give you reach, likes, comments and saves per post, so the drop-the-worst-slot loop in the previous section is a matter of grouping your own numbers by the slot you used. That is the only dataset in this entire article that is actually about your audience.
 

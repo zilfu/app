@@ -2,30 +2,25 @@ import { Button } from "@zilfu/design/button";
 import { cn } from "@zilfu/design/utils";
 import {
   AtSign,
-  BarChart3,
   BellRing,
-  Bookmark,
   CalendarDays,
-  ChartNoAxesColumn,
   Check,
   Clock,
   Code,
-  Eye,
   Images,
+  Info,
   Plus,
-  Repeat2,
   Share2,
 } from "lucide-react";
 import { FaXTwitter } from "react-icons/fa6";
 import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";
-import { appUrl } from "~/data/docs";
 import { openGraphImage, siteOrigin } from "~/lib/meta";
 
-const pageTitle = "X Scheduler: Schedule Posts, Images and Video on X | Zilfu";
+const pageTitle = "X Scheduler for Accounts Already Connected | Zilfu";
 
 const description =
-  "Plan a week of X posts in one sitting. Zilfu publishes them on time with your images and video, counts characters the way X does, and shows how each post did.";
+  "Zilfu schedules X posts with images and video for accounts that were connected in the past. New X accounts can't be connected right now. See what works.";
 
 const url = `${siteOrigin}/channels/x`;
 
@@ -33,34 +28,28 @@ const image = openGraphImage("/channels/x");
 
 const faq = [
   {
-    question: "Do I need X Premium?",
+    question: "Can I connect a new X account?",
     answer:
-      "No. Zilfu publishes standard posts of up to 280 characters, on any X account, Premium or not.",
-  },
-  {
-    question: "What kinds of X posts can I schedule?",
-    answer:
-      "Text posts, posts with images, and posts with a video. Each one publishes on its own at the time you pick.",
-  },
-  {
-    question: "How are characters counted?",
-    answer:
-      "The way X counts them. Emoji count as two characters, so the counter in Zilfu matches what X will accept and nothing gets refused at posting time.",
-  },
-  {
-    question: "How many X accounts can I connect?",
-    answer:
-      "Pro includes 10 social accounts, Business 100 and Scale 300, across every workspace you own. Give each brand or client its own workspace and switch in one click.",
+      "No, not right now. X accounts that were connected in the past keep working, and you can reconnect them if they drop. If you need to add an X account today, choose a tool that supports it.",
   },
   {
     question: "Does Zilfu include X analytics?",
     answer:
-      "Yes. Impressions, likes, replies, reposts, quotes and bookmarks for every post, plus follower growth, refreshed every four hours.",
+      "Not at the moment. Collecting X analytics is paused, so new posts on X don't get numbers. Analytics for Instagram, Facebook, Threads, TikTok, LinkedIn and Pinterest work as normal.",
   },
   {
-    question: "Is it safe to connect X?",
+    question: "What kinds of X posts can I schedule?",
     answer:
-      "Yes. You connect through X's official login, so Zilfu never sees your password, and you can remove access from your X settings at any time.",
+      "Text posts, posts with images, and posts with a video of up to 140 seconds. Every post needs some text, up to 280 characters.",
+  },
+  {
+    question: "How are characters counted?",
+    answer:
+      "The way X counts them. An emoji counts as two characters, so the counter in Zilfu shows what X will count.",
+  },
+  {
+    question: "Which networks can I connect today?",
+    answer: "Instagram, Facebook, Threads, TikTok, LinkedIn and Pinterest.",
   },
   {
     question: "Can I change a post after scheduling it?",
@@ -170,69 +159,45 @@ function Handle({ when }: { when?: string }) {
 
 function PhotoPost({
   tone,
-  views,
-  reposts,
   when,
   status,
 }: {
   tone: string;
-  views?: string;
-  reposts?: string;
-  when?: string;
-  status?: "Scheduled" | "In review";
+  when: string;
+  status: "Scheduled" | "In review";
 }) {
   return (
     <div className="relative aspect-4/5 overflow-hidden rounded-xl">
       <Tile tone={tone} className="size-full rounded-none" />
-      {when && (
-        <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-black/50 px-2 py-0.5 text-[11px] text-white backdrop-blur">
-          <span
-            className={cn(
-              "size-1.5 rounded-full",
-              status === "In review" ? "bg-amber-400" : "bg-primary",
-            )}
-          />
-          {when}
-        </span>
-      )}
-      {views && (
-        <div className="absolute inset-x-0 bottom-0 flex gap-3 bg-linear-to-t from-black/60 to-transparent px-3 pt-8 pb-2.5 text-xs text-white">
-          <span className="flex items-center gap-1">
-            <BarChart3 className="size-3.5" />
-            {views}
-          </span>
-          <span className="flex items-center gap-1">
-            <Repeat2 className="size-3.5" />
-            {reposts}
-          </span>
-        </div>
-      )}
+      <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-black/50 px-2 py-0.5 text-[11px] text-white backdrop-blur">
+        <span
+          className={cn(
+            "size-1.5 rounded-full",
+            status === "In review" ? "bg-amber-400" : "bg-primary",
+          )}
+        />
+        {when}
+      </span>
     </div>
   );
 }
 
-function StatCard({
-  label,
-  value,
-  change,
-  children,
-}: {
-  label: string;
-  value: string;
-  change: string;
-  children: React.ReactNode;
-}) {
+function TextPost({ when, children }: { when: string; children: string }) {
   return (
     <div className="flex aspect-4/5 flex-col rounded-xl border bg-muted/20 p-4">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-2 text-2xl font-medium tabular-nums">{value}</p>
-      <span className="mt-1.5 w-fit">
-        <Badge>{change}</Badge>
+      <p className="text-sm leading-6">{children}</p>
+      <span className="mt-auto w-fit">
+        <Badge>{when}</Badge>
       </span>
-      <div className="mt-auto">{children}</div>
     </div>
   );
 }
+
+const upNext = [
+  { slot: "Mon 9:00", text: "Unpopular opinion: the wonky pieces are the best pieces." },
+  { slot: "Wed 18:00", text: "Glaze test results are in. Which one ships?" },
+  { slot: "Fri 9:00", text: "Studio open day, Saturday from 10." },
+];
 
 function AppPreview() {
   return (
@@ -245,52 +210,31 @@ function AppPreview() {
             <p className="text-xs text-muted-foreground">@lumenstudio</p>
           </div>
           <span className="ml-auto rounded-lg border px-2.5 py-1 text-xs text-muted-foreground">
-            Last 7 days
+            This week
           </span>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <div className="col-span-2 flex flex-col rounded-xl border bg-muted/20 p-4 sm:p-5">
-            <div className="flex items-baseline gap-2">
-              <p className="text-xs text-muted-foreground">Impressions</p>
-              <Badge>+23%</Badge>
-            </div>
-            <p className="mt-2 text-3xl font-medium tabular-nums">48.3k</p>
-            <Bars className="mt-6 min-h-24 flex-1" />
+            <p className="text-xs text-muted-foreground">Up next</p>
+            <ul className="mt-3 divide-y">
+              {upNext.map((post) => {
+                return (
+                  <li key={post.slot} className="py-3">
+                    <p className="text-xs text-primary tabular-nums">{post.slot}</p>
+                    <p className="mt-1 text-sm">{post.text}</p>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-          <PhotoPost tone={tiles[4]} views="12.8k" reposts="61" />
-          <PhotoPost tone={tiles[5]} when="Fri 18:00" status="Scheduled" />
-          <PhotoPost tone={tiles[1]} views="9.4k" reposts="37" />
-          <StatCard label="Bookmarks" value="286" change="+33%">
-            <span className="grid size-8 place-items-center rounded-full bg-primary/15 text-primary">
-              <Bookmark className="size-4 fill-current" />
-            </span>
-          </StatCard>
-          <PhotoPost tone={tiles[2]} when="Sat 10:00" status="In review" />
-          <StatCard label="New followers" value="131" change="+7%">
-            <p className="text-xs text-muted-foreground">
-              <span className="font-medium text-foreground tabular-nums">4,072</span> followers
-            </p>
-          </StatCard>
+          <PhotoPost tone={tiles[4]} when="Wed 18:00" status="Scheduled" />
+          <PhotoPost tone={tiles[5]} when="Thu 12:00" status="In review" />
+          <PhotoPost tone={tiles[1]} when="Fri 18:00" status="Scheduled" />
+          <TextPost when="Sat 9:00">Kiln's on. Doors open at 10.</TextPost>
+          <PhotoPost tone={tiles[2]} when="Sat 10:00" status="Scheduled" />
+          <TextPost when="Sun 17:00">Last call for the spring glazes.</TextPost>
         </div>
       </div>
-    </div>
-  );
-}
-
-const bars = [35, 50, 42, 60, 48, 92, 70];
-
-function Bars({ className }: { className?: string }) {
-  return (
-    <div className={cn("flex items-end gap-1.5", className)}>
-      {bars.map((height, index) => {
-        return (
-          <span
-            key={index}
-            className={cn("flex-1 rounded-sm", index === 5 ? "bg-primary" : "bg-muted")}
-            style={{ height: `${height}%` }}
-          />
-        );
-      })}
     </div>
   );
 }
@@ -411,30 +355,18 @@ function MediaVisual() {
   );
 }
 
-function MeasureVisual() {
+function ApprovalVisual() {
   return (
     <div className="relative">
-      <div className="w-40 rounded-xl border bg-background p-3.5 shadow-xl shadow-black/40">
-        <div className="flex items-center gap-2">
-          <Avatar className="size-6 text-[10px]" />
-          <span className="text-xs font-medium">@lumenstudio</span>
-        </div>
+      <div className="w-56 rounded-xl border bg-background p-3.5 shadow-xl shadow-black/40">
+        <Handle when="Fri 9:00" />
         <p className="mt-2 text-xs leading-5 text-muted-foreground">
           Nine test pieces, three glazes, one kiln. The winner ships Friday.
         </p>
       </div>
-      <span className={cn(chip, "absolute -top-6 -left-20 flex items-center gap-1.5")}>
-        <Eye className="size-3.5 text-muted-foreground" />
-        12.8k impressions
-      </span>
-      <span className={cn(chip, "absolute top-1/2 -right-24 flex items-center gap-1.5")}>
-        <Repeat2 className="size-3.5 text-muted-foreground" />
-        61 reposts
-        <span className="text-primary">+23%</span>
-      </span>
-      <span className={cn(chip, "absolute -bottom-6 -left-14 flex items-center gap-1.5")}>
-        <Bookmark className="size-3.5 text-muted-foreground" />
-        94 bookmarks
+      <span className={cn(chip, "absolute -top-6 -right-10 flex rotate-3 items-center gap-1.5")}>
+        <Check className="size-3.5 text-primary" />
+        Approved by the client
       </span>
     </div>
   );
@@ -448,7 +380,7 @@ const showcase = [
   },
   {
     title: "Counted the way X counts",
-    body: "The character count matches X's own, emoji included, so a post never gets refused at posting time.",
+    body: "The character count matches X's own, emoji included, so you know a post fits before you schedule it.",
     visual: <CountVisual />,
   },
   {
@@ -457,17 +389,17 @@ const showcase = [
     visual: <MediaVisual />,
   },
   {
-    title: "See what each post did",
-    body: "Impressions, likes, replies, reposts, quotes and bookmarks for every post, so you know what to write more of.",
-    visual: <MeasureVisual />,
+    title: "A yes before it posts",
+    body: "Send a post to a teammate or a client for approval, and it only goes out once they agree.",
+    visual: <ApprovalVisual />,
   },
 ];
 
 const details = [
   {
     icon: AtSign,
-    title: "Your X account",
-    body: "Connect with X login in a couple of clicks.",
+    title: "Accounts already connected",
+    body: "They keep posting, and you can reconnect one if it drops. New X accounts can't be added.",
   },
   {
     icon: Clock,
@@ -501,10 +433,10 @@ function Ctas() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <Button asChild size="lg" className="px-4">
-        <a href={appUrl("/signup")}>Get started</a>
+        <Link to="/docs/x">Read the X guide</Link>
       </Button>
       <Button asChild size="lg" variant="outline" className="px-4">
-        <a href="/pricing">See pricing</a>
+        <Link to="/docs/networks">See networks you can connect</Link>
       </Button>
     </div>
   );
@@ -553,8 +485,15 @@ export default function Page() {
             Schedule X posts, images and video
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Write the week in one sitting and let Zilfu post it for you, on time, with your media
-            and the numbers to show what's working.
+            For X accounts that are already connected to Zilfu. Write the week in one sitting and
+            Zilfu posts it on time, with your media.
+          </p>
+          <p className="mx-auto mt-6 flex w-fit max-w-xl items-start gap-2.5 rounded-2xl border bg-muted/30 px-4 py-3 text-left text-sm leading-6">
+            <Info className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <span>
+              New X accounts can't be connected right now, and X analytics are paused. Accounts
+              connected in the past keep posting.
+            </span>
           </p>
           <div className="mt-10">
             <Ctas />
@@ -575,20 +514,16 @@ export default function Page() {
             </p>
           </div>
           <p className="text-2xl leading-[1.45] font-medium tracking-tight text-pretty text-muted-foreground sm:text-3xl">
-            Posting well on X is more than 280 characters: timing, media, sign-off and knowing what
-            landed. <span className="text-foreground">Zilfu keeps it together.</span> Plan on one{" "}
+            Posting well on X is more than 280 characters: timing, media and sign-off.{" "}
+            <span className="text-foreground">Zilfu keeps it together.</span> Plan on one{" "}
             <FeatureLink href="/features/scheduling" icon={CalendarDays}>
               schedule
-            </FeatureLink>
-            , get{" "}
+            </FeatureLink>{" "}
+            and get{" "}
             <FeatureLink href="/features/approvals" icon={Check}>
               approvals
             </FeatureLink>{" "}
-            from clients, and track every post with{" "}
-            <FeatureLink href="/features/analytics" icon={ChartNoAxesColumn}>
-              analytics
-            </FeatureLink>{" "}
-            that refresh every few hours.
+            from clients before anything goes out.
           </p>
         </section>
 
@@ -596,7 +531,7 @@ export default function Page() {
           <SectionHeading
             title={
               <>
-                Plan it, post it, <span className="text-muted-foreground">see how it did.</span>
+                Plan it, check it, <span className="text-muted-foreground">post it.</span>
               </>
             }
             lead="Four things that used to take four tabs."
@@ -658,7 +593,7 @@ export default function Page() {
 
         <section className="pb-24 sm:pb-32">
           <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
-            Before you <span className="text-muted-foreground">connect.</span>
+            X on Zilfu, <span className="text-muted-foreground">answered.</span>
           </h2>
           <div className="mx-auto mt-14 max-w-4xl border-t">
             {faq.map((item, index) => {

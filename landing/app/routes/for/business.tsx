@@ -28,7 +28,6 @@ import {
   FaPinterestP,
   FaThreads,
   FaTiktok,
-  FaXTwitter,
 } from "react-icons/fa6";
 import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";
@@ -77,7 +76,8 @@ const faq = [
   },
   {
     question: "Which networks can I schedule to?",
-    answer: "Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X.",
+    answer:
+      "Instagram, TikTok, LinkedIn, Threads, Pinterest, and Facebook. New X accounts can't be connected right now.",
   },
 ];
 
@@ -237,7 +237,6 @@ const networks: { name: string; icon: IconType; start: number }[] = [
   { name: "LinkedIn", icon: FaLinkedinIn, start: 0 },
   { name: "Pinterest", icon: FaPinterestP, start: 0 },
   { name: "Threads", icon: FaThreads, start: 0 },
-  { name: "X", icon: FaXTwitter, start: 0 },
 ];
 
 function Stepper({

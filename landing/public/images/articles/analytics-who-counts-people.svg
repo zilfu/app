@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-labelledby="cp-title cp-desc" font-family="'Bricolage Grotesque', 'Outfit', system-ui, sans-serif">
   <title id="cp-title">Three of seven networks report how many people saw a post</title>
-  <desc id="cp-desc">A two column grid of the seven networks Zilfu reads. The left column lists the three that report a people counting metric: Instagram and Facebook via reach, and LinkedIn via uniqueImpressionsCount. The right column lists the four that report deliveries only: X via impression_count, Threads via views, TikTok via view_count and Pinterest via IMPRESSION. An engagement rate divided by the right column counts appearances, not people.</desc>
+  <desc id="cp-desc">A two column grid of seven networks. The left column lists the three that report a people counting metric: Instagram and Facebook via reach, and LinkedIn via uniqueImpressionsCount. The right column lists the four that report deliveries only: X via impression_count, Threads via views, TikTok via view_count and Pinterest via IMPRESSION. An engagement rate divided by the right column counts appearances, not people.</desc>
 
   <text x="0" y="20" font-size="16" font-weight="600" fill="#1a1714">Three of seven can tell you how many people saw it.</text>
   <text x="0" y="40" font-size="13" fill="#847a70">The denominator each network exposes, from its own API reference.</text>

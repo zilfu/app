@@ -24,7 +24,6 @@ import {
   FaPinterestP,
   FaThreads,
   FaTiktok,
-  FaXTwitter,
 } from "react-icons/fa6";
 import { Link, NavLink } from "react-router";
 import { appUrl } from "~/data/docs";
@@ -95,7 +94,6 @@ const channels = [
   { title: "Facebook", path: "/channels/facebook", icon: FaFacebookF },
   { title: "Pinterest", path: "/channels/pinterest", icon: FaPinterestP },
   { title: "Threads", path: "/channels/threads", icon: FaThreads },
-  { title: "X", path: "/channels/x", icon: FaXTwitter },
 ];
 
 function closeMenu(event: React.MouseEvent<HTMLElement>) {

@@ -62,7 +62,7 @@ const faq = [
   {
     question: "Does Zilfu support Telegram, Mastodon, Bluesky or Google Business like Publer?",
     answer:
-      "No. Publer's network list is genuinely broader, and it also publishes to YouTube and WordPress today. Zilfu covers Instagram, Facebook, TikTok, Pinterest, X, LinkedIn and Threads, with YouTube coming soon, and focuses on flat pricing, approvals and multi-account publishing on those networks.",
+      "No. Publer's network list is genuinely broader, and it also publishes to X, YouTube and WordPress today. Zilfu covers Instagram, Facebook, TikTok, Pinterest, LinkedIn and Threads, with YouTube coming soon, and focuses on flat pricing, approvals and multi-account publishing on those networks.",
   },
 ];
 
@@ -206,7 +206,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest", "Yes", "Yes", null],
-      ["X", "Every plan", "Paid plans only", "zilfu"],
+      ["X", "No new accounts", "Paid plans only", "publer"],
       ["YouTube", "Coming soon", "Yes", "publer"],
       ["Bluesky, Mastodon, Telegram, WordPress, Google Business", "Not yet", "Yes", "publer"],
     ],
@@ -488,8 +488,8 @@ const reasons = [
   {
     label: "Included",
     figure: "Everything on every plan",
-    body: "Analytics, X, an unbranded link in bio, a REST API, signed webhooks, MCP and approvals, from $19/month.",
-    rival: "analytics and API need Business; X is paid-only.",
+    body: "Analytics, an unbranded link in bio, a REST API, signed webhooks, MCP and approvals, from $19/month.",
+    rival: "analytics and API need the Business plan.",
     icon: Check,
   },
 ];

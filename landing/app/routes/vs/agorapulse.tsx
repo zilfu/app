@@ -205,7 +205,8 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     title: "Channels",
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
-      ["Threads, Pinterest, X", "Yes", "Yes", null],
+      ["Threads, Pinterest", "Yes", "Yes", null],
+      ["X", "No new accounts", "Yes", "agorapulse"],
       ["YouTube", "Coming soon", "Yes", "agorapulse"],
       ["Google Business, Bluesky, Reddit", "Not yet", "Yes", "agorapulse"],
     ],

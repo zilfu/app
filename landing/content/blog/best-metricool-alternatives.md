@@ -7,7 +7,7 @@ related:
   - how-to-post-to-multiple-social-media-accounts-at-once
 category: Comparison
 published_at: 2026-06-21
-updated_at: 2026-10-19
+updated_at: 2026-12-22
 read_minutes: 15
 author:
   name: Maria
@@ -155,7 +155,7 @@ Zilfu counts **accounts**, flat and network-agnostic, so the brand multiplier si
 
 Against the four questions, that is the whole difference: same answer to question one, no multiplier on question two, no gate on questions three or four. If your brand count is inflated by same-network accounts, the arithmetic is straightforward on the [Zilfu and Metricool comparison](/vs/metricool).
 
-**Where Metricool wins is not close, and it is worth saying plainly.** It publishes to **ten networks against Zilfu's seven**, including YouTube, Bluesky and Google Business Profile, none of which Zilfu reaches, and it _connects_ five more on top for analytics only, Twitch and the Meta, Google and TikTok Ads accounts among them. Comparing the two on network count only works if you compare publishing to publishing. It tracks up to 100 competitors per network, ships a Looker Studio connector, PDF and PPT reports, a link-in-bio builder and an inbox that covers DMs and Google reviews as well as comments. Zilfu has no ads reporting, no competitor tracking and no built-in AI writer, its client reports are branded share links rather than a white-label dashboard, its inbox handles comments only on Threads, Instagram and Facebook, and its approvals are single-reviewer.
+**Where Metricool wins is not close, and it is worth saying plainly.** It publishes to **ten networks against Zilfu's six**, including YouTube, Bluesky and Google Business Profile, none of which Zilfu reaches, and X, where Zilfu takes no new accounts, and it _connects_ five more on top for analytics only, Twitch and the Meta, Google and TikTok Ads accounts among them. Comparing the two on network count only works if you compare publishing to publishing. It tracks up to 100 competitors per network, ships a Looker Studio connector, PDF and PPT reports, a link-in-bio builder and an inbox that covers DMs and Google reviews as well as comments. Zilfu has no ads reporting, no competitor tracking and no built-in AI writer, its client reports are branded share links rather than a white-label dashboard, its inbox handles comments only on Threads, Instagram and Facebook, and its approvals are single-reviewer.
 
 If analytics is your deliverable, Metricool is the better product and the brand maths is a cost of doing business. If publishing is your deliverable and your accounts cluster on a few networks, the model is working against you. For a wider field than Metricool specifically, [Agorapulse](/vs/agorapulse) and [Pallyy](/vs/pallyy) are worth a look if the inbox is what you are really buying.
 

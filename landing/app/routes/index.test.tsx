@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { SiteHeader } from "~/components/site-header";
 import { llmsFullTxt, llmsTxt } from "~/lib/llms.server";
 import { repositoryUrl } from "~/lib/meta";
+import XPage, { meta as xMeta } from "~/routes/channels/x";
 import Page, { meta } from "~/routes/index";
 
 function render(node: React.ReactNode) {
@@ -19,6 +20,32 @@ describe("hero", () => {
     for (const path of ["approvals", "scheduling", "inbox", "analytics"]) {
       expect(html).toContain(`href="/features/${path}"`);
     }
+  });
+});
+
+describe("networks", () => {
+  // Zilfu takes no new X accounts, so nothing here may offer X as a network to connect.
+  it("lists the six networks people can connect, without X", () => {
+    const html = render(
+      <>
+        <SiteHeader />
+        <Page />
+      </>,
+    );
+
+    for (const id of ["instagram", "tiktok", "linkedin", "facebook", "pinterest", "threads"]) {
+      expect(html).toContain(`href="/channels/${id}"`);
+    }
+
+    expect(html).not.toContain('href="/channels/x"');
+    expect(html).toContain("X only works for accounts connected in the past.");
+  });
+
+  it("says on the X page that new accounts can't be connected", () => {
+    const html = render(<XPage />);
+
+    expect(html).toContain("New X accounts can&#x27;t be connected right now");
+    expect(JSON.stringify(xMeta())).toContain("New X accounts can't be connected right now");
   });
 });
 

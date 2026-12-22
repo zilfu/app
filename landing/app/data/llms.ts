@@ -34,7 +34,7 @@ export const llmsSections = {
       path: "/agents",
       label: "Social media CLI for AI agents",
       blurb:
-        "Zilfu's command line for AI agents: sixteen commands to schedule, publish, and measure posts across Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads, and X. Install it with npm, add --json to any command for machine-readable output, and drive it from a shell, a cron job, or CI. A hosted MCP server, a REST API, and webhooks are available on every plan. Inviting an agent with restricted permissions and routing its work into approvals requires a paid plan.",
+        "Zilfu's command line for AI agents: sixteen commands to schedule, publish, and measure posts across Instagram, TikTok, Facebook, LinkedIn, Pinterest, and Threads. Install it with npm, add --json to any command for machine-readable output, and drive it from a shell, a cron job, or CI. A hosted MCP server, a REST API, and webhooks are available on every plan. Inviting an agent with restricted permissions and routing its work into approvals requires a paid plan.",
     },
     {
       path: "/vs",
@@ -46,7 +46,7 @@ export const llmsSections = {
       path: "/vs/buffer",
       label: "Buffer alternative",
       blurb:
-        "Zilfu vs Buffer — flat pricing from $19/month, full REST API, MCP server, and webhooks across Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X.",
+        "Zilfu vs Buffer — flat pricing from $19/month, full REST API, MCP server, and webhooks across Instagram, TikTok, LinkedIn, Threads, Pinterest, and Facebook.",
     },
     {
       path: "/vs/hootsuite",
@@ -58,13 +58,13 @@ export const llmsSections = {
       path: "/vs/later",
       label: "Later alternative",
       blurb:
-        "Zilfu vs Later (later.com) — no social sets, so multiple same-network accounts cost nothing extra; flat paid plans from $19/mo with unlimited posts, members and approvals, plus X support and a full REST API.",
+        "Zilfu vs Later (later.com) — no social sets, so multiple same-network accounts cost nothing extra; flat paid plans from $19/mo with unlimited posts, members and approvals, plus a full REST API.",
     },
     {
       path: "/vs/metricool",
       label: "Metricool alternative",
       blurb:
-        "Zilfu vs Metricool — no brand slots (multiple same-network accounts in one workspace), no +$5/mo X add-ons, API and MCP on every plan, and approvals plus unlimited members on every paid plan instead of behind Advanced (~$53/mo).",
+        "Zilfu vs Metricool — no brand slots (multiple same-network accounts in one workspace), API and MCP on every plan, and approvals plus unlimited members on every paid plan instead of behind Advanced (~$53/mo).",
     },
     {
       path: "/vs/sendible",
@@ -124,7 +124,7 @@ export const llmsSections = {
       path: "/vs/vista-social",
       label: "Vista Social alternative",
       blurb:
-        "Zilfu vs Vista Social — $79 buys 100 accounts with unlimited users on Zilfu vs 15 profiles and 3 seats on Vista Social, with X included on every plan instead of a $29/mo-per-profile add-on. Vista Social leads on network breadth, its unified inbox, review management, and listening.",
+        "Zilfu vs Vista Social — $79 buys 100 accounts with unlimited users on Zilfu vs 15 profiles and 3 seats on Vista Social. Vista Social leads on network breadth, including X, its unified inbox, review management, and listening.",
     },
     {
       path: "/vs/planable",
@@ -192,7 +192,7 @@ export const llmsSections = {
       path: "/features/multiple-accounts",
       label: "Multiple accounts per network",
       blurb:
-        "Connect as many accounts per network as you have — several Facebook pages, multiple X profiles, two LinkedIn organizations — in one workspace, with no social-set fees; your plan caps the total accounts, not the per-network count.",
+        "Connect as many accounts per network as you have — several Facebook pages, multiple Instagram profiles, two LinkedIn organizations — in one workspace, with no social-set fees; your plan caps the total accounts, not the per-network count.",
     },
     {
       path: "/features/api",
@@ -230,7 +230,11 @@ export const llmsSections = {
       label: "Pinterest",
       blurb: "Publish and schedule Pinterest posts.",
     },
-    { path: "/channels/x", label: "X", blurb: "Publish and schedule X posts." },
+    {
+      path: "/channels/x",
+      label: "X",
+      blurb: "X posts for accounts connected in the past. New X accounts can't be connected.",
+    },
   ],
   "Free tools": [
     {

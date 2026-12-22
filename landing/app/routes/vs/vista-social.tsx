@@ -17,11 +17,10 @@ import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
 import { openGraphImage, siteOrigin } from "~/lib/meta";
 
-const pageTitle =
-  "Vista Social Alternative — 100 Accounts for $79, X Included, Unlimited Users | Zilfu";
+const pageTitle = "Vista Social Alternative — 100 Accounts for $79, Unlimited Users | Zilfu";
 
 const description =
-  "A Vista Social alternative without seat caps or a $29/mo X add-on. For the same $79, Vista Social includes 15 profiles and 3 users; Zilfu Business includes 100 accounts, unlimited team members, X and approvals.";
+  "A Vista Social alternative without seat caps. For the same $79, Vista Social includes 15 profiles and 3 users; Zilfu Business includes 100 accounts, unlimited team members and approvals.";
 
 const url = `${siteOrigin}/vs/vista-social`;
 
@@ -38,7 +37,7 @@ const faq = [
   {
     question: "Is Zilfu a cheaper Vista Social alternative?",
     answer:
-      "At the price points that matter, yes. Vista Social's entry plan is $79/month for 15 profiles and 3 users, with X (Twitter) as a $29/month add-on per connected X profile. Zilfu Pro is $19/month for 10 accounts, and Zilfu Business is $79/month for up to 100, both with unlimited team members and X included. Vista Social is a broader suite (DMs, listening, review management), so it does more, at a metered price.",
+      "At the price points that matter, yes. Vista Social's entry plan is $79/month for 15 profiles and 3 users, with X (Twitter) as a $29/month add-on per connected X profile. Zilfu Pro is $19/month for 10 accounts, and Zilfu Business is $79/month for up to 100, both with unlimited team members. Vista Social is a broader suite (DMs, listening, review management) and still connects new X accounts, which Zilfu can't right now, so it does more, at a metered price.",
   },
   {
     question: "Does Vista Social have a free plan in 2026?",
@@ -48,7 +47,7 @@ const faq = [
   {
     question: "Why does Vista Social charge extra for X (Twitter)?",
     answer:
-      "Since March 1, 2026, Vista Social bills X as an add-on at $29 per month per connected X profile, citing X API costs. Zilfu includes X publishing on every plan, at no extra charge.",
+      "Since March 1, 2026, Vista Social bills X as an add-on at $29 per month per connected X profile, citing X API costs. Zilfu doesn't replace it: new X accounts can't be connected right now.",
   },
   {
     question: "Can I connect multiple Instagram or TikTok accounts on each tool?",
@@ -188,7 +187,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Entry price", "$19 / month, 10 accounts", "$79 / month, 15 profiles", "zilfu"],
       ["Accounts at $79 / month", "Up to 100, any mix", "15, then the $149 tier", "zilfu"],
-      ["X (Twitter)", "Included", "$29 / month per X profile", "zilfu"],
+      ["X (Twitter)", "No new accounts", "$29 / month per X profile", "vista"],
       ["Team members", "Unlimited", "3, 6 or 10 by tier", "zilfu"],
     ],
   },
@@ -405,39 +404,34 @@ function HeadToHead() {
 
 // Vista Social's published monthly rates, as checked June 2026. Profiles and
 // seats are capped per tier with no add-on, so outgrowing either means the
-// next tier. X is $29 a month per connected X profile on top.
+// next tier.
 const vistaPlans = [
   { name: "Professional", price: 79, users: 3, profiles: 15 },
   { name: "Advanced", price: 149, users: 6, profiles: 30 },
   { name: "Scale", price: 349, users: 10, profiles: 70 },
 ];
 
-const X_ADDON = 29;
-
 // Common setups priced on both. Zilfu takes the smallest plan that holds
 // the accounts.
 const scenarios = [
-  { who: "Solo marketer", setup: "1 person, 8 accounts, 1 on X", people: 1, accounts: 8, x: 1 },
+  { who: "Solo marketer", setup: "1 person, 8 accounts", people: 1, accounts: 8 },
   {
     who: "Small agency",
-    setup: "3 people, 15 accounts, 2 on X",
+    setup: "3 people, 15 accounts",
     people: 3,
     accounts: 15,
-    x: 2,
   },
   {
     who: "Growing team",
-    setup: "4 people, 15 accounts, 2 on X",
+    setup: "4 people, 15 accounts",
     people: 4,
     accounts: 15,
-    x: 2,
   },
   {
     who: "Agency",
-    setup: "8 people, 40 accounts, 5 on X",
+    setup: "8 people, 40 accounts",
     people: 8,
     accounts: 40,
-    x: 5,
   },
 ];
 
@@ -447,17 +441,15 @@ function price(scenario: (typeof scenarios)[number]) {
       return candidate.users >= scenario.people && candidate.profiles >= scenario.accounts;
     }) ?? vistaPlans[vistaPlans.length - 1];
 
-  const total = vista.price + scenario.x * X_ADDON;
-
   const plan =
     plans.find((candidate) => {
       return scenario.accounts <= candidate.limit;
     }) ?? plans[plans.length - 1];
 
   return {
-    vista: { tier: vista.name, total },
+    vista: { tier: vista.name, total: vista.price },
     zilfu: plan,
-    yearly: (total - plan.price) * 12,
+    yearly: (vista.price - plan.price) * 12,
   };
 }
 
@@ -474,11 +466,11 @@ const reasons = [
     icon: Scale,
   },
   {
-    label: "X add-on",
-    figure: "X isn't an upsell",
-    body: "Post to X on every plan at no extra charge. Five client X accounts save $145/month on the add-on alone.",
-    rival: "$29/mo per connected X profile since March 1, 2026.",
-    icon: Code,
+    label: "Team",
+    figure: "Teammates are free",
+    body: "Bring in account managers, freelancers and clients on any plan. The bill doesn't move when the team grows.",
+    rival: "3 users at $79/mo, 6 at $149/mo and 10 at $349/mo.",
+    icon: Users,
   },
   {
     label: "Approvals",
@@ -540,9 +532,8 @@ export default function Page() {
             <span className="text-muted-foreground">where $79 buys 100 accounts.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Vista Social's entry plan is $79/month for 15 profiles and 3 users, and posting to X
-            costs another $29/month per X profile. Zilfu Business is the same $79 for up to 100
-            accounts, with unlimited team members and X included.
+            Vista Social's entry plan is $79/month for 15 profiles and 3 users. Zilfu Business is
+            the same $79 for up to 100 accounts, with unlimited team members.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg" className="px-4">
@@ -569,7 +560,7 @@ export default function Page() {
             </p>
           </div>
           <p className="text-2xl leading-[1.45] font-medium tracking-tight text-pretty text-muted-foreground sm:text-3xl">
-            Vista Social meters profiles, seats and even X.{" "}
+            Vista Social meters profiles and seats.{" "}
             <span className="text-foreground">Zilfu counts one thing: accounts.</span> Bring the
             whole{" "}
             <FeatureLink to="/features/team" icon={Users}>
@@ -602,7 +593,7 @@ export default function Page() {
                 Zilfu vs Vista Social, <span className="text-muted-foreground">line by line.</span>
               </span>
             }
-            lead="Vista Social takes DMs, reviews, listening and network breadth. Zilfu takes price per account, the team model, X and the API."
+            lead="Vista Social takes DMs, reviews, listening and network breadth, X included. Zilfu takes price per account, the team model and the API."
           />
           <div className="mt-14">
             <HeadToHead />
@@ -622,7 +613,7 @@ export default function Page() {
               What the same team <span className="text-muted-foreground">costs.</span>
             </h2>
             <p className="mt-4 max-w-64 text-muted-foreground">
-              Four common setups, priced on both at June 2026 rates, X add-ons included.
+              Four common setups, priced on both at June 2026 rates, without X.
             </p>
           </div>
           <ul className="border-t">
@@ -670,10 +661,10 @@ export default function Page() {
           <SectionHeading
             title={
               <>
-                A scheduler, <span className="text-muted-foreground">not three meters.</span>
+                A scheduler, <span className="text-muted-foreground">not two meters.</span>
               </>
             }
-            lead="Profile caps, seat tiers and the X add-on add up fast."
+            lead="Profile caps and seat tiers add up fast."
           />
           <ul className="mx-auto mt-14 grid max-w-5xl gap-4 lg:grid-cols-3">
             {reasons.map((reason) => {

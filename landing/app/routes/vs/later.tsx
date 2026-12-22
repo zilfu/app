@@ -15,7 +15,6 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import { FaXTwitter } from "react-icons/fa6";
 import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
@@ -24,7 +23,7 @@ import { openGraphImage, siteOrigin } from "~/lib/meta";
 const pageTitle = "Later Alternative — No Social Sets, Flat Plans from $19/mo | Zilfu";
 
 const description =
-  "Compare Later alternatives. Later meters social sets, one profile per network, so a second Instagram account costs +$25/mo. Zilfu is flat from $19 for 10 accounts in any mix, with approvals, X and an API.";
+  "Compare Later alternatives. Later meters social sets, one profile per network, so a second Instagram account costs +$25/mo. Zilfu is flat from $19 for 10 accounts in any mix, with approvals and an API.";
 
 const url = `${siteOrigin}/vs/later`;
 
@@ -56,7 +55,7 @@ const faq = [
   {
     question: "Does Later still support X (Twitter)?",
     answer:
-      "No. Later ended X support on August 28, 2025, including for customers midway through paid annual plans. Zilfu publishes and schedules to X on every plan.",
+      "No. Later ended X support on August 28, 2025, including for customers midway through paid annual plans. Zilfu is no replacement here: new X accounts can't be connected right now, so you need a tool that still supports X.",
   },
   {
     question: "Are approvals included on Later's cheapest plan?",
@@ -76,7 +75,7 @@ const faq = [
   {
     question: "What does Zilfu not have that Later does?",
     answer:
-      "Honestly: Later's visual Instagram grid planner is best-in-class and Zilfu doesn't have one. Later publishes to Snapchat and YouTube today (Zilfu's YouTube support is in development, Snapchat isn't planned), its Linkin.bio is deeper than Zilfu's Link in Bio, and Later Influence plus the Mavely creator network have no Zilfu equivalent. If those are core to your workflow, Later may be worth it. If flat pricing, approvals, X and an API are, Zilfu does it for less.",
+      "Honestly: Later's visual Instagram grid planner is best-in-class and Zilfu doesn't have one. Later publishes to Snapchat and YouTube today (Zilfu's YouTube support is in development, Snapchat isn't planned), its Linkin.bio is deeper than Zilfu's Link in Bio, and Later Influence plus the Mavely creator network have no Zilfu equivalent. If those are core to your workflow, Later may be worth it. If flat pricing, approvals and an API are, Zilfu does it for less.",
   },
 ];
 
@@ -228,7 +227,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest", "Yes", "Yes", null],
-      ["X", "Yes", "Dropped Aug 2025", "zilfu"],
+      ["X", "No new accounts", "Dropped Aug 2025", null],
       ["YouTube", "Coming soon", "Yes", "later"],
       ["Snapchat", "No", "Yes", "later"],
     ],
@@ -489,11 +488,11 @@ function money(amount: number) {
 
 const receipts = [
   {
-    label: "X support",
-    figure: "Dropped August 2025",
-    body: "Later ended X publishing midway through paid years for annual subscribers, with no reported refunds or credits.",
-    source: "Later help center",
-    icon: FaXTwitter,
+    label: "Second Instagram account",
+    figure: "+$25 a month",
+    body: "Starter holds one social set and can't add more, so a second account on the same network means Growth at $50.",
+    source: "later.com/pricing, June 2026",
+    icon: Layers,
   },
   {
     label: "Customer rating",
@@ -563,7 +562,7 @@ export default function Page() {
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
             On Later a second Instagram account means a second social set, and a jump from $25 to
-            $50 a month. Zilfu is flat from $19 for 10 accounts in any mix, with approvals, X and an
+            $50 a month. Zilfu is flat from $19 for 10 accounts in any mix, with approvals and an
             API.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">

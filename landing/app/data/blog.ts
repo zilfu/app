@@ -1,7 +1,7 @@
 export const funnelLinks: Record<string, { href: string; anchor: string; blurb: string }> = {
   "landing.features.scheduling": {
     href: "/features/scheduling",
-    anchor: "Schedule across all seven networks",
+    anchor: "Schedule across six networks",
     blurb: "Queue posts and recurring weekly slots from one calendar.",
   },
   "landing.features.multiple-accounts": {
@@ -77,7 +77,7 @@ export const funnelLinks: Record<string, { href: string; anchor: string; blurb: 
   "landing.vs.metricool": {
     href: "/vs/metricool",
     anchor: "Compare Zilfu and Metricool",
-    blurb: "No brand slots or X add-ons; API and MCP on every plan.",
+    blurb: "No brand slots; API, MCP and approvals on every plan.",
   },
   "landing.vs.sendible": {
     href: "/vs/sendible",

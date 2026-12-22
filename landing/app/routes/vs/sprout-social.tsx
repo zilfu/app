@@ -58,7 +58,7 @@ const faq = [
   {
     question: "Which networks does Zilfu support versus Sprout?",
     answer:
-      "Zilfu supports Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook and X, with YouTube in development. Sprout supports those plus YouTube, Bluesky, WhatsApp, and review sources like Google Business Profile and Yelp. If those extra networks or review management are core to your work, Sprout covers more ground today.",
+      "Zilfu supports Instagram, TikTok, LinkedIn, Threads, Pinterest and Facebook, with YouTube in development. Sprout supports those plus X, YouTube, Bluesky, WhatsApp, and review sources like Google Business Profile and Yelp. If those extra networks or review management are core to your work, Sprout covers more ground today.",
   },
   {
     question: "Can I manage multiple accounts on the same network?",
@@ -204,7 +204,8 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     title: "Channels",
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
-      ["Threads, Pinterest, X", "Yes", "Yes", null],
+      ["Threads, Pinterest", "Yes", "Yes", null],
+      ["X", "No new accounts", "Yes", "sprout"],
       ["YouTube", "Coming soon", "Yes", "sprout"],
       ["Bluesky, WhatsApp", "Not yet", "Yes", "sprout"],
       ["Reviews (Google, Yelp)", "None", "Yes", "sprout"],

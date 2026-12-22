@@ -418,7 +418,7 @@ const details = [
   {
     icon: Share2,
     title: "Post everywhere at once",
-    body: "Send the same post to TikTok, Facebook, LinkedIn, Threads, Pinterest and X.",
+    body: "Send the same post to TikTok, Facebook, LinkedIn, Threads and Pinterest.",
   },
   {
     icon: BellRing,

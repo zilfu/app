@@ -7,7 +7,7 @@ related:
   - how-to-post-to-multiple-social-media-accounts-at-once
 category: Guide
 published_at: 2026-07-30
-updated_at: 2026-10-19
+updated_at: 2026-12-22
 read_minutes: 10
 author:
   name: Maria
@@ -87,7 +87,7 @@ Beyond price, four things separate the best social media automation tools from t
 
 ## How does social media posting automation work in Zilfu?
 
-You define the cadence once and drop posts into it. Zilfu supports seven networks: [Threads](/channels/threads), Instagram, Facebook, TikTok, Pinterest, X, and LinkedIn. Running several profiles on one network costs nothing extra, which the [multiple accounts](/features/multiple-accounts) page covers. [Recurring weekly slots](/features/scheduling) hold your schedule. The Smart Queue shows the next nine open windows and skips any already filled. The queue checks for due posts once a minute, so publishing lands on time. Each network adds its own rules on top: [automating Instagram posting](/blog/automate-instagram-posting) covers the ones Meta documents, including a JPEG-only restriction that stops most generated images.
+You define the cadence once and drop posts into it. Zilfu supports six networks: [Threads](/channels/threads), Instagram, Facebook, TikTok, Pinterest, and LinkedIn. X only works for accounts connected in the past. Running several profiles on one network costs nothing extra, which the [multiple accounts](/features/multiple-accounts) page covers. [Recurring weekly slots](/features/scheduling) hold your schedule. The Smart Queue shows the next nine open windows and skips any already filled. The queue checks for due posts once a minute, so publishing lands on time. Each network adds its own rules on top: [automating Instagram posting](/blog/automate-instagram-posting) covers the ones Meta documents, including a JPEG-only restriction that stops most generated images.
 
 The setup runs in four steps.
 

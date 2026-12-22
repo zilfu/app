@@ -14,16 +14,15 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import { FaXTwitter } from "react-icons/fa6";
 import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
 import { openGraphImage, siteOrigin } from "~/lib/meta";
 
-const pageTitle = "Metricool Alternative — No Brand Slots, No $10 X Add-Ons | Zilfu";
+const pageTitle = "Metricool Alternative — No Brand Slots, Approvals from $19 | Zilfu";
 
 const description =
-  "Compare Metricool alternatives. Metricool gates approvals, roles and API behind Advanced and charges $10/mo per X account. Zilfu is flat from $19 for 10 accounts, with approvals, X, API and MCP included.";
+  "Compare Metricool alternatives. Metricool gates approvals, roles and API behind Advanced and counts one profile per network per brand. Zilfu is flat from $19 for 10 accounts, with approvals, API and MCP included.";
 
 const url = `${siteOrigin}/vs/metricool`;
 
@@ -45,7 +44,7 @@ const faq = [
   {
     question: "Does Metricool charge extra for X (Twitter)?",
     answer:
-      "Yes. X is a +$10/mo (or $120/yr) add-on per connected X account, on Starter and Advanced alike, and it isn't available on the Free plan at all. Metricool doubled it from $5 on 13 July 2026, so an agency with 5 client X accounts now pays an extra $600/yr before posting anything. On Zilfu, X is included on every plan.",
+      "Yes. X is a +$10/mo (or $120/yr) add-on per connected X account, on Starter and Advanced alike, and it isn't available on the Free plan at all. Metricool doubled it from $5 on 13 July 2026, so an agency with 5 client X accounts now pays an extra $600/yr before posting anything. Zilfu doesn't replace it: new X accounts can't be connected right now.",
   },
   {
     question: "Which Metricool plan has post approvals?",
@@ -60,12 +59,12 @@ const faq = [
   {
     question: "Is Metricool's free plan enough?",
     answer:
-      "It's one of the better free tiers in the category, but know the limits: 1 brand, 20 posts per month, 30 days of analytics history, and no X or LinkedIn at all. Zilfu plans start at $19/month for 10 connected accounts, with unlimited posts, team members and approvals, plus X, LinkedIn, the REST API, webhooks and MCP.",
+      "It's one of the better free tiers in the category, but know the limits: 1 brand, 20 posts per month, 30 days of analytics history, and no X or LinkedIn at all. Zilfu plans start at $19/month for 10 connected accounts, with unlimited posts, team members and approvals, plus LinkedIn, the REST API, webhooks and MCP.",
   },
   {
     question: "Is Metricool cheaper than Zilfu at scale?",
     answer:
-      "No. Metricool's slider tops out around $210/mo for 50 brands on Advanced (annual billing), before X add-ons. Zilfu's Scale plan is $179/mo for 300 accounts with approvals, API, webhooks and MCP included, and since one workspace holds a whole client, you don't burn slots on same-network duplicates.",
+      "It can be in the middle: Advanced holds 15 brands for $67/mo, while Zilfu Business is $79/mo for 100 accounts. At the top, Metricool's slider reaches around $210/mo for 50 brands on Advanced (annual billing), and Zilfu's Scale plan is $179/mo for 300 accounts with approvals, API, webhooks and MCP included. Since one workspace holds a whole client, you don't burn slots on same-network duplicates.",
   },
   {
     question: "What does Metricool have that Zilfu doesn't?",
@@ -208,7 +207,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     title: "Pricing & add-ons",
     rows: [
       ["Pricing model", "Flat tiers", "Brand slider + add-ons", "zilfu"],
-      ["X (Twitter)", "Included", "+$10 / month per account", "zilfu"],
+      ["X (Twitter)", "No new accounts", "+$10 / month per account", "metricool"],
       ["Entry price", "$19 / month, 10 accounts", "$25 / month, 5 brands", "zilfu"],
       ["Top tier", "$179 / month, 300 accounts", "≈$210 / month, 50 brands", "zilfu"],
       ["Free plan", "None", "1 brand, 20 posts, no X", "metricool"],
@@ -228,7 +227,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest", "Yes", "Yes", null],
-      ["X", "Included", "Paid add-on", "zilfu"],
+      ["X", "No new accounts", "Paid add-on", "metricool"],
       ["YouTube", "Coming soon", "Yes", "metricool"],
       ["Google Business, Bluesky, Twitch", "Not yet", "Yes", "metricool"],
     ],
@@ -439,48 +438,43 @@ function HeadToHead() {
 }
 
 // Metricool's published monthly rates, as checked August 2026. A brand holds
-// one profile per network, and X is billed per connected account on top.
+// one profile per network.
 const metricoolPlans = [
   { name: "Starter", price: 25, brands: 5, approvals: false },
   { name: "Starter", price: 45, brands: 10, approvals: false },
   { name: "Advanced", price: 67, brands: 15, approvals: true },
 ];
 
-const X_ADDON = 10;
-
 // Common setups priced on both. `brands` is one per client, plus one for each
-// extra same-network account; Free is left out because it has no X.
+// extra same-network account; Free is left out because it has no
+// LinkedIn and no approvals, and stops at 20 posts a month.
 const scenarios = [
   {
     who: "Solo creator",
-    setup: "Instagram, TikTok, LinkedIn and X for one brand",
+    setup: "Instagram, TikTok, LinkedIn and Threads for one brand",
     accounts: 4,
     brands: 1,
-    x: 1,
     approvals: false,
   },
   {
     who: "Client with several Pages",
-    setup: "3 Facebook Pages, 2 Instagram accounts and an X account, approvals",
+    setup: "3 Facebook Pages, 2 Instagram accounts and a TikTok account, approvals",
     accounts: 6,
     brands: 3,
-    x: 1,
     approvals: true,
   },
   {
     who: "Small agency",
-    setup: "5 clients, an Instagram and an X account each",
+    setup: "5 clients, an Instagram and a TikTok account each",
     accounts: 10,
     brands: 5,
-    x: 5,
     approvals: false,
   },
   {
     who: "Growing agency",
-    setup: "8 clients, 2 with a second Facebook Page, 20 accounts with 4 on X, approvals",
+    setup: "8 clients, 2 with a second Facebook Page, 20 accounts, approvals",
     accounts: 20,
     brands: 10,
-    x: 4,
     approvals: true,
   },
 ];
@@ -491,17 +485,15 @@ function price(scenario: (typeof scenarios)[number]) {
       return candidate.brands >= scenario.brands && (!scenario.approvals || candidate.approvals);
     }) ?? metricoolPlans[metricoolPlans.length - 1];
 
-  const total = metricool.price + scenario.x * X_ADDON;
-
   const plan =
     plans.find((candidate) => {
       return scenario.accounts <= candidate.limit;
     }) ?? plans[plans.length - 1];
 
   return {
-    metricool: { tier: metricool.name, total },
+    metricool: { tier: metricool.name, total: metricool.price },
     zilfu: plan,
-    yearly: (total - plan.price) * 12,
+    yearly: (metricool.price - plan.price) * 12,
   };
 }
 
@@ -518,11 +510,11 @@ const receipts = [
     icon: Layers,
   },
   {
-    label: "X add-on",
-    figure: "+$10 a month",
-    body: "Per connected X account, on Starter and Advanced alike, doubled from $5 in July 2026. Five client X accounts: +$600 a year.",
-    source: "Metricool help center, August 2026",
-    icon: FaXTwitter,
+    label: "Free plan",
+    figure: "20 posts a month",
+    body: "For one brand, without LinkedIn or X, and with 30 days of analytics history. Most teams need a paid plan from the start.",
+    source: "metricool.com/pricing, August 2026",
+    icon: CalendarX,
   },
   {
     label: "Approvals and API",
@@ -584,9 +576,8 @@ export default function Page() {
             <span className="text-muted-foreground">without brand math.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            On Metricool a client's second Facebook Page costs a brand slot, X is $10 a month per
-            account, and approvals start on Advanced. Zilfu is flat from $19 for 10 accounts in any
-            mix, with all three included.
+            On Metricool a client's second Facebook Page costs a brand slot, and approvals start on
+            Advanced. Zilfu is flat from $19 for 10 accounts in any mix, with approvals included.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg" className="px-4">
@@ -613,8 +604,7 @@ export default function Page() {
             </p>
           </div>
           <p className="text-2xl leading-[1.45] font-medium tracking-tight text-pretty text-muted-foreground sm:text-3xl">
-            A Metricool brand holds one profile per network, X is billed per account, and
-            collaboration waits for Advanced.{" "}
+            A Metricool brand holds one profile per network, and collaboration waits for Advanced.{" "}
             <span className="text-foreground">On Zilfu one workspace holds the whole client.</span>{" "}
             Connect{" "}
             <FeatureLink to="/features/multiple-accounts" icon={Layers}>
@@ -670,7 +660,7 @@ export default function Page() {
               What the same accounts <span className="text-muted-foreground">cost.</span>
             </h2>
             <p className="mt-4 max-w-64 text-muted-foreground">
-              Four common setups, priced on both at August 2026 monthly rates, X add-ons included.
+              Four common setups, priced on both at August 2026 monthly rates, without X.
             </p>
           </div>
           <ul className="border-t">
@@ -701,9 +691,16 @@ export default function Page() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-muted-foreground">You keep</dt>
-                      <dd className="mt-1 text-xl font-medium tracking-tight text-primary tabular-nums sm:text-2xl">
-                        {money(bill.yearly)}
+                      <dt className="text-xs text-muted-foreground">
+                        {bill.yearly < 0 ? "Zilfu costs more" : "You keep"}
+                      </dt>
+                      <dd
+                        className={cn(
+                          "mt-1 text-xl font-medium tracking-tight tabular-nums sm:text-2xl",
+                          bill.yearly < 0 ? "text-muted-foreground" : "text-primary",
+                        )}
+                      >
+                        {money(Math.abs(bill.yearly))}
                         <span className="text-sm font-normal text-muted-foreground">/yr</span>
                       </dd>
                     </div>

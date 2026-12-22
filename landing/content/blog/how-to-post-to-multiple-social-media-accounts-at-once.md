@@ -3,7 +3,7 @@ title: "Post to Multiple Social Media at Once: 4 Ways Compared"
 excerpt: "Four ways to post to multiple social media at once, and why a single caption can't fit all seven networks, where character limits run from 280 to 5,000."
 category: Guide
 published_at: 2026-07-13
-updated_at: 2026-10-19
+updated_at: 2026-12-22
 read_minutes: 9
 author:
   name: Maria
@@ -80,13 +80,13 @@ None of this means writing seven original posts. Write one, then make two or thr
 
 ## How do you post to multiple social media accounts at once in Zilfu?
 
-Link the accounts once and pick them as a group, then publish immediately or drop the post into a recurring weekly slot. Zilfu supports seven networks: Threads, Instagram, Facebook, TikTok, Pinterest, X, and LinkedIn. The queue checks for due posts once a minute, so scheduled posts go out on time rather than whenever a batch job wakes up.
+Link the accounts once and pick them as a group, then publish immediately or drop the post into a recurring weekly slot. Zilfu supports six networks: Threads, Instagram, Facebook, TikTok, Pinterest, and LinkedIn. X only works for accounts connected in the past, so choose another tool if you need to add one. The queue checks for due posts once a minute, so scheduled posts go out on time rather than whenever a batch job wakes up.
 
 Here's the setup end to end.
 
 1. **Connect your accounts.** Add each profile to one workspace. Connected accounts refresh their tokens daily, so you rarely reconnect them. If you manage separate brands or clients, give each one its own workspace rather than mixing them.
 2. **Compose once, select many.** Write the post and tick each account it should go to. Zilfu creates one post per account behind the scenes, which is what lets the next step work.
-3. **Adjust per network before it ships.** Because each account has its own post, you can trim the caption for X, swap "link in the post" for "link in bio" on Instagram, or change the image, without starting over.
+3. **Adjust per network before it ships.** Because each account has its own post, you can trim the caption for Threads, swap "link in the post" for "link in bio" on Instagram, or change the image, without starting over.
 4. **Pick a time, or let the queue pick.** Use [recurring weekly slots](/features/scheduling) to define your cadence once (say Tuesday 9am, Wednesday 12pm, Thursday 9am), then send the post to the next open window. The Smart Queue shows your next nine open slots and skips any that are already filled.
 5. **Route it for review if someone needs to sign off.** Approvals are on every paid tier with unlimited reviewers, so a client or teammate can approve before anything publishes. Reviews are single-reviewer: one approval releases the post.
 6. **Publish now when it can't wait.** Publish Now bypasses the queue entirely.

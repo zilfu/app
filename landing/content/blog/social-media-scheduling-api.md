@@ -19,7 +19,7 @@ funnel:
   - landing.features.multiple-accounts
 faq:
   - q: What is a social media API?
-    a: "It is an HTTP interface that accepts a post and a future timestamp, holds it, then publishes it for you. The holding part is the product: **six of the seven networks Zilfu publishes to have no scheduling parameter at all**. Instagram, Threads, TikTok, LinkedIn, X and Pinterest all publish immediately or not at all, so the queue lives in the scheduler. Tools reaching further, like Postiz at 32 platforms, inherit the same problem on more of them."
+    a: "It is an HTTP interface that accepts a post and a future timestamp, holds it, then publishes it for you. The holding part is the product: **six of the seven networks we checked have no scheduling parameter at all**. Instagram, Threads, TikTok, LinkedIn, X and Pinterest all publish immediately or not at all, so the queue lives in the scheduler. Tools reaching further, like Postiz at 32 platforms, inherit the same problem on more of them."
   - q: Can you schedule posts directly through a platform's own API?
     a: 'On Facebook Pages, yes. Its feed endpoint takes `scheduled_publish_time`, a **"UNIX timestamp indicating when post should go live. Must be date between 10 minutes and 75 days from the time of the API request"** ([Meta](https://developers.facebook.com/docs/graph-api/reference/page/feed/)). Nowhere else. X''s own OpenAPI spec has no scheduling field on post creation, and Pinterest''s has one scheduling path out of 189, on an ads endpoint.'
   - q: How many posts a day can the Instagram posting API publish?
@@ -61,13 +61,13 @@ Picking a social media API used to mean asking which schedulers had one. All eig
 
 ## What does a social media API actually do?
 
-It holds your post. That sounds trivial until you check the platform APIs underneath, because **six of the seven networks Zilfu publishes to accept no future timestamp at all**. Tools with longer lists inherit the same problem on more networks, not fewer. You either publish now or you do not publish.
+It holds your post. That sounds trivial until you check the platform APIs underneath, because **six of the seven networks we checked accept no future timestamp at all**. Tools with longer lists inherit the same problem on more networks, not fewer. You either publish now or you do not publish.
 
 We checked each one against its own specification or reference rather than its marketing page. X's OpenAPI document has 16 properties on post creation and none of them schedules; all six occurrences of "scheduled" in the whole spec describe Spaces. Pinterest's v5 specification, version 5.28.0, has 189 paths and exactly one containing "schedules", which belongs to `/ad_accounts/{ad_account_id}/schedules`. The TikTok Content Posting API and the LinkedIn Posts API contain the string "schedul" zero times each.
 
 Instagram is the one that surprises people, because it feels like it should. Its publishing reference lists no scheduling parameter anywhere: you `POST` a media container, then `POST` again to publish it, and the second call is what puts the post live. Threads is the same shape, and Meta says so obliquely by telling developers to **"enforce the publishing rate limit, especially if your app allows app users to schedule posts to be published in the future"** ([Meta](https://developers.facebook.com/docs/threads/overview)). Your app. Not theirs.
 
-![Grid of the seven networks Zilfu publishes to, showing that only Facebook Pages accepts a scheduling parameter in its own API while Instagram, Threads, TikTok, LinkedIn, X and Pinterest have none](/images/articles/api-who-schedules.svg)
+![Grid of the seven networks we checked, showing that only Facebook Pages accepts a scheduling parameter in its own API while Instagram, Threads, TikTok, LinkedIn, X and Pinterest have none](/images/articles/api-who-schedules.svg)
 
 Facebook Pages is the exception, and it is a real one. Its feed endpoint takes `scheduled_publish_time`, described as a **"UNIX timestamp indicating when post should go live. Must be date between 10 minutes and 75 days from the time of the API request"** ([Meta](https://developers.facebook.com/docs/graph-api/reference/page/feed/)). One endpoint, out of seven networks.
 
@@ -291,7 +291,7 @@ The [REST API, webhooks and hosted MCP server](/features/api) are on every plan,
 
 Two smaller things worth knowing. Multi-post X threads are assembled by chaining child posts through the API or MCP, not in the dashboard composer. And if you are working in TypeScript, [`@zilfu/sdk`](https://www.npmjs.com/package/@zilfu/sdk) is generated from the same OpenAPI document the reference is built from, and regenerated in CI whenever the spec changes, so a current SDK matches the current endpoints.
 
-**Where it does not fit is worth saying plainly.** It publishes to seven networks: Instagram, Threads, Facebook, TikTok, Pinterest, LinkedIn and X, and X only works for accounts connected in the past. Ayrshare reaches fourteen and bundle.social fifteen, including YouTube, Bluesky, Reddit and Google Business Profile. If you are embedding social posting inside your own product for thousands of end users, an API-first vendor billing per profile is the better architecture and probably the cheaper one. Zilfu has no built-in AI writer, its client reports are branded share links rather than a white-label dashboard, its approvals are single-reviewer, and its comment inbox covers Threads, Instagram and Facebook only.
+**Where it does not fit is worth saying plainly.** It publishes to six networks: Instagram, Threads, Facebook, TikTok, Pinterest and LinkedIn. X only works for accounts connected in the past. Ayrshare reaches fourteen and bundle.social fifteen, including YouTube, Bluesky, Reddit and Google Business Profile. If you are embedding social posting inside your own product for thousands of end users, an API-first vendor billing per profile is the better architecture and probably the cheaper one. Zilfu has no built-in AI writer, its client reports are branded share links rather than a white-label dashboard, its approvals are single-reviewer, and its comment inbox covers Threads, Instagram and Facebook only.
 
 Zilfu's [plans](/pricing) start at $19/month for 10 connected accounts, with unlimited posts, team members, approvals, and API access.
 

@@ -62,7 +62,7 @@ const faq = [
   {
     question: "Which networks does each support?",
     answer:
-      "Zilfu supports Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook and X, with YouTube in development. Planoly is built around Instagram and also covers YouTube and Amazon.",
+      "Zilfu supports Instagram, TikTok, LinkedIn, Threads, Pinterest and Facebook, with YouTube in development. Planoly is built around Instagram and also covers X, YouTube and Amazon.",
   },
 ];
 
@@ -212,7 +212,8 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     title: "Channels",
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
-      ["Threads, Pinterest, X", "Yes", "Yes", null],
+      ["Threads, Pinterest", "Yes", "Yes", null],
+      ["X", "No new accounts", "Yes", "planoly"],
       ["YouTube", "Coming soon", "Yes", "planoly"],
       ["Amazon", "No", "Yes", "planoly"],
     ],
@@ -488,7 +489,7 @@ const reasons = [
   {
     label: "Every network",
     figure: "Not just Instagram",
-    body: "Schedule Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook and X together, on one flat plan.",
+    body: "Schedule Instagram, TikTok, LinkedIn, Threads, Pinterest and Facebook together, on one flat plan.",
     rival: "Instagram-first, with other networks in a separate workspace.",
     icon: Check,
   },

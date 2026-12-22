@@ -62,7 +62,7 @@ const faq = [
   {
     question: "Which networks does Zilfu support versus Sendible?",
     answer:
-      "Zilfu supports Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook and X, with YouTube in development. Sendible also covers YouTube, Bluesky, Google Business Profile and WordPress, so it reaches more destinations today.",
+      "Zilfu supports Instagram, TikTok, LinkedIn, Threads, Pinterest and Facebook, with YouTube in development. Sendible also covers X, YouTube, Bluesky, Google Business Profile and WordPress, so it reaches more destinations today.",
   },
 ];
 
@@ -205,7 +205,8 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     title: "Channels",
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
-      ["Threads, Pinterest, X", "Yes", "Yes", null],
+      ["Threads, Pinterest", "Yes", "Yes", null],
+      ["X", "No new accounts", "Yes", "sendible"],
       ["YouTube", "Coming soon", "Yes", "sendible"],
       ["Bluesky, Google Business, WordPress", "Not yet", "Yes", "sendible"],
     ],

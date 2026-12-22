@@ -8,7 +8,6 @@ import {
   FaPinterestP,
   FaThreads,
   FaTiktok,
-  FaXTwitter,
 } from "react-icons/fa6";
 import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
@@ -17,7 +16,7 @@ import { openGraphImage, siteOrigin } from "~/lib/meta";
 const pageTitle = "Social Media Scheduling with Recurring Slots and a Smart Queue | Zilfu";
 
 const description =
-  "Set your posting times once, write the week in one sitting and Zilfu posts it on time across seven networks, in your timezone, while you get on with your day.";
+  "Set your posting times once, write the week in one sitting and Zilfu posts it on time across six networks, in your timezone, while you get on with your day.";
 
 const url = `${siteOrigin}/features/scheduling`;
 
@@ -47,7 +46,7 @@ const faq = [
   {
     question: "Which networks can I schedule to?",
     answer:
-      "Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X. Write once, pick the accounts, and each network's own settings and limits are applied when the post goes out.",
+      "Instagram, TikTok, Facebook, LinkedIn, Pinterest and Threads. Write once, pick the accounts, and each network's own settings and limits are applied when the post goes out. X only works for accounts connected in the past.",
   },
   {
     question: "What happens if a scheduled post fails?",
@@ -123,7 +122,6 @@ const networks = {
   facebook: FaFacebookF,
   pinterest: FaPinterestP,
   threads: FaThreads,
-  x: FaXTwitter,
 };
 
 type Network = keyof typeof networks;
@@ -240,13 +238,13 @@ const board: { time: string; cells: Cell[] }[] = [
       {
         kind: "post",
         text: "Hot take: the wonky pieces always sell first.",
-        on: ["threads", "x"],
+        on: ["threads"],
         status: "Scheduled",
       },
       {
         kind: "post",
         text: "It's live. The spring line is in the shop now 🌱",
-        on: ["instagram", "facebook", "linkedin", "x"],
+        on: ["instagram", "facebook", "linkedin"],
         status: "Scheduled",
         photo: tiles[0],
       },
@@ -483,7 +481,7 @@ const chores: { when: string; now: React.ReactNode; before: string }[] = [
   {
     when: "Every network",
     now: "Send it everywhere at once.",
-    before: "Pasting one post into seven apps.",
+    before: "Pasting one post into six apps.",
   },
   {
     when: "Launch slips",

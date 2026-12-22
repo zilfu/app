@@ -19,7 +19,6 @@ import {
   FaPinterestP,
   FaThreads,
   FaTiktok,
-  FaXTwitter,
 } from "react-icons/fa6";
 import { SiClaude, SiCursor, SiGithubactions, SiZedindustries } from "react-icons/si";
 import { Link } from "react-router";
@@ -30,7 +29,7 @@ import { openGraphImage, siteOrigin } from "~/lib/meta";
 const pageTitle = "Social Media CLI for AI Agents: Schedule & Publish | Zilfu";
 
 const description =
-  "Let your AI agent run your social: sixteen commands to schedule, publish and analyse across 7 networks. Nothing publishes until you approve. Plans from $19/month.";
+  "Let your AI agent run your social: sixteen commands to schedule, publish and analyse across 6 networks. Nothing publishes until you approve. Plans from $19/month.";
 
 const url = `${siteOrigin}/agents`;
 
@@ -67,7 +66,7 @@ const faq = [
   {
     question: "Which social networks can an agent publish to?",
     answer:
-      "All seven Zilfu supports: Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X, including multi-account posting, media uploads, and multi-part threads where the network supports them.",
+      "Instagram, TikTok, Facebook, LinkedIn, Pinterest and Threads, including multi-account posting, media uploads, and multi-part threads where the network supports them. X only works for accounts connected in the past.",
   },
   {
     question: "Can it read analytics back?",
@@ -177,7 +176,7 @@ const scenarios: { id: string; label: string; chrome: string; lines: Line[] }[] 
     label: "Just ask",
     chrome: "Claude Code",
     lines: [
-      [["ask", "> Take Friday's changelog, write it up for LinkedIn and X,"]],
+      [["ask", "> Take Friday's changelog, write it up for LinkedIn and Threads,"]],
       [["ask", "  attach the hero image and schedule both for 6pm."]],
       [],
       [["c", "Claude runs:"]],
@@ -653,7 +652,7 @@ const chores: { when: string; now: React.ReactNode; before: string }[] = [
   {
     when: "Reach",
     before: "One script per network.",
-    now: "Seven networks, one command.",
+    now: "Six networks, one command.",
   },
   {
     when: "Honest numbers",
@@ -913,7 +912,6 @@ const networks = [
   { name: "Facebook", path: "/channels/facebook", icon: FaFacebookF },
   { name: "Pinterest", path: "/channels/pinterest", icon: FaPinterestP },
   { name: "Threads", path: "/channels/threads", icon: FaThreads },
-  { name: "X", path: "/channels/x", icon: FaXTwitter },
 ];
 
 function Ctas() {
@@ -946,7 +944,7 @@ export default function Page() {
             <span className="text-muted-foreground">your AI agent can run.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            One install, and your agent can plan, schedule and measure a whole month across seven
+            One install, and your agent can plan, schedule and measure a whole month across six
             networks. Nothing goes live until you say so.
           </p>
           <div className="mt-8">

@@ -8,7 +8,6 @@ import {
   FaPinterestP,
   FaThreads,
   FaTiktok,
-  FaXTwitter,
 } from "react-icons/fa6";
 import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
@@ -17,7 +16,7 @@ import { openGraphImage, siteOrigin } from "~/lib/meta";
 const pageTitle = "Manage Multiple Social Media Accounts per Network | Zilfu";
 
 const description =
-  "Connect several Facebook Pages, multiple X profiles and two LinkedIn organizations in one workspace, then pick which ones each post goes to. No social sets, no per-account fees.";
+  "Connect several Facebook Pages, multiple Instagram profiles and two LinkedIn organizations in one workspace, then pick which ones each post goes to. No social sets, no per-account fees.";
 
 const url = `${siteOrigin}/features/multiple-accounts`;
 
@@ -27,7 +26,7 @@ const faq = [
   {
     question: "Can I connect more than one account on the same network?",
     answer:
-      "Yes. Connect as many accounts per network as you need, like several Facebook Pages, multiple X profiles or two LinkedIn organizations, all in one workspace with no social-set fee.",
+      "Yes. Connect as many accounts per network as you need, like several Facebook Pages, multiple Instagram profiles or two LinkedIn organizations, all in one workspace with no social-set fee.",
   },
   {
     question: "Is there an extra charge for a second Instagram or Facebook account?",
@@ -36,7 +35,8 @@ const faq = [
   },
   {
     question: "Which networks can I connect?",
-    answer: "Threads, Instagram, TikTok, Facebook, Pinterest, LinkedIn and X.",
+    answer:
+      "Threads, Instagram, TikTok, Facebook, Pinterest and LinkedIn. New X accounts can't be connected right now.",
   },
   {
     question: "How do I choose which accounts a post goes to?",
@@ -115,13 +115,13 @@ const connected = [
   { photo: photos.atlas, name: "Atlas Coffee", icon: FaInstagram },
   { photo: photos.lumen, name: "Lumen Studio", icon: FaLinkedinIn },
   { photo: photos.north, name: "Northwind Bikes", icon: FaLinkedinIn },
-  { photo: photos.kiln, name: "Kiln & Co", icon: FaXTwitter },
-  { photo: photos.atlas, name: "Atlas Coffee", icon: FaXTwitter },
+  { photo: photos.kiln, name: "Kiln & Co", icon: FaThreads },
+  { photo: photos.atlas, name: "Atlas Coffee", icon: FaFacebookF },
   { photo: photos.north, name: "Northwind Bikes", icon: FaTiktok },
   { photo: photos.lumen, name: "Lumen Studio", icon: FaThreads },
   { photo: photos.kiln, name: "Kiln & Co", icon: FaPinterestP },
   { photo: photos.atlas, name: "Atlas Coffee", icon: FaTiktok },
-  { photo: photos.north, name: "Northwind Bikes", icon: FaXTwitter },
+  { photo: photos.north, name: "Northwind Bikes", icon: FaInstagram },
 ];
 
 const pages = [
@@ -355,8 +355,9 @@ export default function Page() {
             Every brand, every account. <span className="text-muted-foreground">One place.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Connect several Facebook Pages, multiple X profiles and two LinkedIn organizations side
-            by side, and pick which ones each post goes to. No social sets, no per-account fees.
+            Connect several Facebook Pages, multiple Instagram profiles and two LinkedIn
+            organizations side by side, and pick which ones each post goes to. No social sets, no
+            per-account fees.
           </p>
           <div className="mt-10">
             <Ctas />

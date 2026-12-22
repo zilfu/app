@@ -7,7 +7,7 @@ related:
   - how-to-post-to-multiple-social-media-accounts-at-once
 category: Comparison
 published_at: 2026-06-21
-updated_at: 2026-10-19
+updated_at: 2026-12-22
 read_minutes: 16
 author:
   name: Maria
@@ -128,7 +128,7 @@ That one is sharper than it looks. [Approvals](/features/approvals) are the reas
 
 The third is webhooks. Buffer has none, and this is an absence you can at least go looking for: the word appears on none of the six developer surfaces we checked, its published roadmap included. If your workflow needs to react when a post publishes or fails, you are polling.
 
-Set against that, Buffer's pricing page names **11 networks**, including YouTube, Bluesky, Mastodon and Google Business Profile. Later publishes to eight and Zilfu to seven, and neither reaches any of those four. If one of them is core to you, the per-channel meter may simply be the price of coverage.
+Set against that, Buffer's pricing page names **11 networks**, including YouTube, Bluesky, Mastodon and Google Business Profile. Later publishes to eight and Zilfu to six, and neither reaches any of those four. If one of them is core to you, the per-channel meter may simply be the price of coverage.
 
 <!-- [UNIQUE INSIGHT] -->
 
@@ -172,11 +172,11 @@ Two patterns come out of that table that no ranking would show you. **The second
 
 ## Where Zilfu fits, and why it is on this list
 
-Zilfu is a flat-priced scheduler for seven networks, and it is on this page for the same reason the other nine vendors are on theirs. The difference we can offer is not a better ranking, it is showing the arithmetic: **Pro is $19/month for 10 accounts with unlimited posts and team members**. Pro, Business, and Scale add unlimited members, approvals, and posts without per-seat pricing. Business is $79 for 100 accounts and Scale $179 for 300.
+Zilfu is a flat-priced scheduler for six networks, and it is on this page for the same reason the other nine vendors are on theirs. The difference we can offer is not a better ranking, it is showing the arithmetic: **Pro is $19/month for 10 accounts with unlimited posts and team members**. Pro, Business, and Scale add unlimited members, approvals, and posts without per-seat pricing. Business is $79 for 100 accounts and Scale $179 for 300.
 
 Against the four questions above, Zilfu's answers are: the bill is counted in **accounts**, with a flat price per plan; a second Instagram costs **one ordinary account slot**, exactly like any other account, rather than a bundle or a surcharge; **approvals and unlimited reviewer seats are on every paid plan**, starting at $19; and there is a [REST API, webhooks and a hosted MCP server](/features/api) on every plan, with eight webhook events covering publishing, failures, scheduling, comments and account changes.
 
-The honest limitations matter more on a page like this one. Zilfu supports **Threads, Instagram, Facebook, TikTok, Pinterest, X and LinkedIn, and no others**. There is no YouTube, Bluesky, Mastodon or Google Business Profile, so a Buffer user relying on any of those cannot move across. There is no evergreen recycling queue, no built-in AI writer, and nothing imports your posting history. Client reports carry your own branding, but they are share links rather than a white-label dashboard on your own domain. The comment inbox covers Threads, Instagram and Facebook only, and does not handle DMs. Approvals are single-reviewer.
+The honest limitations matter more on a page like this one. Zilfu supports **Threads, Instagram, Facebook, TikTok, Pinterest and LinkedIn**. X only works for accounts connected in the past, and there is no YouTube, Bluesky, Mastodon or Google Business Profile, so a Buffer user relying on any of those cannot move across. There is no evergreen recycling queue, no built-in AI writer, and nothing imports your posting history. Client reports carry your own branding, but they are share links rather than a white-label dashboard on your own domain. The comment inbox covers Threads, Instagram and Facebook only, and does not handle DMs. Approvals are single-reviewer.
 
 If the reason you are leaving Buffer is the per-channel meter, the [Zilfu and Buffer comparison](/vs/buffer) works the arithmetic through properly. If it is evergreen recycling you want, [SocialBee](/vs/socialbee) is built around it and Zilfu is not.
 

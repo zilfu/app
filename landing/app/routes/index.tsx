@@ -27,7 +27,6 @@ import {
   FaPinterestP,
   FaThreads,
   FaTiktok,
-  FaXTwitter,
 } from "react-icons/fa6";
 import { RiOpenaiFill } from "react-icons/ri";
 import { SiClaude, SiCursor, SiMake, SiZapier } from "react-icons/si";
@@ -39,7 +38,7 @@ import { openGraphImage, repositoryUrl, siteOrigin } from "~/lib/meta";
 const pageTitle = "Social Media Scheduler with No Per-Seat Fees | Zilfu";
 
 const description =
-  "Open-source scheduler for Instagram, TikTok, LinkedIn and four more networks, with client approvals and analytics. Unlimited posts and teammates. From $19/month.";
+  "Open-source scheduler for Instagram, TikTok, LinkedIn and three more networks, with client approvals and analytics. Unlimited posts and teammates. From $19/month.";
 
 const image = openGraphImage("/");
 
@@ -68,7 +67,7 @@ const faq = [
   {
     question: "Which networks can I publish to?",
     answer:
-      "Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X, each with its own settings, like TikTok privacy controls and Pinterest board selection.",
+      "Instagram, TikTok, Facebook, LinkedIn, Pinterest and Threads, each with its own settings, like TikTok privacy controls and Pinterest board selection. X only works for accounts connected in the past.",
   },
   {
     question: "How much does Zilfu cost?",
@@ -218,7 +217,6 @@ const networkLogos = [
   { label: "LinkedIn", icon: FaLinkedinIn, to: "/channels/linkedin" },
   { label: "Pinterest", icon: FaPinterestP, to: "/channels/pinterest" },
   { label: "Threads", icon: FaThreads, to: "/channels/threads" },
-  { label: "X", icon: FaXTwitter, to: "/channels/x" },
 ];
 
 const tools = [
@@ -385,7 +383,6 @@ const network = {
   facebook: { icon: FaFacebookF, tone: "bg-[#0866ff]" },
   pinterest: { icon: FaPinterestP, tone: "bg-[#e60023]" },
   threads: { icon: FaThreads, tone: "bg-black" },
-  x: { icon: FaXTwitter, tone: "bg-black" },
 };
 
 function NetworkMark({ id, className }: { id: keyof typeof network; className?: string }) {
@@ -721,7 +718,6 @@ const channels = [
   { id: "facebook" as const, name: "Facebook", body: "Page posts, photos and Reels" },
   { id: "pinterest" as const, name: "Pinterest", body: "Image and video pins" },
   { id: "threads" as const, name: "Threads", body: "Posts, photos and carousels" },
-  { id: "x" as const, name: "X", body: "Posts, images and video" },
 ];
 
 const agents = [
