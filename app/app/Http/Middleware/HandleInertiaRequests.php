@@ -358,7 +358,7 @@ class HandleInertiaRequests extends Middleware
             'connect_socials' => fn (): array => app(OAuthManager::class)->enabled(),
             'media' => [
                 'transform' => (bool) config('media.transform.enabled'),
-                'host' => config('filesystems.disks.s3.url'),
+                'host' => config('filesystems.disks.'.config('filesystems.media').'.url'),
                 /** What the composer flags an attachment against, off the same definition the server enforces. */
                 'limits' => app(MediaLimits::class)->toArray(),
             ],

@@ -28,6 +28,18 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Media Disk
+    |--------------------------------------------------------------------------
+    |
+    | Where images, videos and avatars are kept. Networks download media from
+    | here, so its files have a public URL.
+    |
+    */
+
+    'media' => 's3',
+
     'disks' => [
 
         'local' => [

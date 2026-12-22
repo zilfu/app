@@ -77,7 +77,7 @@ class BioBlockController extends Controller
         $block->update($request->validated());
 
         if ($previousImagePath && $previousImagePath !== $this->imagePath($block)) {
-            Storage::disk('s3')->delete($previousImagePath);
+            Storage::disk(config('filesystems.media'))->delete($previousImagePath);
         }
 
         return $this->inertiaOr(
@@ -95,7 +95,7 @@ class BioBlockController extends Controller
         Gate::authorize('delete', $block);
 
         if ($imagePath = $this->imagePath($block)) {
-            Storage::disk('s3')->delete($imagePath);
+            Storage::disk(config('filesystems.media'))->delete($imagePath);
         }
 
         $block->delete();

@@ -185,6 +185,7 @@ class ImportPost
             'type' => $entry['type'],
             'mime' => $entry['mime'],
             'order' => $order,
+            'disk' => config('filesystems.media'),
             'user_id' => $post->user_id,
             'metadata' => [
                 'source_id' => $entry['source_id'],
@@ -215,7 +216,7 @@ class ImportPost
         $mime = $response->header('Content-Type') ?: null;
 
         $path = 'imports/'.Str::ulid().$this->extension($url, $mime);
-        Storage::disk('s3')->put($path, $body);
+        Storage::disk(config('filesystems.media'))->put($path, $body);
 
         $dimensions = @getimagesizefromstring($body) ?: [];
 

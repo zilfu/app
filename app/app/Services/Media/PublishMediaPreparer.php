@@ -74,7 +74,7 @@ class PublishMediaPreparer
             return $item;
         }
 
-        $diskName = $item->disk ?: 's3';
+        $diskName = $item->disk ?: config('filesystems.media');
         $disk = Storage::disk($diskName);
         $path = $this->derivativePath($item, $maxBytes, $maxWidth, $maxPixels, $maxHeight);
 

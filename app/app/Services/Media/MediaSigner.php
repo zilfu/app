@@ -19,7 +19,7 @@ class MediaSigner
         $key = sprintf('uploads/%d/%s.%s', $user->id, Str::ulid(), $extension);
 
         /** @var \Aws\S3\S3Client $client */
-        $client = Storage::disk('s3')->getClient();
+        $client = Storage::disk(config('filesystems.media'))->getClient();
 
         $command = $client->getCommand('PutObject', [
             'Bucket' => config('filesystems.disks.s3.bucket'),
@@ -32,7 +32,7 @@ class MediaSigner
 
         return [
             'upload_url' => $uploadUrl,
-            'url' => Storage::disk('s3')->url($key),
+            'url' => Storage::disk(config('filesystems.media'))->url($key),
             'path' => $key,
             'expires_at' => $expiresAt->toIso8601String(),
         ];
