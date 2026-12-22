@@ -98,7 +98,7 @@ The setup runs in four steps.
 
 Every post carries an explicit status: Draft, Pending approval, Scheduled, Processing, Published, or Error. A failure lands in Error with its reason rather than disappearing, and because each account has its own post, one network rejecting a video does not stop the others.
 
-For automation that runs without the interface, Zilfu ships a REST API and an [MCP server](/features/api) on every plan. That covers scripts, Zapier or n8n, and AI assistants, as the [automation and agents](/agents) page sets out. One caveat worth stating plainly: Zilfu has no built-in AI writer. MCP connects an assistant you already use, so the drafting is yours and the publishing is Zilfu's.
+For automation that runs without the interface, Zilfu ships a REST API and an [MCP server](/features/api) on every plan. That covers scripts, Zapier or n8n, and AI assistants, as the [automation and agents](/agents) page sets out. Our guide to [scheduling social media posts with Claude Code](/blog/how-to-schedule-social-media-posts-with-claude-code) shows the setup and the prompts. One caveat worth stating plainly: Zilfu has no built-in AI writer. MCP connects an assistant you already use, so the drafting is yours and the publishing is Zilfu's.
 
 ## What should you not automate?
 

@@ -1030,6 +1030,13 @@ export default function Page() {
               <Link to="/docs/cli-commands" className="text-foreground hover:underline">
                 command reference
               </Link>
+              . Using Claude Code? Follow the{" "}
+              <Link
+                to="/blog/how-to-schedule-social-media-posts-with-claude-code"
+                className="text-foreground hover:underline"
+              >
+                step-by-step guide
+              </Link>
               .
             </p>
           </div>
