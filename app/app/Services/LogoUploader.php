@@ -34,7 +34,7 @@ class LogoUploader
 
         $path = 'logos/'.Str::uuid()->toString().'.png';
 
-        Storage::disk('s3')->put($path, $image->toPng()->toString());
+        Storage::disk(config('filesystems.media'))->put($path, $image->toPng()->toString());
 
         return $path;
     }
@@ -50,6 +50,6 @@ class LogoUploader
             return;
         }
 
-        rescue(fn () => Storage::disk('s3')->delete($path), report: false);
+        rescue(fn () => Storage::disk(config('filesystems.media'))->delete($path), report: false);
     }
 }

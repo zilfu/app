@@ -81,7 +81,7 @@ class BioPage extends Model
     protected function avatarUrl(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->avatar ? Storage::disk('s3')->url($this->avatar) : null,
+            get: fn () => $this->avatar ? Storage::disk(config('filesystems.media'))->url($this->avatar) : null,
         );
     }
 

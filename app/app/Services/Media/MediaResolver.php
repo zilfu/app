@@ -177,7 +177,7 @@ class MediaResolver
 
     private function ingestUpload(string $sourcePath, array $item, User $user, ?Space $space = null): Media
     {
-        $disk = Storage::disk('s3');
+        $disk = Storage::disk(config('filesystems.media'));
 
         if (! $disk->exists($sourcePath)) {
             throw ValidationException::withMessages(['media' => 'Uploaded file was not found.']);
@@ -201,7 +201,7 @@ class MediaResolver
         }
 
         $type = str_starts_with($mime, 'video/') ? MediaType::Video : MediaType::Image;
-        $probed = $this->measurer->probe('s3', $sourcePath, $type);
+        $probed = $this->measurer->probe(config('filesystems.media'), $sourcePath, $type);
 
         /**
          * Filed whether or not it can be published, on the attach path too.
@@ -227,7 +227,7 @@ class MediaResolver
             'width' => $probed['width'] ?? 0,
             'height' => $probed['height'] ?? 0,
             'size' => $size,
-            'disk' => 's3',
+            'disk' => config('filesystems.media'),
             'user_id' => $user->id,
             'space_id' => $space?->id,
             'metadata' => $duration !== null ? ['duration' => $duration] : null,
@@ -236,7 +236,7 @@ class MediaResolver
 
     private function extractPath(string $url): string
     {
-        $base = rtrim((string) Storage::disk('s3')->url(''), '/');
+        $base = rtrim((string) Storage::disk(config('filesystems.media'))->url(''), '/');
 
         if ($base === '' || ! str_starts_with($url, $base.'/')) {
             throw ValidationException::withMessages(['media' => 'Media URL does not belong to this storage bucket.']);

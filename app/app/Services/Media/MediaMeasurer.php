@@ -35,7 +35,7 @@ class MediaMeasurer
      */
     public function measure(Media $media): bool
     {
-        $disk = $media->disk ?: 's3';
+        $disk = $media->disk ?: config('filesystems.media');
 
         if ($media->path === null || ! Storage::disk($disk)->exists($media->path)) {
             return false;

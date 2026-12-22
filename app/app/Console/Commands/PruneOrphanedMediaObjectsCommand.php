@@ -83,7 +83,7 @@ class PruneOrphanedMediaObjectsCommand extends Command
 
     public function handle(): int
     {
-        $disk = Storage::disk('s3');
+        $disk = Storage::disk(config('filesystems.media'));
         $dryRun = (bool) $this->option('dry-run');
 
         $rows = $this->pruneUnreachableRows($dryRun);
