@@ -44,6 +44,7 @@ x-app: &app
     LOG_LEVEL: ${LOG_LEVEL:-debug}
     # Safe: only the https service, or a proxy on this machine, can reach the app.
     TRUSTED_PROXIES: "*"
+    MEDIA_DISK: ${MEDIA_DISK:-public}
     PASSPORT_KEY_PATH: /workspace/app/storage/app/passport
     # A network stays off until its keys are set, so these can always be filled in.
     GOOGLE_REDIRECT_URI: ${APP_URL}/auth/google/callback
