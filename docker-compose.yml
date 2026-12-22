@@ -6,7 +6,7 @@
 #   DB_PASSWORD=                         openssl rand -hex 24
 #   COMPOSE_PROFILES=https               leave out if your own proxy handles https
 #
-# Storage, email and network keys go there too, named as in app/.env.example.
+# Email and network keys go there too, named as in app/.env.example.
 # Never rename the project or the volumes: Compose finds your data by these names.
 name: zilfu
 
@@ -44,6 +44,8 @@ x-app: &app
     LOG_LEVEL: ${LOG_LEVEL:-debug}
     # Safe: only the https service, or a proxy on this machine, can reach the app.
     TRUSTED_PROXIES: "*"
+    # Images and videos stay in app_data. Set s3 in .env to use a bucket instead.
+    MEDIA_DISK: ${MEDIA_DISK:-public}
     PASSPORT_KEY_PATH: /workspace/app/storage/app/passport
     # A network stays off until its keys are set, so these can always be filled in.
     GOOGLE_REDIRECT_URI: ${APP_URL}/auth/google/callback
