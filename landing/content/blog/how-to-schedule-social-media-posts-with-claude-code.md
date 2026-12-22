@@ -234,7 +234,7 @@ The [CLI and the MCP server](/agents) are included in every Zilfu plan, from $19
 
 It is not a good fit in these cases:
 
-- **You need X or YouTube.** New X accounts cannot be connected, and YouTube is not available yet. You can connect Instagram, Facebook, Threads, TikTok, LinkedIn and Pinterest.
+- **You need YouTube.** It is not available yet. You can connect Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest and X.
 - **You want the agent to answer comments.** It can post a first comment, but replies happen in the app.
 - **You want the AI to be included.** Zilfu does not come with a model. You use your own Claude Code plan.
 

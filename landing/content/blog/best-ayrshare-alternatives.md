@@ -182,7 +182,7 @@ Zilfu fits if the accounts are yours, or if you are an agency that connects its 
 
 **It does not fit if your customers need to connect their accounts inside your product.** In Zilfu, people connect accounts in the app. The API can list and disconnect accounts, but it cannot connect one. For that job, choose Ayrshare, bundle.social or Outstand.
 
-Zilfu also covers fewer networks: Instagram, Facebook, Threads, TikTok, LinkedIn and Pinterest, compared with 14 for Ayrshare. X only works for accounts connected in the past.
+Zilfu also covers fewer networks: Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest and X, compared with 14 for Ayrshare.
 
 You can try [Zilfu](/pricing) for 7 days without a card. If you want to compare rate limits and network rules too, read our [social media API comparison](/blog/social-media-scheduling-api).
 
