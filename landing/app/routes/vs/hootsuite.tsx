@@ -7,8 +7,8 @@ import {
   CalendarX,
   ChartNoAxesColumn,
   Check,
+  Clock,
   Code,
-  CreditCard,
   Link as LinkIcon,
   Plus,
   Scale,
@@ -41,27 +41,27 @@ const faq = [
   {
     question: "Does Hootsuite have a free plan in 2026?",
     answer:
-      "No. Hootsuite killed its free plan in March 2023 and has not brought it back. The cheapest way in is now $99 per user per month, billed annually. Zilfu plans start at $19/month for 10 connected accounts, with unlimited posts, team members, and approvals.",
+      "No. Hootsuite killed its free plan in March 2023 and has not brought it back. The cheapest way in is now Essentials, at $69 per month billed annually, for one person and five accounts. Zilfu plans start at $19/month for 10 connected accounts, with unlimited posts, team members, and approvals.",
   },
   {
     question: "How much does Hootsuite cost per user?",
     answer:
-      "As of June 2026, Hootsuite Standard is $99 per user per month and Advanced is $249 per user per month, both billed annually: roughly $1,188 and $2,988 per person per year. Enterprise is custom-priced and commonly reported at $15,000+/year. Zilfu's plans are flat regardless of team size: $19/mo for 10 accounts, $79/mo for 100, $179/mo for 300.",
+      "As of December 2026, Hootsuite Standard is $99 per user per month, Professional $199 and Advanced $399, all billed annually: roughly $1,188, $2,388 and $4,788 per person per year. Essentials is $69 per month for a single user with five accounts, and Enterprise is custom-priced. Zilfu's plans are flat regardless of team size: $19/mo for 10 accounts, $79/mo for 100, $179/mo for 300.",
   },
   {
     question: "Does Hootsuite charge for extra team members?",
     answer:
-      "Yes. Every additional user costs the full plan price again, with no bundled team discount: a second person on Standard is another $99/month, on Advanced another $249/month. Zilfu includes unlimited team members on every plan.",
+      "Yes. Every additional user costs the full plan price again, with no bundled team discount: a second person on Standard is another $99/month, on Advanced another $399/month. Zilfu includes unlimited team members on every plan.",
   },
   {
     question: "Which Hootsuite plan has approval workflows?",
     answer:
-      "Approval workflows are only available on Hootsuite Advanced ($249/user/mo) and Enterprise. On Zilfu, approvals are included on every plan, along with internal and client-visible comments and approve-only client reviewers who never need a paid seat.",
+      "Approval workflows are only available on Hootsuite Advanced ($399/user/mo) and Enterprise. On Zilfu, approvals are included on every plan, along with internal and client-visible comments and approve-only client reviewers who never need a paid seat.",
   },
   {
-    question: "Does Hootsuite's free trial require a credit card?",
+    question: "Does Hootsuite have a free trial?",
     answer:
-      "Yes. The 30-day trial requires a credit card and auto-converts to a paid, often annual, subscription when it ends, which is a recurring theme in Hootsuite's billing complaints. Zilfu plans start at $19/month and can be cancelled anytime.",
+      "Yes, for 14 days. During the trial you can only publish a limited number of posts per day, and bulk scheduling is off. Zilfu's trial is 7 days of Pro without a card, and plans start at $19/month and can be cancelled anytime.",
   },
   {
     question: "Can I manage multiple Facebook Pages or Instagram accounts in one plan?",
@@ -205,17 +205,17 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     title: "Pricing & limits",
     rows: [
       ["Pricing model", "Flat tiers", "Per user, per tier", "zilfu"],
-      ["Entry price", "$19 / month", "$99 / user / month", "zilfu"],
+      ["Entry price", "$19 / month", "$69 / month, 1 user", "zilfu"],
       ["Extra teammates", "Never charged", "Full price per seat", "zilfu"],
-      ["Accounts on entry plan", "10 for $19", "10 per $99 user", "zilfu"],
-      ["Trying it out", "Monthly, cancel anytime", "30-day trial, card required", null],
+      ["Accounts on entry plan", "10 for $19", "5 for $69", "zilfu"],
+      ["Free trial", "7 days, no card", "14 days, daily post limits", null],
     ],
   },
   {
     title: "Team & approvals",
     rows: [
       ["Team members", "Unlimited", "Paid per seat", "zilfu"],
-      ["Approval workflow", "Every plan", "Advanced+ at $249 / user", "zilfu"],
+      ["Approval workflow", "Every plan", "Advanced+ at $399 / user", "zilfu"],
       ["Client reviewers", "Unlimited, free", "Paid seat each", "zilfu"],
       ["Workspaces", "Unlimited", "Tier dependent", "zilfu"],
     ],
@@ -244,7 +244,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["REST API", "Every plan", "Enterprise in practice", "zilfu"],
       ["Webhooks", "Every plan", "Via Enterprise API", "zilfu"],
-      ["MCP server for AI agents", "Hosted, included", "None", "zilfu"],
+      ["MCP server for AI agents", "Hosted, included", "One per product", null],
       ["Zapier, n8n, Make", "Via API", "Native apps", "hootsuite"],
     ],
   },
@@ -378,7 +378,7 @@ function HeadToHead() {
         <p className="self-center text-center text-sm text-muted-foreground">vs</p>
         <p>
           <span className="block text-2xl font-semibold tracking-tight">Hootsuite</span>
-          <span className="text-sm text-muted-foreground">From $99 / user / month</span>
+          <span className="text-sm text-muted-foreground">From $69 / month</span>
         </p>
       </div>
 
@@ -435,11 +435,12 @@ function HeadToHead() {
   );
 }
 
-// Hootsuite's published per-user rates, billed annually, as checked June 2026.
+// Hootsuite's published per-user rates, billed annually, as checked
+// December 2026.
 const STANDARD = 99;
-const ADVANCED = 249;
+const ADVANCED = 399;
 
-// Common setups priced on both. Approvals, or more than 10 accounts, force
+// Common setups priced on both. Approvals force
 // Hootsuite Advanced; Zilfu takes the smallest plan that holds the accounts.
 const scenarios = [
   {
@@ -467,7 +468,7 @@ const scenarios = [
 ];
 
 function price(scenario: (typeof scenarios)[number]) {
-  const advanced = scenario.approvals || scenario.accounts > 10;
+  const advanced = scenario.approvals;
   const seat = advanced ? ADVANCED : STANDARD;
 
   const plan =
@@ -490,7 +491,7 @@ const receipts = [
   {
     label: "Free plan",
     figure: "Gone since March 2023",
-    body: "Existing users got 30 days to upgrade or lose access. The cheapest way in is now $99 per user.",
+    body: "Existing users got 30 days to upgrade or lose access. The cheapest way in is now $69 a month for one person.",
     source: "Widely reported; cited in G2 reviews",
     icon: Ban,
   },
@@ -503,10 +504,10 @@ const receipts = [
   },
   {
     label: "Free trial",
-    figure: "30 days, then billed",
-    body: "Card required up front. It converts to a paid, often annual, plan unless you cancel first.",
-    source: "hootsuite.com/plans, June 2026",
-    icon: CreditCard,
+    figure: "14 days, with limits",
+    body: "Trial accounts can only publish a limited number of posts a day, and bulk scheduling is off.",
+    source: "hootsuite.com/plans, December 2026",
+    icon: Clock,
   },
 ];
 
@@ -561,8 +562,8 @@ export default function Page() {
             <span className="text-muted-foreground">that doesn't charge per seat.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Hootsuite starts at $99 per user and puts approvals on a $249-per-user plan. Zilfu is
-            flat from $19/month, with unlimited teammates, approvals and client reviewers.
+            Hootsuite charges teams from $99 per user and puts approvals on a $399-per-user plan.
+            Zilfu is flat from $19/month, with unlimited teammates, approvals and client reviewers.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg" className="px-4">
@@ -590,7 +591,7 @@ export default function Page() {
           </div>
           <p className="text-2xl leading-[1.45] font-medium tracking-tight text-pretty text-muted-foreground sm:text-3xl">
             On Hootsuite every teammate, freelancer and client who clicks approve is another seat at
-            $99 to $249 a month. <span className="text-foreground">Zilfu is flat from $19.</span>{" "}
+            $99 to $399 a month. <span className="text-foreground">Zilfu is flat from $19.</span>{" "}
             Bring the whole{" "}
             <FeatureLink to="/features/team" icon={Users}>
               team
@@ -628,9 +629,10 @@ export default function Page() {
             <HeadToHead />
           </div>
           <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-5 text-pretty text-muted-foreground">
-            Published rates as of June 2026. Hootsuite Standard is $99 and Advanced $249 per
-            user/month, billed annually; Enterprise is custom. Accurate to the best of our
-            knowledge; verify on each provider's pricing page.
+            Published rates as of December 2026. Hootsuite Essentials is $69/month for one user,
+            Standard $99, Professional $199 and Advanced $399 per user/month, billed annually;
+            Enterprise is custom. Accurate to the best of our knowledge; verify on each provider's
+            pricing page.
           </p>
         </section>
 
@@ -640,7 +642,7 @@ export default function Page() {
               What the same team <span className="text-muted-foreground">costs.</span>
             </h2>
             <p className="mt-4 max-w-64 text-muted-foreground">
-              Four common setups, priced on both at June 2026 rates.
+              Four common setups, priced on both at December 2026 rates.
             </p>
           </div>
           <ul className="border-t">

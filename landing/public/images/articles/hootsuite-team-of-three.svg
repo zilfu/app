@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 450" width="680" height="450" role="img" aria-labelledby="ht-title ht-desc" font-family="'Bricolage Grotesque', 'Outfit', system-ui, sans-serif">
+  <title id="ht-title">Three people with ten accounts and approvals pay from $19 to $1,497 a month</title>
+  <desc id="ht-desc">Horizontal bars showing the monthly cost of three people, ten social accounts and approvals. Hootsuite costs $1,497, Sprout Social costs $897, Agorapulse costs $447, Buffer costs $120, Sendible costs $99, Zoho Social costs $88, Metricool costs $67, SocialPilot costs $50, Zilfu costs $19. All prices are for monthly billing, except Sprout Social, which is billed yearly.</desc>
+
+  <text x="0" y="20" font-size="16" font-weight="600" fill="#1a1714">The same small team, priced on nine tools</text>
+  <text x="0" y="40" font-size="13" fill="#847a70">Monthly cost for 3 people, 10 accounts and approvals.</text>
+
+  <g transform="translate(0,26)">
+    <g font-size="11" fill="#847a70">
+      <text x="190" y="42" text-anchor="middle">$0</text>
+      <text x="328" y="42" text-anchor="middle">$500</text>
+      <text x="466" y="42" text-anchor="middle">$1,000</text>
+      <text x="604" y="42" text-anchor="middle">$1,500</text>
+    </g>
+    <g stroke="rgba(26,23,20,0.10)" stroke-width="1">
+      <line x1="328" y1="48" x2="328" y2="380"/>
+      <line x1="466" y1="48" x2="466" y2="380"/>
+      <line x1="604" y1="48" x2="604" y2="380"/>
+    </g>
+    <line x1="190" y1="48" x2="190" y2="380" stroke="rgba(26,23,20,0.28)" stroke-width="1"/>
+    <g font-size="12.5" fill="#1a1714">
+      <text x="182" y="72" text-anchor="end">Hootsuite</text>
+      <text x="182" y="108" text-anchor="end">Sprout Social</text>
+      <text x="182" y="144" text-anchor="end">Agorapulse</text>
+      <text x="182" y="180" text-anchor="end">Buffer</text>
+      <text x="182" y="216" text-anchor="end">Sendible</text>
+      <text x="182" y="252" text-anchor="end">Zoho Social</text>
+      <text x="182" y="288" text-anchor="end">Metricool</text>
+      <text x="182" y="324" text-anchor="end">SocialPilot</text>
+      <text x="182" y="360" text-anchor="end">Zilfu</text>
+    </g>
+    <g font-size="10" fill="#847a70">
+      <text x="182" y="85" text-anchor="end">Advanced, 3 users</text>
+      <text x="182" y="121" text-anchor="end">Professional, 3 users</text>
+      <text x="182" y="157" text-anchor="end">Professional, 3 users</text>
+      <text x="182" y="193" text-anchor="end">Team, 10 channels</text>
+      <text x="182" y="229" text-anchor="end">Plus, 18 profiles</text>
+      <text x="182" y="265" text-anchor="end">Premium, 2 brands</text>
+      <text x="182" y="301" text-anchor="end">Advanced, 15 brands</text>
+      <text x="182" y="337" text-anchor="end">Standard, 15 accounts</text>
+      <text x="182" y="373" text-anchor="end">Pro, 10 accounts</text>
+    </g>
+    <rect x="190" y="60" width="413" height="20" rx="3" fill="#ff5a36" opacity="0.75"/>
+    <g fill="#1a1714" opacity="0.28">
+      <rect x="190" y="96" width="248" height="20" rx="3"/>
+      <rect x="190" y="132" width="123" height="20" rx="3"/>
+      <rect x="190" y="168" width="33" height="20" rx="3"/>
+      <rect x="190" y="204" width="27" height="20" rx="3"/>
+      <rect x="190" y="240" width="24" height="20" rx="3"/>
+      <rect x="190" y="276" width="18" height="20" rx="3"/>
+      <rect x="190" y="312" width="14" height="20" rx="3"/>
+      <rect x="190" y="348" width="5" height="20" rx="3"/>
+    </g>
+    <g font-size="11.5" font-weight="600" fill="#847a70">
+      <text x="611" y="74">$1,497</text>
+      <text x="446" y="110">$897</text>
+      <text x="321" y="146">$447</text>
+      <text x="231" y="182">$120</text>
+      <text x="225" y="218">$99</text>
+      <text x="222" y="254">$88</text>
+      <text x="216" y="290">$67</text>
+      <text x="212" y="326">$50</text>
+      <text x="203" y="362">$19</text>
+    </g>
+    <text x="0" y="400" font-size="12" fill="#847a70">Prices for monthly billing, checked in December 2026. Sprout Social only lists a yearly price</text>
+    <text x="0" y="418" font-size="12" fill="#847a70">for this plan. Hootsuite costs $1,197 a month for this team if you pay yearly.</text>
+  </g>
+</svg>
