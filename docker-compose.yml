@@ -1,0 +1,203 @@
+# Runs Zilfu on your own server. Put your settings in a file named .env next to this one,
+# then run: docker compose up -d
+#
+#   APP_URL=https://social.example.com   the public address, without a slash at the end
+#   APP_KEY=                             echo "base64:$(openssl rand -base64 32)", never change it
+#   DB_PASSWORD=                         openssl rand -hex 24
+#   COMPOSE_PROFILES=https               leave out if your own proxy handles https
+#
+# Storage, email and network keys go there too, named as in app/.env.example.
+# Never rename the project or the volumes: Compose finds your data by these names.
+name: zilfu
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app: &app
+  image: ghcr.io/zilfu/app:${ZILFU_VERSION:-latest}
+  restart: unless-stopped
+  init: true
+  logging: *logging
+  env_file: .env
+  environment:
+    SELF_HOSTED: "true"
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
+    APP_URL: ${APP_URL:?Set APP_URL in .env}
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    DB_URL: ""
+    DB_DATABASE: zilfu
+    DB_USERNAME: zilfu
+    DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    QUEUE_CONNECTION: database
+    DB_QUEUE_RETRY_AFTER: "630"
+    SESSION_DRIVER: database
+    CACHE_STORE: database
+    LOG_CHANNEL: stderr
+    # At debug level, emails show up in the log until a mail server is set.
+    LOG_LEVEL: ${LOG_LEVEL:-debug}
+    # Safe: only the https service, or a proxy on this machine, can reach the app.
+    TRUSTED_PROXIES: "*"
+    PASSPORT_KEY_PATH: /workspace/app/storage/app/passport
+    # A network stays off until its keys are set, so these can always be filled in.
+    GOOGLE_REDIRECT_URI: ${APP_URL}/auth/google/callback
+    FACEBOOK_REDIRECT_URI: ${APP_URL}/oauth/callback
+    INSTAGRAM_REDIRECT_URI: ${APP_URL}/oauth/callback
+    LINKEDIN_REDIRECT_URI: ${APP_URL}/oauth/callback
+    PINTEREST_REDIRECT_URI: ${APP_URL}/oauth/callback
+    THREADS_REDIRECT_URI: ${APP_URL}/oauth/callback
+    TIKTOK_REDIRECT_URI: ${APP_URL}/oauth/callback
+    X_REDIRECT_URI: ${APP_URL}/oauth/callback
+    YOUTUBE_REDIRECT_URI: ${APP_URL}/oauth/callback
+  volumes:
+    - app_data:/workspace/app/storage/app
+  depends_on:
+    setup:
+      condition: service_completed_successfully
+
+services:
+  # Runs before everything else on each start, then exits: it updates the database
+  # and creates the keys that let assistants such as Claude sign in.
+  setup:
+    <<: *app
+    restart: "no"
+    command:
+      - sh
+      - -ec
+      - |
+        php artisan migrate --force --no-interaction
+        mkdir -p "$$PASSPORT_KEY_PATH"
+        test -f "$$PASSPORT_KEY_PATH/oauth-private.key" || php artisan passport:keys
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    # Reachable from this machine only. Point your own proxy here if you don't use https.
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/up"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  # Answers on APP_URL and gets its HTTPS certificate. Runs when COMPOSE_PROFILES=https.
+  https:
+    image: caddy:2.11.7-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      APP_URL: ${APP_URL}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # Sends email and webhooks. Jobs may run for 600 seconds; DB_QUEUE_RETRY_AFTER and
+  # the time to stop must stay above that.
+  worker: &worker
+    <<: *app
+    command:
+      [
+        "php",
+        "artisan",
+        "queue:work",
+        "--queue=default",
+        "--sleep=3",
+        "--tries=3",
+        "--timeout=600",
+        "--memory=512",
+        "--max-time=3600",
+        "--no-interaction",
+      ]
+    stop_grace_period: 660s
+
+  # Publishes posts.
+  publisher:
+    <<: *worker
+    command:
+      [
+        "php",
+        "artisan",
+        "queue:work",
+        "--queue=publishing",
+        "--sleep=3",
+        "--tries=3",
+        "--timeout=600",
+        "--memory=512",
+        "--max-time=3600",
+        "--no-interaction",
+      ]
+
+  # Collects comments, analytics and earlier posts.
+  sync:
+    <<: *worker
+    command:
+      [
+        "php",
+        "artisan",
+        "queue:work",
+        "--queue=sync",
+        "--sleep=3",
+        "--tries=3",
+        "--timeout=600",
+        "--memory=512",
+        "--max-time=3600",
+        "--no-interaction",
+      ]
+
+  # Starts posts when they are due. Run exactly one.
+  scheduler:
+    <<: *worker
+    command: ["php", "artisan", "schedule:work", "--no-interaction"]
+
+  postgres:
+    # Stay on 18: a new major version needs a dump and restore.
+    image: postgres:18.3-trixie
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_DB: zilfu
+      POSTGRES_USER: zilfu
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: while it creates the database, Postgres answers on its socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "zilfu", "-d", "zilfu"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+configs:
+  caddyfile:
+    content: |
+      {$$APP_URL} {
+        encode zstd gzip
+        reverse_proxy app:8080
+      }
+
+volumes:
+  postgres_data:
+  app_data:
+  caddy_data:
+  caddy_config:
