@@ -57,7 +57,7 @@ const faq = [
   {
     question: "Can I schedule a comment with my post?",
     answer:
-      "Yes. Add a first comment in the composer and choose when it follows, from a few minutes up to seven days after the post. It's skipped if the post never goes out. Available on Instagram, Facebook and Threads.",
+      "Yes. Add a first comment in the composer and choose when it follows, from 5 minutes to 2 hours after the post. It's skipped if the post never goes out. Available on Instagram, Facebook, LinkedIn and Threads.",
   },
   {
     question: "Is there a limit on how many posts I can schedule?",

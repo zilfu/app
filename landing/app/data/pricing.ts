@@ -117,7 +117,7 @@ export const featureGroups = [
     title: "Engagement",
     features: [
       {
-        label: "First comment on Threads, Instagram and Facebook",
+        label: "First comment on Instagram, Facebook, LinkedIn and Threads",
         description: "Schedule a follow-up comment that posts on your own post once it goes live.",
         kind: "included",
       },
