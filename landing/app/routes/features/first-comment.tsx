@@ -13,6 +13,7 @@ import {
   Send,
 } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaThreads } from "react-icons/fa6";
+import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
 import { openGraphImage, siteOrigin } from "~/lib/meta";
@@ -429,6 +430,13 @@ export default function Page() {
             <p className="mt-4 max-w-64 text-muted-foreground">
               Cross out the comment chores. Keep the click.
             </p>
+            <Link
+              to="/blog/how-to-schedule-a-first-comment"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium hover:underline"
+            >
+              How to schedule a first comment
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
           <ChoreGrid />
         </section>
