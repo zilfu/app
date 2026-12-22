@@ -18,6 +18,7 @@
         </include>
     </source>
     <php>
+        <env name="MEDIA_DISK" value="s3"/>
         <env name="APP_ENV" value="testing"/>
         <!-- Pinned so assertions on product copy do not depend on whose .env is
              present. CI copies .env.example, whose Laravel default titled the

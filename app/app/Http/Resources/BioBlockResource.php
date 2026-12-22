@@ -21,7 +21,7 @@ class BioBlockResource extends JsonResource
             'is_visible' => $this->is_visible,
             'image_url' => $this->when(
                 $this->type === BioBlockType::Image && isset($this->content['path']),
-                fn () => Storage::disk('s3')->url($this->content['path']),
+                fn () => Storage::disk(config('filesystems.media'))->url($this->content['path']),
             ),
             'embed' => $this->when(
                 $this->type === BioBlockType::Embed && isset($this->content['url']),

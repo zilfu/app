@@ -138,14 +138,14 @@ class OrganizationController extends Controller
 
     /**
      * Stored originals only, including downloaded imports and retained media
-     * in soft-deleted spaces. Library and post rows can share one S3 object.
+     * in soft-deleted spaces. Library and post rows can share one object.
      *
      * @return array{files_count: int, bytes: int, unknown_size_count: int}
      */
     private function mediaStorage(Organization $organization): array
     {
         $objects = Media::query()
-            ->where('disk', 's3')
+            ->where('disk', config('filesystems.media'))
             ->whereNotNull('path')
             ->where('path', '!=', '')
             ->where(fn ($query) => $query

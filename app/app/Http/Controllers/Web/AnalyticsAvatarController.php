@@ -28,9 +28,9 @@ class AnalyticsAvatarController extends Controller
         $path = $account->getRawOriginal('avatar');
 
         abort_unless(is_string($path) && $path !== '', 404);
-        abort_unless(Storage::disk('s3')->exists($path), 404);
+        abort_unless(Storage::disk(config('filesystems.media'))->exists($path), 404);
 
-        return Storage::disk('s3')->response($path, null, [
+        return Storage::disk(config('filesystems.media'))->response($path, null, [
             'Cache-Control' => 'private, max-age=3600',
         ]);
     }

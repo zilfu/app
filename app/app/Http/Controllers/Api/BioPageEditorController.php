@@ -126,10 +126,10 @@ class BioPageEditorController extends Controller
         );
 
         $path = 'avatars/'.Str::uuid().'.jpg';
-        Storage::disk('s3')->put($path, $optimized['encoded']->toString());
+        Storage::disk(config('filesystems.media'))->put($path, $optimized['encoded']->toString());
 
         if ($bioPage->avatar) {
-            Storage::disk('s3')->delete($bioPage->avatar);
+            Storage::disk(config('filesystems.media'))->delete($bioPage->avatar);
         }
 
         $bioPage->update(['avatar' => $path]);
@@ -161,11 +161,11 @@ class BioPageEditorController extends Controller
         );
 
         $path = 'bio-blocks/'.$space->id.'/'.Str::uuid().'.jpg';
-        Storage::disk('s3')->put($path, $optimized['encoded']->toString());
+        Storage::disk(config('filesystems.media'))->put($path, $optimized['encoded']->toString());
 
         return response()->json([
             'path' => $path,
-            'url' => Storage::disk('s3')->url($path),
+            'url' => Storage::disk(config('filesystems.media'))->url($path),
         ]);
     }
 }
