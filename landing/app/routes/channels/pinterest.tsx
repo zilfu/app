@@ -578,7 +578,14 @@ export default function Page() {
             <FeatureLink href="/features/analytics" icon={ChartNoAxesColumn}>
               analytics
             </FeatureLink>{" "}
-            that refresh every few hours.
+            that refresh every few hours. New to it? Read{" "}
+            <Link
+              to="/blog/how-to-schedule-pinterest-pins"
+              className="text-foreground decoration-muted-foreground/40 underline-offset-[6px] hover:underline"
+            >
+              how to schedule Pinterest pins
+            </Link>
+            .
           </p>
         </section>
 
