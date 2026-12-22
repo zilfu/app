@@ -143,10 +143,15 @@ describe("PostsCalendar", () => {
 
     const more = await screen.findByRole("button", { name: "+2 more" });
 
+    expect(more).toHaveAttribute("aria-expanded", "false");
+
     await userEvent.click(more);
 
     expect(onPlusClick).not.toHaveBeenCalled();
-    expect(await screen.findByRole("button", { name: "Show less" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Show less" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
     await waitFor(() => {
       return expect(screen.getByText("Post 8")).toBeInTheDocument();
     });

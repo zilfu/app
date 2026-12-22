@@ -26,7 +26,7 @@ import {
   startOfDay,
   getDay,
 } from "date-fns";
-import { Clock, Plus, TriangleAlertIcon } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock, Plus, TriangleAlertIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { $fetch } from "@/shared/lib/api";
@@ -470,17 +470,28 @@ function DayCell({
         {(overflow > 0 || expanded) && (
           // A button, so the day cell's compose-on-bare-space guard lets the
           // click through to this instead of opening the composer behind it.
-          <button
+          // As wide as the cards and raised like any other button: as a line of
+          // muted text it was missed, and the posts behind it taken for lost.
+          // Outline because it is opaque, so a past day's stripes stay behind it.
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
+            aria-expanded={expanded}
+            className="mt-0.5 w-full"
             onClick={() => {
               return setExpanded((open) => {
                 return !open;
               });
             }}
-            className="cursor-pointer px-1 text-left text-xs text-muted-foreground hover:text-foreground"
           >
             {expanded ? "Show less" : `+${overflow} more`}
-          </button>
+            {expanded ? (
+              <ChevronUp data-icon="inline-end" />
+            ) : (
+              <ChevronDown data-icon="inline-end" />
+            )}
+          </Button>
         )}
       </div>
     </div>
