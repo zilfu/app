@@ -475,6 +475,10 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configurePassport(): void
     {
+        if ($path = config('passport.key_path')) {
+            Passport::loadKeysFrom($path);
+        }
+
         /**
          * Registered here rather than left to laravel/mcp, which declares it
          * from `Mcp::oauthRoutes()`. That call lives in routes/ai.php, and a
