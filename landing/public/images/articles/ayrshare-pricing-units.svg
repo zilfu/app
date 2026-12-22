@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 326" width="680" height="326" role="img" aria-labelledby="a5-title a5-desc" font-family="'Bricolage Grotesque', 'Outfit', system-ui, sans-serif">
+  <title id="a5-title">Nine social media posting tools, grouped by what they charge for</title>
+  <desc id="a5-desc">Nine tools grouped by what they charge for, with the lowest paid price a month. Per profile, meaning one customer with all of its networks: Ayrshare from $149 and Upload-Post from $24. Per connected account or channel: Zernio from $6, Zilfu from $19, Blotato from $29 and Postiz from $29. Per post, with accounts unlimited: Outstand from $19 and bundle.social from $100. Once, then hosted by you: Mixpost at $299.</desc>
+
+  <text x="0" y="20" font-size="16" font-weight="600" fill="#1a1714">Nine tools, four ways to charge</text>
+  <text x="0" y="40" font-size="13" fill="#847a70">What each tool counts, with its lowest paid price a month, billed monthly.</text>
+
+  <g transform="translate(0,26)">
+    <line x1="172" y1="34" x2="172" y2="264" stroke="rgba(26,23,20,0.28)" stroke-width="1"/>
+
+    <text x="164" y="56" font-size="12.5" font-weight="600" fill="#1a1714" text-anchor="end">Per profile</text>
+    <text x="164" y="71" font-size="10.5" fill="#847a70" text-anchor="end">one customer, all networks</text>
+    <rect x="184" y="42" width="104" height="24" rx="6" fill="#ff5a36" opacity="0.75"/>
+    <text x="236" y="58" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">Ayrshare $149</text>
+    <rect x="298" y="42" width="118" height="24" rx="6" fill="#ff5a36" opacity="0.75"/>
+    <text x="357" y="58" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">Upload-Post $24</text>
+    <text x="164" y="114" font-size="12.5" font-weight="600" fill="#1a1714" text-anchor="end">Per account</text>
+    <text x="164" y="129" font-size="10.5" fill="#847a70" text-anchor="end">or channel</text>
+    <rect x="184" y="100" width="78" height="24" rx="6" fill="#1a1714" opacity="0.28"/>
+    <text x="223" y="116" font-size="11.5" fill="#1a1714" text-anchor="middle">Zernio $6</text>
+    <rect x="272" y="100" width="78" height="24" rx="6" fill="#1a1714" opacity="0.28"/>
+    <text x="311" y="116" font-size="11.5" fill="#1a1714" text-anchor="middle">Zilfu $19</text>
+    <rect x="360" y="100" width="90" height="24" rx="6" fill="#1a1714" opacity="0.28"/>
+    <text x="405" y="116" font-size="11.5" fill="#1a1714" text-anchor="middle">Blotato $29</text>
+    <rect x="460" y="100" width="86" height="24" rx="6" fill="#1a1714" opacity="0.28"/>
+    <text x="503" y="116" font-size="11.5" fill="#1a1714" text-anchor="middle">Postiz $29</text>
+    <text x="164" y="172" font-size="12.5" font-weight="600" fill="#1a1714" text-anchor="end">Per post</text>
+    <text x="164" y="187" font-size="10.5" fill="#847a70" text-anchor="end">accounts unlimited</text>
+    <rect x="184" y="158" width="100" height="24" rx="6" fill="#1a1714" opacity="0.28"/>
+    <text x="234" y="174" font-size="11.5" fill="#1a1714" text-anchor="middle">Outstand $19</text>
+    <rect x="294" y="158" width="134" height="24" rx="6" fill="#1a1714" opacity="0.28"/>
+    <text x="361" y="174" font-size="11.5" fill="#1a1714" text-anchor="middle">bundle.social $100</text>
+    <text x="164" y="230" font-size="12.5" font-weight="600" fill="#1a1714" text-anchor="end">Once</text>
+    <text x="164" y="245" font-size="10.5" fill="#847a70" text-anchor="end">you host it</text>
+    <rect x="184" y="216" width="104" height="24" rx="6" fill="#1a1714" opacity="0.28"/>
+    <text x="236" y="232" font-size="11.5" fill="#1a1714" text-anchor="middle">Mixpost $299</text>
+
+    <text x="0" y="290" font-size="12" fill="#847a70">Prices checked in December 2026. Mixpost's price is paid once, not every month.</text>
+  </g>
+</svg>
