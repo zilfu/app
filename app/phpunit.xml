@@ -54,6 +54,7 @@
         <env name="X_CLIENT_ID" value="test-x-client-id"/>
         <env name="X_CLIENT_SECRET" value="test-x-client-secret"/>
         <env name="X_REDIRECT_URI" value="https://zilfu.test/oauth/callback"/>
+        <env name="SELF_HOSTED" value="false"/>
         <env name="YOUTUBE_CLIENT_ID" value="test-youtube-client-id"/>
         <env name="YOUTUBE_CLIENT_SECRET" value="test-youtube-client-secret"/>
         <env name="YOUTUBE_REDIRECT_URI" value="https://zilfu.test/oauth/callback"/>

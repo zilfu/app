@@ -318,6 +318,8 @@ class HandleInertiaRequests extends Middleware
             'features' => fn (): array => [
                 'assistant' => $request->user() !== null && Feature::for($request->user())->active(AssistantChat::class),
             ],
+            /** No billing and no plans on such a server, so nothing should offer them. */
+            'self_hosted' => (bool) config('app.self_hosted'),
             'impersonating' => $request->session()->has('impersonate_admin_id'),
             /**
              * The free trial, for an owner EnsurePlanAccess let in so they can

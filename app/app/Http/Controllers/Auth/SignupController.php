@@ -7,15 +7,15 @@ use App\Actions\EnsurePersonalSpace;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\SignupRequest;
 use App\Models\User;
+use App\Services\Registration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class SignupController extends Controller
 {
-    public function __invoke(SignupRequest $request, CaptureProductEvent $events, EnsurePersonalSpace $personalSpace): RedirectResponse
+    public function __invoke(SignupRequest $request, CaptureProductEvent $events, EnsurePersonalSpace $personalSpace, Registration $registration): RedirectResponse
     {
-        $user = DB::transaction(function () use ($request, $personalSpace): User {
+        $user = $registration->register(function () use ($request, $personalSpace): User {
             $user = User::create([
                 'name' => $request->validated('name'),
                 'email' => $request->validated('email'),
@@ -27,6 +27,10 @@ class SignupController extends Controller
 
             return $user;
         });
+
+        if ($user === null) {
+            return redirect()->route('login')->with('error', Registration::CLOSED_MESSAGE);
+        }
 
         Auth::login($user);
 

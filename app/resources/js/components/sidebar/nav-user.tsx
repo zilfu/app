@@ -1,4 +1,4 @@
-import { Link, router } from "@inertiajs/react";
+import { Link, router, usePage } from "@inertiajs/react";
 import { Avatar, AvatarFallback } from "@zilfu/design/avatar";
 import {
   DropdownMenu,
@@ -41,6 +41,7 @@ const THEMES: { value: Appearance; label: string; icon: LucideIcon }[] = [
 export function NavUser() {
   const { isMobile } = useSidebar();
   const { user } = useSession();
+  const { self_hosted: selfHosted } = usePage().props;
   const { isOwner, canManageTeam } = usePermissions();
   const initials = useInitials(user?.name ?? "");
   const [appearance, setAppearance] = useAppearance();
@@ -152,7 +153,7 @@ export function NavUser() {
                 </Link>
               </DropdownMenuItem>
             )}
-            {isOwner && (
+            {isOwner && !selfHosted && (
               <DropdownMenuItem asChild>
                 <Link href="/settings/subscription">
                   <CreditCard />

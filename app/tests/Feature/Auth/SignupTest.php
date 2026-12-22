@@ -161,3 +161,13 @@ it('does not send admin notification when admin emails not configured', function
 
     Mail::assertNotQueued(NewUserSignup::class);
 });
+
+it('never makes the first account an administrator on a server that sells access', function () {
+    $this->post('/signup', [
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+        'password' => 'password123',
+    ]);
+
+    expect(User::sole()->isAdmin())->toBeFalse();
+});

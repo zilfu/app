@@ -49,6 +49,7 @@ use App\Models\OrganizationMember;
 use App\Models\Post;
 use App\Services\AccountQuota;
 use App\Services\PlatformStatus;
+use App\Services\Registration;
 use App\Support\ApiSettingsProps;
 use App\Support\SettingsPanel;
 use Illuminate\Http\Request;
@@ -66,6 +67,7 @@ Route::get('/status', fn (PlatformStatus $status) => inertia('status', [
 ]))->name('status');
 
 Route::prefix(config('cashier.path'))
+    ->middleware('billing')
     ->name('cashier.')
     ->group(function () {
         Route::get('payment/{id}', [PaymentController::class, 'show'])->name('payment');
@@ -80,9 +82,14 @@ Route::post('/webhooks/{social}', [CommentWebhookController::class, 'handle'])
 
 /** Guest Routes */
 Route::middleware('guest')->group(function () {
-    Route::get('/signin', fn () => inertia('auth/signin'))->name('login');
+    Route::get('/signin', fn (Registration $registration) => inertia('auth/signin', [
+        'can_sign_up' => $registration->isOpen(),
+        'google_sign_in' => GoogleAuthController::isConfigured(),
+    ]))->name('login');
     Route::post('/signin', SigninController::class)->middleware('throttle:signin')->name('signin');
-    Route::get('/signup', fn () => inertia('auth/signup'))->name('register');
+    Route::get('/signup', fn (Registration $registration) => $registration->isOpen()
+        ? inertia('auth/signup', ['google_sign_in' => GoogleAuthController::isConfigured()])
+        : redirect()->route('login')->with('error', Registration::CLOSED_MESSAGE))->name('register');
     Route::post('/signup', SignupController::class)->middleware('throttle:signup')->name('signup');
     Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:oauth')->name('auth.google.redirect');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:oauth')->name('auth.google.callback');
@@ -115,8 +122,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->middleware(['signed', 'throttle:6,1,verification-verify'])->name('verification.verify');
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])->middleware('throttle:6,1,verification-send')->name('verification.send');
     Route::get('/paywall', [PaywallController::class, 'show'])->name('paywall');
-    Route::post('/paywall/session', [PaywallController::class, 'session'])->middleware('throttle:20,1,paywall-session')->name('paywall.session');
-    Route::post('/paywall/trial', [PaywallController::class, 'trial'])->middleware('throttle:6,1,paywall-trial')->name('paywall.trial');
+    Route::post('/paywall/session', [PaywallController::class, 'session'])->middleware(['billing', 'throttle:20,1,paywall-session'])->name('paywall.session');
+    Route::post('/paywall/trial', [PaywallController::class, 'trial'])->middleware(['billing', 'throttle:6,1,paywall-trial'])->name('paywall.trial');
     Route::post('/tour/seen', ProductTourController::class)->middleware('throttle:6,1,tour-seen')->name('tour.seen');
     Route::post('/dev/product-tour/reset', [DevToolsController::class, 'resetProductTour'])->name('dev.product-tour.reset');
     Route::get('/oauth/redirect', [OAuthController::class, 'redirect'])->middleware(['space', 'writer', 'throttle:oauth'])->name('oauth.redirect');
@@ -177,7 +184,7 @@ Route::middleware('auth')->group(function () {
  * published on the token API. Stripe sends a customer back here mid-session,
  * carrying a cookie and nothing else.
  */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'billing'])->group(function () {
     Route::get('/subscription/complete', CheckoutCompleteController::class)->name('subscription.complete');
 });
 
@@ -480,7 +487,7 @@ Route::middleware(['auth', 'plan'])->group(function () {
                 app(\App\Services\PostQuota::class),
             ),
         ]);
-    })->middleware('space')->name('settings.subscription');
+    })->middleware(['billing', 'space'])->name('settings.subscription');
 
     Route::get('/webhooks', function (Request $request) {
         $space = $request->attributes->get('space');
@@ -564,7 +571,7 @@ Route::middleware(['auth', 'admin'])->prefix('backoffice')->group(function () {
     Route::get('/posts', [BackofficePostController::class, 'index'])->name('backoffice.posts');
     Route::post('/users/{user}/impersonate', [BackofficeUserController::class, 'impersonate'])->whereNumber('user')->name('backoffice.impersonate');
     Route::post('/spaces/{space}/fetch-analytics', [BackofficeSpaceController::class, 'fetchAnalytics'])->whereNumber('space')->name('backoffice.spaces.fetch-analytics');
-    Route::post('/users/{user}/gift', [BackofficeUserController::class, 'gift'])->whereNumber('user')->name('backoffice.users.gift');
+    Route::post('/users/{user}/gift', [BackofficeUserController::class, 'gift'])->whereNumber('user')->middleware('billing')->name('backoffice.users.gift');
     Route::delete('/users', [BackofficeUserController::class, 'destroyMany'])->name('backoffice.users.destroy-many');
     Route::delete('/users/{user}', [BackofficeUserController::class, 'destroy'])->whereNumber('user')->name('backoffice.users.destroy');
     Route::get('/webhooks', [BackofficeWebhookHealthController::class, 'index'])->name('backoffice.webhooks');

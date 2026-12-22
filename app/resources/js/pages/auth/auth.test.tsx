@@ -12,6 +12,9 @@ vi.mock("@inertiajs/react", async () => {
 
 beforeEach(resetInertia);
 
+/** What a server with Google set up and sign-up open sends to both pages. */
+const pageProps = { can_sign_up: true, google_sign_in: true };
+
 describe.each([
   {
     page: "sign-in",
@@ -46,7 +49,7 @@ describe.each([
   }
 
   it("offers email authentication, Google sign-in, and navigation to the other auth page", () => {
-    render(<Component />);
+    render(<Component {...pageProps} />);
 
     expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Zilfu home" })).toHaveAttribute("href", "/");
@@ -68,7 +71,7 @@ describe.each([
   });
 
   it("submits the entered credentials through Inertia and clears the password", async () => {
-    render(<Component />);
+    render(<Component {...pageProps} />);
     const user = await fillForm();
 
     await user.click(screen.getByRole("button", { name: submit }));
@@ -93,7 +96,7 @@ describe.each([
       email: "Please check your email.",
       password: "Please check your password.",
     });
-    render(<Component />);
+    render(<Component {...pageProps} />);
     const user = await fillForm();
 
     await user.click(screen.getByRole("button", { name: submit }));
@@ -118,8 +121,35 @@ describe.each([
 
   it("displays authentication errors returned by Google", () => {
     setPageProps({ flash: { error: "Google did not provide an email address." } });
-    render(<Component />);
+    render(<Component {...pageProps} />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("Google did not provide an email address.");
   });
+});
+
+describe.each([
+  { page: "sign-in", Component: SignIn },
+  { page: "sign-up", Component: SignUp },
+])("$page without Google keys on the server", ({ Component }) => {
+  it("offers only email and password", () => {
+    render(<Component {...pageProps} google_sign_in={false} />);
+
+    expect(screen.queryByRole("link", { name: "Continue with Google" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Or continue with")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Email")).toBeInTheDocument();
+  });
+});
+
+it("does not link to sign-up while it is closed", () => {
+  render(<SignIn can_sign_up={false} google_sign_in />);
+
+  expect(screen.queryByRole("link", { name: "Sign up" })).not.toBeInTheDocument();
+});
+
+it("tells the first account on a self-hosted server that it will be the administrator", () => {
+  setPageProps({ self_hosted: true });
+  render(<SignUp google_sign_in />);
+
+  expect(screen.getByText(/it will be the administrator/)).toBeInTheDocument();
+  expect(screen.queryByText(/No credit card/)).not.toBeInTheDocument();
 });
