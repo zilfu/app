@@ -1,3 +1,28 @@
+## [1.29.0](https://github.com/zilfu/app/compare/v1.28.0...v1.29.0) (2026-12-22)
+
+### Features
+
+* **all:** add a compose file for running zilfu on your own server ([#67](https://github.com/zilfu/app/issues/67)) ([fcde071](https://github.com/zilfu/app/commit/fcde071acaf93d518bd1d77095d2c6ede15a313c))
+* **all:** keep media on your own server by default when self-hosting ([#71](https://github.com/zilfu/app/issues/71)) ([4f5fb44](https://github.com/zilfu/app/commit/4f5fb4456696f98604cb705c33226dd293300817))
+* **app:** add a self-hosted mode without billing or plan limits ([#65](https://github.com/zilfu/app/issues/65)) ([fa796af](https://github.com/zilfu/app/commit/fa796af4dd7482acd7bffd501e84556550b6fb4d))
+* **app:** keep media on the server without a storage bucket ([#68](https://github.com/zilfu/app/issues/68)) ([45c1f91](https://github.com/zilfu/app/commit/45c1f91e4acf589a16b6cb75ca77583c6bc9b968))
+* **app:** let people reset a forgotten password ([#66](https://github.com/zilfu/app/issues/66)) ([b165678](https://github.com/zilfu/app/commit/b16567865aa37c42757bf6a3a423c44625c46a3a))
+* **landing:** add a comparison of open source social media schedulers ([#72](https://github.com/zilfu/app/issues/72)) ([be16535](https://github.com/zilfu/app/commit/be165354f25cd2cfd55d4b1055c70f917996b162))
+* **landing:** add a guide to scheduling a first comment ([#57](https://github.com/zilfu/app/issues/57)) ([6155f82](https://github.com/zilfu/app/commit/6155f82604d30694a7d289a6e911170ea913f269))
+* **landing:** add a guide to scheduling pinterest pins and video pins ([#56](https://github.com/zilfu/app/issues/56)) ([6621efe](https://github.com/zilfu/app/commit/6621efedd3dae549646fbc8db8132816cfc10fed))
+* **landing:** add a guide to scheduling posts with claude code ([#55](https://github.com/zilfu/app/issues/55)) ([0c09ff8](https://github.com/zilfu/app/commit/0c09ff80dd7e21c728aef6e1771fda6078b83dce))
+* **landing:** add a guide to scheduling social media posts with an api ([#54](https://github.com/zilfu/app/issues/54)) ([2e89d63](https://github.com/zilfu/app/commit/2e89d63fc928fbcf637805ffc6b9df6a0dd44282))
+* **landing:** add prices to the social media api comparison ([#58](https://github.com/zilfu/app/issues/58)) ([0c40fb5](https://github.com/zilfu/app/commit/0c40fb5ad7f3fec5a1d2553dbc15e0b98aae8169))
+
+### Bug Fixes
+
+* **app:** show every post in the calendar on busy months and days ([#62](https://github.com/zilfu/app/issues/62)) ([9b0ccc2](https://github.com/zilfu/app/commit/9b0ccc2c9c495fdc938e486a30956044742cac5b))
+* **landing:** give the best time to post on pinterest first, day by day ([#60](https://github.com/zilfu/app/issues/60)) ([850215d](https://github.com/zilfu/app/commit/850215d473e53d52330d7c5fbaee5d9dc56395be))
+* **landing:** make the ayrshare alternatives article clearer and update its prices ([#59](https://github.com/zilfu/app/issues/59)) ([87d6f26](https://github.com/zilfu/app/commit/87d6f26d905eff0d279ff86becfe4032075d2f5f))
+* **landing:** recommend hootsuite alternatives with current prices ([#64](https://github.com/zilfu/app/issues/64)) ([ffd8881](https://github.com/zilfu/app/commit/ffd8881f34a846d9e724e4eab75a9a273e22600a))
+* **landing:** say that first comments work on linkedin too ([#61](https://github.com/zilfu/app/issues/61)) ([15beda6](https://github.com/zilfu/app/commit/15beda630da4c2856ce5cccec8989bbae950943d))
+* **landing:** say that x accounts can be connected and have analytics ([#69](https://github.com/zilfu/app/issues/69)) ([03ba589](https://github.com/zilfu/app/commit/03ba589af0e552ac9fcd7aa0fcc63fbf57e9cf6d))
+
 ## [1.28.0](https://github.com/zilfu/app/compare/v1.27.0...v1.28.0) (2026-12-21)
 
 ### Features
