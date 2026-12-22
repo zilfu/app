@@ -158,7 +158,7 @@ Zilfu costs $19 a month for 10 accounts, $79 for 100 and $179 for 300. Every pla
 
 ### Postiz: open source, hosted or not
 
-Plans cost $29 for 5 channels, $39 for 10, $49 for 30 and $99 for 100. All of them include the API. The code is open source, so you can also run it on your own server for free.
+Plans cost $29 for 5 channels, $39 for 10, $49 for 30 and $99 for 100. All of them include the API. The code is open source, so you can also run it on your own server for free. We compare it with five others in our guide to [open source schedulers](/blog/open-source-social-media-scheduler).
 
 ### Blotato: for creators
 
