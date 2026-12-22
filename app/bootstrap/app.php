@@ -19,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\RecordUserActivity::class,
         ]);
 
+        $middleware->replace(
+            \Illuminate\Http\Middleware\ValidatePostSize::class,
+            \App\Http\Middleware\ValidatePostSize::class,
+        );
+
         $middleware->statefulApi();
 
         $middleware->encryptCookies(except: ['space_id', \App\Support\CookieConsent::name()]);

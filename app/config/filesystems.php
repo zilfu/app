@@ -36,9 +36,11 @@ return [
     | Where images, videos and avatars are kept. Networks download media from
     | here, so its files have a public URL.
     |
+    | Supported: "s3", and "public" for storage/app/public on this server.
+    |
     */
 
-    'media' => 's3',
+    'media' => env('MEDIA_DISK', 's3'),
 
     'disks' => [
 

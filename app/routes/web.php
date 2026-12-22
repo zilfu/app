@@ -37,6 +37,7 @@ use App\Http\Controllers\Web\OrganizationSettingsController;
 use App\Http\Controllers\Web\PaywallController;
 use App\Http\Controllers\Web\PostReviewController;
 use App\Http\Controllers\Web\ProductTourController;
+use App\Http\Controllers\Web\ReceiveMediaController;
 use App\Http\Controllers\Web\SharedReportController;
 use App\Http\Controllers\Web\WeeklyDigestUnsubscribeController;
 use App\Http\Controllers\Webhooks\CommentWebhookController;
@@ -585,6 +586,13 @@ Route::get('/u/{slug}', [BioPageController::class, 'show'])->name('bio.public');
 Route::get('/r/{token}', PublicReportController::class)
     ->middleware('throttle:60,1,report')
     ->name('reports.public');
+
+/** Uploads to this server's own disk. The signature is the authorization, as on a bucket. */
+Route::put('/media-uploads/{path}', ReceiveMediaController::class)
+    ->where('path', 'uploads/[0-9]+/[A-Za-z0-9]+\.[a-z0-9]+')
+    ->withoutMiddleware('web')
+    ->middleware('signed:relative')
+    ->name('media.receive');
 
 /** Media upload links (public; the session id is the credential) */
 Route::prefix('uploads/{session}')->name('uploads.')->middleware('throttle:uploads')->group(function () {
