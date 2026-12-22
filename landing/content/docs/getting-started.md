@@ -8,7 +8,7 @@ updated_at: 2026-12-22
 
 Zilfu is an open-source social media scheduler. You write a post once, choose the accounts it goes to, and pick a time. Zilfu publishes it, collects the comments, and shows you how it did.
 
-This page takes you from sign-up to your first scheduled post.
+This page takes you from sign-up to your first scheduled post. You can also [run Zilfu on your own server](/docs/self-hosting).
 
 ## 1. Create your account
 

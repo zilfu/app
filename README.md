@@ -71,6 +71,10 @@ npm i @zilfu/sdk
 
 **REST API.** Documented with [Scramble](https://scramble.dedoc.co): browse it at `/docs/api`, export the OpenAPI spec with `pnpm spec:export`.
 
+## Self-host it
+
+Run Zilfu on your own server with Docker Compose, with every feature and no limits. The [self-hosting guide](https://zilfu.app/docs/self-hosting) covers the setup, the settings, upgrades and backups.
+
 ## Repository
 
 | Path                  | What                             |
