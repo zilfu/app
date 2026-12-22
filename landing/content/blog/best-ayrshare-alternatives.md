@@ -1,14 +1,14 @@
 ---
-title: "Ayrshare Alternatives 2026: Nine Tools, Five Units"
-excerpt: "Ayrshare bills per profile: one customer on any number of networks. Eight alternatives bill four other ways, so the entry prices on page one do not compare."
+title: "8 Best Ayrshare Alternatives in 2026, With Prices"
+excerpt: "Eight Ayrshare alternatives with their real prices, who each one suits, and what 100 customers cost on each: from $61 to $1,228 a month."
 related:
   - social-media-scheduling-api
   - best-buffer-alternatives
   - social-media-automation-tools
 category: Comparison
 published_at: 2026-08-01
-updated_at: 2026-10-19
-read_minutes: 11
+updated_at: 2026-12-22
+read_minutes: 9
 author:
   name: Maria
   title: Content Lead
@@ -19,7 +19,7 @@ funnel:
   - landing.features.ai-assistant
 faq:
   - q: What are the best Ayrshare alternatives in 2026?
-    a: "It depends on what you are counting, because the nine tools on this page bill by <strong>five different units</strong>. <strong>Upload-Post</strong> uses Ayrshare's own unit, the profile, at $16 a month for five. <strong>bundle.social</strong> bills posts and leaves accounts unlimited. <strong>Zernio</strong> bills each connected account. <strong>Outstand</strong> bills each post. <strong>Mixpost</strong> charges once and you host it."
+    a: "It depends on whose accounts you post to. If your customers connect their own accounts, look at <strong>bundle.social</strong> or <strong>Outstand</strong>, which charge for posts and leave accounts unlimited, or at <strong>Upload-Post</strong>, which charges per profile like Ayrshare. If you post to your own accounts, <strong>Zilfu</strong>, <strong>Postiz</strong> or <strong>Zernio</strong> cost less. <strong>Mixpost</strong> is for people who want to host the tool themselves."
   - q: How does Ayrshare's pricing actually work?
     a: 'Ayrshare bills per social profile, and its pricing page defines one plainly: <strong>"We bill by social profile: one customer, brand, or location connected to any number of social networks"</strong> (<a href="https://www.ayrshare.com/pricing/">Ayrshare</a>). So one customer running LinkedIn, Instagram, Facebook, TikTok and X is still one profile. A franchise with 10 independently posting locations is 10.'
   - q: What does Ayrshare cost in 2026?
@@ -27,11 +27,11 @@ faq:
   - q: Does Ayrshare have a free trial?
     a: 'On one plan only. Ayrshare''s pricing page states that <strong>"Premium, Business, and Enterprise are billed at signup (no free trial)"</strong>, while its FAQ says <strong>"The Ayrshare Launch plan includes a 28-day free trial with no credit card required"</strong>. The trial runs on full Business access. There is no free tier at any point.'
   - q: Is there a free Ayrshare alternative?
-    a: "Three of the eight publish a genuine free tier rather than a trial. <strong>bundle.social</strong> gives 3 accounts and 20 posts a month with API access included. <strong>Zernio</strong> starts with 2 free accounts and no credit card. <strong>Upload-Post</strong> gives 2 profiles and 10 uploads a month. Zilfu plans start at $19/month for 10 connected accounts, with unlimited posts, team members, approvals, and API access."
+    a: "Three of the eight have a free tier and not only a trial. <strong>bundle.social</strong> gives 3 accounts and 20 posts a month with API access included. <strong>Zernio</strong> starts with 2 free accounts and no credit card. <strong>Upload-Post</strong> gives 2 profiles and 10 uploads a month, without TikTok. Zilfu plans start at $19/month for 10 connected accounts, with unlimited posts, team members, approvals, and API access."
   - q: Which Ayrshare alternative is cheapest for an agency with 100 clients?
-    a: "Of the tools publishing a rate card that reaches that far, <strong>bundle.social's Pro at $100 a month</strong> is the lowest, because it leaves connected accounts unlimited and meters posts instead. <strong>Upload-Post</strong> reaches 100 profiles for about $172, <strong>Zernio</strong> charges $518 for 300 accounts, and <strong>Ayrshare's own calculator returns $1,228</strong>."
+    a: "With 3 accounts for each client and one post a day, <strong>Outstand</strong> costs about $61 a month and <strong>bundle.social</strong> $100, because both charge for posts and not for accounts. <strong>Zilfu</strong> costs $179, <strong>Upload-Post</strong> $212, <strong>Zernio</strong> $518, <strong>Blotato</strong> $597 and <strong>Ayrshare</strong> $1,228. These are prices with monthly billing."
   - q: Why is Ayrshare more expensive than the alternatives?
-    a: "Not because of its unit, which is the most generous here: unlimited networks inside one profile. It is the base rate. <strong>$149 buys one profile</strong>, where Upload-Post's $16 buys five of the same thing. What the gap buys is multi-tenant infrastructure, a 99.99% uptime claim, and engagement, history and analytics APIs that most tools on this page do not ship."
+    a: "Not because of its unit, which is the most generous here: unlimited networks inside one profile. It is the base rate. <strong>$149 buys one profile</strong>, where Upload-Post's $24 buys five of the same thing. What the gap buys is multi-tenant infrastructure, a 99.99% uptime claim, and engagement, history and analytics APIs that most tools on this page do not ship."
   - q: Does Ayrshare charge per seat or per user?
     a: 'No, and it is explicit about it: <strong>"You''re not charged for engineers, product managers, support staff, internal users, or dashboard logins."</strong> Team members are unlimited on every plan. Upload-Post is the counter-example on this page, capping seats at 1, 2, 5 and 10 as the tiers rise.'
   - q: What do the social platforms charge on top?
@@ -40,122 +40,162 @@ faq:
     a: "Only for one of the two jobs. If you publish to accounts you own, yes: the REST API, webhooks and MCP server are on every plan. If you need your customers to connect their own accounts, no. <strong>Zilfu's OAuth connect flow is web-only and not exposed on the API</strong>, so it cannot back a multi-tenant product the way Ayrshare is built to."
 ---
 
-Comparing Ayrshare alternatives on price is harder than it looks, because almost nobody bills the same thing. Ayrshare's unit is the **social profile**, meaning one customer connected to any number of networks. Of the nine tools on this page, two bill by profile, four bill by connected account or channel, one bills by post, one bills by posts per month, and one charges a single fee and hands you the source. Five units, nine tools, and the entry prices sitting side by side in every roundup on page one are not measuring the same quantity.
+The best Ayrshare alternative depends on whose accounts you post to. If your customers connect their own accounts to your product, start with bundle.social, Outstand or Upload-Post. If you post to accounts that you own, Zilfu, Postiz and Zernio do the job from $19 to $48 a month for ten accounts, compared with $149 for Ayrshare's cheapest plan.
+
+Prices are hard to compare, because these tools count different things. Ayrshare counts customers. Others count connected accounts, or posts. So we also priced the same work, 100 customers with 3 accounts each, on every tool that publishes a price for it.
 
 > **Key takeaways**
 >
-> - Ayrshare bills the customer, not the network: one profile holds up to 13 accounts.
-> - Its entry tier is $149 a month for exactly one profile, billed at signup with no trial.
-> - Upload-Post uses the same word for the same unit and charges $16 for five.
-> - At 100 customers, Ayrshare's own calculator returns $1,228 a month.
-> - Three of the nine publish no rate card that reaches 100 customers at all.
+> - Ayrshare starts at $149 a month for one customer, called a profile, with up to 14 accounts.
+> - For 100 customers, Ayrshare costs $1,228 a month. Outstand costs about $61 and bundle.social $100.
+> - Upload-Post is the closest match. It also charges per profile, and $24 a month buys five.
+> - Three of the eight have a free tier: bundle.social, Zernio and Upload-Post.
+> - Zilfu is for accounts you own. Your customers cannot connect theirs through its API.
 
-## What is an Ayrshare profile, exactly?
+## The 8 Ayrshare alternatives at a glance
 
-One customer, however many networks they use. Ayrshare's pricing page is unusually clear about it: **"We bill by social profile: one customer, brand, or location connected to any number of social networks"** ([Ayrshare](https://www.ayrshare.com/pricing/)). Its own worked rules follow: **"Multiple Networks = 1 profile"**, and **"A franchise with 10 locations posting independently counts as 10 different profiles."**
+| Tool              | Best for                                   | Starts at (billed monthly)   | What it counts | Free to try              |
+| ----------------- | ------------------------------------------ | ---------------------------- | -------------- | ------------------------ |
+| **bundle.social** | Products with many customers               | $100 for 10,000 posts        | Posts          | Free tier, 20 posts      |
+| **Outstand**      | Many customers, small budget               | $19 for 3,000 posts          | Posts          | No free tier listed      |
+| **Upload-Post**   | Replacing Ayrshare                         | $24 for 5 profiles           | Profiles       | Free tier, 10 uploads    |
+| **Zernio**        | Starting small                             | $6 per account, after 2 free | Accounts       | First 2 accounts free    |
+| **Zilfu**         | Teams that post to their own accounts      | $19 for 10 accounts          | Accounts       | 7-day trial, no card     |
+| **Postiz**        | Teams that may want to host it themselves  | $29 for 5 channels           | Channels       | 7-day trial, open source |
+| **Blotato**       | Creators                                   | $29 for 5 accounts           | Accounts       | 7-day trial, no API      |
+| **Mixpost**       | Hosting everything yourself                | $299 once, or free Lite      | Nothing        | Free Lite version        |
+| **Ayrshare**      | Large products with their own support team | $149 for 1 profile           | Profiles       | 28-day trial on Launch   |
 
-That is the most generous unit in this comparison, and it is worth saying so before any criticism of the price. A customer on LinkedIn, Instagram, Facebook, TikTok, X, Pinterest and YouTube costs the same as a customer on LinkedIn alone. Premium's fine print puts the ceiling at **up to 13 social accounts across 13 networks** inside that one profile.
+## What is an Ayrshare profile?
 
-The unit also shrinks when your usage does. **"Delete the profile via the API, and billing for that profile stops."** For a SaaS product whose customers churn, that matters more than a headline rate.
+A profile is one customer, brand or location, with all of its social accounts. Ayrshare's pricing page says: **"We bill by social profile: one customer, brand, or location connected to any number of social networks"** ([Ayrshare](https://www.ayrshare.com/pricing/)). A customer on LinkedIn, Instagram and TikTok is one profile. A franchise with 10 locations that post separately is 10 profiles.
 
-So the question is not whether the unit is fair. It is what the base rate on top of it costs.
+One profile can hold up to 14 accounts on 14 networks. That is generous if your customers use many networks. It also helps when customers leave, because you stop paying for a profile when you delete it.
+
+It is poor value if you are one business with a few accounts. You then pay $149 a month for a single profile.
 
 ## What does Ayrshare cost in 2026?
 
-Billed monthly: **Premium $149 for 1 profile, Launch $299 for up to 10, Business from $599 with 30 included**, and Enterprise from 300 profiles at custom pricing. Yearly billing saves 17%. Above 30 profiles, Business tiers down: **$8.99 each for profiles 31 to 100, $3.49 for 101 to 500, and $2.49 beyond that**.
+| Plan       | Price, billed monthly | Profiles    |
+| ---------- | --------------------- | ----------- |
+| Premium    | $149                  | 1           |
+| Launch     | $299                  | Up to 10    |
+| Business   | From $599             | 30 included |
+| Enterprise | Custom                | From 300    |
 
-Two add-ons sit outside the ladder. **Max Pack is $300 a month** and unlocks maximum posting limits, though the comparison table marks it "Trial only" on both Premium and Launch. **Facebook Boosted ads cost $100 a month.**
+On the Business plan, each extra profile costs $8.99 from 31 to 100, $3.49 from 101 to 500, and $2.49 after that. Business starts at $499 a month if you pay yearly.
 
-The trial rules deserve a careful read, because they are easy to get backwards. Ayrshare's pricing page states that **"Premium, Business, and Enterprise are billed at signup (no free trial)"**, while its FAQ confirms **"The Ayrshare Launch plan includes a 28-day free trial with no credit card required"**, running on full Business access. So the trial exists, but not on the tier most people arrive at. There is no free tier on any plan.
+There are two paid extras. The Max Pack costs $300 a month and raises the posting limits. Facebook Boosted ads cost $100 a month.
 
-One thing Ayrshare does not charge for, and says so plainly: **"You're not charged for engineers, product managers, support staff, internal users, or dashboard logins."** Team members are unlimited everywhere.
+Only the Launch plan has a trial. The pricing page says that **"Premium, Business, and Enterprise are billed at signup (no free trial)"**. Launch has 28 days without a card.
 
-## Which alternatives bill by something else?
+Ayrshare does not charge for team members on any plan.
 
-Four of the five units on this page are not the profile. Sorting the field by what the meter actually counts is the only way the prices become comparable, and it splits nine tools into five groups that have almost nothing to do with each other.
+## How the alternatives count
 
-![Nine social media posting tools grouped by what their pricing meter counts: Ayrshare and Upload-Post bill per profile, Zernio, Zilfu, Blotato and Postiz bill per connected account or channel, bundle.social bills posts per month with accounts unlimited, Outstand bills per post, and Mixpost charges a single one-time licence fee](/images/articles/ayrshare-five-units.svg)
+![Nine social media posting tools grouped by what they charge for: Ayrshare and Upload-Post per profile, Zernio, Zilfu, Blotato and Postiz per connected account or channel, Outstand and bundle.social for posts with accounts unlimited, and Mixpost a single one-time licence fee](/images/articles/ayrshare-pricing-units.svg)
 
-**Per profile.** Ayrshare from $149 a month, Upload-Post from $16.
+- **Per profile:** Ayrshare and Upload-Post.
+- **Per account or channel:** Zernio, Zilfu, Postiz and Blotato. Your bill grows with each network a customer adds.
+- **Per post:** bundle.social and Outstand. Accounts are unlimited, so it suits many customers who each post a little.
+- **Once:** Mixpost. You pay for the licence and run the server yourself.
 
-**Per connected account or channel.** Zernio meters each account with no plans at all: the first 2 are free, accounts 3 to 10 cost $6 each, 11 to 100 cost $3, and everything past 100 costs $1. Postiz sells channels in blocks: $29 for 5, $39 for 10, $49 for 30, $99 for 100. Blotato sells accounts in bundles: $29 for 20, $97 for 40. Zilfu sells them flat: 10 for $19, 100 for $79, 300 for $179.
+If you post links to X, check who pays. X charges $0.20 for a post with a link. bundle.social and Zernio pass this on at the same price. Upload-Post sells an extra for $19 a month that covers up to 50 posts with links.
 
-**Per post per month.** bundle.social meters posts and leaves the account count alone. Asked directly whether it charges per connected account, its pricing FAQ answers **"No."** Free covers 20 posts a month against 3 accounts; **Pro is $100 a month for 10,000 posts with unlimited accounts**; Business is $400 for 100,000.
+## What do 100 customers cost?
 
-**Per post.** Outstand's home page prices **"3,000 posts included, then from $0.005/post at volume"** across 11 platforms.
+This example has 100 customers with 3 accounts each. That is 100 profiles or 300 accounts. Each account posts once a day, so about 9,000 posts a month.
 
-**Once.** Mixpost sells a self-hosted licence at $299 or $1,199, with no recurring fee and no vendor running it for you.
+![Monthly cost for 100 customers with three accounts each: Ayrshare 1,228 dollars, Blotato 597, Zernio 518, Upload-Post 212, Zilfu 179 when you connect the accounts yourself, bundle.social 100 and Outstand about 61](/images/articles/ayrshare-hundred-customers.svg)
 
-## Upload-Post uses the same word for a ninth of the price
+| Tool              | Price a month | How we got there                                                   |
+| ----------------- | ------------- | ------------------------------------------------------------------ |
+| **Outstand**      | About $61     | $19 with 3,000 posts, plus 6,000 posts at $0.007                   |
+| **bundle.social** | $100          | Pro includes 10,000 posts and unlimited accounts                   |
+| **Zilfu**         | $179          | Scale includes 300 accounts, but you have to connect them yourself |
+| **Upload-Post**   | $212          | Advanced at $147 with 75 profiles, plus 25 profiles for $65        |
+| **Zernio**        | $518          | 2 accounts free, 8 at $6, 90 at $3 and 200 at $1                   |
+| **Blotato**       | $597          | Agency at $197 with 100 accounts, plus 200 accounts at $2          |
+| **Ayrshare**      | $1,228        | Business at $599 with 30 profiles, plus 70 profiles at $8.99       |
 
-Two tools on this page use the word "profile", and they mean close enough to the same thing that the comparison is fair. Upload-Post's own tooltip: **"Each profile lets you connect one account per platform. With 2 profiles you can connect: 2 TikTok, 2 Instagram, 2 YouTube."** That is Ayrshare's definition, arrived at from the other direction.
+All prices are for monthly billing. Upload-Post costs about $172 a month if you pay yearly.
 
-The ladders are not close. Upload-Post runs **Free at $0 for 2 profiles and 10 uploads a month, Basic at $16 for 5, Professional at $33 for 25, Advanced at $118 for 75, and Business at $350 for 225**, all with unlimited uploads above the free tier. Ayrshare's $149 buys one.
+Two notes on the cheapest option. Outstand keeps each client in a separate organization only on its Business plan, which costs $129 a month. Its page also does not say how it counts one post that goes to three accounts. We counted three.
 
-Two caveats keep that from being the whole story, and both cut against Upload-Post. It caps seats where Ayrshare does not: 1 seat on Basic, 2 on Professional, 5 on Advanced, 10 on Business. And its profile add-ons are priced annually on cards that quote the plan monthly, so **"+ 25 profiles +$650/yr"** sits directly beneath "$118 / mo". Same card, two billing periods, no note explaining it.
+Postiz and Mixpost are not in the table. Postiz's largest plan has 100 channels, for $99 a month. Mixpost has no limit, but your cost is the server and the time to run it.
 
-There is also a surcharge worth knowing about if you post links. Upload-Post sells X link-posting as **"+ $19 / mo ... up to 50 link-posts/mo"**, which is its answer to X charging $0.200 for a post carrying a URL.
+## The alternatives, one by one
 
-## What does 100 customers actually cost?
+### bundle.social: for products with many customers
 
-Take an agency or a product with **100 customers, each connecting 3 networks**. That is 100 profiles in Ayrshare's unit and 300 accounts in everyone else's, and it is the point where the units stop being a technicality.
+It is built for the same job as Ayrshare: your customers connect their accounts inside your product. The Pro plan costs $100 a month, with 10,000 posts and unlimited accounts. Business costs $400 for 100,000 posts. The free tier has 20 posts a month and 3 accounts for each platform, which is enough to build a test.
 
-![Monthly cost for 100 customers connecting three networks each, showing bundle.social Pro at one hundred dollars, Upload-Post at about one hundred and seventy-two, Zilfu Scale at one hundred and seventy-nine where an agency connects the accounts itself, Zernio at five hundred and eighteen, and Ayrshare at one thousand two hundred and twenty-eight from its own pricing calculator](/images/articles/ayrshare-hundred-customers.svg)
+### Outstand: the lowest price for many accounts
 
-**Ayrshare: $1,228 a month.** This is not a derived figure. Its own pricing calculator, set to 100 profiles, returns $599 for the first 30 plus 70 more at $8.99, and prints **"Effective rate: $12.28 per profile"**.
+Outstand also leaves accounts unlimited and charges for posts. It costs $19 a month with 3,000 posts, or $129 with 50,000. It lists 12 platforms. On 4 of them, you need to bring your own developer app.
 
-**bundle.social: $100 a month.** Pro covers 10,000 posts against unlimited accounts. Three hundred accounts posting daily comes to roughly 9,000 posts, which fits.
+### Upload-Post: the closest match to Ayrshare
 
-**Upload-Post: about $172 a month.** Advanced at $118 covers 75 profiles, and the 25-profile add-on at $650 a year adds about $54 a month.
+It uses the same word for the same thing: one profile holds one account for each platform.
 
-**Zernio: $518 a month.** Two accounts free, 8 at $6, 90 at $3, then 200 at $1.
+| Plan         | Monthly billing | Yearly billing | Profiles | Team members |
+| ------------ | --------------- | -------------- | -------- | ------------ |
+| Free         | $0              | $0             | 2        | 1            |
+| Basic        | $24             | $16            | 5        | 1            |
+| Professional | $50             | $33            | 25       | 2            |
+| Advanced     | $147            | $118           | 75       | 5            |
+| Business     | $438            | $350           | 225      | 10           |
 
-**Zilfu: $179 a month, with a condition.** Scale covers 300 accounts and unlimited posts. It only applies if you connect those accounts yourself, which an agency does and a self-serve product cannot, for reasons the last section deals with.
+The large prices on its page are for yearly billing. Unlike Ayrshare, it limits the number of team members.
 
-**Three of the nine publish nothing that reaches this far.** Postiz's rate card stops at 100 channels, Blotato's published account counts stop at 40, and Outstand's per-post rate carries no base price on the pages we fetched. Mixpost's $299 covers any number of accounts, but you are running the servers.
+### Zernio: for starting small
 
-So Ayrshare is roughly **7 times Upload-Post and 12 times bundle.social** at this shape. The gap is not the unit, which is the most generous here. It is the base rate.
+You pay for each connected account, and there are no plans to choose from. The first 2 are free, 3 to 10 cost $6 each, 11 to 100 cost $3, and the rest cost $1. It is easy to start with and easy to predict, but it gets expensive when each customer connects several networks.
 
-## What does the higher rate actually buy?
+### Zilfu: for teams that post to their own accounts
 
-Infrastructure the cheaper tools mostly do not sell, and it is worth being straight about this rather than pretending the price gap is pure margin. Ayrshare publishes **30M+ daily API calls and a 99.99% uptime figure**, and ships history, analytics, engagement and creator-data APIs beside the publishing one. Its plan pages are written for companies embedding social publishing into their own product, with a documented multi-tenant architecture behind it.
+Zilfu costs $19 a month for 10 accounts, $79 for 100 and $179 for 300. Every plan has unlimited posts, team members and approvals, and includes the [API, webhooks and MCP server](/features/api). It is not for products where customers connect their own accounts. We explain why [below](#where-zilfu-fits-and-where-it-does-not).
 
-That is a different purchase from a scheduler with an API bolted on. If your customers connect their own accounts and your support burden is their broken tokens, the comparison worth running is Ayrshare against bundle.social and Outstand, not against a per-account scheduler.
+### Postiz: open source, hosted or not
 
-If you publish to accounts you own, none of that infrastructure is doing anything for you, and $149 a month for one profile is a lot to pay for it.
+Plans cost $29 for 5 channels, $39 for 10, $49 for 30 and $99 for 100. All of them include the API. The code is open source, so you can also run it on your own server for free.
 
-## Which of these can you start on for nothing?
+### Blotato: for creators
 
-Three of the eight alternatives publish a genuine free tier, and the distinction between a tier and a trial does real work here. **bundle.social's free plan** covers 3 accounts and 20 posts a month with API access included. **Zernio** starts with 2 free accounts and states "No credit card required". **Upload-Post's free plan** covers 2 profiles and 10 uploads a month.
+Blotato costs $29 a month for 5 accounts, $97 for 50 and $197 for 100. You can try it for 7 days, but not the API. Creating an API key ends the trial and starts the paid plan.
 
-Ayrshare and Blotato run trials instead, which is not the same thing. Ayrshare's 28 days sit on Launch only, not on the $149 tier most people arrive at. Blotato runs 7 days on every plan, with one restriction that matters if the API is why you are evaluating it at all: the trial covers **"Access to all features - except the API"**.
+### Mixpost: for hosting it yourself
 
-Postiz and Mixpost are the other route entirely. Both are open source, so the free version is the one you host yourself, and the recurring bill becomes a server.
+You pay once, from $299, and run it on your own server. There is no monthly fee and no limit on accounts. You take care of updates and backups. The Lite version is free and open source.
+
+## When is Ayrshare worth the price?
+
+Ayrshare is made for companies that build social posting into their own product. Besides publishing, it has APIs for analytics, engagement and post history, and its site claims 99.99% uptime.
+
+If your customers connect their own accounts, and your team would otherwise spend its days fixing their broken logins, that may be worth it. Compare it with bundle.social and Outstand first.
+
+If you only post to your own accounts, you pay for things you will not use.
 
 ## Where Zilfu fits, and where it does not
 
-Zilfu bills **connected accounts, flat**: 10 on Pro at $19 a month, 100 on Business at $79, 300 on Scale at $179. The [REST API, webhooks and MCP server](/features/api) ship on every plan, starting at $19/month with unlimited posts. There is no additional fee for the developer surface.
+Zilfu fits if the accounts are yours, or if you are an agency that connects its clients' accounts. You can post from your own code, from a [command line tool or an AI agent](/agents), or from a calendar that your whole team can see. Posts can [wait for approval](/features/approvals) before they go out.
 
-For the job of publishing to accounts you own, on a schedule, from your own code or an [AI assistant over MCP](/features/ai-assistant), Zilfu starts at $19/month, compared with Ayrshare at $149/month.
+**It does not fit if your customers need to connect their accounts inside your product.** In Zilfu, people connect accounts in the app. The API can list and disconnect accounts, but it cannot connect one. For that job, choose Ayrshare, bundle.social or Outstand.
 
-**Where Zilfu does not fit is the job Ayrshare is actually built for, and it is a hard limit rather than a soft one.** Zilfu's OAuth connect flow is web-only. The API can list accounts, read their boards and disconnect them, but it cannot connect one, so a customer of yours cannot authorise their Instagram from inside your product. If you are building multi-tenant software where end users bring their own accounts, Ayrshare, bundle.social and Outstand are built for that and Zilfu is not. No pricing table changes that.
+Zilfu also covers fewer networks: Instagram, Facebook, Threads, TikTok, LinkedIn and Pinterest, compared with 14 for Ayrshare. X only works for accounts connected in the past.
 
-Zilfu also publishes to seven networks, against the 13 Ayrshare counts, and ships no history API, no creator-data API and no ads endpoints.
-
-So the honest split is by who owns the accounts. If they are yours, the profile unit is charging you for tenancy you do not have. If they are your customers', the unit is doing real work and the question is only whether bundle.social's post meter is cheaper for your volume, which at the shape above it is by a factor of 12.
-
-Start with [Zilfu Pro](/pricing) to run the API, fire a webhook, and connect an assistant over MCP on a $19/month plan with unlimited posts.
+You can try [Zilfu](/pricing) for 7 days without a card. If you want to compare rate limits and network rules too, read our [social media API comparison](/blog/social-media-scheduling-api).
 
 ## Sources
 
-All pages fetched 1 August 2026 and parsed from raw HTML rather than read. Prices are the monthly-billed figures unless noted.
+We checked all prices on 21 and 22 December 2026. They are in US dollars, for monthly billing unless we say otherwise.
 
-- **Ayrshare.** [Pricing: billed per social profile](https://www.ayrshare.com/pricing/).
-- **Upload-Post.** [Pricing and profile definition](https://www.upload-post.com/pricing/).
-- **Zernio.** [Pricing: pay per connected account](https://zernio.com/pricing).
-- **bundle.social.** [Social media API pricing](https://bundle.social/pricing).
-- **Blotato.** [Pricing, plans and free trial](https://www.blotato.com/pricing).
+- **Ayrshare.** [Pricing](https://www.ayrshare.com/pricing/).
+- **bundle.social.** [Pricing](https://bundle.social/pricing).
+- **Outstand.** [Home page with prices](https://www.outstand.so/).
+- **Upload-Post.** [Pricing](https://www.upload-post.com/pricing/).
+- **Zernio.** [Pricing](https://zernio.com/pricing).
 - **Postiz.** [Pricing](https://postiz.com/pricing).
-- **Mixpost.** [Pricing: one-time payment](https://mixpost.app/pricing).
-- **Outstand.** [Unified social media API](https://www.outstand.so/).
-- **Zilfu.** Plan limits are read from the application's own plan definitions rather than a marketing page; the API surface is described at [/docs/api](/docs/api).
+- **Blotato.** [Pricing](https://www.blotato.com/pricing).
+- **Mixpost.** [Pricing](https://mixpost.app/pricing).
+- **Zilfu.** [Plans and billing](/docs/billing) and [API reference](/docs/api).
