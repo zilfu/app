@@ -201,15 +201,15 @@ There is no supportable best time to post on social media on Sunday. Sprout decl
 
 The cross-platform answer above is not the answer for any individual network, and that is not a hedge. It is the arithmetic. Here is where each network actually lands, with the full working in its own guide.
 
-| Network                                             | Best-supported answer                            | The catch                                                                                                    |
-| --------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| [Instagram](/blog/best-time-to-post-on-instagram)   | Midweek afternoon, Tuesday or Wednesday          | Buffer's posts point at evenings, Sprout's at midday, Later's at 5am                                         |
-| [Facebook](/blog/best-time-to-post-on-facebook)     | Weekday mornings, 8am to 10am                    | Sprout's headline says noon to 8pm while its own industry tables open before noon                            |
-| [TikTok](/blog/best-time-to-post-on-tiktok)         | Thursday afternoon                               | Buffer calls Saturday the best day, Sprout calls it a dead zone                                              |
-| [LinkedIn](/blog/best-time-to-post-on-linkedin)     | Tuesday to Thursday, 11am to noon                | Buffer says 3pm to 8pm, Sprinklr says 10am to 2pm, and no window survives all five                           |
-| [X (Twitter)](/blog/best-time-to-post-on-x-twitter) | Weekday mid-morning, 9am to 11am                 | Sprout says noon to 6pm, opening after the other two have closed                                             |
-| [Threads](/blog/best-time-to-post-on-threads)       | Thursday 9am, or Monday 9am from the shared data | Meta says weekends, which Buffer ranks worst                                                                 |
-| [Pinterest](/blog/best-time-to-post-on-pinterest)   | Tuesday around midday                            | The two camps sit ten hours apart, and the largest Pinterest-only study found timing did not predict success |
+| Network                                             | Best-supported answer                            | The catch                                                                                      |
+| --------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| [Instagram](/blog/best-time-to-post-on-instagram)   | Midweek afternoon, Tuesday or Wednesday          | Buffer's posts point at evenings, Sprout's at midday, Later's at 5am                           |
+| [Facebook](/blog/best-time-to-post-on-facebook)     | Weekday mornings, 8am to 10am                    | Sprout's headline says noon to 8pm while its own industry tables open before noon              |
+| [TikTok](/blog/best-time-to-post-on-tiktok)         | Thursday afternoon                               | Buffer calls Saturday the best day, Sprout calls it a dead zone                                |
+| [LinkedIn](/blog/best-time-to-post-on-linkedin)     | Tuesday to Thursday, 11am to noon                | Buffer says 3pm to 8pm, Sprinklr says 10am to 2pm, and no window survives all five             |
+| [X (Twitter)](/blog/best-time-to-post-on-x-twitter) | Weekday mid-morning, 9am to 11am                 | Sprout says noon to 6pm, opening after the other two have closed                               |
+| [Threads](/blog/best-time-to-post-on-threads)       | Thursday 9am, or Monday 9am from the shared data | Meta says weekends, which Buffer ranks worst                                                   |
+| [Pinterest](/blog/best-time-to-post-on-pinterest)   | Tuesday around midday                            | The two camps sit ten hours apart, and Tailwind's study of 1.2 million Pins names no best time |
 
 Two things follow from that table. The first is that **the cross-platform answer matches almost none of the per-network ones**. Wednesday early afternoon is not Facebook's morning, not X's mid-morning, not TikTok's Thursday. It is the centre of mass of seven different distributions, and the centre of mass is not where any of them lives.
 
