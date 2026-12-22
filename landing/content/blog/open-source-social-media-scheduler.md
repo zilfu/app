@@ -1,6 +1,6 @@
 ---
 title: "6 Best Open Source Social Media Schedulers in 2026"
-excerpt: "Six open source social media schedulers you can host yourself, compared on networks, approvals and setup. Plus what each network asks before you can post."
+excerpt: "Zilfu, Postiz and four more open source schedulers you can host yourself, compared on networks, approvals and setup. Plus what each network asks before you can post."
 related:
   - best-buffer-alternatives
   - social-media-scheduling-api
@@ -19,11 +19,11 @@ funnel:
   - landing.agents
 faq:
   - q: What is the best open source social media scheduler?
-    a: "It depends on what you need. <strong>Postiz</strong> has the most networks and the largest community. <strong>BrightBean Studio</strong> and <strong>Zilfu</strong> suit teams whose clients approve posts. <strong>OpenPost</strong> is the lightest to run. <strong>TryPost</strong> is a good fit if AI agents write your posts. <strong>Mixpost</strong> has a free version for five networks and a paid one for the rest."
+    a: "We recommend <strong>Zilfu</strong>, which we make, for teams that plan, approve and publish posts together. It is free on your own server, with every feature. <strong>Postiz</strong> covers the most networks. <strong>BrightBean Studio</strong> suits agencies that also answer private messages. <strong>OpenPost</strong> is the lightest to run. <strong>TryPost</strong> is a good fit if AI agents write your posts. <strong>Mixpost</strong> has a free version for five networks and a paid one for the rest."
   - q: Is there a free open source social media scheduler?
-    a: "Yes. Postiz, TryPost, BrightBean Studio, OpenPost and Zilfu are free with all features if you run them on your own server. Mixpost Lite is free too, but Instagram, LinkedIn and TikTok need Mixpost Pro, which costs $299 once. You still pay for the server, and X charges for each post."
+    a: "Yes. Zilfu, Postiz, TryPost, BrightBean Studio and OpenPost are free with all features if you run them on your own server. Mixpost Lite is free too, but Instagram, LinkedIn and TikTok need Mixpost Pro, which costs $299 once. You still pay for the server, and X charges for each post."
   - q: What is the best open source alternative to Buffer or Hootsuite?
-    a: "<strong>Postiz</strong> is the closest to Buffer: a simple calendar and many networks. If you leave Hootsuite because approvals are too expensive, look at <strong>BrightBean Studio</strong> or <strong>Zilfu</strong>, where they are free on your own server. None of the six replaces Hootsuite's social listening."
+    a: "<strong>Zilfu</strong>, if you want a shared calendar with approvals, a comment inbox and analytics. Hootsuite only has approvals on its $399 plan, and in Zilfu they are free on your own server. If you use Buffer for networks such as Bluesky or Mastodon, <strong>Postiz</strong> is closer. None of the six replaces Hootsuite's social listening."
   - q: What is a good Postiz alternative?
     a: "If posts must be approved before they go out, try <strong>Zilfu</strong>, <strong>TryPost</strong> or <strong>BrightBean Studio</strong>. Postiz has a preview page where clients can comment, but its documentation says that approval does not block publishing. If you want a smaller setup, <strong>OpenPost</strong> runs in one container."
   - q: Do I need my own developer apps to self-host a scheduler?
@@ -34,30 +34,31 @@ faq:
     a: "Yes. You can use it for your own work and for your clients without publishing anything. If you change the code and let other people use your version over the internet, you have to offer them your changed code under the same license. This is a summary, not legal advice."
 ---
 
-The best open source social media scheduler for most people is Postiz, because it has the most networks and the largest community. If someone has to approve posts before they go out, look at BrightBean Studio, TryPost or Zilfu instead. If you want the simplest thing to run, try OpenPost.
+Our pick for teams is Zilfu, the open source scheduler that we make. Posts wait for approval before they go out, comments arrive in one inbox, and every feature is free on your own server. If you need networks that Zilfu doesn't have, such as Bluesky or Reddit, Postiz covers the most. Four more tools are worth a look, and we say who each one is for.
 
 The software is the easy part. Before you can post from your own server, you need your own developer app for each network, and some networks take weeks to approve it. We explain what to expect [below](#what-does-each-network-ask-for), because it decides whether hosting it yourself is a good idea.
 
 > **Key takeaways**
 >
+> - Zilfu includes approvals, a comment inbox, analytics and an API in its free version, for eight networks.
 > - Five of the six are free with every feature on your own server. Mixpost keeps most networks for its paid version, at $299 once.
 > - The free versions of all six use the AGPL-3.0 license. You can use them at work.
 > - You need your own developer app for most networks, whichever tool you choose.
 > - Instagram, Facebook, Threads and X work without a review for your own accounts. TikTok, Pinterest, YouTube and LinkedIn company pages need an approval first.
-> - In Postiz, a client can comment on a post, but approval doesn't stop it from going out.
+> - Postiz has the most networks, but approval there doesn't stop a post from going out.
 
-> **Good to know:** we make Zilfu, one of the tools on this page. We list what it can't do, and when another tool is the better choice.
+> **Good to know:** we make Zilfu, so we put it first. We also list what it can't do, and when another tool is the better choice.
 
 ## The 6 open source schedulers at a glance
 
 | Tool                  | Best for                       | Networks       | Approval before posting | Inbox for comments | Hosted version   |
 | --------------------- | ------------------------------ | -------------- | ----------------------- | ------------------ | ---------------- |
+| **Zilfu**             | Teams and clients who approve  | 8              | Yes                     | Yes                | From $19 a month |
 | **Postiz**            | Many networks, large community | More than 30   | No, only comments       | Not listed         | From $29 a month |
 | **TryPost**           | Posts written by AI agents     | 13             | Yes                     | Not listed         | Yes              |
 | **BrightBean Studio** | Agencies that answer messages  | 11, but not X  | Yes, also for clients   | Yes                | Free             |
 | **OpenPost**          | A small server                 | 16             | Not listed              | Yes                | Waiting list     |
 | **Mixpost**           | People who prefer to pay once  | 5 free, 12 Pro | Pro only                | Pro only           | From $29 a month |
-| **Zilfu**             | Teams and clients who approve  | 8              | Yes                     | Yes                | From $19 a month |
 
 "Not listed" means that we didn't find it in the project's own pages. It may still exist.
 
@@ -91,6 +92,14 @@ With only a few accounts, a hosted plan can cost about the same as a server and 
 
 ## The schedulers, one by one
 
+### Zilfu: for teams and clients who approve posts
+
+In Zilfu, a post by a writer can't go out until someone [approves it](/docs/approvals). That is part of the free version on your own server, together with the inbox for comments, analytics, a link in bio page, the [API](/features/api) and an MCP server for [AI assistants](/agents). There is no paid version with more features.
+
+It runs with Docker, and PostgreSQL is the only database it needs. You download one file, add four settings and start it. The [self-hosting guide](/docs/self-hosting) has all the steps, with updates and backups.
+
+**Choose something else if** you need Bluesky, Mastodon or Reddit, or want to answer private messages. Zilfu covers eight networks: Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, YouTube and X. The hosted version doesn't have YouTube yet. Zilfu is also the youngest project here, public since December 2026, and it doesn't run on ARM servers yet.
+
 ### Postiz: for many networks
 
 Postiz is the best known of the six, with more than 44,000 stars on GitHub. It covers more than 30 networks, including Reddit, Discord, Bluesky and Mastodon. It also has an API, and AI features if you add your own keys. On your own server there are no limits.
@@ -123,14 +132,6 @@ Mixpost Lite is free, and posts to Facebook Pages, X, Mastodon, Bluesky and Pixe
 
 **Choose something else if** you want everything to be open source. Pro has a commercial license.
 
-### Zilfu: for teams and clients who approve posts
-
-In Zilfu, a post by a writer can't go out until someone [approves it](/docs/approvals). That is part of the free version on your own server, together with the inbox for comments, analytics, a link in bio page, the [API](/features/api) and an MCP server for [AI assistants](/agents). There is no paid version with more features.
-
-It runs with Docker, and PostgreSQL is the only database it needs. You download one file, add four settings and start it. The [self-hosting guide](/docs/self-hosting) has all the steps, with updates and backups.
-
-**Choose something else if** you need Bluesky, Mastodon or Reddit, or want to answer private messages. Zilfu covers eight networks: Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, YouTube and X. The hosted version doesn't have YouTube yet. Zilfu is also the youngest project here, public since December 2026, and it doesn't run on ARM servers yet.
-
 ## What does the AGPL license mean for you?
 
 The free versions of all six use the same license, AGPL-3.0. Mixpost Lite changed to it with version 3, and used MIT before.
@@ -145,7 +146,7 @@ This is a short summary and not legal advice.
 
 Host it yourself if you know Docker, if you mostly use Instagram, Facebook, Threads or X, and if you want to keep your data on your own server.
 
-Choose a hosted version if you need TikTok or LinkedIn this week, or if nobody on your team wants to look after a server. Postiz, TryPost, BrightBean Studio, Mixpost and Zilfu all have one. [Zilfu](/pricing) starts at $19 a month for 10 accounts, and you can try it for 7 days without a card.
+Choose a hosted version if you need TikTok or LinkedIn this week, or if nobody on your team wants to look after a server. [Zilfu](/pricing) starts at $19 a month for 10 accounts, with unlimited posts and people, and you can try it for 7 days without a card. Postiz, TryPost, BrightBean Studio and Mixpost have hosted versions too.
 
 ## How do you choose?
 
@@ -159,10 +160,10 @@ Choose a hosted version if you need TikTok or LinkedIn this week, or if nobody o
 
 We checked these pages on 22 December 2026. For TryPost, BrightBean Studio and OpenPost we used copies of their GitHub pages from October 2026, so they may have added features since.
 
+- **Zilfu.** [Self-hosting guide](/docs/self-hosting) and [GitHub](https://github.com/zilfu/app).
 - **Postiz.** [GitHub](https://github.com/gitroomhq/postiz-app), [system requirements](https://docs.postiz.com/installation/system-requirements), [documentation](https://docs.postiz.com/llms-full.txt) and [pricing](https://postiz.com/pricing). Stars from [OpenAlternative](https://openalternative.co/categories/business-software/marketing-customer-engagement/social-media-management).
 - **TryPost.** [GitHub](https://github.com/trypostit/trypost) and [guide to self-hosting](https://trypost.it/en/blog/self-host-social-media-scheduler).
 - **BrightBean Studio.** [GitHub](https://github.com/brightbeanxyz/brightbean-studio).
 - **OpenPost.** [GitHub](https://github.com/rodrgds/openpost).
 - **Mixpost.** [Self-hosted licenses](https://mixpost.app/self-hosted), [pricing](https://mixpost.app/pricing) and [the Lite package](https://packagist.org/packages/inovector/mixpost).
 - **X.** [API pricing](https://docs.x.com/x-api/getting-started/pricing).
-- **Zilfu.** [Self-hosting guide](/docs/self-hosting) and [GitHub](https://github.com/zilfu/app).
