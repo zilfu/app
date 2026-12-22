@@ -7,22 +7,30 @@ use App\Actions\EnsurePersonalSpace;
 use App\Actions\RevokeUserAccess;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Registration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Socialite;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 
 class GoogleAuthController extends Controller
 {
+    /** Whether this server has a Google sign-in app to send people to. */
+    public static function isConfigured(): bool
+    {
+        return filled(config('services.google.client_id'))
+            && filled(config('services.google.client_secret'))
+            && filled(config('services.google.redirect'));
+    }
+
     public function redirect(): SymfonyRedirectResponse
     {
         return Socialite::driver('google')->redirect();
     }
 
-    public function callback(Request $request, CaptureProductEvent $events, EnsurePersonalSpace $personalSpace, RevokeUserAccess $revokeAccess): RedirectResponse
+    public function callback(Request $request, CaptureProductEvent $events, EnsurePersonalSpace $personalSpace, RevokeUserAccess $revokeAccess, Registration $registration): RedirectResponse
     {
         $googleUser = Socialite::driver('google')->user();
         $providerEmail = $googleUser->getEmail();
@@ -70,7 +78,7 @@ class GoogleAuthController extends Controller
         }
 
         if (! $user) {
-            $user = DB::transaction(function () use ($googleUser, $email, $personalSpace): User {
+            $user = $registration->register(function () use ($googleUser, $email, $personalSpace): User {
                 $user = User::create([
                     'name' => Str::substr($googleUser->getName() ?? str($email)->before('@')->value(), 0, 255),
                     'email' => $email,
@@ -83,6 +91,10 @@ class GoogleAuthController extends Controller
 
                 return $user;
             });
+
+            if ($user === null) {
+                return redirect()->route('login')->with('error', Registration::CLOSED_MESSAGE);
+            }
 
             Auth::login($user);
 
