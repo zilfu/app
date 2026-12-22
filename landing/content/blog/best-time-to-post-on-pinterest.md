@@ -271,7 +271,7 @@ Pinterest has a native scheduler. It takes four steps, and three of them carry a
 3. **Stay inside the limits.** Pinterest allows **up to 30 days in advance**, **one Pin scheduled at a time**, and **up to 10 Pins queued** for the future.
 4. **Edit afterwards if you need to.** The date, title, board, description and link can all be changed later. The image or video cannot.
 
-That is the whole native feature, and it is not the same thing as a queue.
+That is the whole native feature, and it is not the same thing as a queue. Our guide on [how to schedule Pinterest Pins](/blog/how-to-schedule-pinterest-pins) has the steps for the web and the app, and for video Pins.
 
 Note a wrinkle worth knowing before you plan around it: a second Pinterest help page says you can schedule "up to two weeks in advance". Both pages are live. The scheduling page is the one that matches the product, so 30 days is the number to work with.
 
