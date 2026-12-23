@@ -12,4 +12,5 @@ export const telemetry = createTelemetry({
     apiHost: settings.posthogHost || "https://eu.i.posthog.com",
     uiHost: "https://eu.posthog.com",
   },
+  metaPixelId: settings.metaPixelId || undefined,
 });

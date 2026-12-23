@@ -17,11 +17,9 @@ export function expireCookie(name: string, domain?: string): void {
 }
 
 export function purgeVendorStorage(categories: ConsentCategory[], cookieDomain?: string): void {
-  if (!categories.includes("analytics")) {
-    return;
-  }
-
-  const prefixes = ["ph_", "__ph"];
+  const prefixes = categories.flatMap((category) => {
+    return category === "analytics" ? ["ph_", "__ph"] : ["_fbp", "_fbc", "fbm_"];
+  });
 
   const domains = new Set([undefined, window.location.hostname, cookieDomain]);
 
@@ -38,6 +36,10 @@ export function purgeVendorStorage(categories: ConsentCategory[], cookieDomain?:
         expireCookie(name, domain);
       }
     }
+  }
+
+  if (!categories.includes("analytics")) {
+    return;
   }
 
   try {

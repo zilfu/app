@@ -30,12 +30,30 @@ const CATEGORIES = [
     label: "Analytics",
     description: "Helps us improve Zilfu with usage analytics from PostHog, hosted in the EU.",
   },
+  {
+    key: "marketing",
+    label: "Marketing",
+    description: "Measures visits and sign-ups from our Meta ads with the Meta Pixel.",
+  },
 ] as const;
+
+/** Marketing is only offered, and only saved, where a pixel is configured. */
+function choiceForAll(telemetry: Telemetry, allowed: boolean): ConsentState {
+  return telemetry.asksForMarketing
+    ? { analytics: allowed, marketing: allowed }
+    : { analytics: allowed };
+}
 
 function ConsentSettings({ telemetry, privacyUrl }: { telemetry: Telemetry; privacyUrl: string }) {
   const snapshot = useConsent(telemetry);
 
-  const [choices, setChoices] = useState<ConsentState>(snapshot.consent ?? { analytics: false });
+  const [choices, setChoices] = useState<ConsentState>(
+    snapshot.consent ?? choiceForAll(telemetry, false),
+  );
+
+  const categories = CATEGORIES.filter(({ key }) => {
+    return key !== "marketing" || telemetry.asksForMarketing;
+  });
 
   return (
     <DialogContent className="sm:max-w-lg">
@@ -62,7 +80,7 @@ function ConsentSettings({ telemetry, privacyUrl }: { telemetry: Telemetry; priv
             className="mt-0.5"
           />
         </Field>
-        {CATEGORIES.map(({ key, label, description }) => {
+        {categories.map(({ key, label, description }) => {
           return (
             <Field key={key} orientation="horizontal" className="rounded-lg border p-4">
               <FieldContent>
@@ -72,7 +90,7 @@ function ConsentSettings({ telemetry, privacyUrl }: { telemetry: Telemetry; priv
               <Switch
                 id={`consent-${key}`}
                 aria-describedby={`consent-${key}-description`}
-                checked={choices[key]}
+                checked={choices[key] ?? false}
                 onCheckedChange={(checked) => {
                   setChoices((current) => {
                     return { ...current, [key]: checked };
@@ -97,7 +115,7 @@ function ConsentSettings({ telemetry, privacyUrl }: { telemetry: Telemetry; priv
             type="button"
             variant="outline"
             onClick={() => {
-              telemetry.setConsent({ analytics: false });
+              telemetry.setConsent(choiceForAll(telemetry, false));
             }}
           >
             Reject all
@@ -106,7 +124,7 @@ function ConsentSettings({ telemetry, privacyUrl }: { telemetry: Telemetry; priv
             type="button"
             variant="outline"
             onClick={() => {
-              telemetry.setConsent({ analytics: true });
+              telemetry.setConsent(choiceForAll(telemetry, true));
             }}
           >
             Accept all
@@ -167,8 +185,10 @@ export function ConsentManager({
             <CardHeader>
               <CardTitle>Your privacy choices</CardTitle>
               <CardDescription className="leading-relaxed">
-                We use cookies to keep Zilfu working and understand usage. Choose what to allow. See
-                our{" "}
+                {telemetry.asksForMarketing
+                  ? "We use cookies to keep Zilfu working, understand usage, and measure our ads."
+                  : "We use cookies to keep Zilfu working and understand usage."}{" "}
+                Choose what to allow. See our{" "}
                 <a href={privacyUrl} className="underline underline-offset-4 hover:text-foreground">
                   Privacy Policy
                 </a>
@@ -181,7 +201,7 @@ export function ConsentManager({
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  telemetry.setConsent({ analytics: false });
+                  telemetry.setConsent(choiceForAll(telemetry, false));
                 }}
               >
                 Reject
@@ -190,7 +210,7 @@ export function ConsentManager({
                 type="button"
                 size="sm"
                 onClick={() => {
-                  telemetry.setConsent({ analytics: true });
+                  telemetry.setConsent(choiceForAll(telemetry, true));
                 }}
               >
                 Accept

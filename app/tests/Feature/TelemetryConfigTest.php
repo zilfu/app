@@ -3,7 +3,7 @@
 /** Evaluates config/telemetry.php as a server with only these variables would. */
 function telemetryConfigWith(array $variables): array
 {
-    $names = ['POSTHOG_KEY', 'POSTHOG_HOST', 'SENTRY_BROWSER_DSN', 'CRISP_WEBSITE_ID', 'TELEMETRY_COOKIE_DOMAIN'];
+    $names = ['POSTHOG_KEY', 'POSTHOG_HOST', 'META_PIXEL_ID', 'SENTRY_BROWSER_DSN', 'CRISP_WEBSITE_ID', 'TELEMETRY_COOKIE_DOMAIN'];
     $before = array_intersect_key($_SERVER, array_flip($names));
 
     try {
@@ -23,6 +23,7 @@ it('reports nowhere unless the server sets keys', function (array $variables) {
     $config = telemetryConfigWith($variables);
 
     expect($config['posthog']['key'])->toBeEmpty()
+        ->and($config['meta_pixel_id'])->toBeEmpty()
         ->and($config['sentry_dsn'])->toBeEmpty()
         ->and($config['crisp_website_id'])->toBeEmpty()
         ->and($config['cookie_domain'])->toBeEmpty()
@@ -30,7 +31,7 @@ it('reports nowhere unless the server sets keys', function (array $variables) {
 })->with([
     'unset' => [[]],
     'left blank, as in .env.example' => [[
-        'POSTHOG_KEY' => '', 'POSTHOG_HOST' => '', 'SENTRY_BROWSER_DSN' => '', 'CRISP_WEBSITE_ID' => '', 'TELEMETRY_COOKIE_DOMAIN' => '',
+        'POSTHOG_KEY' => '', 'POSTHOG_HOST' => '', 'META_PIXEL_ID' => '', 'SENTRY_BROWSER_DSN' => '', 'CRISP_WEBSITE_ID' => '', 'TELEMETRY_COOKIE_DOMAIN' => '',
     ]],
 ]);
 
@@ -38,11 +39,13 @@ it('reads the keys from the environment', function () {
     expect(telemetryConfigWith([
         'POSTHOG_KEY' => 'phc_key',
         'POSTHOG_HOST' => 'https://ph.example',
+        'META_PIXEL_ID' => '1234567890',
         'SENTRY_BROWSER_DSN' => 'https://key@sentry.example/1',
         'CRISP_WEBSITE_ID' => 'crisp-id',
         'TELEMETRY_COOKIE_DOMAIN' => 'example.com',
     ]))->toBe([
         'posthog' => ['key' => 'phc_key', 'host' => 'https://ph.example'],
+        'meta_pixel_id' => '1234567890',
         'sentry_dsn' => 'https://key@sentry.example/1',
         'crisp_website_id' => 'crisp-id',
         'cookie_domain' => 'example.com',

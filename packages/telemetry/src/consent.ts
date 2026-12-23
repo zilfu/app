@@ -1,13 +1,8 @@
 import manifest from "../consent.json";
 import { expireCookie } from "./cookies";
-import type { ConsentState } from "./types";
+import type { ConsentState, StoredConsent } from "./types";
 
 export const consentManifest = manifest;
-
-interface StoredConsent extends ConsentState {
-  v: number;
-  ts: number;
-}
 
 function parse(value: string): StoredConsent | null {
   try {
@@ -20,6 +15,7 @@ function parse(value: string): StoredConsent | null {
       data.v !== manifest.version ||
       !("analytics" in data) ||
       typeof data.analytics !== "boolean" ||
+      ("marketing" in data && typeof data.marketing !== "boolean") ||
       !("ts" in data) ||
       typeof data.ts !== "number" ||
       !Number.isFinite(data.ts) ||
@@ -28,7 +24,12 @@ function parse(value: string): StoredConsent | null {
       return null;
     }
 
-    return { v: data.v, analytics: data.analytics, ts: data.ts };
+    return {
+      v: data.v,
+      analytics: data.analytics,
+      marketing: "marketing" in data ? data.marketing === true : undefined,
+      ts: data.ts,
+    };
   } catch {
     return null;
   }
@@ -64,6 +65,7 @@ export function readStoredConsent(): StoredConsent | null {
         v: latest.v,
         ts: latest.ts,
         analytics: latest.analytics && choice.analytics,
+        marketing: latest.marketing && choice.marketing,
       };
     }
 
@@ -79,6 +81,7 @@ export function writeStoredConsent(
   const payload = JSON.stringify({
     v: manifest.version,
     analytics: consent.analytics,
+    marketing: consent.marketing,
     ts: timestamp,
   });
 

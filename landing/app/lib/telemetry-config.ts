@@ -6,6 +6,7 @@
 export interface TelemetrySettings {
   posthogKey: string | null;
   posthogHost: string | null;
+  metaPixelId: string | null;
   cookieDomain: string | null;
 }
 

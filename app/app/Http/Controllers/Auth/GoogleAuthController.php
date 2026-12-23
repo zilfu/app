@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Actions\CaptureProductEvent;
 use App\Actions\EnsurePersonalSpace;
+use App\Actions\RecordSignup;
 use App\Actions\RevokeUserAccess;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -30,7 +30,7 @@ class GoogleAuthController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
-    public function callback(Request $request, CaptureProductEvent $events, EnsurePersonalSpace $personalSpace, RevokeUserAccess $revokeAccess, Registration $registration): RedirectResponse
+    public function callback(Request $request, RecordSignup $recordSignup, EnsurePersonalSpace $personalSpace, RevokeUserAccess $revokeAccess, Registration $registration): RedirectResponse
     {
         $googleUser = Socialite::driver('google')->user();
         $providerEmail = $googleUser->getEmail();
@@ -100,7 +100,7 @@ class GoogleAuthController extends Controller
 
             session()->regenerate();
 
-            $events->handle($request, 'signed_up', ['method' => 'google']);
+            $recordSignup->handle($request, $user, 'google');
 
             return redirect()->route('paywall');
         }

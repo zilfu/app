@@ -1,5 +1,12 @@
 export interface ConsentState {
   analytics: boolean;
+  /** Missing when no Meta pixel is configured, because nobody was asked. */
+  marketing?: boolean;
+}
+
+export interface StoredConsent extends ConsentState {
+  v: number;
+  ts: number;
 }
 
 export type ConsentCategory = keyof ConsentState;
@@ -19,6 +26,8 @@ export interface TelemetryConfig {
     apiHost: string;
     uiHost: string;
   };
+  /** Public id. Without it, marketing consent is not asked for. */
+  metaPixelId?: string;
   disabled?: boolean;
   user?: TelemetryUser | null;
 }

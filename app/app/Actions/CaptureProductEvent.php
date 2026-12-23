@@ -17,21 +17,26 @@ class CaptureProductEvent
 {
     /**
      * @param  array<string, mixed>  $properties
+     * @return string|null The event's id, or null when nothing was flashed.
      */
-    public function handle(Request $request, string $name, array $properties = []): void
+    public function handle(Request $request, string $name, array $properties = []): ?string
     {
         if (! $request->hasSession()) {
-            return;
+            return null;
         }
 
         $events = $request->session()->get('ph_events', []);
 
+        $id = (string) Str::uuid();
+
         $events[] = [
-            'id' => (string) Str::uuid(),
+            'id' => $id,
             'name' => $name,
             'properties' => $properties,
         ];
 
         $request->session()->flash('ph_events', $events);
+
+        return $id;
     }
 }

@@ -10,6 +10,7 @@ interface TelemetryPageConfig {
   /** Empty unless the server sets them (config/telemetry.php). */
   posthogKey?: string | null;
   posthogHost?: string;
+  metaPixelId?: string | null;
   sentryDsn?: string | null;
   crispWebsiteId?: string | null;
   cookieDomain?: string | null;

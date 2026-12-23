@@ -94,6 +94,17 @@ return [
         'scopes' => 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload',
     ],
 
+    // Reports sign-ups to Meta from the server, next to the browser pixel in
+    // config/telemetry.php. Without a token, only the pixel reports them.
+    'meta_conversions_api' => [
+        'token' => env('META_CONVERSIONS_API_TOKEN'),
+        // Meta retires each version about two years after its release.
+        // https://developers.facebook.com/docs/graph-api/changelog/versions
+        'graph_version' => env('META_GRAPH_API_VERSION') ?: 'v26.0',
+        // Shows events under "Test events" in Events Manager. Leave empty in production.
+        'test_event_code' => env('META_TEST_EVENT_CODE'),
+    ],
+
     'x' => [
         'client_id' => env('X_CLIENT_ID'),
         'client_secret' => env('X_CLIENT_SECRET'),

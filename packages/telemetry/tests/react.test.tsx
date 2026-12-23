@@ -60,6 +60,28 @@ describe("shared consent UI", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("offers marketing only when a pixel is configured", async () => {
+    const user = userEvent.setup();
+
+    const { unmount } = render(
+      <ConsentManager telemetry={createTelemetry({ surface: "landing" })} privacyUrl="/privacy" />,
+    );
+
+    expect(screen.queryByText(/measure our ads/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Customize" }));
+    expect(screen.queryByRole("switch", { name: "Marketing" })).toBeNull();
+    unmount();
+
+    const telemetry = createTelemetry({ surface: "app", metaPixelId: "123" });
+
+    render(<ConsentManager telemetry={telemetry} privacyUrl="/privacy" />);
+    expect(screen.getByText(/measure our ads/)).toBeDefined();
+    await user.click(screen.getByRole("button", { name: "Customize" }));
+    await user.click(screen.getByRole("switch", { name: "Marketing" }));
+    await user.click(screen.getByRole("button", { name: "Save preferences" }));
+    expect(telemetry.getSnapshot().consent).toEqual({ analytics: false, marketing: true });
+  });
+
   it("returns keyboard focus to Customize when settings are dismissed before choosing", async () => {
     const telemetry = createTelemetry({ surface: "landing" });
     const user = userEvent.setup();
