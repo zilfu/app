@@ -1,6 +1,13 @@
 <x-mail::message>
 # Weekly digest for {{ $organization }}
 
+@if ($quiet)
+No posts went out this week. Schedule your next ones now, and {{ config('app.name') }} will publish them for you.
+
+<x-mail::button :url="$url">
+Schedule your posts
+</x-mail::button>
+@else
 **{{ $published }}** published this week{{ $publishedChange }}.
 
 @foreach ($spaces as $space)
@@ -28,6 +35,7 @@
 <x-mail::button :url="$url">
 Open {{ config('app.name') }}
 </x-mail::button>
+@endif
 
 <x-mail::subcopy>
 You get this email every Saturday. [Turn off the weekly digest]({{ $unsubscribeUrl }})

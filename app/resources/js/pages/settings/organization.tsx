@@ -210,7 +210,7 @@ function OrganizationSettings({
               <div className="flex flex-col gap-0.5">
                 <span className="text-sm font-medium">Send the weekly digest</span>
                 <span className="text-xs text-muted-foreground">
-                  Skipped in weeks with nothing published and nothing failed.
+                  In a week without posts, it is a short reminder to schedule some.
                 </span>
               </div>
               <Switch

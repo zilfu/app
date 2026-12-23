@@ -51,6 +51,7 @@ class WeeklyDigestMail extends Mailable
                 'published' => self::count($this->digest['published'], 'post'),
                 'publishedChange' => self::percent($this->digest['published_change_pct']),
                 'failed' => $this->digest['failed'],
+                'quiet' => $this->digest['published'] === 0 && $this->digest['failed'] === 0,
                 'showSpaces' => count($this->digest['spaces']) > 1,
                 'spaces' => array_map(fn (array $space): array => [
                     'name' => self::escapeMarkdown($space['name']),

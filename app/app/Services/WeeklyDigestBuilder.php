@@ -22,11 +22,18 @@ use Illuminate\Support\Collection;
  */
 class WeeklyDigestBuilder
 {
-    public function __construct(private readonly AccountReport $reports) {}
+    /** Quiet weeks in a row that still get a digest, before it goes silent. */
+    public const QUIET_WEEKS = 3;
+
+    public function __construct(
+        private readonly AccountReport $reports,
+        private readonly AccountQuota $quota,
+    ) {}
 
     /**
-     * Null when the week has nothing to report, so nobody is sent a list of
-     * zeros.
+     * Zero published and zero failed is a quiet week, which the email turns
+     * into a reminder to schedule posts. Null when no digest is due: there is
+     * no account to post to, or the reminder would not help.
      *
      * @param  string  $day  The local date the digest goes out on; the week is the seven days before it.
      * @return array{organization: string, published: int, published_change_pct: float|null, failed: int, spaces: list<array{name: string, accounts: list<array{platform: string, name: string, published: int, interactions: int|null, interactions_change_pct: float|null, followers: int|null, followers_change: int|null}>}>}|null
@@ -53,7 +60,7 @@ class WeeklyDigestBuilder
         $total = (int) $published->sum();
         $failed = $this->failed($ids, $from, $to);
 
-        if ($total === 0 && $failed === 0) {
+        if ($total === 0 && $failed === 0 && ! $this->remindsAfterQuietWeek($organization, $ids, $from)) {
             return null;
         }
 
@@ -100,6 +107,33 @@ class WeeklyDigestBuilder
             'failed' => $failed,
             'spaces' => $spaces,
         ];
+    }
+
+    /**
+     * Whether a quiet week is worth an email. Not when posts are already on
+     * their way, when the owner has no plan to schedule with, or after
+     * QUIET_WEEKS in a row: someone who ignored that many reminders will only
+     * mark the next one as spam.
+     *
+     * An organization that never posted counts its quiet weeks from the one it
+     * was created in.
+     *
+     * @param  list<int>  $accountIds
+     */
+    private function remindsAfterQuietWeek(Organization $organization, array $accountIds, Carbon $from): bool
+    {
+        $since = $from->copy()->subWeeks(self::QUIET_WEEKS);
+        $until = $from->copy()->subSecond();
+
+        $wasActive = $organization->created_at->between($since, $until)
+            || $this->publishedByAccount($accountIds, $since, $until)->isNotEmpty()
+            || $this->failed($accountIds, $since, $until) > 0;
+
+        return $wasActive
+            && $this->quota->hasPlanAccess($organization->user)
+            && $this->ownPosts($accountIds)
+                ->whereIn('status', [PostStatus::Scheduled, PostStatus::Processing, PostStatus::PendingApproval])
+                ->doesntExist();
     }
 
     /**

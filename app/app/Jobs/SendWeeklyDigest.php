@@ -49,9 +49,9 @@ class SendWeeklyDigest implements ShouldBeUnique, ShouldQueue
             Mail::to($owner)->send(new WeeklyDigestMail($digest, $organization->weeklyDigestUnsubscribeUrl()));
         }
 
-        // Stamped after delivery, and for a quiet week too: a mail failure
-        // leaves the week open for the next hourly run, while a week with
-        // nothing to say is not rebuilt every hour until Sunday.
+        // Stamped after delivery, and when no digest was due too: a mail
+        // failure leaves the week open for the next hourly run, while a week
+        // with nothing to send is not rebuilt every hour until Sunday.
         $organization->forceFill(['weekly_digest_sent_for' => $this->day])->saveQuietly();
     }
 }

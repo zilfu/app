@@ -80,12 +80,56 @@ it('summarises the week per account against the week before', function () {
         ]);
 });
 
-it('has nothing to say in a week with no published and no failed posts', function () {
-    $account = digestAccount($this->space);
-    publishedDigestPost($account, '2026-11-20 10:00:00');
+it('reminds the owner to schedule posts after a quiet week', function () {
+    Mail::fake();
+    publishedDigestPost(digestAccount($this->space), '2026-12-04 10:00:00');
 
-    expect(app(WeeklyDigestBuilder::class)->for($this->organization, '2026-12-12'))->toBeNull();
+    (new SendWeeklyDigest($this->organization->id, '2026-12-12'))->handle(app(WeeklyDigestBuilder::class));
+
+    Mail::assertSent(WeeklyDigestMail::class, function (WeeklyDigestMail $mail) {
+        $mail->assertHasSubject('Weekly digest for Studio North')
+            ->assertSeeInHtml('No posts went out this week.')
+            ->assertSeeInHtml('Schedule your posts')
+            ->assertDontSeeInHtml('0 posts')
+            ->assertSeeInHtml('Turn off the weekly digest');
+
+        return $mail->hasTo($this->organization->user->email);
+    });
 });
+
+it('stops the reminders after three quiet weeks in a row', function (string $lastPost, bool $reminds) {
+    $this->organization->forceFill(['created_at' => '2026-01-01'])->save();
+    publishedDigestPost(digestAccount($this->space), $lastPost);
+
+    expect(app(WeeklyDigestBuilder::class)->for($this->organization, '2026-12-12') !== null)->toBe($reminds);
+})->with([
+    'first quiet week' => ['2026-12-04 10:00:00', true],
+    'third quiet week' => ['2026-11-14 10:00:00', true],
+    'fourth quiet week' => ['2026-11-13 10:00:00', false],
+]);
+
+it('counts the quiet weeks of an organization that never posted from its creation', function (string $createdAt, bool $reminds) {
+    $this->organization->forceFill(['created_at' => $createdAt])->save();
+    digestAccount($this->space);
+
+    expect(app(WeeklyDigestBuilder::class)->for($this->organization, '2026-12-12') !== null)->toBe($reminds);
+})->with([
+    'created this week' => ['2026-12-09 10:00:00', false],
+    'created last week' => ['2026-12-02 10:00:00', true],
+    'created long ago' => ['2026-11-13 10:00:00', false],
+]);
+
+it('sends no reminder that would not help', function (Closure $arrange) {
+    $account = digestAccount($this->space);
+    publishedDigestPost($account, '2026-12-04 10:00:00');
+    $arrange($this->organization, $account);
+
+    expect(app(WeeklyDigestBuilder::class)->for($this->organization->fresh(), '2026-12-12'))->toBeNull();
+})->with([
+    'posts already scheduled' => [fn (Organization $organization, Account $account) => Post::factory()->for($account)->create(['user_id' => $organization->user_id])],
+    'an owner without a plan' => [fn (Organization $organization) => $organization->user->forceFill(['legacy_free_plan_at' => null])->save()],
+    'no connected account' => [fn (Organization $organization, Account $account) => $account->delete()],
+]);
 
 it('reports a week with only failures', function () {
     $account = digestAccount($this->space);
