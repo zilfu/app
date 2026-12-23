@@ -22,6 +22,14 @@ describe("hero", () => {
   });
 });
 
+describe("meta title", () => {
+  it("leads with the headline and keeps the scheduler keyword", () => {
+    const tags = JSON.stringify(meta());
+
+    expect(tags).toContain("Social Media on Autopilot: Open-Source Scheduler | Zilfu");
+  });
+});
+
 describe("open source", () => {
   it("is on the home page, with links to the repository and the license", () => {
     const html = render(<Page />);
