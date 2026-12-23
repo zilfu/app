@@ -1,9 +1,9 @@
 import { Link, useForm } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Checkbox } from "@zilfu/ui/checkbox";
-import { DateRangePicker } from "@zilfu/ui/date-range-picker";
-import { Label } from "@zilfu/ui/label";
-import { Select } from "@zilfu/ui/select";
+import { Button } from "@zilfu/design/button";
+import { Checkbox } from "@zilfu/design/checkbox";
+import { DateRangePicker } from "@zilfu/design/date-range-picker";
+import { Label } from "@zilfu/design/label";
+import { Select } from "@zilfu/design/select";
 import { cn } from "@/shared/lib/utils";
 import type { Paginated } from "@/shared/types";
 import type {

@@ -56,11 +56,12 @@ COPY package.json ./
 RUN corepack install
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY app/package.json ./app/package.json
-COPY packages/ui/package.json ./packages/ui/package.json
+COPY packages/design/package.json ./packages/design/package.json
 COPY packages/telemetry/package.json ./packages/telemetry/package.json
 RUN --mount=type=cache,id=zilfu-pnpm,target=/pnpm/store \
     pnpm --filter '{./app}...' install --frozen-lockfile --store-dir=/pnpm/store
-COPY packages/ui/src ./packages/ui/src
+COPY packages/design/src ./packages/design/src
+COPY packages/design/tsconfig.json packages/design/vite.config.ts ./packages/design/
 COPY packages/telemetry/src ./packages/telemetry/src
 COPY packages/telemetry/consent.json ./packages/telemetry/consent.json
 COPY app/resources/css ./app/resources/css

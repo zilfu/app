@@ -258,3 +258,21 @@ it('refuses a google email that google has not verified', function () {
     expect($user->fresh()->google_id)->toBeNull();
     $this->assertDatabaseMissing('users', ['google_id' => 'google-unverified']);
 });
+
+it('offers Google sign-in only when its keys are all set', function (array $missing, bool $offered) {
+    config([
+        'services.google.client_id' => 'id',
+        'services.google.client_secret' => 'secret',
+        'services.google.redirect' => 'https://zilfu.test/auth/google/callback',
+        ...$missing,
+    ]);
+
+    foreach (['/signin', '/signup'] as $page) {
+        $this->get($page)->assertInertia(fn (Inertia\Testing\AssertableInertia $inertia) => $inertia->where('google_sign_in', $offered));
+    }
+})->with([
+    'all set' => [[], true],
+    'no client id' => [['services.google.client_id' => ''], false],
+    'no client secret' => [['services.google.client_secret' => null], false],
+    'no redirect' => [['services.google.redirect' => ''], false],
+]);

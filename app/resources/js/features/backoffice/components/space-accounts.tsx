@@ -1,4 +1,4 @@
-import { Badge } from "@zilfu/ui/badge";
+import { Badge } from "@zilfu/design/badge";
 import { AccountAvatar } from "@/components/account-avatar";
 import type { Account } from "@/shared/types";
 

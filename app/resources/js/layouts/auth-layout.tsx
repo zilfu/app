@@ -1,6 +1,6 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Alert, AlertDescription } from "@zilfu/ui/alert";
-import { Card, CardContent, CardDescription, CardHeader } from "@zilfu/ui/card";
+import { Alert, AlertDescription } from "@zilfu/design/alert";
+import { Card, CardContent, CardDescription, CardHeader } from "@zilfu/design/card";
 import type { ReactNode } from "react";
 
 interface AuthLayoutProps {
@@ -35,6 +35,11 @@ export function AuthLayout({ title, subtitle, alternate, children }: AuthLayoutP
             {flash.error && (
               <Alert variant="destructive">
                 <AlertDescription>{flash.error}</AlertDescription>
+              </Alert>
+            )}
+            {flash.success && (
+              <Alert role="status">
+                <AlertDescription>{flash.success}</AlertDescription>
               </Alert>
             )}
             {children}

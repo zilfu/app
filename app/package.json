@@ -1,13 +1,17 @@
 {
   "$schema": "https://www.schemastore.org/package.json",
-  "version": "1.26.0",
+  "version": "1.30.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
+    "prebuild": "pnpm --filter @zilfu/design build",
     "build": "vite build",
+    "predev": "pnpm --filter @zilfu/design build",
     "dev": "vite",
+    "pretypecheck": "pnpm --filter @zilfu/design build",
     "typecheck": "tsc --noEmit",
+    "pretest": "pnpm --filter @zilfu/design build",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -22,8 +26,8 @@
     "@stripe/react-stripe-js": "4.0.2",
     "@stripe/stripe-js": "7.10.0",
     "@vvo/tzdb": "^6.198.0",
+    "@zilfu/design": "workspace:*",
     "@zilfu/telemetry": "workspace:*",
-    "@zilfu/ui": "workspace:*",
     "ai": "^7.1.5",
     "chrono-node": "^2.10.3",
     "class-variance-authority": "^0.7.1",

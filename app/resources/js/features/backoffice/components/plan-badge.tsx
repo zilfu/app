@@ -1,4 +1,4 @@
-import { Badge } from "@zilfu/ui/badge";
+import { Badge } from "@zilfu/design/badge";
 import { subscriptionStatusBadge } from "../domain/subscription-status";
 import type { BackofficeOrganizationQuota } from "../types";
 

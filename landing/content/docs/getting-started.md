@@ -3,12 +3,12 @@ title: Getting started
 description: Create your Zilfu account, connect a social account, and schedule your first post in about five minutes.
 section: Get started
 order: 100
-updated_at: 2026-12-12
+updated_at: 2026-12-22
 ---
 
 Zilfu is an open-source social media scheduler. You write a post once, choose the accounts it goes to, and pick a time. Zilfu publishes it, collects the comments, and shows you how it did.
 
-This page takes you from sign-up to your first scheduled post.
+This page takes you from sign-up to your first scheduled post. You can also [run Zilfu on your own server](/docs/self-hosting).
 
 ## 1. Create your account
 
@@ -22,7 +22,7 @@ Your first **workspace** is ready when you sign in. A workspace holds the social
 2. Choose a network.
 3. Sign in on the network's own page and allow everything it asks for.
 
-You can connect Instagram, Facebook, Threads, TikTok, LinkedIn, and Pinterest. Zilfu never sees your password.
+You can connect Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, and X. Zilfu never sees your password.
 
 > **Instagram** needs a Business or Creator account. **Facebook** works with Pages, not personal profiles. Each [network page](/docs/networks) lists what you need.
 

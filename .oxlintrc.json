@@ -12,7 +12,8 @@
     "app/composer.lock",
     "packages/sdk/src/generated/**",
     "**/dist/**",
-    "landing/build/**"
+    "landing/build/**",
+    "**/storybook-static/**"
   ],
   "categories": {
     "correctness": "error",

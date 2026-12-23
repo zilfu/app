@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { Checkbox } from "@zilfu/ui/checkbox";
+import { Button } from "@zilfu/design/button";
+import { Checkbox } from "@zilfu/design/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -7,9 +7,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@zilfu/ui/dialog";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
+} from "@zilfu/design/dialog";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
 import { useCreateWebhook } from "../use-cases/use-create-webhook";
 
 const WEBHOOK_EVENTS = [

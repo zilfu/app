@@ -78,6 +78,7 @@ const defaultPageProps = {
     error: null,
     new_webhook_secret: null,
   },
+  self_hosted: false,
   impersonating: false,
   current_space_id: null,
   settings_panel: null,

@@ -1,0 +1,22 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { ElevationLevels } from "./foundations";
+
+<Meta title="Foundations/Elevation" />
+
+# Elevation
+
+Every surface has the same hairline, `ring-1 ring-foreground/10`. The shadow says how far it floats.
+
+<Unstyled>
+  <ElevationLevels />
+</Unstyled>
+
+## Controls
+
+Controls stand on a 2px ledge (`shadow-ledge`, `-primary`, `-destructive`) and sink onto it when pressed. Checkboxes, radios and the switch thumb use the 1px `shadow-ledge-sm`.
+
+## Rules
+
+- In the page flow, nothing above `shadow-xs` except the ledge.
+- Floating surfaces use `bg-popover`.
+- Modals dim the page with `bg-black/10` and a light blur.

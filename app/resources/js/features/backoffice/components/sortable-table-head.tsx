@@ -1,4 +1,4 @@
-import { TableHead } from "@zilfu/ui/table";
+import { TableHead } from "@zilfu/design/table";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";

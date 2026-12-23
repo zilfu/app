@@ -1,8 +1,8 @@
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
-import { Card, CardContent } from "@zilfu/ui/card";
-import { Input } from "@zilfu/ui/input";
-import { Label } from "@zilfu/ui/label";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import { Card, CardContent } from "@zilfu/design/card";
+import { Input } from "@zilfu/design/input";
+import { Label } from "@zilfu/design/label";
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";

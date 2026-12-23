@@ -1,13 +1,13 @@
 import { useForm, usePage } from "@inertiajs/react";
-import { Alert, AlertDescription } from "@zilfu/ui/alert";
-import { Button } from "@zilfu/ui/button";
+import { Alert, AlertDescription } from "@zilfu/design/alert";
+import { Button } from "@zilfu/design/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@zilfu/ui/dialog";
+} from "@zilfu/design/dialog";
 import { CheckIcon, LoaderCircleIcon, SparklesIcon } from "lucide-react";
 import { useEffect } from "react";
 import { capture } from "@/analytics";

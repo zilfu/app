@@ -1,11 +1,11 @@
-import { Field, FieldLabel } from "@zilfu/ui/field";
+import { Field, FieldLabel } from "@zilfu/design/field";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupText,
   InputGroupTextarea,
-} from "@zilfu/ui/input-group";
+} from "@zilfu/design/input-group";
 import { ImageIcon, MessageSquarePlusIcon, RotateCcwIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";

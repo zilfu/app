@@ -1,14 +1,14 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@zilfu/ui/dropdown-menu";
-import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@zilfu/ui/tabs";
-import { Textarea } from "@zilfu/ui/textarea";
+} from "@zilfu/design/dropdown-menu";
+import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@zilfu/design/tabs";
+import { Textarea } from "@zilfu/design/textarea";
 import {
   CameraIcon,
   CopyIcon,

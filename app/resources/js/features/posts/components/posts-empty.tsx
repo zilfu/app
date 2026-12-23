@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   Empty,
   EmptyContent,
@@ -6,7 +6,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@zilfu/ui/empty";
+} from "@zilfu/design/empty";
 import {
   CircleCheckIcon,
   ClockIcon,

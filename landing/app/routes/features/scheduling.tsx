@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { cn } from "@zilfu/ui/utils";
+import { Button } from "@zilfu/design/button";
+import { cn } from "@zilfu/design/utils";
 import { ArrowRight, CalendarClock, Check, MousePointer2, Plus } from "lucide-react";
 import {
   FaFacebookF,
@@ -57,7 +57,7 @@ const faq = [
   {
     question: "Can I schedule a comment with my post?",
     answer:
-      "Yes. Add a first comment in the composer and choose when it follows, from a few minutes up to seven days after the post. It's skipped if the post never goes out. Available on Instagram, Facebook and Threads.",
+      "Yes. Add a first comment in the composer and choose when it follows, from 5 minutes to 2 hours after the post. It's skipped if the post never goes out. Available on Instagram, Facebook, LinkedIn and Threads.",
   },
   {
     question: "Is there a limit on how many posts I can schedule?",

@@ -2,7 +2,7 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { TooltipProvider } from "@zilfu/ui/tooltip";
+import { TooltipProvider } from "@zilfu/design/tooltip";
 import { afterEach, expect, it } from "vitest";
 import type { BackofficeOrganizationAccess } from "../types";
 import { OrganizationAccess } from "./organization-access";

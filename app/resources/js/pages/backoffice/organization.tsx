@@ -1,7 +1,7 @@
-import { Link } from "@inertiajs/react";
-import { Avatar, AvatarFallback, AvatarImage } from "@zilfu/ui/avatar";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
+import { Link, usePage } from "@inertiajs/react";
+import { Avatar, AvatarFallback, AvatarImage } from "@zilfu/design/avatar";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
 import {
   CreditCardIcon,
   FileTextIcon,
@@ -85,6 +85,7 @@ function Organization({
   media_storage,
   ...postActivity
 }: Props) {
+  const { self_hosted: selfHosted } = usePage().props;
   const [tab, setTab] = useDetailTab(TABS, "overview");
   const { impersonate } = useImpersonateUser(organization.owner.id);
   const attention = organizationAttention({ billing, stats, accounts, members, invitations });
@@ -121,7 +122,7 @@ function Organization({
               {organization.owner.name}
             </Link>
           </span>
-          <PlanBadge plan={billing} />
+          {!selfHosted && <PlanBadge plan={billing} />}
           <Badge variant="outline" className="font-normal">
             {stats.members} {stats.members === 1 ? "member" : "members"}
           </Badge>
@@ -160,12 +161,17 @@ function Organization({
               count: stats.created,
               alert: alerted.has("posts"),
             },
-            {
-              value: "billing",
-              label: "Billing",
-              icon: CreditCardIcon,
-              alert: alerted.has("billing"),
-            },
+            // A self-hosted server has no plans and no billing.
+            ...(selfHosted
+              ? []
+              : [
+                  {
+                    value: "billing" as const,
+                    label: "Billing",
+                    icon: CreditCardIcon,
+                    alert: alerted.has("billing"),
+                  },
+                ]),
             { value: "integrations", label: "Integrations", icon: PlugIcon },
           ]}
         />
@@ -266,7 +272,7 @@ function Organization({
         </>
       )}
 
-      {tab === "billing" && <BillingPanel billing={billing} />}
+      {!selfHosted && tab === "billing" && <BillingPanel billing={billing} />}
 
       {tab === "integrations" && (
         <>

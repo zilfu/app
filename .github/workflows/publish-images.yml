@@ -30,6 +30,11 @@ jobs:
             context: .
             file: landing/Dockerfile
             target: runtime
+          # Static Storybook of the design system, served at design.zilfu.app.
+          - service: design
+            context: .
+            file: packages/design/Dockerfile
+            target: runtime
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:

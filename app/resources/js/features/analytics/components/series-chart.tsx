@@ -1,4 +1,4 @@
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@zilfu/ui/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@zilfu/design/chart";
 import { useId, useMemo } from "react";
 import { Area, ComposedChart, XAxis, YAxis } from "recharts";
 import { formatShortDate } from "@/shared/lib/dates";

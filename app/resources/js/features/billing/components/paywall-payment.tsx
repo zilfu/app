@@ -1,7 +1,7 @@
 import { PaymentElement, useCheckout } from "@stripe/react-stripe-js/checkout";
-import { Alert, AlertDescription } from "@zilfu/ui/alert";
-import { Button } from "@zilfu/ui/button";
-import { Skeleton } from "@zilfu/ui/skeleton";
+import { Alert, AlertDescription } from "@zilfu/design/alert";
+import { Button } from "@zilfu/design/button";
+import { Skeleton } from "@zilfu/design/skeleton";
 import { LoaderCircleIcon, LockKeyholeIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { capture } from "@/analytics";

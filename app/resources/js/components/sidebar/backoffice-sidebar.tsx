@@ -1,4 +1,12 @@
 import { Link, router } from "@inertiajs/react";
+import { NavItem, NavList, NavListItem } from "@zilfu/design/nav";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  useSidebar,
+} from "@zilfu/design/sidebar";
 import {
   ArrowLeftIcon,
   FileTextIcon,
@@ -10,15 +18,6 @@ import {
 import { useEffect } from "react";
 import { NavMain } from "@/components/sidebar/nav-main";
 import type { NavGroup } from "@/components/sidebar/nav-main";
-import {
-  Sidebar,
-  SidebarFooter,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
-import { cn } from "@/shared/lib/utils";
 
 /**
  * Every backoffice page that is a destination of its own.
@@ -66,20 +65,12 @@ export function BackofficeSidebar({ className, ...props }: React.ComponentProps<
   // switcher-sized header, the panel-sized rows — so leaving the app for the
   // backoffice changes the menu, not the chrome.
   return (
-    <Sidebar
-      collapsible="offcanvas"
-      variant="floating"
-      className={cn(
-        "p-0 [&_[data-slot=sidebar-inner]]:overflow-visible [&_[data-slot=sidebar-inner]]:bg-transparent [&_[data-slot=sidebar-inner]]:shadow-none [&_[data-slot=sidebar-inner]]:ring-0",
-        className,
-      )}
-      {...props}
-    >
-      <div className="flex size-full min-h-0 flex-col overflow-hidden bg-sidebar py-2 shadow-lg ring-1 ring-sidebar-border">
-        {/* `min-h-0` + the scroll live on this column so a short window
+    <Sidebar collapsible="offcanvas" variant="floating" className={className} {...props}>
+      {/* `min-h-0` + the scroll live on this column so a short window
             scrolls the pages rather than painting them over the footer. */}
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <header className="flex h-12 shrink-0 items-center px-2 py-2">
+      <SidebarContent className="gap-0 pt-2">
+        <SidebarHeader asChild className="h-12 shrink-0 flex-row items-center">
+          <header>
             {/* The workspace switcher's shape, minus the menu: there is only
                 one backoffice to be in. */}
             <div className="flex h-12 w-full min-w-0 items-center gap-2.5 rounded-lg pr-2 pl-1.5">
@@ -90,38 +81,32 @@ export function BackofficeSidebar({ className, ...props }: React.ComponentProps<
                 <ShieldIcon className="size-4" />
               </span>
               <span className="flex min-w-0 flex-1 flex-col text-left">
-                <span className="truncate text-[10px] leading-4 font-medium tracking-[0.06em] text-muted-foreground uppercase">
-                  Zilfu
-                </span>
+                <span className="truncate eyebrow text-muted-foreground">Zilfu</span>
                 <span className="truncate text-sm leading-5 font-semibold">Backoffice</span>
               </span>
             </div>
           </header>
-          <section className="shrink-0 border-b border-sidebar-border pt-2 pb-4">
-            <nav aria-label="Backoffice" className="flex flex-col gap-0.5">
-              <NavMain groups={groups} layout="panel" />
-            </nav>
-          </section>
-        </div>
-        <SidebarFooter className="shrink-0 p-2 pt-2">
-          {/* The one row that leaves the section, sized like the app's
+        </SidebarHeader>
+        <section className="shrink-0 border-b border-sidebar-border pt-2 pb-4">
+          <nav aria-label="Backoffice" className="flex flex-col gap-0.5">
+            <NavMain groups={groups} />
+          </nav>
+        </section>
+      </SidebarContent>
+      <SidebarFooter className="shrink-0 p-2 pt-2">
+        {/* The one row that leaves the section, sized like the app's
               footer rows: a way out, not another destination. */}
-          <SidebarMenu className="gap-0.5">
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                tooltip="Back to app"
-                className="h-8 gap-2 rounded-lg px-2 text-sidebar-foreground/60"
-              >
-                <Link href="/posts">
-                  <ArrowLeftIcon />
-                  <span>Back to app</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
-      </div>
+        <NavList>
+          <NavListItem>
+            <NavItem asChild>
+              <Link href="/posts">
+                <ArrowLeftIcon />
+                <span>Back to app</span>
+              </Link>
+            </NavItem>
+          </NavListItem>
+        </NavList>
+      </SidebarFooter>
     </Sidebar>
   );
 }

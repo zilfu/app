@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { cn } from "@zilfu/ui/utils";
+import { Button } from "@zilfu/design/button";
+import { cn } from "@zilfu/design/utils";
 import {
   CalendarDays,
   ChartNoAxesColumn,
@@ -230,7 +230,11 @@ export function SiteHeader() {
           >
             Sign in
           </a>
-          <Button asChild variant="white">
+          <Button
+            asChild
+            variant="outline"
+            className="border-transparent bg-white text-neutral-950 hover:not-disabled:bg-white/85"
+          >
             <a href={appUrl("/signup")}>Get started</a>
           </Button>
 

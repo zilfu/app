@@ -30,7 +30,7 @@ export function AccountsAlert({ className }: { className?: string }) {
       preserveScroll
       preserveState
       className={cn(
-        "flex items-start gap-2 rounded-lg border px-2.5 py-2 text-[11px] leading-4 transition-colors",
+        "flex items-start gap-2 rounded-lg border px-2.5 py-2 text-xs leading-4 transition-colors",
         alert.tone === "error"
           ? "border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/15"
           : "border-amber-500/30 bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:text-amber-400",

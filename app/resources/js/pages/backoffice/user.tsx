@@ -1,6 +1,7 @@
-import { Avatar, AvatarFallback } from "@zilfu/ui/avatar";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
+import { usePage } from "@inertiajs/react";
+import { Avatar, AvatarFallback } from "@zilfu/design/avatar";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
 import {
   CreditCardIcon,
   FileTextIcon,
@@ -74,6 +75,7 @@ function User({
   api_access,
   deletion_impact,
 }: Props) {
+  const { self_hosted: selfHosted } = usePage().props;
   const [tab, setTab] = useDetailTab(TABS, "overview");
   const { impersonate } = useImpersonateUser(user.id);
   const { toggle: toggleGift } = useToggleUserGift({ ...user, is_gifted: billing.is_gifted });
@@ -112,7 +114,7 @@ function User({
       meta={
         <>
           <span className="truncate">{user.email}</span>
-          <PlanBadge plan={billing} />
+          {!selfHosted && <PlanBadge plan={billing} />}
           <Badge variant="outline" className="font-normal">
             {role}
           </Badge>
@@ -129,10 +131,12 @@ function User({
             <SquirrelIcon />
             Impersonate
           </Button>
-          <Button variant="outline" size="sm" onClick={toggleGift}>
-            <GiftIcon />
-            {billing.is_gifted ? "Revoke gift" : "Gift plan"}
-          </Button>
+          {!selfHosted && (
+            <Button variant="outline" size="sm" onClick={toggleGift}>
+              <GiftIcon />
+              {billing.is_gifted ? "Revoke gift" : "Gift plan"}
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -165,12 +169,17 @@ function User({
               count: stats.created,
               alert: alerted.has("posts"),
             },
-            {
-              value: "billing",
-              label: "Billing",
-              icon: CreditCardIcon,
-              alert: alerted.has("billing"),
-            },
+            // A self-hosted server has no plans and no billing.
+            ...(selfHosted
+              ? []
+              : [
+                  {
+                    value: "billing" as const,
+                    label: "Billing",
+                    icon: CreditCardIcon,
+                    alert: alerted.has("billing"),
+                  },
+                ]),
             { value: "api", label: "API", icon: KeyRoundIcon },
           ]}
         />
@@ -263,7 +272,7 @@ function User({
         </>
       )}
 
-      {tab === "billing" && (
+      {!selfHosted && tab === "billing" && (
         <>
           {owned_organizations.length === 0 && (
             <p className="text-sm text-muted-foreground">

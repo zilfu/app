@@ -127,3 +127,8 @@ it('redacts connect tokens on performance transactions too', function () {
     expect(SentryFingerprint::beforeSendTransaction($event, null)->getRequest()['url'])
         ->toBe('https://zilfu.test/oauth/import/[token]');
 });
+
+it('cuts the token and the address out of password reset links', function () {
+    expect(sentValueOf('GET /reset-password/secret-tok?email=jane%40example.com failed'))
+        ->toBe('GET /reset-password/[token] failed');
+});

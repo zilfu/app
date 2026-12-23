@@ -1,5 +1,5 @@
-import { Checkbox } from "@zilfu/ui/checkbox";
-import { TableCell, TableRow } from "@zilfu/ui/table";
+import { Checkbox } from "@zilfu/design/checkbox";
+import { TableCell, TableRow } from "@zilfu/design/table";
 import { MessageCircleIcon } from "lucide-react";
 import { relativeTime } from "@/shared/lib/dates";
 import { cn } from "@/shared/lib/utils";

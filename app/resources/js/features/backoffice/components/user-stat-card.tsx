@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@zilfu/ui/card";
+import { Card, CardContent } from "@zilfu/design/card";
 import { cn } from "@/shared/lib/utils";
 
 /**
@@ -16,7 +16,7 @@ export function UserStatCard({
   tone?: "default" | "destructive";
 }) {
   return (
-    <Card size="sm">
+    <Card>
       <CardContent className="flex flex-col gap-0.5">
         <span
           className={cn(

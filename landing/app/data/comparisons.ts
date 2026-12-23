@@ -6,7 +6,7 @@ export const comparisons = [
     name: "Hootsuite",
     path: "/vs/hootsuite",
     blurb:
-      "Charges $99–$249 per user per month and has no free plan. Zilfu is flat from $19/mo with unlimited teammates.",
+      "Charges teams $99–$399 per user per month and has no free plan. Zilfu is flat from $19/mo with unlimited teammates.",
   },
   {
     name: "Buffer",

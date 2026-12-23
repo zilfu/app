@@ -1,8 +1,8 @@
-import { Button } from "@zilfu/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/ui/card";
-import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
-import { Textarea } from "@zilfu/ui/textarea";
+import { Button } from "@zilfu/design/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/design/card";
+import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
+import { Textarea } from "@zilfu/design/textarea";
 import { useFormSubmission } from "@/shared/hooks/use-form-submission";
 import type { BioThemeOption } from "../types";
 import { useCreateBioPage } from "../use-cases/use-create-bio-page";

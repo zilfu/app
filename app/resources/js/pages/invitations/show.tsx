@@ -1,8 +1,8 @@
 import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/ui/card";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
+import { Button } from "@zilfu/design/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
 import { useFormSubmission } from "@/shared/hooks/use-form-submission";
 
 type Status =

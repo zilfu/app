@@ -1,4 +1,4 @@
-import { cn } from "@zilfu/ui/utils";
+import { cn } from "@zilfu/design/utils";
 import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { getDocsNavigation } from "~/lib/docs.server";

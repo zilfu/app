@@ -1,8 +1,14 @@
 import { Deferred, router } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Checkbox } from "@zilfu/ui/checkbox";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@zilfu/ui/sheet";
-import { Table, TableBody, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Button } from "@zilfu/design/button";
+import { Checkbox } from "@zilfu/design/checkbox";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@zilfu/design/sheet";
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { EyeOffIcon, InboxIcon, RefreshCwIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -336,7 +342,7 @@ function Inbox({
                 <span className="px-2 text-xs font-medium tabular-nums">
                   {checked.size} selected
                 </span>
-                <Button variant="outline" size="sm" className="h-8 text-xs" onClick={onBulkUpdate}>
+                <Button variant="outline" onClick={onBulkUpdate}>
                   {isArchivedTab ? (
                     <>
                       <InboxIcon className="size-3.5" /> Reopen
@@ -349,8 +355,6 @@ function Inbox({
                 </Button>
                 <Button
                   variant="outline"
-                  size="sm"
-                  className="h-8 text-xs"
                   onClick={() => {
                     return setChecked(new Set());
                   }}
@@ -372,7 +376,6 @@ function Inbox({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-8"
                   aria-label="Refresh conversations"
                   onClick={refresh}
                 >

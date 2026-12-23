@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
+import { Button } from "@zilfu/design/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
 import { SparklesIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { PAGE_SHELL_SCROLLER, PageShell } from "@/components/page-shell";
@@ -100,7 +100,7 @@ function Assistant({ enabled, accounts, timezone, space_id: spaceId }: Props) {
         headline={messages.length === 0 ? "New chat" : "Chat"}
         actions={
           messages.length > 0 && (
-            <Button variant="outline" size="sm" className="h-8 text-xs" onClick={reset}>
+            <Button variant="outline" onClick={reset}>
               New chat
             </Button>
           )

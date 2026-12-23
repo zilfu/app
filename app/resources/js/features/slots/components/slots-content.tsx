@@ -1,7 +1,7 @@
 import { usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/ui/card";
-import { Input } from "@zilfu/ui/input";
+import { Button } from "@zilfu/design/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
+import { Input } from "@zilfu/design/input";
 import { XIcon } from "lucide-react";
 import { useState } from "react";
 import { useFormSubmission } from "@/shared/hooks/use-form-submission";
@@ -162,15 +162,17 @@ export function SlotsContent({ space, slots, availableSlots }: SlotsContentProps
                                 className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs"
                               >
                                 {slot.time}
-                                <button
-                                  type="button"
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  aria-label={`Remove ${slot.time}`}
                                   onClick={() => {
                                     return deleteSlot(slot.id);
                                   }}
-                                  className="rounded-full p-0.5 text-muted-foreground hover:text-foreground"
+                                  className="-my-1 -mr-1.5 text-muted-foreground"
                                 >
-                                  <XIcon className="h-3 w-3" />
-                                </button>
+                                  <XIcon />
+                                </Button>
                               </span>
                             );
                           })}

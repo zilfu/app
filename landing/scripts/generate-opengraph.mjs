@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
-import { CalendarDays, ChartNoAxesColumn, Check, Trophy } from "lucide-react";
+import { CalendarDays, ChartNoAxesColumn, Check, MessageCircleReply, Trophy } from "lucide-react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -37,7 +37,7 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 const PADDING = 72;
 
-/** The site's dark tokens from @zilfu/ui, plus the hero's amber trophy. */
+/** The site's dark tokens from @zilfu/design, plus the hero's amber trophy. */
 const SURFACE = "#0a0a0a";
 const FOREGROUND = "#fafafa";
 const MUTED = "#a1a1a1";
@@ -56,16 +56,14 @@ const SPACE = 0.26;
  * is frozen on its first entry, Claude.
  */
 const COPY = [
-  { text: "Sunset on the beach. Your post just went live.", color: FOREGROUND },
-  { text: "The week sits", color: MUTED },
-  { chip: Check, text: "approved" },
-  { text: "on the", color: MUTED },
+  { text: "Your whole social media, on autopilot.", color: FOREGROUND },
+  { chip: Check, text: "Approvals," },
+  { text: "a", color: MUTED },
   { chip: CalendarDays, text: "calendar," },
+  { chip: MessageCircleReply, text: "replies" },
   { text: "and", color: MUTED },
   { chip: ChartNoAxesColumn, text: "analytics" },
-  { text: "keep score. Meet", color: MUTED },
-  { text: "Zilfu,", color: FOREGROUND },
-  { text: "your social companion, on call in", color: MUTED },
+  { text: "in one place. Or just ask", color: MUTED },
   { chip: SiClaude, text: "Claude" },
 ];
 
@@ -232,6 +230,8 @@ const card = h(
     justifyContent: "space-between",
     width: WIDTH,
     height: HEIGHT,
+    // Satori now adds padding to the width, which pushed the card past the image's edges.
+    boxSizing: "border-box",
     padding: `56px ${PADDING}px 52px`,
     backgroundColor: SURFACE,
     fontFamily: "Outfit",

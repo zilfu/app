@@ -1,9 +1,9 @@
 import { Link, router, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Checkbox } from "@zilfu/ui/checkbox";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
-import { Input } from "@zilfu/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/ui/table";
+import { Button } from "@zilfu/design/button";
+import { Checkbox } from "@zilfu/design/checkbox";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
+import { Input } from "@zilfu/design/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import {
   ChevronRightIcon,
   ClockIcon,
@@ -128,7 +128,8 @@ function Users({ users, counts, filters, sort, plans }: Props) {
   const [query, setQuery] = useState(filters.search);
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const { removeMany } = useDeleteUsers();
-  const viewerId = usePage().props.auth.user?.id;
+  const { auth, self_hosted: selfHosted } = usePage().props;
+  const viewerId = auth.user?.id;
 
   const role = (filters.role || "all") as BackofficeUserRole;
   const total = counts[role];
@@ -255,7 +256,7 @@ function Users({ users, counts, filters, sort, plans }: Props) {
               }}
               placeholder="Name, email, org…"
               aria-label="Search users"
-              className="h-8 w-56 pl-8 text-sm"
+              className="w-56 pl-8"
             />
           </form>
         </div>
@@ -275,8 +276,7 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                 </span>
                 <Button
                   variant="outline"
-                  size="sm"
-                  className="h-8 text-xs text-destructive hover:text-destructive"
+                  className="text-destructive hover:text-destructive"
                   onClick={() => {
                     void removeMany([...checked], {
                       onSuccess: () => {
@@ -289,8 +289,6 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                 </Button>
                 <Button
                   variant="outline"
-                  size="sm"
-                  className="h-8 text-xs"
                   onClick={() => {
                     return setChecked(new Set());
                   }}
@@ -300,29 +298,33 @@ function Users({ users, counts, filters, sort, plans }: Props) {
               </>
             ) : (
               <>
-                <SingleSelectFilter
-                  options={[
-                    { value: "all", label: "Any own plan" },
-                    ...plans.map((option) => {
-                      return { value: option.key, label: option.label };
-                    }),
-                  ]}
-                  value={filters.plan || "all"}
-                  onChange={(value) => {
-                    return visit({ plan: value === "all" ? "" : value });
-                  }}
-                  icon={CreditCardIcon}
-                  label="Filter by own plan"
-                />
-                <SingleSelectFilter
-                  options={ACCESS_OPTIONS}
-                  value={filters.access || "all"}
-                  onChange={(value) => {
-                    return visit({ access: value === "all" ? "" : value });
-                  }}
-                  icon={KeyRoundIcon}
-                  label="Filter by where access comes from"
-                />
+                {!selfHosted && (
+                  <>
+                    <SingleSelectFilter
+                      options={[
+                        { value: "all", label: "Any own plan" },
+                        ...plans.map((option) => {
+                          return { value: option.key, label: option.label };
+                        }),
+                      ]}
+                      value={filters.plan || "all"}
+                      onChange={(value) => {
+                        return visit({ plan: value === "all" ? "" : value });
+                      }}
+                      icon={CreditCardIcon}
+                      label="Filter by own plan"
+                    />
+                    <SingleSelectFilter
+                      options={ACCESS_OPTIONS}
+                      value={filters.access || "all"}
+                      onChange={(value) => {
+                        return visit({ access: value === "all" ? "" : value });
+                      }}
+                      icon={KeyRoundIcon}
+                      label="Filter by where access comes from"
+                    />
+                  </>
+                )}
                 <SingleSelectFilter
                   options={ACCOUNT_OPTIONS}
                   value={filters.accounts || "all"}
@@ -374,7 +376,7 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                     />
                   </TableHead>
                   {head("name", "User")}
-                  <TableHead className="w-44">Plan</TableHead>
+                  {!selfHosted && <TableHead className="w-44">Plan</TableHead>}
                   {head("accounts", "Accounts", "w-28 text-right")}
                   <TableHead
                     className="w-32 text-right"
@@ -436,12 +438,14 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1.5">
-                          <PlanBadge plan={user} />
-                          <OrganizationAccess access={user.organization_access} />
-                        </div>
-                      </TableCell>
+                      {!selfHosted && (
+                        <TableCell>
+                          <div className="flex items-center gap-1.5">
+                            <PlanBadge plan={user} />
+                            <OrganizationAccess access={user.organization_access} />
+                          </div>
+                        </TableCell>
+                      )}
                       <Usage
                         used={user.accounts_count}
                         limit={user.max_connectable_accounts}

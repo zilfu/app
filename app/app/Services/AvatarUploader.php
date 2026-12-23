@@ -17,7 +17,7 @@ class AvatarUploader
 
         $path = Str::of('images/')->append(Str::uuid())->append('.jpg');
 
-        Storage::disk('s3')->put($path->toString(), Image::read(Http::get($url)->body())->toJpeg(quality: 80)->toString());
+        Storage::disk(config('filesystems.media'))->put($path->toString(), Image::read(Http::get($url)->body())->toJpeg(quality: 80)->toString());
 
         return $path->toString();
     }

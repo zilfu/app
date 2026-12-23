@@ -7,7 +7,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@zilfu/ui/alert-dialog";
+} from "@zilfu/design/alert-dialog";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { ConfirmationContext, type ConfirmationRequest } from "@/shared/hooks/use-confirmation";
 

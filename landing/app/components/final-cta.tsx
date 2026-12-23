@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { ArrowRight } from "lucide-react";
 import { appUrl } from "~/data/docs";
 
@@ -12,7 +12,12 @@ export function FinalCta() {
         Plan, approve and publish every account from one place.
         <br className="hidden sm:inline" /> Start for free. No credit card required.
       </p>
-      <Button asChild variant="white" size="lg" className="mt-8 h-12 px-5 text-base">
+      <Button
+        asChild
+        variant="outline"
+        size="lg"
+        className="mt-8 h-12 border-transparent bg-white px-5 text-base text-neutral-950 hover:not-disabled:bg-white/85"
+      >
         <a href={appUrl("/signup")}>
           Start for free
           <ArrowRight aria-hidden />

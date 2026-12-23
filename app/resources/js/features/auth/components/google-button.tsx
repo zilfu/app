@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 
 /**
  * Google sign-in, shared by /signup and /signin. A plain anchor, not an

@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { Rss } from "lucide-react";
 import { CopyMarkdownButton } from "~/components/copy-markdown-button";
 import { changelogDescription, maintenanceNote, releaseUrl } from "~/lib/changelog";

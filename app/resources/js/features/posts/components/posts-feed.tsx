@@ -1,8 +1,15 @@
 import { InfiniteScroll } from "@inertiajs/react";
-import { Badge } from "@zilfu/ui/badge";
-import { Button } from "@zilfu/ui/button";
-import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from "@zilfu/ui/card";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@zilfu/ui/tooltip";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@zilfu/design/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@zilfu/design/tooltip";
 import { format, isToday, isTomorrow, isYesterday } from "date-fns";
 import {
   ClockIcon,
@@ -193,7 +200,7 @@ function FeedPostCard({
   });
 
   return (
-    <Card size="sm" className="gap-3 transition-shadow hover:shadow-md">
+    <Card className="gap-3 transition-shadow hover:shadow-md">
       <CardHeader className="items-center gap-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <AccountAvatar

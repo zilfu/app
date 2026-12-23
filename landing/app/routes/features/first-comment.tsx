@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { cn } from "@zilfu/ui/utils";
+import { Button } from "@zilfu/design/button";
+import { cn } from "@zilfu/design/utils";
 import {
   ArrowRight,
   Bookmark,
@@ -13,11 +13,12 @@ import {
   Send,
 } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaThreads } from "react-icons/fa6";
+import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
 import { openGraphImage, siteOrigin } from "~/lib/meta";
 
-const pageTitle = "Schedule a First Comment on Instagram, Facebook and Threads | Zilfu";
+const pageTitle = "Schedule a First Comment on Instagram, Facebook and LinkedIn | Zilfu";
 
 const description =
   "Write the comment with your post and Zilfu posts it for you, 5 minutes to 2 hours after the post goes live. Keep links and hashtags out of the caption. Every plan.";
@@ -35,7 +36,7 @@ const faq = [
   {
     question: "Which networks support it?",
     answer:
-      "Instagram, Facebook and Threads. On Threads the comment goes up as a reply to your post.",
+      "Instagram, Facebook, LinkedIn and Threads. On Threads the comment goes up as a reply to your post.",
   },
   {
     question: "Why put my link in a comment instead of the caption?",
@@ -411,7 +412,7 @@ export default function Page() {
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
             Write the comment with your post and Zilfu drops it under the post once it's live, on
-            Instagram, Facebook and Threads. Clean caption, link one tap away, no alarm.
+            Instagram, Facebook, LinkedIn and Threads. Clean caption, link one tap away, no alarm.
           </p>
           <div className="mt-10">
             <Ctas />
@@ -429,6 +430,13 @@ export default function Page() {
             <p className="mt-4 max-w-64 text-muted-foreground">
               Cross out the comment chores. Keep the click.
             </p>
+            <Link
+              to="/blog/how-to-schedule-a-first-comment"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium hover:underline"
+            >
+              How to schedule a first comment
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
           <ChoreGrid />
         </section>
