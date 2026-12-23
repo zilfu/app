@@ -1,3 +1,9 @@
+## [1.31.1](https://github.com/zilfu/app/compare/v1.31.0...v1.31.1) (2026-12-23)
+
+### Bug Fixes
+
+* **app:** let the assistant answer follow-up messages ([#79](https://github.com/zilfu/app/issues/79)) ([d3b79e3](https://github.com/zilfu/app/commit/d3b79e374a2305ddbfeeb8cae39fe641318f0bed))
+
 ## [1.31.0](https://github.com/zilfu/app/compare/v1.30.1...v1.31.0) (2026-12-23)
 
 ### Features
