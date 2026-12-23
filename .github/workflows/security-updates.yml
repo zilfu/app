@@ -55,19 +55,32 @@ jobs:
             exit 0
           fi
 
+          # The audit exits with an error while any advisory is open.
+          pnpm audit --json > "$RUNNER_TEMP/audit.json" || true
+          # One line per package version, with the fix that covers all of its advisories.
+          left=$(jq -r '
+            ["info", "low", "moderate", "high", "critical"] as $levels
+            | [.advisories[] as $advisory | $advisory.findings[] | {
+                name: $advisory.module_name,
+                version,
+                severity: $advisory.severity,
+                fix: ($advisory.patched_versions | ltrimstr(">=")),
+                parent: (.paths[0] | split(">")[-2])
+              }]
+            | group_by([.name, .version])[]
+            | (map(.severity) | max_by(. as $level | $levels | index($level))) as $severity
+            | max_by(.fix | split(".") | map(tonumber? // 0))
+            | "- \(.name) \(.version) from \(.parent): \($severity), fixed in \(.fix)"
+          ' "$RUNNER_TEMP/audit.json")
+
           {
-            echo "## Summary"
-            echo
-            echo "Weekly update of the packages in \`pnpm-lock.yaml\` that have open security advisories."
-            echo "Only versions that the parent packages already allow are used."
-            echo
-            echo "## What is left"
-            echo
-            echo "Anything below needs a major version, an override or a direct dependency upgrade."
-            echo
-            echo '```'
-            pnpm audit 2>&1 | tail -n 40 || true
-            echo '```'
+            echo "Weekly update of packages with open security advisories. Only the lockfile changes, to versions that the parent packages already allow."
+            if [ -n "$left" ]; then
+              echo
+              echo "Still open, because they need a major version, an override or a direct dependency upgrade:"
+              echo
+              echo "$left"
+            fi
           } > "$RUNNER_TEMP/body.md"
 
           git config user.name "github-actions[bot]"
