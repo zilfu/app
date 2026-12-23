@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Actions\CaptureProductEvent;
 use App\Actions\EnsurePersonalSpace;
+use App\Actions\RecordSignup;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\SignupRequest;
 use App\Models\User;
@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 
 class SignupController extends Controller
 {
-    public function __invoke(SignupRequest $request, CaptureProductEvent $events, EnsurePersonalSpace $personalSpace, Registration $registration): RedirectResponse
+    public function __invoke(SignupRequest $request, RecordSignup $recordSignup, EnsurePersonalSpace $personalSpace, Registration $registration): RedirectResponse
     {
         $user = $registration->register(function () use ($request, $personalSpace): User {
             $user = User::create([
@@ -36,7 +36,7 @@ class SignupController extends Controller
 
         $request->session()->regenerate();
 
-        $events->handle($request, 'signed_up', ['method' => 'email']);
+        $recordSignup->handle($request, $user, 'email');
 
         return redirect()->route('paywall');
     }

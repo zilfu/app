@@ -12,6 +12,7 @@ import { initializeAppearance, useAppearance } from "@/shared/hooks/use-appearan
 import { installDomGuards } from "@/shared/lib/dom-guards";
 import { syncSentryIdentity } from "@/shared/lib/sentry-identity";
 import { capture } from "./analytics";
+import { createRegistrationTracker } from "./registration-tracking";
 import { bootSupportChat } from "./support";
 import { asksForConsent, privacyUrl, telemetry } from "./telemetry";
 import { telemetryConfig } from "./telemetry-config";
@@ -81,11 +82,12 @@ if (!clientPage) {
 }
 
 // Controllers flash product events (see CaptureProductEvent) that the browser
-// forwards to PostHog. Consumed ids are remembered so cached page props
+// forwards to PostHog, and a sign-up to Meta as well. Consumed ids are remembered so cached page props
 // reappearing on history navigation don't double-capture.
 type PhEvent = { id: string; name: string; properties?: Record<string, unknown> };
 
 const capturedPhEventIds = new Set<string>();
+const captureRegistration = createRegistrationTracker(telemetry);
 
 function captureFlashedEvents(props: Record<string, unknown>): void {
   const flash = props.flash as { ph_events?: PhEvent[] | null } | undefined;
@@ -97,6 +99,10 @@ function captureFlashedEvents(props: Record<string, unknown>): void {
 
     capturedPhEventIds.add(event.id);
     capture(event.name, event.properties);
+
+    if (event.name === "signed_up") {
+      captureRegistration(event.id);
+    }
   }
 }
 

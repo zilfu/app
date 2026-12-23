@@ -14,4 +14,10 @@ afterEach(() => {
   }
 
   window.localStorage.clear();
+  document.head.querySelectorAll('script[src*="facebook.net"]').forEach((script) => {
+    script.remove();
+  });
+  delete window.fbq;
+  // oxlint-disable-next-line eslint/no-underscore-dangle -- Meta's bootstrap alias
+  delete window._fbq;
 });

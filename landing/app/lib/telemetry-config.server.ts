@@ -5,6 +5,7 @@ export function telemetrySettings(): TelemetrySettings {
   return {
     posthogKey: process.env.POSTHOG_KEY || null,
     posthogHost: process.env.POSTHOG_HOST || null,
+    metaPixelId: process.env.META_PIXEL_ID || null,
     cookieDomain: process.env.TELEMETRY_COOKIE_DOMAIN || null,
   };
 }

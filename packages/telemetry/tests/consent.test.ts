@@ -7,19 +7,25 @@ function cookie(consent: unknown, domain = "", name = consentManifest.cookieName
 }
 
 describe("consent persistence", () => {
-  it.each([null, [], {}, { v: 2, analytics: true, ts: 1 }, { v: 3, analytics: "true", ts: 1 }])(
-    "rejects invalid or stale choices: %j",
-    (value) => {
-      cookie(value);
+  it.each([
+    null,
+    [],
+    {},
+    { v: 3, analytics: true, marketing: true, ts: Date.now() },
+    { v: 4, analytics: "true", ts: Date.now() },
+    { v: 4, analytics: true, marketing: "true", ts: Date.now() },
+  ])("rejects invalid or stale choices: %j", (value) => {
+    cookie(value);
 
-      expect(readStoredConsent()).toBeNull();
-    },
-  );
+    expect(readStoredConsent()).toBeNull();
+  });
 
-  it("keeps version 3 choices saved before the marketing category was retired", () => {
-    cookie({ v: 3, analytics: true, marketing: true, ts: Date.now() });
+  it("tells a marketing rejection from a visitor who was never asked", () => {
+    writeStoredConsent({ analytics: true, marketing: false });
+    expect(readStoredConsent()?.marketing).toBe(false);
 
-    expect(readStoredConsent()).toMatchObject({ analytics: true });
+    writeStoredConsent({ analytics: true });
+    expect(readStoredConsent()).toMatchObject({ analytics: true, marketing: undefined });
   });
 
   it("preserves a rejection as a valid choice", () => {
@@ -31,7 +37,7 @@ describe("consent persistence", () => {
   it("migrates a host-only choice to the shared domain without changing its timestamp", () => {
     const timestamp = Date.now() - 1000;
 
-    cookie({ v: 3, analytics: true, ts: timestamp });
+    cookie({ v: 4, analytics: true, ts: timestamp });
     const stored = readStoredConsent()!;
 
     writeStoredConsent(stored, "zilfu.app", stored.ts);
@@ -46,15 +52,15 @@ describe("consent persistence", () => {
   it("uses the latest choice when an old host-only cookie shadows the shared one", () => {
     const timestamp = Date.now() - 1000;
 
-    cookie({ v: 3, analytics: true, ts: timestamp });
-    cookie({ v: 3, analytics: false, ts: timestamp + 100 }, "zilfu.app");
+    cookie({ v: 4, analytics: true, ts: timestamp });
+    cookie({ v: 4, analytics: false, ts: timestamp + 100 }, "zilfu.app");
 
     expect(readStoredConsent()).toMatchObject({ analytics: false });
   });
 
   it("fails closed when a stale duplicate exists", () => {
-    cookie({ v: 2, analytics: true, ts: 100 });
-    cookie({ v: 3, analytics: true, ts: Date.now() }, "zilfu.app");
+    cookie({ v: 3, analytics: true, ts: 100 });
+    cookie({ v: 4, analytics: true, ts: Date.now() }, "zilfu.app");
 
     expect(readStoredConsent()).toBeNull();
   });
@@ -62,10 +68,10 @@ describe("consent persistence", () => {
   it("prefers rejection when conflicting duplicate cookies have the same timestamp", () => {
     const timestamp = Date.now();
 
-    cookie({ v: 3, analytics: true, ts: timestamp });
-    cookie({ v: 3, analytics: false, ts: timestamp }, "zilfu.app");
+    cookie({ v: 4, analytics: true, marketing: false, ts: timestamp });
+    cookie({ v: 4, analytics: false, marketing: true, ts: timestamp }, "zilfu.app");
 
-    expect(readStoredConsent()).toMatchObject({ analytics: false });
+    expect(readStoredConsent()).toMatchObject({ analytics: false, marketing: false });
   });
 
   it("preserves the original expiry when migrating or rewriting a shared choice", () => {
@@ -73,7 +79,7 @@ describe("consent persistence", () => {
     const expires = new Date(timestamp + consentManifest.maxAgeSeconds * 1000).toUTCString();
     const setter = vi.spyOn(document, "cookie", "set");
 
-    cookie({ v: 3, analytics: true, ts: timestamp });
+    cookie({ v: 4, analytics: true, ts: timestamp });
     const stored = readStoredConsent()!;
 
     writeStoredConsent(stored, "zilfu.app", stored.ts);
@@ -87,7 +93,7 @@ describe("consent persistence", () => {
   it("rejects an expired choice even if its cookie is still present", () => {
     const timestamp = Date.now();
 
-    cookie({ v: 3, analytics: true, ts: timestamp });
+    cookie({ v: 4, analytics: true, ts: timestamp });
     vi.spyOn(Date, "now").mockReturnValue(timestamp + consentManifest.maxAgeSeconds * 1000 - 1);
     expect(readStoredConsent()?.analytics).toBe(true);
 
@@ -112,6 +118,16 @@ describe("consent persistence", () => {
     expect(window.localStorage.getItem("ph_project")).toBeNull();
     expect(window.localStorage.getItem("theme")).toBe("dark");
     expect(readStoredConsent()).not.toBeNull();
+  });
+
+  it("purges only the cookies of the revoked category", () => {
+    cookie("identifier", "zilfu.app", "_fbp");
+    cookie("identifier", "zilfu.app", "ph_project");
+
+    purgeVendorStorage(["marketing"], "zilfu.app");
+
+    expect(document.cookie).not.toContain("_fbp=");
+    expect(document.cookie).toContain("ph_project=");
   });
 
   it("tolerates unavailable local storage", () => {

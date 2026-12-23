@@ -35,9 +35,21 @@ it("sends analytics to the project and host the server sets", async () => {
   expect(asksForConsent).toBe(true);
 });
 
-it("sets up no analytics and asks for no consent without a key", async () => {
+it("asks for consent when only the Meta pixel is configured", async () => {
+  vi.stubGlobal("__ZILFU_TELEMETRY__", { posthogKey: null, metaPixelId: "123" });
+
+  const { asksForConsent } = await import("./telemetry");
+
+  expect(createTelemetry).toHaveBeenCalledWith(
+    expect.objectContaining({ posthog: undefined, metaPixelId: "123" }),
+  );
+  expect(asksForConsent).toBe(true);
+});
+
+it("sets up no tracking and asks for no consent without keys", async () => {
   vi.stubGlobal("__ZILFU_TELEMETRY__", {
     posthogKey: null,
+    metaPixelId: null,
     posthogHost: "https://ph.example",
     cookieDomain: null,
   });
@@ -45,7 +57,11 @@ it("sets up no analytics and asks for no consent without a key", async () => {
   const { asksForConsent } = await import("./telemetry");
 
   expect(createTelemetry).toHaveBeenCalledWith(
-    expect.objectContaining({ cookieDomain: undefined, posthog: undefined }),
+    expect.objectContaining({
+      cookieDomain: undefined,
+      posthog: undefined,
+      metaPixelId: undefined,
+    }),
   );
   expect(asksForConsent).toBe(false);
 });

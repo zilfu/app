@@ -9,6 +9,7 @@
             : null,
         'posthogKey' => config('telemetry.posthog.key'),
         'posthogHost' => config('telemetry.posthog.host'),
+        'metaPixelId' => config('telemetry.meta_pixel_id'),
         'sentryDsn' => config('telemetry.sentry_dsn'),
         'crispWebsiteId' => config('telemetry.crisp_website_id'),
         'cookieDomain' => config('telemetry.cookie_domain'),

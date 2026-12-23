@@ -19,6 +19,9 @@ return [
         'host' => env('POSTHOG_HOST') ?: 'https://eu.i.posthog.com',
     ],
 
+    // Measures visits and sign-ups from Meta ads, with marketing consent only.
+    'meta_pixel_id' => env('META_PIXEL_ID'),
+
     'sentry_dsn' => env('SENTRY_BROWSER_DSN'),
 
     'crisp_website_id' => env('CRISP_WEBSITE_ID'),
