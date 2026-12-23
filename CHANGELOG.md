@@ -1,3 +1,9 @@
+## [1.32.0](https://github.com/zilfu/app/compare/v1.31.1...v1.32.0) (2026-12-23)
+
+### Features
+
+* **telemetry:** measure visits and sign-ups from meta ads with consent ([#80](https://github.com/zilfu/app/issues/80)) ([c56e999](https://github.com/zilfu/app/commit/c56e99967140a3e4fba40c4b34331a4cc108e03e))
+
 ## [1.31.1](https://github.com/zilfu/app/compare/v1.31.0...v1.31.1) (2026-12-23)
 
 ### Bug Fixes
