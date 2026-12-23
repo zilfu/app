@@ -23,10 +23,10 @@ describe("hero", () => {
 });
 
 describe("meta title", () => {
-  it("leads with the headline and keeps the scheduler keyword", () => {
+  it("keeps the search phrase whole and echoes the headline", () => {
     const tags = JSON.stringify(meta());
 
-    expect(tags).toContain("Social Media on Autopilot: Open-Source Scheduler | Zilfu");
+    expect(tags).toContain("Open-Source Social Media Scheduler, on Autopilot | Zilfu");
   });
 });
 

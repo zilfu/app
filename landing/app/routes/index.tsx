@@ -36,7 +36,7 @@ import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
 import { openGraphImage, repositoryUrl, siteOrigin } from "~/lib/meta";
 
-const pageTitle = "Social Media on Autopilot: Open-Source Scheduler | Zilfu";
+const pageTitle = "Open-Source Social Media Scheduler, on Autopilot | Zilfu";
 
 const description =
   "Open-source scheduler for Instagram, TikTok, LinkedIn and four more networks, with client approvals and analytics. Unlimited posts and teammates. From $19/month.";
