@@ -1,5 +1,6 @@
 export { AssistantComposer, MAX_ATTACHMENTS } from "./components/assistant-composer";
-export { AssistantMessages } from "./components/assistant-messages";
+export { AssistantMessages, type ChatFailure } from "./components/assistant-messages";
+export { useFollowLatest } from "./hooks/use-follow-latest";
 export {
   AssistantRequestError,
   recentMessages,

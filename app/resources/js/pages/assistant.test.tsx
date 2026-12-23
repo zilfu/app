@@ -101,7 +101,7 @@ it("sends a message and shows the answer with the tools it ran", async () => {
 
   expect(await screen.findByText("You have one account.")).toBeInTheDocument();
   expect(screen.getByText("Which accounts do I have?")).toBeInTheDocument();
-  expect(screen.getByText("Looking up your accounts")).toBeInTheDocument();
+  expect(screen.getByText("Looked up your accounts")).toBeInTheDocument();
   expect(fetchMock.mock.calls[0][0]).toBe("/assistant/messages");
   expect(sent(0)).toMatchObject([
     { role: "user", parts: [{ type: "text", text: "Which accounts do I have?" }] },
@@ -147,7 +147,8 @@ it("shows the post and waits for the person before it is published", async () =>
   const card = await screen.findByRole("region", { name: "Confirm publishing" });
 
   expect(within(card).getByText("Hello world")).toBeInTheDocument();
-  expect(within(card).getByText("Demo Threads · threads")).toBeInTheDocument();
+  expect(within(card).getByText("Demo Threads")).toBeInTheDocument();
+  expect(within(card).getByText("Threads")).toBeInTheDocument();
   expect(fetchMock).toHaveBeenCalledTimes(1);
 
   await userEvent.click(within(card).getByRole("button", { name: "Publish" }));
@@ -246,13 +247,156 @@ it("retires a confirmation once the person has moved on from it", async () => {
   expect(screen.getByText("Cancelled, nothing was posted")).toBeInTheDocument();
 });
 
+it("keeps a confirmed post on the page with what became of it", async () => {
+  answerWith(awaitingConfirmation);
+  answerWith(
+    [
+      {
+        type: "tool-output-available",
+        toolCallId: "call_1",
+        output: JSON.stringify({ data: [{ id: 1, status: "Scheduled" }] }),
+      },
+      ...text("Done."),
+    ],
+    true,
+  );
+
+  renderPage();
+  await say("Post hello world");
+  await userEvent.click(await screen.findByRole("button", { name: "Publish" }));
+  await screen.findByText("Done.");
+
+  const card = screen.getByRole("region", { name: "Your post" });
+
+  expect(within(card).getByText("Hello world")).toBeInTheDocument();
+  expect(within(card).getByText("Publishing now")).toBeInTheDocument();
+  expect(within(card).queryByRole("button")).not.toBeInTheDocument();
+});
+
+it("says a confirmed post was turned down, and why", async () => {
+  answerWith(awaitingConfirmation);
+  answerWith(
+    [
+      {
+        type: "tool-output-available",
+        toolCallId: "call_1",
+        output: "MCP tool error: You have reached your limit.",
+      },
+      ...text("Sorry."),
+    ],
+    true,
+  );
+
+  renderPage();
+  await say("Post hello world");
+  await userEvent.click(await screen.findByRole("button", { name: "Publish" }));
+
+  expect(
+    await screen.findByText("Not published. You have reached your limit."),
+  ).toBeInTheDocument();
+});
+
+it("says what it is doing until the answer starts", async () => {
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+  const writer = writable.getWriter();
+
+  const push = (part: Record<string, unknown>) => {
+    void writer.write(new TextEncoder().encode(`data: ${JSON.stringify(part)}\n\n`));
+  };
+
+  fetchMock.mockResolvedValueOnce(
+    new Response(readable, { headers: { "Content-Type": "text/event-stream" } }),
+  );
+
+  renderPage();
+  await say("Which accounts do I have?");
+
+  expect(await screen.findByRole("status")).toHaveTextContent("Thinking…");
+
+  push({ type: "start", messageId: "a1" });
+  push({ type: "tool-input-start", toolCallId: "c1", toolName: "list-accounts-tool" });
+  await waitFor(() => {
+    expect(screen.getByRole("status")).toHaveTextContent("Looking up your accounts…");
+  });
+
+  push({
+    type: "tool-input-available",
+    toolCallId: "c1",
+    toolName: "list-accounts-tool",
+    input: {},
+  });
+  push({ type: "tool-output-available", toolCallId: "c1", output: "{}" });
+  await waitFor(() => {
+    expect(screen.getByRole("status")).toHaveTextContent("Thinking…");
+  });
+
+  push({ type: "text-start", id: "t1" });
+  push({ type: "text-delta", id: "t1", delta: "You have" });
+  await screen.findByText("You have");
+
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});
+
+it("asks again after a failure, without the person typing it twice", async () => {
+  fetchMock.mockResolvedValueOnce(new Response("{}", { status: 500 }));
+  answerWith(text("Here you go"));
+
+  renderPage();
+  await say("Hello");
+  await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+
+  expect(await screen.findByText("Here you go")).toBeInTheDocument();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(sent(1)).toHaveLength(1);
+});
+
+it("offers a stopped question again", async () => {
+  fetchMock.mockImplementationOnce((_url, init) => {
+    return new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener("abort", () => {
+        reject(new DOMException("Aborted", "AbortError"));
+      });
+    });
+  });
+  answerWith(text("Here you go"));
+
+  renderPage();
+  await say("Hello");
+  await userEvent.click(await screen.findByRole("button", { name: "Stop" }));
+
+  expect(await screen.findByText("The answer was stopped.")).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+  expect(await screen.findByText("Here you go")).toBeInTheDocument();
+  expect(screen.queryByText("The answer was stopped.")).not.toBeInTheDocument();
+});
+
+it("copies an answer", async () => {
+  answerWith(text("A caption to keep"));
+
+  const user = userEvent.setup();
+
+  renderPage();
+  await say("Hello");
+  await screen.findByText("A caption to keep");
+  await user.click(screen.getByRole("button", { name: "Copy answer" }));
+
+  expect(await navigator.clipboard.readText()).toBe("A caption to keep");
+  expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
+});
+
 it("tells the person to start over when the chat itself is refused", async () => {
   fetchMock.mockResolvedValueOnce(new Response("{}", { status: 422 }));
 
   renderPage();
   await say("Hello");
 
-  expect(await screen.findByRole("alert")).toHaveTextContent("Start a new chat");
+  expect(await screen.findByRole("alert")).toHaveTextContent("can't take that message");
+
+  await userEvent.click(screen.getByRole("button", { name: "Start a new chat" }));
+
+  expect(screen.getByText("What would you like to do?")).toBeInTheDocument();
 });
 
 it("says so when the answer fails", async () => {

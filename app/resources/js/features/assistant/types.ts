@@ -13,6 +13,8 @@ export type PostToolInput = {
   space_id?: number;
   /** When to publish, in milliseconds. Absent means now. */
   at?: number;
+  /** Saved without going out, so it is never asked about. */
+  is_draft?: boolean;
   items?: {
     account_id?: number;
     social?: string;

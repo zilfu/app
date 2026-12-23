@@ -1,7 +1,12 @@
 import { Button } from "@zilfu/design/button";
+import { CircleAlertIcon, CircleCheckIcon, LoaderCircleIcon } from "lucide-react";
 import { DateTime } from "luxon";
+import { AccountAvatar } from "@/components/account-avatar";
+import { platformNetworkName } from "@/shared/platforms/registry";
 import type { Account } from "@/shared/types";
+import type { PostStage } from "../domain/activity";
 import type { PostToolInput } from "../types";
+import { ChatMediaTile } from "./chat-media-tile";
 
 type MediaItem = { url: string; type: string };
 
@@ -42,17 +47,7 @@ function MediaList({ media }: { media: MediaItem[] }) {
       {media.map((file) => {
         return (
           <li key={file.url}>
-            {file.type === "image" ? (
-              <img
-                src={file.url}
-                alt="Attached image"
-                className="size-16 rounded-md border object-cover"
-              />
-            ) : (
-              <span className="flex h-16 items-center rounded-md border px-3 text-xs text-muted-foreground">
-                Video
-              </span>
-            )}
+            <ChatMediaTile {...file} />
           </li>
         );
       })}
@@ -60,8 +55,112 @@ function MediaList({ media }: { media: MediaItem[] }) {
   );
 }
 
+type PostItem = NonNullable<PostToolInput["items"]>[number];
+
+function PostPreview({ item, account }: { item: PostItem; account?: Account }) {
+  const social = account?.social ?? item.social;
+  const network = social ? platformNetworkName(social) : "Social account";
+
+  const settings = Object.entries(item.metadata ?? {}).filter(([, value]) => {
+    return value !== null && value !== "";
+  });
+
+  return (
+    <li className="flex flex-col gap-3 px-4 py-3.5">
+      <div className="flex items-center gap-2.5">
+        <AccountAvatar
+          social={social}
+          src={account?.avatar}
+          name={account?.display_name}
+          size="sm"
+        />
+        <div className="min-w-0 leading-tight">
+          <p className="truncate text-sm font-medium">
+            {account?.display_name ?? `Account ${item.account_id}`}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {account?.handler ? `@${account.handler} · ` : ""}
+            {network}
+          </p>
+        </div>
+      </div>
+
+      {item.main?.content && (
+        <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
+          {item.main.content}
+        </p>
+      )}
+      <MediaList media={item.main?.media ?? []} />
+
+      {(item.children ?? []).length > 0 && (
+        <ol aria-label="Replies in the thread" className="flex flex-col gap-3 border-l pl-3">
+          {(item.children ?? []).map((reply, index) => {
+            return (
+              <li key={index} className="flex flex-col gap-1.5">
+                <p className="text-xs text-muted-foreground">Reply {index + 1}</p>
+                {reply.content && (
+                  <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
+                    {reply.content}
+                  </p>
+                )}
+                <MediaList media={reply.media ?? []} />
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      {settings.length > 0 && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+          {settings.map(([key, value]) => {
+            return (
+              <div key={key} className="contents">
+                <dt className="text-muted-foreground">{SETTING_LABELS[key] ?? key}</dt>
+                <dd className="break-all">{settingValue(value)}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      )}
+    </li>
+  );
+}
+
+/** What became of the post, in the place its buttons were. */
+function Outcome({ stage, scheduled }: { stage: PostStage; scheduled: boolean }) {
+  if (stage.stage === "sending") {
+    return (
+      <>
+        <LoaderCircleIcon aria-hidden className="size-4 shrink-0 animate-spin" />
+        {scheduled ? "Scheduling…" : "Publishing…"}
+      </>
+    );
+  }
+
+  if (stage.stage === "done") {
+    return (
+      <>
+        <CircleCheckIcon aria-hidden className="size-4 shrink-0 text-primary" />
+        <span className="text-foreground">{stage.text}</span>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <CircleAlertIcon aria-hidden className="size-4 shrink-0 text-destructive" />
+      <span className="min-w-0 break-words text-foreground">
+        {stage.stage === "failed"
+          ? `Not ${scheduled ? "scheduled" : "published"}. ${stage.text}`.trim()
+          : "Interrupted. Check your posts to see if it was created."}
+      </span>
+    </>
+  );
+}
+
 /**
- * The post the assistant wants to send, for the person to confirm.
+ * The post the assistant wants to send, for the person to confirm, and then
+ * what became of it.
  *
  * It is drawn from the tool call's own arguments, not from what the assistant
  * said about them, and it leaves nothing out: every reply in a thread, every
@@ -69,35 +168,51 @@ function MediaList({ media }: { media: MediaItem[] }) {
  */
 export function ConfirmPostCard({
   input,
+  stage,
   accounts,
   timezone,
   spaceId,
   onDecide,
 }: {
   input: PostToolInput;
+  stage: PostStage;
   accounts: Account[];
   timezone: string;
   spaceId: number | null;
   onDecide: (approved: boolean) => void;
 }) {
+  const items = input.items ?? [];
   const scheduled = typeof input.at === "number";
+  const asking = stage.stage === "asking";
+  const noun = items.length > 1 ? "posts" : "post";
+  const these = items.length > 1 ? "these posts" : "this post";
 
   const when = scheduled
-    ? `${DateTime.fromMillis(input.at as number, { zone: timezone }).toLocaleString(DateTime.DATETIME_MED)} (${timezone})`
+    ? `${DateTime.fromMillis(input.at as number, { zone: timezone }).toLocaleString(DateTime.DATETIME_MED_WITH_WEEKDAY)} (${timezone})`
     : null;
 
   const elsewhere = input.space_id !== undefined && input.space_id !== spaceId;
 
+  const title = asking
+    ? scheduled
+      ? `Schedule ${these}?`
+      : `Publish ${these} now?`
+    : `Your ${noun}`;
+
   return (
     <section
-      aria-label={scheduled ? "Confirm scheduling" : "Confirm publishing"}
-      className="flex w-full max-w-[85%] flex-col gap-3 rounded-2xl border bg-background p-4"
+      aria-label={
+        asking ? (scheduled ? "Confirm scheduling" : "Confirm publishing") : `Your ${noun}`
+      }
+      className="w-full overflow-hidden rounded-xl border bg-card shadow-xs"
     >
-      <header className="flex flex-col gap-0.5">
-        <h2 className="text-sm font-medium">
-          {scheduled ? "Schedule this post?" : "Publish this post now?"}
-        </h2>
-        {when && <p className="text-xs text-muted-foreground">Goes out {when}</p>}
+      <header className="flex flex-col gap-0.5 border-b px-4 py-3">
+        <h2 className="text-sm font-medium">{title}</h2>
+        {when && (
+          <p className="text-xs text-muted-foreground">
+            {asking ? "Goes out" : "For"} {when}
+          </p>
+        )}
         {elsewhere && (
           <p className="text-xs font-medium text-destructive">
             This is for another space than the one you have open.
@@ -105,83 +220,43 @@ export function ConfirmPostCard({
         )}
       </header>
 
-      <ul className="flex flex-col gap-3">
-        {(input.items ?? []).map((item, index) => {
-          const account = accounts.find((a) => {
-            return a.id === item.account_id;
-          });
-
-          const settings = Object.entries(item.metadata ?? {}).filter(([, value]) => {
-            return value !== null && value !== "";
-          });
-
+      <ul className="divide-y">
+        {items.map((item, index) => {
           return (
-            <li key={index} className="flex flex-col gap-1.5 rounded-lg bg-muted p-3">
-              <p className="text-xs font-medium text-muted-foreground">
-                {account
-                  ? `${account.display_name} · ${account.social}`
-                  : `Account ${item.account_id} · ${item.social}`}
-              </p>
-              {item.main?.content && (
-                <p className="text-sm break-words whitespace-pre-wrap">{item.main.content}</p>
-              )}
-              <MediaList media={item.main?.media ?? []} />
-
-              {(item.children ?? []).length > 0 && (
-                <ol
-                  aria-label="Replies in the thread"
-                  className="flex flex-col gap-2 border-l pl-3"
-                >
-                  {(item.children ?? []).map((reply, replyIndex) => {
-                    return (
-                      <li key={replyIndex} className="flex flex-col gap-1.5">
-                        <p className="text-xs text-muted-foreground">Reply {replyIndex + 1}</p>
-                        {reply.content && (
-                          <p className="text-sm break-words whitespace-pre-wrap">{reply.content}</p>
-                        )}
-                        <MediaList media={reply.media ?? []} />
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
-
-              {settings.length > 0 && (
-                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
-                  {settings.map(([key, value]) => {
-                    return (
-                      <div key={key} className="contents">
-                        <dt className="text-muted-foreground">{SETTING_LABELS[key] ?? key}</dt>
-                        <dd className="break-all">{settingValue(value)}</dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              )}
-            </li>
+            <PostPreview
+              key={index}
+              item={item}
+              account={accounts.find((account) => {
+                return account.id === item.account_id;
+              })}
+            />
           );
         })}
       </ul>
 
-      <div className="flex gap-2">
-        <Button
-          size="sm"
-          onClick={() => {
-            return onDecide(true);
-          }}
-        >
-          {scheduled ? "Schedule" : "Publish"}
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            return onDecide(false);
-          }}
-        >
-          Cancel
-        </Button>
-      </div>
+      <footer className="flex min-h-13 items-center gap-2 border-t px-4 py-3 text-sm text-muted-foreground">
+        {asking ? (
+          <>
+            <Button
+              onClick={() => {
+                return onDecide(true);
+              }}
+            >
+              {scheduled ? "Schedule" : "Publish"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                return onDecide(false);
+              }}
+            >
+              Cancel
+            </Button>
+          </>
+        ) : (
+          <Outcome stage={stage} scheduled={scheduled} />
+        )}
+      </footer>
     </section>
   );
 }

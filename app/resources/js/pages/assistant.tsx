@@ -1,13 +1,28 @@
 import { Button } from "@zilfu/design/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
-import { SparklesIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@zilfu/design/empty";
+import {
+  ArrowDownIcon,
+  CalendarDaysIcon,
+  ChartNoAxesColumnIcon,
+  PenLineIcon,
+  SparklesIcon,
+} from "lucide-react";
+import { type ReactNode, useMemo } from "react";
 import { PAGE_SHELL_SCROLLER, PageShell } from "@/components/page-shell";
 import {
   AssistantComposer,
   AssistantMessages,
   AssistantRequestError,
+  type ChatFailure,
   useAssistantChat,
+  useFollowLatest,
 } from "@/features/assistant";
 import { AppLayout } from "@/layouts/app-layout";
 import type { Account } from "@/shared/types";
@@ -24,7 +39,7 @@ interface Props {
 }
 
 /** What to tell the person when a message could not be answered. */
-function failure(error: Error | undefined): string | null {
+function describeFailure(error: Error | undefined): ChatFailure | null {
   if (!error) {
     return null;
   }
@@ -32,21 +47,27 @@ function failure(error: Error | undefined): string | null {
   const status = error instanceof AssistantRequestError ? error.status : null;
 
   if (status === 429) {
-    return "You are sending messages too quickly. Wait a minute and try again.";
+    return {
+      message: "You are sending messages too quickly. Wait a minute and try again.",
+      action: "retry",
+    };
   }
 
   // Refused for what was sent, so sending it again cannot work.
   if (status === 422 || status === 413) {
-    return "This chat can't take that message. Start a new chat and try again.";
+    return {
+      message: "This chat can't take that message. Start a new chat and try again.",
+      action: "reset",
+    };
   }
 
-  return "The assistant could not answer. Try again in a moment.";
+  return { message: "The assistant could not answer. Try again in a moment.", action: "retry" };
 }
 
 const SUGGESTIONS = [
-  "Draft a post about our latest news for all my accounts",
-  "What is scheduled for this week?",
-  "Which of my posts did best this month?",
+  { Icon: PenLineIcon, text: "Draft a post about our latest news for all my accounts" },
+  { Icon: CalendarDaysIcon, text: "What is scheduled for this week?" },
+  { Icon: ChartNoAxesColumnIcon, text: "Which of my posts did best this month?" },
 ];
 
 /**
@@ -71,7 +92,21 @@ function Header({ headline, actions }: { headline: string; actions?: ReactNode }
 }
 
 function Assistant({ enabled, accounts, timezone, space_id: spaceId }: Props) {
-  const { messages, pending, error, send, decide, stop, reset } = useAssistantChat();
+  const { messages, pending, error, send, decide, retry, stop, reset } = useAssistantChat();
+  const failure = describeFailure(error);
+
+  // The status and the error sit under the messages, so they move the end too.
+  const { scroller, onScroll, following, toLatest } = useFollowLatest(
+    useMemo(() => {
+      return { messages, pending, error };
+    }, [messages, pending, error]),
+  );
+
+  // Whoever asks wants the answer, wherever they had scrolled to.
+  const ask: typeof send = (content, media) => {
+    toLatest();
+    send(content, media);
+  };
 
   if (!enabled) {
     return (
@@ -106,10 +141,10 @@ function Assistant({ enabled, accounts, timezone, space_id: spaceId }: Props) {
           )
         }
       />
-      <div className={`${PAGE_SHELL_SCROLLER} px-4`}>
+      <div ref={scroller} onScroll={onScroll} className={`${PAGE_SHELL_SCROLLER} px-4`}>
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col py-6">
           {messages.length === 0 ? (
-            <Empty className="flex-1">
+            <Empty className="flex-1 px-0">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
                   <SparklesIcon />
@@ -120,42 +155,57 @@ function Assistant({ enabled, accounts, timezone, space_id: spaceId }: Props) {
                   you leave the page.
                 </EmptyDescription>
               </EmptyHeader>
-              <div className="flex flex-col gap-2">
-                {SUGGESTIONS.map((suggestion) => {
+              <EmptyContent className="items-stretch gap-2">
+                {SUGGESTIONS.map(({ Icon, text }) => {
                   return (
                     <Button
-                      key={suggestion}
+                      key={text}
                       variant="outline"
-                      size="sm"
+                      size="lg"
+                      className="h-auto min-h-8 justify-start py-1.5 text-left text-pretty whitespace-normal"
                       onClick={() => {
-                        return send(suggestion);
+                        return ask(text);
                       }}
                     >
-                      {suggestion}
+                      <Icon className="text-muted-foreground" />
+                      {text}
                     </Button>
                   );
                 })}
-              </div>
+              </EmptyContent>
             </Empty>
           ) : (
             <AssistantMessages
               messages={messages}
               pending={pending}
-              error={failure(error)}
+              failure={failure}
               accounts={accounts.data}
               timezone={timezone}
               spaceId={spaceId}
               onDecide={decide}
+              onRetry={retry}
+              onReset={reset}
             />
           )}
         </div>
       </div>
 
       <div className="shrink-0 px-4 pb-4">
-        <div className="mx-auto w-full max-w-3xl">
+        <div className="relative mx-auto w-full max-w-3xl">
+          {!following && messages.length > 0 && (
+            <Button
+              variant="outline"
+              size="icon-lg"
+              aria-label="Go to the latest message"
+              className="absolute -top-11 left-1/2 -translate-x-1/2"
+              onClick={toLatest}
+            >
+              <ArrowDownIcon />
+            </Button>
+          )}
           <AssistantComposer
             pending={pending}
-            onSend={send}
+            onSend={ask}
             onStop={() => {
               return void stop();
             }}
