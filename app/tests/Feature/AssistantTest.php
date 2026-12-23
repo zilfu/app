@@ -159,6 +159,26 @@ it('gives the model the earlier turns, tool calls and results included', functio
     });
 });
 
+it('takes an answer back the way useChat keeps it', function (array $parts) {
+    Assistant::fake(['Done']);
+
+    chat([
+        userMessage('Can you help me with a post?'),
+        ['id' => 'a1', 'role' => 'assistant', 'parts' => [['type' => 'step-start'], ...$parts]],
+        userMessage('Something about our launch'),
+    ]);
+
+    Assistant::assertPrompted(fn ($prompt) => $prompt->prompt === 'Something about our launch'
+        && $prompt->messages[1]->content === 'Sure. What about?');
+})->with([
+    'finished' => [[['type' => 'text', 'text' => 'Sure. What about?', 'state' => 'done']]],
+    'stopped halfway' => [[['type' => 'text', 'text' => 'Sure. What about?', 'state' => 'streaming']]],
+    'with the reasoning before it' => [[
+        ['type' => 'reasoning', 'text' => 'They want a post.', 'state' => 'done'],
+        ['type' => 'text', 'text' => 'Sure. What about?', 'state' => 'done'],
+    ]],
+]);
+
 it('hands attached media to the model as urls and never as files to fetch', function () {
     Assistant::fake(['Done']);
 
@@ -370,6 +390,20 @@ it('rejects a malformed conversation', function (array $payload, string $field) 
     'a tool part in an unknown state' => [
         ['messages' => [
             ['role' => 'assistant', 'parts' => [['type' => 'tool-list-posts-tool', 'toolCallId' => 'x', 'state' => 'made-up']]],
+            userMessage('Hi'),
+        ]],
+        'messages.0.parts.0.state',
+    ],
+    'a tool part in a state only text has' => [
+        ['messages' => [
+            ['role' => 'assistant', 'parts' => [['type' => 'tool-list-posts-tool', 'toolCallId' => 'x', 'state' => 'done']]],
+            userMessage('Hi'),
+        ]],
+        'messages.0.parts.0.state',
+    ],
+    'text in an unknown state' => [
+        ['messages' => [
+            ['role' => 'assistant', 'parts' => [['type' => 'text', 'text' => 'Hello', 'state' => 'made-up']]],
             userMessage('Hi'),
         ]],
         'messages.0.parts.0.state',
