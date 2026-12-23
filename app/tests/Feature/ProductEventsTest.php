@@ -29,6 +29,20 @@ it('flashes signed_up on email signup', function () {
     expect($events[0]['properties'])->toBe(['method' => 'email']);
 });
 
+it('still has signed_up on the page a new account lands on', function (bool $verifyEmail) {
+    config(['auth.verify_email_before_trial' => $verifyEmail]);
+    Illuminate\Support\Facades\Mail::fake();
+
+    $this->followingRedirects()
+        ->post('/signup', [
+            'name' => 'Test User',
+            'email' => 'new@example.com',
+            'password' => 'password123',
+        ])
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('flash.ph_events.0.name', 'signed_up'));
+})->with(['email verification first' => true, 'straight to the app' => false]);
+
 it('flashes account_connected with first=true on first oauth callback', function () {
     Storage::fake('s3');
     Queue::fake();

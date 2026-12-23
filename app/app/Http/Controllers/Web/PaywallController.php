@@ -40,6 +40,10 @@ class PaywallController extends Controller
 {
     public function show(Request $request, AccountQuota $quota, FreeTrial $trial): RedirectResponse
     {
+        // Sign-ups come through here: pass their flashed messages and product
+        // events on to the page this redirects to.
+        $request->session()->reflash();
+
         $user = $request->user();
         $upgrading = $user->subscription('default')?->onTrial() ?? false;
 
