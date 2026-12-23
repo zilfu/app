@@ -314,6 +314,12 @@ describe('openai', function () {
         'a confirmed post' => [fn () => answeredConfirmation(true)],
         'a message after a declined post' => [fn () => [...answeredConfirmation(false), userMessage('Make it shorter')]],
     ]);
+
+    it('asks openai not to keep the conversation', function () {
+        chat([userMessage('Hi')]);
+
+        expect(sentToOpenAi('store'))->toBeFalse();
+    });
 });
 
 it('publishes nothing when the person declines', function () {
