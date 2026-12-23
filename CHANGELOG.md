@@ -1,3 +1,13 @@
+## [1.30.1](https://github.com/zilfu/app/compare/v1.30.0...v1.30.1) (2026-12-23)
+
+### Bug Fixes
+
+* **app:** keep the assistant answering after it uses a tool with openai ([#76](https://github.com/zilfu/app/issues/76)) ([c9ba09f](https://github.com/zilfu/app/commit/c9ba09f680d8718b9a3e1b6119b3adf9dae12079))
+
+### Dependencies
+
+* **deps:** update packages with open security advisories ([#48](https://github.com/zilfu/app/issues/48)) ([ca06545](https://github.com/zilfu/app/commit/ca065452be0e3086551dafa79ed41689ed3a48c9))
+
 ## [1.30.0](https://github.com/zilfu/app/compare/v1.29.0...v1.30.0) (2026-12-23)
 
 ### Features
