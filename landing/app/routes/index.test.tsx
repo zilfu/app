@@ -20,6 +20,14 @@ describe("hero", () => {
       expect(html).toContain(`href="/features/${path}"`);
     }
   });
+
+  it("reserves the width of every tool name, so the rotation never moves the page", () => {
+    const html = render(<Page />);
+
+    for (const name of ["Claude", "ChatGPT", "Codex", "Cursor", "n8n", "Zapier", "Make"]) {
+      expect(html).toContain(`data-name="${name}"`);
+    }
+  });
 });
 
 describe("meta title", () => {
