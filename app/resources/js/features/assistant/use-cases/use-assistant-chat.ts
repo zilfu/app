@@ -68,7 +68,7 @@ export function useAssistantChat() {
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
   });
 
-  const { sendMessage, setMessages, stop, addToolApprovalResponse } = chat;
+  const { sendMessage, setMessages, stop, regenerate, addToolApprovalResponse } = chat;
 
   const send = useCallback(
     (text: string, media: ChatMedia[] = []) => {
@@ -84,6 +84,10 @@ export function useAssistantChat() {
     [addToolApprovalResponse],
   );
 
+  const retry = useCallback(() => {
+    void regenerate();
+  }, [regenerate]);
+
   const reset = useCallback(() => {
     void stop();
     setMessages([]);
@@ -95,6 +99,7 @@ export function useAssistantChat() {
     error: chat.error,
     send,
     decide,
+    retry,
     stop,
     reset,
   };
