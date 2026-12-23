@@ -1,3 +1,9 @@
+## [1.31.0](https://github.com/zilfu/app/compare/v1.30.1...v1.31.0) (2026-12-23)
+
+### Features
+
+* **app:** make the assistant chat clearer while it works, asks and fails ([#77](https://github.com/zilfu/app/issues/77)) ([d588738](https://github.com/zilfu/app/commit/d588738ab6c3eacb7559747d2cc1c6b02f178549))
+
 ## [1.30.1](https://github.com/zilfu/app/compare/v1.30.0...v1.30.1) (2026-12-23)
 
 ### Bug Fixes
