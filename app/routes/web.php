@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Auth\CliAuthController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\SigninController;
 use App\Http\Controllers\Auth\SignoutController;
 use App\Http\Controllers\Auth\SignupController;
@@ -37,6 +38,7 @@ use App\Http\Controllers\Web\OrganizationSettingsController;
 use App\Http\Controllers\Web\PaywallController;
 use App\Http\Controllers\Web\PostReviewController;
 use App\Http\Controllers\Web\ProductTourController;
+use App\Http\Controllers\Web\ReceiveMediaController;
 use App\Http\Controllers\Web\SharedReportController;
 use App\Http\Controllers\Web\WeeklyDigestUnsubscribeController;
 use App\Http\Controllers\Webhooks\CommentWebhookController;
@@ -49,6 +51,7 @@ use App\Models\OrganizationMember;
 use App\Models\Post;
 use App\Services\AccountQuota;
 use App\Services\PlatformStatus;
+use App\Services\Registration;
 use App\Support\ApiSettingsProps;
 use App\Support\SettingsPanel;
 use Illuminate\Http\Request;
@@ -66,6 +69,7 @@ Route::get('/status', fn (PlatformStatus $status) => inertia('status', [
 ]))->name('status');
 
 Route::prefix(config('cashier.path'))
+    ->middleware('billing')
     ->name('cashier.')
     ->group(function () {
         Route::get('payment/{id}', [PaymentController::class, 'show'])->name('payment');
@@ -80,14 +84,25 @@ Route::post('/webhooks/{social}', [CommentWebhookController::class, 'handle'])
 
 /** Guest Routes */
 Route::middleware('guest')->group(function () {
-    Route::get('/signin', fn () => inertia('auth/signin'))->name('login');
+    Route::get('/signin', fn (Registration $registration) => inertia('auth/signin', [
+        'can_sign_up' => $registration->isOpen(),
+        'google_sign_in' => GoogleAuthController::isConfigured(),
+    ]))->name('login');
     Route::post('/signin', SigninController::class)->middleware('throttle:signin')->name('signin');
-    Route::get('/signup', fn () => inertia('auth/signup'))->name('register');
+    Route::get('/signup', fn (Registration $registration) => $registration->isOpen()
+        ? inertia('auth/signup', ['google_sign_in' => GoogleAuthController::isConfigured()])
+        : redirect()->route('login')->with('error', Registration::CLOSED_MESSAGE))->name('register');
     Route::post('/signup', SignupController::class)->middleware('throttle:signup')->name('signup');
     Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:oauth')->name('auth.google.redirect');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:oauth')->name('auth.google.callback');
     Route::post('/invitations/{token}/signup', [InvitationController::class, 'signup'])->middleware('throttle:signup')->name('invitations.signup');
+    Route::get('/forgot-password', fn () => inertia('auth/forgot-password'))->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'send'])->middleware('throttle:password-link')->name('password.email');
 });
+
+/** Open to signed-in visitors too: the emailed link may land in a browser that still has a session. */
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:6,1,password-update')->name('password.update');
 
 /**
  * A note on every `throttle:<max>,<minutes>,<name>` in this file: the third
@@ -115,8 +130,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->middleware(['signed', 'throttle:6,1,verification-verify'])->name('verification.verify');
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])->middleware('throttle:6,1,verification-send')->name('verification.send');
     Route::get('/paywall', [PaywallController::class, 'show'])->name('paywall');
-    Route::post('/paywall/session', [PaywallController::class, 'session'])->middleware('throttle:20,1,paywall-session')->name('paywall.session');
-    Route::post('/paywall/trial', [PaywallController::class, 'trial'])->middleware('throttle:6,1,paywall-trial')->name('paywall.trial');
+    Route::post('/paywall/session', [PaywallController::class, 'session'])->middleware(['billing', 'throttle:20,1,paywall-session'])->name('paywall.session');
+    Route::post('/paywall/trial', [PaywallController::class, 'trial'])->middleware(['billing', 'throttle:6,1,paywall-trial'])->name('paywall.trial');
     Route::post('/tour/seen', ProductTourController::class)->middleware('throttle:6,1,tour-seen')->name('tour.seen');
     Route::post('/dev/product-tour/reset', [DevToolsController::class, 'resetProductTour'])->name('dev.product-tour.reset');
     Route::get('/oauth/redirect', [OAuthController::class, 'redirect'])->middleware(['space', 'writer', 'throttle:oauth'])->name('oauth.redirect');
@@ -177,7 +192,7 @@ Route::middleware('auth')->group(function () {
  * published on the token API. Stripe sends a customer back here mid-session,
  * carrying a cookie and nothing else.
  */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'billing'])->group(function () {
     Route::get('/subscription/complete', CheckoutCompleteController::class)->name('subscription.complete');
 });
 
@@ -480,7 +495,7 @@ Route::middleware(['auth', 'plan'])->group(function () {
                 app(\App\Services\PostQuota::class),
             ),
         ]);
-    })->middleware('space')->name('settings.subscription');
+    })->middleware(['billing', 'space'])->name('settings.subscription');
 
     Route::get('/webhooks', function (Request $request) {
         $space = $request->attributes->get('space');
@@ -564,7 +579,7 @@ Route::middleware(['auth', 'admin'])->prefix('backoffice')->group(function () {
     Route::get('/posts', [BackofficePostController::class, 'index'])->name('backoffice.posts');
     Route::post('/users/{user}/impersonate', [BackofficeUserController::class, 'impersonate'])->whereNumber('user')->name('backoffice.impersonate');
     Route::post('/spaces/{space}/fetch-analytics', [BackofficeSpaceController::class, 'fetchAnalytics'])->whereNumber('space')->name('backoffice.spaces.fetch-analytics');
-    Route::post('/users/{user}/gift', [BackofficeUserController::class, 'gift'])->whereNumber('user')->name('backoffice.users.gift');
+    Route::post('/users/{user}/gift', [BackofficeUserController::class, 'gift'])->whereNumber('user')->middleware('billing')->name('backoffice.users.gift');
     Route::delete('/users', [BackofficeUserController::class, 'destroyMany'])->name('backoffice.users.destroy-many');
     Route::delete('/users/{user}', [BackofficeUserController::class, 'destroy'])->whereNumber('user')->name('backoffice.users.destroy');
     Route::get('/webhooks', [BackofficeWebhookHealthController::class, 'index'])->name('backoffice.webhooks');
@@ -585,6 +600,13 @@ Route::get('/u/{slug}', [BioPageController::class, 'show'])->name('bio.public');
 Route::get('/r/{token}', PublicReportController::class)
     ->middleware('throttle:60,1,report')
     ->name('reports.public');
+
+/** Uploads to this server's own disk. The signature is the authorization, as on a bucket. */
+Route::put('/media-uploads/{path}', ReceiveMediaController::class)
+    ->where('path', 'uploads/[0-9]+/[A-Za-z0-9]+\.[a-z0-9]+')
+    ->withoutMiddleware('web')
+    ->middleware('signed:relative')
+    ->name('media.receive');
 
 /** Media upload links (public; the session id is the credential) */
 Route::prefix('uploads/{session}')->name('uploads.')->middleware('throttle:uploads')->group(function () {

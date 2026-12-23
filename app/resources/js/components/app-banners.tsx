@@ -1,5 +1,5 @@
 import { Link, router } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import { ExternalLinkIcon, TriangleAlertIcon, VenetianMaskIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PinnedBanners } from "@/shared/hooks/use-app-banners";
@@ -67,7 +67,7 @@ function PlatformIncidentBanner({ incidents }: { incidents: PinnedBanners["platf
           <span className="hidden text-white/85 sm:inline">Publishing may be delayed.</span>
         </p>
       </div>
-      <Button asChild variant="secondary" size="sm" className="h-7 shrink-0 text-xs">
+      <Button asChild variant="secondary" className="shrink-0">
         <a href={source.source_url} target="_blank" rel="noreferrer">
           View status
           <ExternalLinkIcon className="size-3" />
@@ -113,7 +113,7 @@ function PaymentFailedBanner() {
           </span>
         </p>
       </div>
-      <Button asChild variant="secondary" size="sm" className="h-7 shrink-0 text-xs">
+      <Button asChild variant="secondary" className="shrink-0">
         <Link href="/settings/subscription">Update card</Link>
       </Button>
     </AppBanner>
@@ -136,8 +136,7 @@ function ImpersonationBanner({ name }: { name?: string }) {
       </div>
       <Button
         variant="secondary"
-        size="sm"
-        className="h-7 shrink-0 text-xs"
+        className="shrink-0"
         onClick={() => {
           return router.post("/backoffice/impersonate/stop");
         }}

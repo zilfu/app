@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
 import { CopyBlock } from "./copy-block";
 
 const INSTALL = "npm install @zilfu/sdk";

@@ -1,5 +1,5 @@
-import { Badge } from "@zilfu/ui/badge";
-import { RadioGroup, RadioGroupItem } from "@zilfu/ui/radio-group";
+import { Badge } from "@zilfu/design/badge";
+import { RadioGroup, RadioGroupItem } from "@zilfu/design/radio-group";
 import type { OrganizationRoleKey, OrganizationRoleOption } from "../types";
 
 export function roleLabel(

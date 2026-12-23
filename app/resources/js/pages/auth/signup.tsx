@@ -1,5 +1,5 @@
-import { Head, useForm } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
+import { Head, useForm, usePage } from "@inertiajs/react";
+import { Button } from "@zilfu/design/button";
 import {
   Field,
   FieldDescription,
@@ -7,14 +7,15 @@ import {
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
+} from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
 import { LoaderCircleIcon } from "lucide-react";
 import { GoogleButton } from "@/features/auth";
 import { AuthLayout } from "@/layouts/auth-layout";
 import { useFormSubmission } from "@/shared/hooks/use-form-submission";
 
-export default function SignUp() {
+export default function SignUp({ google_sign_in }: { google_sign_in: boolean }) {
+  const { self_hosted: selfHosted } = usePage().props;
   const form = useForm({ name: "", email: "", password: "" });
 
   const onSubmit = useFormSubmission(() => {
@@ -36,7 +37,12 @@ export default function SignUp() {
 
       <AuthLayout
         title="Create your account"
-        subtitle="Start for free. No credit card required."
+        subtitle={
+          // A self-hosted server only offers this page to its first account.
+          selfHosted
+            ? "This is the first account on your server, so it will be the administrator."
+            : "Start for free. No credit card required."
+        }
         alternate={{ note: "Already have an account?", label: "Sign in", href: "/signin" }}
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-6">
@@ -44,10 +50,10 @@ export default function SignUp() {
             <Field data-invalid={Boolean(form.errors.name)}>
               <FieldLabel htmlFor="name">Name</FieldLabel>
               <Input
+                size="lg"
                 id="name"
                 type="text"
                 name="name"
-                className="h-10"
                 autoComplete="name"
                 placeholder="Your name"
                 required
@@ -65,10 +71,10 @@ export default function SignUp() {
             <Field data-invalid={Boolean(form.errors.email)}>
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
+                size="lg"
                 id="email"
                 type="email"
                 name="email"
-                className="h-10"
                 autoComplete="email"
                 placeholder="you@example.com"
                 required
@@ -85,10 +91,10 @@ export default function SignUp() {
             <Field data-invalid={Boolean(form.errors.password)}>
               <FieldLabel htmlFor="password">Password</FieldLabel>
               <Input
+                size="lg"
                 id="password"
                 type="password"
                 name="password"
-                className="h-10"
                 autoComplete="new-password"
                 required
                 minLength={8}
@@ -113,11 +119,15 @@ export default function SignUp() {
             {form.processing ? "Creating account…" : "Create account"}
           </Button>
 
-          <FieldSeparator className="my-0 [&_[data-slot=field-separator-content]]:bg-card">
-            Or continue with
-          </FieldSeparator>
+          {google_sign_in && (
+            <>
+              <FieldSeparator className="my-0 [&_[data-slot=field-separator-content]]:bg-card">
+                Or continue with
+              </FieldSeparator>
 
-          <GoogleButton label="Continue with Google" />
+              <GoogleButton label="Continue with Google" />
+            </>
+          )}
         </form>
       </AuthLayout>
     </>

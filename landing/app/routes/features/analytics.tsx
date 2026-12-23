@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { cn } from "@zilfu/ui/utils";
+import { Button } from "@zilfu/design/button";
+import { cn } from "@zilfu/design/utils";
 import {
   ArrowRight,
   Bookmark,

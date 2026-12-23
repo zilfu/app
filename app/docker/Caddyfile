@@ -25,5 +25,9 @@
 	}
 	respond @otherPhp 404
 
+	# Uploads share the app's address when they are kept on this server, so nothing in
+	# them may run as a page.
+	header /storage/* Content-Security-Policy "default-src 'none'; sandbox"
+
 	php_server
 }

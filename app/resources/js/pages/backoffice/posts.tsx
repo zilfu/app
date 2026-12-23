@@ -1,6 +1,6 @@
 import { Link, router, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { DateRangePicker } from "@zilfu/ui/date-range-picker";
+import { Button } from "@zilfu/design/button";
+import { DateRangePicker } from "@zilfu/design/date-range-picker";
 import { MultiSelectFilter } from "@/components/multi-select-filter";
 import { PAGE_SHELL_FLUSH_SCROLLER, PageShell } from "@/components/page-shell";
 import { PublishedPostsChart, SocialPostKpis, TopPosters } from "@/features/backoffice";
@@ -53,7 +53,6 @@ function Posts({
             from={filters.from}
             to={filters.to}
             timezone="UTC"
-            size="sm"
             includeFuturePresets
             onChange={(range) => {
               return visit(range);
@@ -71,7 +70,7 @@ function Posts({
             noun="statuses"
           />
           {filtered && (
-            <Button variant="ghost" size="sm" className="font-normal sm:ml-auto" asChild>
+            <Button variant="ghost" className="font-normal sm:ml-auto" asChild>
               <Link href={URL}>Reset</Link>
             </Button>
           )}

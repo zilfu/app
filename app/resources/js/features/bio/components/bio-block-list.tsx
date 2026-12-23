@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   EyeIcon,
   EyeOffIcon,
@@ -125,7 +125,6 @@ export function BioBlockList({ blocks, onEdit }: Props) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-7"
                 onClick={() => {
                   return toggleVisibility(block);
                 }}
@@ -139,7 +138,7 @@ export function BioBlockList({ blocks, onEdit }: Props) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-7 text-destructive"
+                className="text-destructive"
                 onClick={() => {
                   return deleteBlock(block);
                 }}

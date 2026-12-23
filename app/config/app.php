@@ -58,6 +58,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Self-hosted Mode
+    |--------------------------------------------------------------------------
+    |
+    | For a server that people run for themselves rather than sell access to.
+    | There is no billing and nothing is limited, the first account becomes the
+    | administrator, and sign-up closes after it: everyone else is invited.
+    |
+    */
+
+    'self_hosted' => (bool) env('SELF_HOSTED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

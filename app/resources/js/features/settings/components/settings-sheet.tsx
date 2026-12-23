@@ -1,6 +1,12 @@
 import { Link, router, usePage } from "@inertiajs/react";
-import { buttonVariants } from "@zilfu/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@zilfu/ui/sheet";
+import { NavItem, NavLabel, NavList } from "@zilfu/design/nav";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@zilfu/design/sheet";
 import { AtSignIcon, BotIcon, ClockIcon, CodeIcon, WebhookIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -178,21 +184,15 @@ export function SettingsSheet({
                       names the list either way: `aria-labelledby` resolves
                       against a hidden element, so the grouping survives where
                       it cannot be drawn. */}
-                    <p
+                    <NavLabel
                       id={`settings-group-${groupIndex}`}
-                      className={cn(
-                        // Flush with the rows' left edge — the 11px is the ghost
-                        // button's 1px border plus its 10px padding, so the
-                        // heading starts where the row icons do.
-                        "hidden pr-2.5 pb-1 pl-[11px] text-[10px] font-semibold tracking-wider text-muted-foreground uppercase md:block",
-                        groupIndex > 0 && "pt-6",
-                      )}
+                      className={cn("hidden md:block", groupIndex > 0 && "pt-6")}
                     >
                       {group.label}
-                    </p>
-                    <ul
+                    </NavLabel>
+                    <NavList
                       aria-labelledby={`settings-group-${groupIndex}`}
-                      className="contents md:flex md:flex-col md:gap-0.5"
+                      className="contents md:flex"
                     >
                       {group.sections.map((section) => {
                         const Icon = section.icon;
@@ -200,30 +200,21 @@ export function SettingsSheet({
 
                         return (
                           <li key={section.id} className="shrink-0">
-                            <Link
-                              href={settingsPanelSectionUrl(url, section.id)}
-                              only={SETTINGS_PANEL_PROPS}
-                              preserveScroll
-                              preserveState
-                              aria-current={isActive ? "page" : undefined}
-                              className={cn(
-                                buttonVariants({ variant: "ghost", size: "sm" }),
-                                "group w-full justify-start gap-2 rounded-md font-normal",
-                                isActive ? "text-primary" : "text-foreground",
-                              )}
-                            >
-                              <Icon
-                                className={cn(
-                                  "size-3.5",
-                                  !isActive && "text-muted-foreground group-hover:text-foreground",
-                                )}
-                              />
-                              {section.label}
-                            </Link>
+                            <NavItem active={isActive} asChild>
+                              <Link
+                                href={settingsPanelSectionUrl(url, section.id)}
+                                only={SETTINGS_PANEL_PROPS}
+                                preserveScroll
+                                preserveState
+                              >
+                                <Icon />
+                                {section.label}
+                              </Link>
+                            </NavItem>
                           </li>
                         );
                       })}
-                    </ul>
+                    </NavList>
                   </div>
                 );
               })}

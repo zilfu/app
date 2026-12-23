@@ -70,8 +70,8 @@ class SentryFingerprint
         $event->setExceptions($exceptions);
 
         /**
-         * A client connect link, or the picker it leads to, carries its
-         * credential in the path, so the request URL is scrubbed as well.
+         * A client connect link, the picker it leads to, or a password reset
+         * link carries its credential in the path, so the request URL is scrubbed as well.
          */
         $request = $event->getRequest();
 
@@ -103,6 +103,9 @@ class SentryFingerprint
     {
         $pattern = '/\b('.implode('|', self::SECRET_PARAMS).')=[^&\s"\'<>]*/i';
         $value = (string) preg_replace($pattern, '$1=[redacted]', $value);
+
+        // A password reset link holds its token in the path and the address in the query.
+        $value = (string) preg_replace('#/reset-password/[^\s"\'<>]+#', '/reset-password/[token]', $value);
 
         // Connect-link and client-picker tokens ride the path, not the query.
         return (string) preg_replace('#/(connect|oauth/import)/(?!done\b)[^/?\s"\'<>]+#', '/$1/[token]', $value);

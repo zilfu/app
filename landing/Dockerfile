@@ -18,7 +18,7 @@ RUN corepack install
 # Only these workspace packages are needed. Source edits do not reinstall dependencies.
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY landing/package.json ./landing/package.json
-COPY packages/ui/package.json ./packages/ui/package.json
+COPY packages/design/package.json ./packages/design/package.json
 COPY packages/telemetry/package.json ./packages/telemetry/package.json
 
 FROM manifests AS dependencies
@@ -30,7 +30,8 @@ RUN --mount=type=cache,id=zilfu-pnpm,target=/pnpm/store \
     pnpm --filter landing... install --prod --frozen-lockfile --store-dir=/pnpm/store
 
 FROM dependencies AS build
-COPY packages/ui/src ./packages/ui/src
+COPY packages/design/src ./packages/design/src
+COPY packages/design/tsconfig.json packages/design/vite.config.ts ./packages/design/
 COPY packages/telemetry/src ./packages/telemetry/src
 COPY packages/telemetry/consent.json ./packages/telemetry/consent.json
 COPY openapi.json CHANGELOG.md ./
@@ -58,8 +59,8 @@ ENV PORT=3000
 COPY --from=production-dependencies /workspace/node_modules ./node_modules
 COPY --from=production-dependencies /workspace/landing/package.json ./landing/package.json
 COPY --from=production-dependencies /workspace/landing/node_modules ./landing/node_modules
-COPY --from=production-dependencies /workspace/packages/ui/package.json ./packages/ui/package.json
-COPY --from=production-dependencies /workspace/packages/ui/node_modules ./packages/ui/node_modules
+COPY --from=production-dependencies /workspace/packages/design/package.json ./packages/design/package.json
+COPY --from=production-dependencies /workspace/packages/design/node_modules ./packages/design/node_modules
 COPY --from=production-dependencies /workspace/packages/telemetry/package.json ./packages/telemetry/package.json
 COPY --from=production-dependencies /workspace/packages/telemetry/node_modules ./packages/telemetry/node_modules
 COPY --from=build /workspace/landing/build ./landing/build

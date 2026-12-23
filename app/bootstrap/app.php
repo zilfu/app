@@ -19,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\RecordUserActivity::class,
         ]);
 
+        $middleware->replace(
+            \Illuminate\Http\Middleware\ValidatePostSize::class,
+            \App\Http\Middleware\ValidatePostSize::class,
+        );
+
         $middleware->statefulApi();
 
         $middleware->encryptCookies(except: ['space_id', \App\Support\CookieConsent::name()]);
@@ -32,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
             'writer' => \App\Http\Middleware\EnsureWriter::class,
             'plan' => \App\Http\Middleware\EnsurePlanAccess::class,
+            'billing' => \App\Http\Middleware\EnsureBillingEnabled::class,
         ]);
 
         $middleware->redirectGuestsTo('/signin');

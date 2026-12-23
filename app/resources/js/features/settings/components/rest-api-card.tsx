@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
 import type { ApiKeyState } from "../use-cases/use-api-key";
 import { CopyBlock } from "./copy-block";
 

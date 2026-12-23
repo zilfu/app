@@ -1,6 +1,6 @@
-import { Alert, AlertDescription } from "@zilfu/ui/alert";
-import { Button } from "@zilfu/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
+import { Alert, AlertDescription } from "@zilfu/design/alert";
+import { Button } from "@zilfu/design/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
 import {
   Sheet,
   SheetClose,
@@ -8,8 +8,8 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@zilfu/ui/sheet";
-import { Skeleton } from "@zilfu/ui/skeleton";
+} from "@zilfu/design/sheet";
+import { Skeleton } from "@zilfu/design/skeleton";
 import {
   AlertTriangleIcon,
   CheckIcon,
@@ -137,9 +137,9 @@ const MediaTile = memo(function MediaTile({
           as squares of the same size. The scrim is what keeps it legible over a
           light image. */}
         <span className="pointer-events-none absolute inset-x-0 bottom-0 block bg-gradient-to-t from-black/80 via-black/40 to-transparent px-2 pt-8 pb-1.5">
-          <span className="block truncate text-[11px] font-medium text-white">{base}</span>
+          <span className="block truncate text-xs font-medium text-white">{base}</span>
           {meta && (
-            <span className="block truncate text-[10px] text-white/70 tabular-nums">{meta}</span>
+            <span className="block truncate text-2xs text-white/70 tabular-nums">{meta}</span>
           )}
         </span>
 

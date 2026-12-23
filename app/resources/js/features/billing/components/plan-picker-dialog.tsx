@@ -8,9 +8,9 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@zilfu/ui/dialog";
-import { Label } from "@zilfu/ui/label";
-import { RadioGroup, RadioGroupItem } from "@zilfu/ui/radio-group";
+} from "@zilfu/design/dialog";
+import { Label } from "@zilfu/design/label";
+import { RadioGroup, RadioGroupItem } from "@zilfu/design/radio-group";
 import { CheckIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { capture } from "@/analytics";

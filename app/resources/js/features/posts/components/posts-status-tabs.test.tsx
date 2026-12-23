@@ -22,8 +22,7 @@ describe("PostsStatusTabs", () => {
     expect(queue).toBeInTheDocument();
     expect(queue).toHaveAttribute("aria-current", "page");
     expect(queue).toHaveAttribute("aria-selected", "true");
-    expect(queue).toHaveClass("h-7", "px-2.5", "hover:bg-muted", "text-primary");
-    expect(queue.querySelector(".absolute")).toBeNull();
+    expect(queue).toHaveAttribute("data-state", "active");
     expect(screen.getByRole("tab", { name: "Drafts2" })).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: /Approvals/ })).not.toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Published5" })).toBeInTheDocument();

@@ -31,6 +31,8 @@ declare module "@inertiajs/core" {
         error: string | null;
         new_webhook_secret: string | null;
       };
+      /** No billing and no plans on such a server, so nothing should offer them. */
+      self_hosted: boolean;
       impersonating: boolean;
       /** The free trial this owner still has to start, shown as an offer they cannot dismiss. */
       trial_offer: { days: number; plan: PlanInfo } | null;

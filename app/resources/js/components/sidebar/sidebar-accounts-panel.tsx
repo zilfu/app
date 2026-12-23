@@ -1,12 +1,12 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@zilfu/ui/dropdown-menu";
+} from "@zilfu/design/dropdown-menu";
 import {
   Empty,
   EmptyContent,
@@ -14,7 +14,8 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@zilfu/ui/empty";
+} from "@zilfu/design/empty";
+import { SidebarContent, SidebarHeader } from "@zilfu/design/sidebar";
 import {
   AtSignIcon,
   ExternalLinkIcon,
@@ -72,10 +73,10 @@ export function SidebarAccountsPanel({
     // `min-h-0` lets this column shrink past its content when the viewport is
     // short, so it has to own the overflow: without `overflow-y-auto` the rows
     // that cannot shrink (header, navigation) paint straight over the footer.
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <header aria-label="Workspace selector" className="flex h-12 shrink-0 items-center px-2 py-2">
-        {header}
-      </header>
+    <SidebarContent className="gap-0 pt-2">
+      <SidebarHeader asChild className="h-12 shrink-0 flex-row items-center">
+        <header aria-label="Workspace selector">{header}</header>
+      </SidebarHeader>
 
       {navigation && (
         <section className="shrink-0 border-b border-sidebar-border pt-2 pb-4">
@@ -89,9 +90,9 @@ export function SidebarAccountsPanel({
         {/* Keep the 16px text inset and align trailing controls with the nav's 8px edge. */}
         <div className="flex shrink-0 items-center justify-between gap-2 pt-4 pr-2 pb-3 pl-4">
           {/* Eyebrow and count, the page headers' label style. */}
-          <h3 className="flex min-w-0 items-center gap-2 text-[10px] font-medium tracking-[0.12em] text-sidebar-foreground/45 uppercase">
+          <h3 className="flex min-w-0 items-center gap-2 eyebrow text-sidebar-foreground/45">
             Accounts
-            <span className="rounded-full bg-sidebar-accent px-1.5 text-[10px] leading-4 tracking-normal text-sidebar-foreground/70 tabular-nums">
+            <span className="rounded-full bg-sidebar-accent px-1.5 text-2xs leading-4 tracking-normal text-sidebar-foreground/70 tabular-nums">
               {accounts.length}
             </span>
           </h3>
@@ -100,12 +101,7 @@ export function SidebarAccountsPanel({
               account", and a second sheet holding a copy of it meant two places
               to keep the list of networks right. */}
           {canManageAccounts && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="group/connect h-6 gap-1 rounded-full px-2 text-[11px]"
-              asChild
-            >
+            <Button variant="outline" size="sm" className="group/connect" asChild>
               <Link
                 href={accountsPanelUrl}
                 only={SETTINGS_PANEL_PROPS}
@@ -115,7 +111,10 @@ export function SidebarAccountsPanel({
                 title="Connect account"
                 data-tour="connect"
               >
-                <PlusIcon className="size-3 transition-transform duration-200 group-hover/connect:rotate-90" />
+                <PlusIcon
+                  data-icon="inline-start"
+                  className="transition-transform duration-200 group-hover/connect:rotate-90"
+                />
                 Connect
               </Link>
             </Button>
@@ -179,7 +178,7 @@ export function SidebarAccountsPanel({
           </nav>
         )}
       </section>
-    </div>
+    </SidebarContent>
   );
 }
 
@@ -260,7 +259,7 @@ function AccountRow({
           <span className="block truncate text-xs font-medium">{account.display_name}</span>
           <span
             className={cn(
-              "block truncate text-[11px] leading-4",
+              "block truncate text-xs leading-4",
               status ? status.className : "text-sidebar-foreground/45",
             )}
           >
@@ -276,7 +275,7 @@ function AccountRow({
               variant="ghost"
               size="icon-sm"
               aria-label={`Actions for ${account.display_name}`}
-              className="absolute top-1/2 right-0 size-6 -translate-y-1/2 text-sidebar-foreground/50 opacity-100 transition-opacity focus-visible:opacity-100 data-[state=open]:opacity-100 md:opacity-0 md:group-hover/account:opacity-100"
+              className="absolute top-1/2 right-0 -translate-y-1/2 text-sidebar-foreground/50 opacity-100 transition-opacity focus-visible:opacity-100 data-[state=open]:opacity-100 md:opacity-0 md:group-hover/account:opacity-100"
             >
               <MoreHorizontalIcon className="size-3.5" />
             </Button>

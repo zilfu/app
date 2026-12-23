@@ -118,7 +118,7 @@ class Account extends Model
     protected function avatar(): Attribute
     {
         return Attribute::make(
-            get: fn (?string $value) => $value ? Storage::disk('s3')->url($value) : null,
+            get: fn (?string $value) => $value ? Storage::disk(config('filesystems.media'))->url($value) : null,
         );
     }
 

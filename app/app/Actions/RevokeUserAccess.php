@@ -4,7 +4,6 @@ namespace App\Actions;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Laravel\Passport\Passport;
 
 /**
@@ -17,13 +16,12 @@ use Laravel\Passport\Passport;
  */
 class RevokeUserAccess
 {
+    public function __construct(private EndUserSessions $endSessions) {}
+
     public function handle(User $user): void
     {
         DB::transaction(function () use ($user): void {
-            $user->forceFill([
-                'password' => null,
-                'remember_token' => Str::random(60),
-            ])->save();
+            $user->forceFill(['password' => null])->save();
 
             $user->tokens()->delete();
 
@@ -44,12 +42,7 @@ class RevokeUserAccess
                 ->update(['revoked' => true]);
         });
 
-        if (config('session.driver') === 'database') {
-            DB::connection(config('session.connection'))
-                ->table(config('session.table', 'sessions'))
-                ->where('user_id', $user->getKey())
-                ->delete();
-        }
+        $this->endSessions->handle($user);
 
         // The account keeps having a key; just not the one the old holder saw.
         $user->ensurePrimaryApiToken();

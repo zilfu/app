@@ -6,4 +6,4 @@ export {
   todayIn,
   upcomingRange,
   weekToDate,
-} from "@zilfu/ui/date-range";
+} from "@zilfu/design/date-range";

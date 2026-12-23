@@ -1,8 +1,8 @@
 import { Link, usePage } from "@inertiajs/react";
+import { Tabs, TabsList, TabsTrigger } from "@zilfu/design/tabs";
 import { Building2Icon, type LucideIcon, UsersIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { PageShell, PageShellBody } from "@/components/page-shell";
-import { cn } from "@/shared/lib/utils";
 
 export type OrganizationSettingsTab = "details" | "team";
 
@@ -53,47 +53,30 @@ export function OrganizationSettingsPage({
       description={description}
       actions={actions}
       tabs={
-        // The same strip the posts page uses — icon, label, count, underline —
-        // so a tab reads the same wherever it appears.
-        <nav className="-mb-px flex items-center gap-4 overflow-x-auto pb-px sm:gap-6">
-          {visible.map((tab) => {
-            const isActive = tab.key === active;
-            const count = tab.key === "team" ? organization?.people.length : undefined;
+        // The design system tab bar, like every other tab set in the app. Each tab
+        // is a link: Inertia does the switching, the bar only shows where you are.
+        <Tabs value={active} className="min-w-0 pb-3">
+          <TabsList aria-label="Organization sections" className="max-w-full overflow-x-auto">
+            {visible.map((tab) => {
+              const isActive = tab.key === active;
+              const count = tab.key === "team" ? organization?.people.length : undefined;
 
-            return (
-              <Link
-                key={tab.key}
-                href={tab.href}
-                aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "group relative flex shrink-0 items-center gap-2 pt-1 pb-3 text-sm transition-colors",
-                  isActive ? "text-primary" : "text-foreground",
-                )}
-              >
-                <tab.icon
-                  className={cn(
-                    "size-3.5",
-                    !isActive && "text-muted-foreground group-hover:text-foreground",
-                  )}
-                />
-                {tab.label}
-                {count !== undefined && (
-                  <span
-                    className={cn(
-                      "rounded-full px-1.5 text-xs font-medium tabular-nums transition-colors",
-                      isActive ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+              return (
+                <TabsTrigger key={tab.key} value={tab.key} className="flex-none" asChild>
+                  <Link href={tab.href} aria-current={isActive ? "page" : undefined}>
+                    <tab.icon />
+                    {tab.label}
+                    {count !== undefined && (
+                      <span className="rounded-full bg-foreground/7 px-1.5 text-xs tabular-nums">
+                        {count}
+                      </span>
                     )}
-                  >
-                    {count}
-                  </span>
-                )}
-                {isActive && (
-                  <span className="absolute inset-x-0 -bottom-px mx-auto h-0.5 w-8 rounded-full bg-primary" />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
+                  </Link>
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+        </Tabs>
       }
     >
       <PageShellBody>{children}</PageShellBody>

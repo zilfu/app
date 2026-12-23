@@ -14,7 +14,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Alert, AlertDescription, AlertTitle } from "@zilfu/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@zilfu/design/alert";
 import { AlertTriangleIcon, GripHorizontalIcon, XIcon } from "lucide-react";
 import { VideoPreview } from "@/components/video-preview";
 import { useMediaImage } from "@/shared/hooks/use-media-image";

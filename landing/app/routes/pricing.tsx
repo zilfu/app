@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { cn } from "@zilfu/ui/utils";
+import { Button } from "@zilfu/design/button";
+import { cn } from "@zilfu/design/utils";
 import { ArrowDown, ArrowRight, Check, Plus, Tag } from "lucide-react";
 import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";

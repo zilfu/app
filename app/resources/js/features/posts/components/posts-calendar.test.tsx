@@ -59,7 +59,18 @@ function renderCalendar(
   { month = MONTH, onEdit = vi.fn(), onPlusClick = vi.fn() } = {},
 ) {
   request.mockImplementation((url: string) => {
-    return Promise.resolve({ data: url.includes("/slots") ? [] : posts });
+    if (url.includes("/slots")) {
+      return Promise.resolve({ data: [] });
+    }
+
+    const query = new URL(url, "https://zilfu.test").searchParams;
+    const page = Number(query.get("page"));
+    const perPage = Number(query.get("per_page"));
+
+    return Promise.resolve({
+      data: posts.slice((page - 1) * perPage, page * perPage),
+      meta: { last_page: Math.max(1, Math.ceil(posts.length / perPage)) },
+    });
   });
 
   render(
@@ -104,6 +115,24 @@ describe("PostsCalendar", () => {
     expect(onEdit).toHaveBeenCalled();
   });
 
+  /** The endpoint caps a page at 200, and a busy space plans more than that in a month. */
+  it("shows every post of a month that spans several pages", async () => {
+    const posts = Array.from({ length: 401 }, (_, i) => {
+      return post({
+        id: i + 1,
+        content: `Post ${i + 1}`,
+        scheduled_at: `2099-06-${String((i % 28) + 1).padStart(2, "0")}T10:00:00Z`,
+      });
+    });
+
+    // Alone on its day, so nothing but a missing page could hide it.
+    posts[400].scheduled_at = "2099-06-30T10:00:00Z";
+
+    renderCalendar(posts);
+
+    expect(await screen.findByText("Post 401")).toBeInTheDocument();
+  });
+
   /** The one affordance meaning "show me the rest" must not compose instead. */
   it("expands the day from the overflow counter rather than opening the composer", async () => {
     const posts = Array.from({ length: 8 }, (_, i) => {
@@ -114,10 +143,15 @@ describe("PostsCalendar", () => {
 
     const more = await screen.findByRole("button", { name: "+2 more" });
 
+    expect(more).toHaveAttribute("aria-expanded", "false");
+
     await userEvent.click(more);
 
     expect(onPlusClick).not.toHaveBeenCalled();
-    expect(await screen.findByRole("button", { name: "Show less" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Show less" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
     await waitFor(() => {
       return expect(screen.getByText("Post 8")).toBeInTheDocument();
     });

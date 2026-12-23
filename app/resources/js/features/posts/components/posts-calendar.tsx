@@ -13,8 +13,8 @@ import {
   type DragStartEvent,
   type CollisionDetection,
 } from "@dnd-kit/core";
-import { Button } from "@zilfu/ui/button";
-import { Skeleton } from "@zilfu/ui/skeleton";
+import { Button } from "@zilfu/design/button";
+import { Skeleton } from "@zilfu/design/skeleton";
 import {
   startOfMonth,
   endOfMonth,
@@ -26,14 +26,14 @@ import {
   startOfDay,
   getDay,
 } from "date-fns";
-import { Clock, Plus, TriangleAlertIcon } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock, Plus, TriangleAlertIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { $fetch } from "@/shared/lib/api";
 import { cn } from "@/shared/lib/utils";
 import { platformNetworkName } from "@/shared/platforms/registry";
 import { useSocials } from "@/shared/platforms/use-socials";
-import type { Post, Slot, Space } from "@/shared/types";
+import type { Paginated, Post, Slot, Space } from "@/shared/types";
 import { EDITABLE_STATUSES, statusLabel } from "../domain/post-status";
 
 function jsToDbDow(d: number): number {
@@ -175,8 +175,8 @@ function CalendarPostContent({ post }: { post: Post }) {
 
   return (
     <>
-      <span className="truncate text-[12px] leading-4">{post.content || "No content"}</span>
-      <span className="flex min-w-0 items-center justify-between gap-2 text-[11px] text-muted-foreground">
+      <span className="truncate text-xs leading-4">{post.content || "No content"}</span>
+      <span className="flex min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="flex min-w-0 items-center gap-1.5">
           {status === "2" && (
             <TriangleAlertIcon className="size-3 shrink-0 text-destructive" aria-hidden />
@@ -421,7 +421,7 @@ function DayCell({
         {canCreate && !isPastDay && (
           <Button
             size="icon-sm"
-            className="size-6 cursor-pointer opacity-0 transition-opacity group-hover:opacity-100"
+            className="cursor-pointer opacity-0 transition-opacity group-hover:opacity-100"
             onClick={() => {
               return onPlusClick(day);
             }}
@@ -470,17 +470,28 @@ function DayCell({
         {(overflow > 0 || expanded) && (
           // A button, so the day cell's compose-on-bare-space guard lets the
           // click through to this instead of opening the composer behind it.
-          <button
+          // As wide as the cards and raised like any other button: as a line of
+          // muted text it was missed, and the posts behind it taken for lost.
+          // Outline because it is opaque, so a past day's stripes stay behind it.
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
+            aria-expanded={expanded}
+            className="mt-0.5 w-full"
             onClick={() => {
               return setExpanded((open) => {
                 return !open;
               });
             }}
-            className="cursor-pointer px-1 text-left text-xs text-muted-foreground hover:text-foreground"
           >
             {expanded ? "Show less" : `+${overflow} more`}
-          </button>
+            {expanded ? (
+              <ChevronUp data-icon="inline-end" />
+            ) : (
+              <ChevronDown data-icon="inline-end" />
+            )}
+          </Button>
         )}
       </div>
     </div>
@@ -498,6 +509,45 @@ function CalendarGridSkeleton() {
       })}
     </div>
   );
+}
+
+/** The most the posts endpoint returns in one page. */
+const POSTS_PER_PAGE = 200;
+
+/**
+ * Every post matching the query, however many pages that takes.
+ *
+ * The first page says how many there are; the rest load together. Keyed by id
+ * because a post created or moved between two requests shifts the pages, and
+ * the same card twice would clash on its React key.
+ */
+async function fetchAllPosts(spaceId: number, params: URLSearchParams): Promise<Post[]> {
+  const fetchPage = (page: number) => {
+    const query = new URLSearchParams(params);
+
+    query.set("per_page", String(POSTS_PER_PAGE));
+    query.set("page", String(page));
+
+    return $fetch<Paginated<Post>>(`/spaces/${spaceId}/posts?${query.toString()}`);
+  };
+
+  const first = await fetchPage(1);
+
+  const rest = await Promise.all(
+    Array.from({ length: first.meta.last_page - 1 }, (_, i) => {
+      return fetchPage(i + 2);
+    }),
+  );
+
+  const byId = new Map<number, Post>();
+
+  for (const { data } of [first, ...rest]) {
+    for (const post of data) {
+      byId.set(post.id, post);
+    }
+  }
+
+  return [...byId.values()];
 }
 
 function PostsCalendar({
@@ -549,13 +599,17 @@ function PostsCalendar({
   const accountIdsKey = filters.account_ids.join(",");
 
   useEffect(() => {
+    // A busy month takes several requests, so a quick flip to the next one can
+    // finish first: whatever answers after the month changed is dropped.
+    let stale = false;
+
     setLoadingPosts(true);
     const from = format(calendarStart, "yyyy-MM-dd 00:00:00");
     const to = format(calendarEnd, "yyyy-MM-dd 23:59:59");
 
     // Build the query by hand so array filters use PHP's `key[]=` bracket syntax;
     // ofetch's serializer emits repeated bare keys, which Laravel collapses to one.
-    const params = new URLSearchParams({ from, to, per_page: "200" });
+    const params = new URLSearchParams({ from, to });
 
     for (const status of filters.statuses) {
       params.append("statuses[]", status);
@@ -565,16 +619,24 @@ function PostsCalendar({
       params.append("account_ids[]", id);
     }
 
-    $fetch<{ data: Post[] }>(`/spaces/${space.id}/posts?${params.toString()}`)
-      .then((json) => {
-        return setPosts(json.data ?? []);
+    fetchAllPosts(space.id, params)
+      .then((loaded) => {
+        if (!stale) {
+          setPosts(loaded);
+        }
       })
       .catch((e) => {
         return console.error("Failed to fetch posts", e);
       })
       .finally(() => {
-        return setLoadingPosts(false);
+        if (!stale) {
+          setLoadingPosts(false);
+        }
       });
+
+    return () => {
+      stale = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [space.id, currentMonth, statusesKey, accountIdsKey, refreshKey]);
 

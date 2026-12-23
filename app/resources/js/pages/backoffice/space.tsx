@@ -1,5 +1,5 @@
-import { Avatar, AvatarFallback } from "@zilfu/ui/avatar";
-import { Button } from "@zilfu/ui/button";
+import { Avatar, AvatarFallback } from "@zilfu/design/avatar";
+import { Button } from "@zilfu/design/button";
 import { ChartColumnIcon } from "lucide-react";
 import {
   BackofficePage,

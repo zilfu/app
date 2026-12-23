@@ -1,5 +1,5 @@
-import { Card, CardContent, CardHeader } from "@zilfu/ui/card";
-import { Skeleton } from "@zilfu/ui/skeleton";
+import { Card, CardContent, CardHeader } from "@zilfu/design/card";
+import { Skeleton } from "@zilfu/design/skeleton";
 
 function CardSkeleton({ body }: { body: string }) {
   return (

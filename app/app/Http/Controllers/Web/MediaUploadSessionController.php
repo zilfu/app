@@ -107,7 +107,7 @@ class MediaUploadSessionController extends Controller
         $path = $this->uploadPath($data['url']);
 
         if ($path !== null && UploadKey::belongsTo($path, $session->user_id)) {
-            Storage::disk('s3')->delete($path);
+            Storage::disk(config('filesystems.media'))->delete($path);
         }
 
         $session->update(['items' => $items]);
@@ -132,7 +132,7 @@ class MediaUploadSessionController extends Controller
      */
     private function uploadPath(string $url): ?string
     {
-        $base = rtrim((string) Storage::disk('s3')->url(''), '/');
+        $base = rtrim((string) Storage::disk(config('filesystems.media'))->url(''), '/');
 
         if ($base === '' || ! str_starts_with($url, $base.'/')) {
             return null;

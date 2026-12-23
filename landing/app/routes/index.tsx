@@ -1,5 +1,5 @@
-import { Button } from "@zilfu/ui/button";
-import { cn } from "@zilfu/ui/utils";
+import { Button } from "@zilfu/design/button";
+import { cn } from "@zilfu/design/utils";
 import {
   ArrowRight,
   CalendarDays,
@@ -9,6 +9,7 @@ import {
   Code,
   GitPullRequest,
   Link as LinkIcon,
+  MessageCircleReply,
   MessageSquareQuote,
   Plus,
   Server,
@@ -21,7 +22,6 @@ import {
 import { useEffect, useRef, useState } from "react";
 import {
   FaFacebookF,
-  FaGithub,
   FaInstagram,
   FaLinkedinIn,
   FaPinterestP,
@@ -36,7 +36,7 @@ import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
 import { openGraphImage, repositoryUrl, siteOrigin } from "~/lib/meta";
 
-const pageTitle = "Social Media Scheduler with No Per-Seat Fees | Zilfu";
+const pageTitle = "Open-Source Social Media Scheduler, on Autopilot | Zilfu";
 
 const description =
   "Open-source scheduler for Instagram, TikTok, LinkedIn and four more networks, with client approvals and analytics. Unlimited posts and teammates. From $19/month.";
@@ -237,7 +237,8 @@ const letterDuration = 320;
 
 /**
  * Cycles through the tools that can drive Zilfu, as an inline chip. Letters
- * drop out one after another, then the next name falls in the same way.
+ * drop out one after another, then the next name falls in the same way. Every
+ * name keeps its width reserved, so the sentence wraps the same for all of them.
  */
 function RotatingTool() {
   const [index, setIndex] = useState(0);
@@ -296,21 +297,34 @@ function RotatingTool() {
 
   return (
     <>
-      <span aria-hidden className="inline-block whitespace-nowrap text-foreground">
-        <span className={cn(motion, "mr-[0.3em]")}>
-          <span className="inline-grid size-[1.15em] translate-y-[-0.08em] place-items-center rounded-[0.3em] border bg-muted align-middle text-muted-foreground">
-            <Icon className={tool.label === "n8n" ? "h-[0.45em] w-[0.8em]" : "size-[0.6em]"} />
-          </span>
-        </span>
-        {[...tool.label].map((letter, position) => {
-          return (
-            <span
-              key={`${tool.label}-${position}`}
-              className={motion}
-              style={{ transitionDelay: `${(position + 1) * letterDelay}ms` }}
-            >
-              {letter}
+      <span aria-hidden className="inline-grid whitespace-nowrap text-foreground">
+        <span className="col-start-1 row-start-1">
+          <span className={cn(motion, "mr-[0.3em]")}>
+            <span className="inline-grid size-[1.15em] translate-y-[-0.08em] place-items-center rounded-[0.3em] border bg-muted align-middle text-muted-foreground">
+              <Icon className={tool.label === "n8n" ? "h-[0.45em] w-[0.8em]" : "size-[0.6em]"} />
             </span>
+          </span>
+          {[...tool.label].map((letter, position) => {
+            return (
+              <span
+                key={`${tool.label}-${position}`}
+                className={motion}
+                style={{ transitionDelay: `${(position + 1) * letterDelay}ms` }}
+              >
+                {letter}
+              </span>
+            );
+          })}
+        </span>
+        {tools.map((item) => {
+          return (
+            // The name is CSS content, so the page's text doesn't repeat it. The
+            // animated letters are separate boxes, which never kern.
+            <span
+              key={item.label}
+              data-name={item.label}
+              className="invisible col-start-1 row-start-1 pl-[1.45em] [font-kerning:none] before:content-[attr(data-name)]"
+            />
           );
         })}
       </span>
@@ -780,21 +794,6 @@ export default function Page() {
           <h1 className="sr-only">Zilfu, the social media scheduler</h1>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
             <a
-              href={repositoryUrl}
-              target="_blank"
-              rel="noopener"
-              className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <FaGithub className="size-4 text-foreground" aria-hidden />
-              <span>
-                <span className="font-medium text-foreground">Open source</span> on GitHub
-              </span>
-              <ArrowRight
-                className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                aria-hidden
-              />
-            </a>
-            <a
               href="https://www.uneed.best/tool/zilfu"
               target="_blank"
               rel="noopener"
@@ -810,31 +809,33 @@ export default function Page() {
               />
             </a>
           </div>
-          <p className="mt-6 max-w-4xl text-[clamp(1.625rem,3.2vw,2.625rem)] leading-[1.3] font-medium tracking-tight text-pretty text-muted-foreground">
-            <span className="text-foreground">Sunset on the beach. Your post just went live.</span>{" "}
-            The week{" "}
+          <p className="mt-6 max-w-5xl text-[clamp(1.625rem,3.2vw,2.625rem)] leading-[1.3] font-medium tracking-tight text-pretty text-muted-foreground">
+            <span className="text-foreground">Your whole social media, on autopilot.</span>{" "}
             <span className="whitespace-nowrap">
-              sits{" "}
               <InlineChip icon={Check} to="/features/approvals">
-                approved
+                Approvals
               </InlineChip>
+              ,
             </span>{" "}
             <span className="whitespace-nowrap">
-              on the{" "}
+              a{" "}
               <InlineChip icon={CalendarDays} to="/features/scheduling">
                 calendar
               </InlineChip>
               ,
             </span>{" "}
+            <InlineChip icon={MessageCircleReply} to="/features/inbox">
+              replies
+            </InlineChip>{" "}
             <span className="whitespace-nowrap">
               and{" "}
               <InlineChip icon={ChartNoAxesColumn} to="/features/analytics">
                 analytics
               </InlineChip>
             </span>{" "}
-            keep score. Meet <span className="text-foreground">Zilfu,</span> your social companion,{" "}
+            in one place.{" "}
             <span className="whitespace-nowrap">
-              on call in <RotatingTool />
+              Or just ask <RotatingTool />
             </span>
           </p>
           <div className="mt-10">

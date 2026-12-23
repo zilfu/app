@@ -1,6 +1,5 @@
-import { buttonVariants } from "@zilfu/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@zilfu/design/tabs";
 import type { LucideIcon } from "lucide-react";
-import { cn } from "@/shared/lib/utils";
 
 export type TabRailItem<T extends string> = {
   value: T;
@@ -12,67 +11,52 @@ export type TabRailItem<T extends string> = {
   alert?: boolean;
 };
 
-/** The /posts status rail: one bordered track, selection by colour only. */
+/** The design system tab bar, with an icon, count pill and alert dot per tab. */
 export function TabRail<T extends string>({
   items,
   value,
   onChange,
   label,
+  size = "default",
 }: {
   items: TabRailItem<T>[];
   value: T;
   onChange: (value: T) => void;
   label: string;
+  /** Match the buttons beside the bar; the app's toolbars use the default. */
+  size?: "sm" | "default" | "lg";
 }) {
   return (
-    <div
-      role="tablist"
-      aria-label={label}
-      className="flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border bg-muted/30 p-0.5"
+    // Manual activation: callers may visit a page per change, so arrow keys only move focus.
+    <Tabs
+      value={value}
+      onValueChange={(next) => {
+        return onChange(next as T);
+      }}
+      activationMode="manual"
+      className="min-w-0"
     >
-      {items.map((tab) => {
-        const active = value === tab.value;
-
-        return (
-          <button
-            key={tab.value}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            onClick={() => {
-              return onChange(tab.value);
-            }}
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "group h-7 shrink-0 gap-2 rounded-md px-2.5 font-normal",
-              active ? "text-primary" : "text-foreground",
-            )}
-          >
-            <tab.icon
-              className={cn(
-                "size-3.5",
-                !active && "text-muted-foreground group-hover:text-foreground",
+      <TabsList size={size} aria-label={label} className="max-w-full overflow-x-auto">
+        {items.map((tab) => {
+          return (
+            <TabsTrigger key={tab.value} value={tab.value} className="flex-none">
+              <tab.icon />
+              {tab.label}
+              {tab.count !== undefined && (
+                <span className="rounded-full bg-foreground/7 px-1.5 text-xs tabular-nums">
+                  {tab.count}
+                </span>
               )}
-            />
-            {tab.label}
-            {tab.count !== undefined && (
-              <span
-                className={cn(
-                  "rounded-full px-1.5 text-xs font-medium tabular-nums transition-colors",
-                  active
-                    ? "bg-primary/10 text-primary dark:bg-primary/15"
-                    : "bg-muted text-muted-foreground",
-                )}
-              >
-                {tab.count}
-              </span>
-            )}
-            {tab.alert && (
-              <span aria-label="Needs attention" className="size-1.5 rounded-full bg-destructive" />
-            )}
-          </button>
-        );
-      })}
-    </div>
+              {tab.alert && (
+                <span
+                  aria-label="Needs attention"
+                  className="size-1.5 rounded-full bg-destructive"
+                />
+              )}
+            </TabsTrigger>
+          );
+        })}
+      </TabsList>
+    </Tabs>
   );
 }

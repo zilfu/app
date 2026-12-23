@@ -1,0 +1,15 @@
+# Serves the static Storybook. TLS and hostnames are handled by production ingress.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+	header -Server
+	# Storybook hashes these file names, so they never change.
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	file_server
+}

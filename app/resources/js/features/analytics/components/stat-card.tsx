@@ -1,6 +1,8 @@
-import { Card } from "@zilfu/ui/card";
-import { Tooltip, TooltipContent, TooltipItem, TooltipTrigger } from "@zilfu/ui/tooltip";
+import { Button } from "@zilfu/design/button";
+import { Card } from "@zilfu/design/card";
+import { Tooltip, TooltipContent, TooltipItem, TooltipTrigger } from "@zilfu/design/tooltip";
 import { InfoIcon, MoveDownRightIcon, MoveUpRightIcon } from "lucide-react";
+import { cn } from "@/shared/lib/utils";
 
 export type StatChange = {
   text: string;
@@ -66,24 +68,24 @@ export function StatCard({
   return (
     <Card className="gap-2 p-4 text-left">
       <span className="flex items-start justify-between gap-2">
-        <span className="text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-          {label}
-        </span>
+        <span className="eyebrow text-muted-foreground">{label}</span>
 
         <span className="flex items-center gap-2.5">
           {action}
           {(definition || note) && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
                   aria-label={note ? `${label}: ${note}` : `What ${label} counts`}
-                  className={`-m-1 shrink-0 rounded-full p-1 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
-                    note ? "text-muted-foreground" : "text-muted-foreground/60"
-                  }`}
+                  className={cn(
+                    "-m-1",
+                    note ? "text-muted-foreground" : "text-muted-foreground/60",
+                  )}
                 >
-                  <InfoIcon className="size-3.5" />
-                </button>
+                  <InfoIcon />
+                </Button>
               </TooltipTrigger>
               <TooltipContent rich side="bottom">
                 <TooltipItem term={label}>

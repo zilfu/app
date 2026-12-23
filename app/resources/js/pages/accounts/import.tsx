@@ -1,6 +1,6 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Checkbox } from "@zilfu/ui/checkbox";
+import { Button } from "@zilfu/design/button";
+import { Checkbox } from "@zilfu/design/checkbox";
 import { CheckIcon, SparklesIcon } from "lucide-react";
 import { AccountAvatar } from "@/components/account-avatar";
 import { OAuthFlash, useImportAccounts } from "@/features/accounts";
@@ -128,22 +128,22 @@ function AccountsImport({
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{page.name}</p>
                     {page.missing_scopes && page.missing_scopes.length > 0 && (
-                      <p className="mt-0.5 text-[11px] text-amber-600 dark:text-amber-500">
+                      <p className="mt-0.5 text-xs text-amber-600 dark:text-amber-500">
                         Not granted: {page.missing_scopes.join(", ")}
                       </p>
                     )}
                   </div>
                   {unavailable ? (
-                    <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
+                    <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                       Connected to another space
                     </span>
                   ) : needsReconnect ? (
-                    <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-[11px] text-amber-600 dark:text-amber-500">
+                    <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs text-amber-600 dark:text-amber-500">
                       Needs reconnect
                     </span>
                   ) : (
                     alreadyImported && (
-                      <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
+                      <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                         <CheckIcon className="size-3" /> Already imported
                       </span>
                     )

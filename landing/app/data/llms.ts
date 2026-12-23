@@ -52,7 +52,7 @@ export const llmsSections = {
       path: "/vs/hootsuite",
       label: "Hootsuite alternative",
       blurb:
-        "Zilfu vs Hootsuite — flat paid plans with unlimited team members and approval workflows instead of $99–$249 per-user pricing, with plans starting at $19/month.",
+        "Zilfu vs Hootsuite — flat paid plans with unlimited team members and approval workflows instead of $99–$399 per-user pricing, with plans starting at $19/month.",
     },
     {
       path: "/vs/later",
@@ -305,7 +305,7 @@ export const llmsSections = {
       path: "/docs",
       label: "Documentation",
       blurb:
-        "Zilfu documentation — using the product, every social network, AI agents, the REST API, and the CLI.",
+        "Zilfu documentation — using the product, every social network, AI agents, the REST API, the CLI, and self-hosting.",
     },
   ],
   Blog: [{ path: "/blog", label: "Blog index", blurb: "All articles." }],

@@ -1,11 +1,11 @@
 import { Link, router, usePage } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@zilfu/ui/dropdown-menu";
+} from "@zilfu/design/dropdown-menu";
 import {
   AlertTriangleIcon,
   CircleAlertIcon,
@@ -376,7 +376,7 @@ function AccountCard({
             {clientHeld && (
               <span
                 title="Your client connected this through a link and holds its login."
-                className="shrink-0 rounded-full border border-input px-1.5 py-px text-[10px] leading-4 font-medium text-muted-foreground"
+                className="shrink-0 rounded-full border border-input px-1.5 py-px text-2xs leading-4 font-medium text-muted-foreground"
               >
                 Client
               </span>
@@ -404,7 +404,6 @@ function AccountCard({
             <Button
               variant="ghost"
               size="icon"
-              className="size-8"
               onClick={onToggleActive}
               disabled={pending || activationBlocked}
               // The state is carried by the icon, which a screen reader cannot
@@ -417,7 +416,7 @@ function AccountCard({
               />
             </Button>
           </span>
-          <Button variant="ghost" size="icon" className="size-8" asChild>
+          <Button variant="ghost" size="icon" asChild>
             <a
               href={`/oauth/redirect?social=${account.social}&reconnect=${account.id}`}
               title="Reconnect"
@@ -432,7 +431,7 @@ function AccountCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8 text-muted-foreground"
+                className="text-muted-foreground"
                 aria-label={`Actions for ${account.display_name}`}
               >
                 <MoreVerticalIcon className="size-3.5" />

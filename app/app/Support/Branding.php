@@ -72,7 +72,7 @@ final readonly class Branding
      */
     public static function urlFor(mixed $path): ?string
     {
-        return is_string($path) && $path !== '' ? Storage::disk('s3')->url($path) : null;
+        return is_string($path) && $path !== '' ? Storage::disk(config('filesystems.media'))->url($path) : null;
     }
 
     /**

@@ -1,17 +1,17 @@
 import { router, useForm } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Checkbox } from "@zilfu/ui/checkbox";
+import { Button } from "@zilfu/design/button";
+import { Checkbox } from "@zilfu/design/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@zilfu/ui/dropdown-menu";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
-import { Field, FieldError, FieldLabel } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
-import { Select } from "@zilfu/ui/select";
-import { Separator } from "@zilfu/ui/separator";
+} from "@zilfu/design/dropdown-menu";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
+import { Field, FieldError, FieldLabel } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
+import { Select } from "@zilfu/design/select";
+import { Separator } from "@zilfu/design/separator";
 import {
   Sheet,
   SheetContent,
@@ -19,7 +19,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@zilfu/ui/sheet";
+} from "@zilfu/design/sheet";
 import {
   CheckIcon,
   CopyIcon,
@@ -146,7 +146,7 @@ export function ShareReportSheet({ reports, accounts, accountId, from, to, space
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline">
           <Share2Icon className="size-3.5" />
           Share report
         </Button>
@@ -306,7 +306,7 @@ export function ShareReportSheet({ reports, accounts, accountId, from, to, space
                     type="button"
                     size="icon"
                     variant="ghost"
-                    className="size-8 shrink-0"
+                    className="shrink-0"
                     aria-label={copied === report.id ? "Link copied" : "Copy link"}
                     onClick={() => {
                       return onCopy(report);
@@ -324,7 +324,7 @@ export function ShareReportSheet({ reports, accounts, accountId, from, to, space
                         type="button"
                         size="icon"
                         variant="ghost"
-                        className="size-8 shrink-0"
+                        className="shrink-0"
                         aria-label="More actions"
                       >
                         <MoreHorizontalIcon className="size-4" />

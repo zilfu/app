@@ -1,4 +1,4 @@
-import { Button } from "@zilfu/ui/button";
+import { Button } from "@zilfu/design/button";
 import {
   Command,
   CommandEmpty,
@@ -6,8 +6,8 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@zilfu/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@zilfu/ui/popover";
+} from "@zilfu/design/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@zilfu/design/popover";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { useState } from "react";
 import { useTimezones } from "@/shared/hooks/use-timezones";

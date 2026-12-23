@@ -1,6 +1,5 @@
-import { buttonVariants } from "@zilfu/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@zilfu/design/tabs";
 import { CheckCircle2Icon, Clock3Icon, RotateCcwIcon, type LucideIcon } from "lucide-react";
-import { cn } from "@/shared/lib/utils";
 import type { ApprovalTab } from "../types";
 
 const TABS: { value: ApprovalTab; label: string; icon: LucideIcon }[] = [
@@ -19,50 +18,35 @@ export function ApprovalStatusTabs({
   onChange: (tab: ApprovalTab) => void;
 }) {
   return (
-    <div
-      role="tablist"
-      aria-label="Approval status"
-      className="flex items-center gap-0.5 overflow-x-auto rounded-lg border bg-muted/30 p-0.5"
+    // Manual activation: each change is a page visit, so arrow keys only move focus.
+    <Tabs
+      value={value}
+      onValueChange={(next) => {
+        return onChange(next as ApprovalTab);
+      }}
+      activationMode="manual"
+      className="min-w-0"
     >
-      {TABS.map((tab) => {
-        const active = value === tab.value;
+      <TabsList aria-label="Approval status" className="max-w-full overflow-x-auto">
+        {TABS.map((tab) => {
+          const active = value === tab.value;
 
-        return (
-          <button
-            key={tab.value}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            aria-current={active ? "page" : undefined}
-            onClick={() => {
-              return onChange(tab.value);
-            }}
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "group h-7 shrink-0 gap-2 rounded-md px-2.5 font-normal",
-              active ? "text-primary" : "text-foreground",
-            )}
-          >
-            <tab.icon
-              className={cn(
-                "size-3.5",
-                !active && "text-muted-foreground group-hover:text-foreground",
-              )}
-            />
-            {tab.label}
-            <span
-              className={cn(
-                "rounded-full px-1.5 text-xs font-medium tabular-nums",
-                active
-                  ? "bg-primary/10 text-primary dark:bg-primary/15"
-                  : "bg-muted text-muted-foreground",
-              )}
+          return (
+            <TabsTrigger
+              key={tab.value}
+              value={tab.value}
+              aria-current={active ? "page" : undefined}
+              className="flex-none"
             >
-              {counts[tab.value] ?? 0}
-            </span>
-          </button>
-        );
-      })}
-    </div>
+              <tab.icon />
+              {tab.label}
+              <span className="rounded-full bg-foreground/7 px-1.5 text-xs tabular-nums">
+                {counts[tab.value] ?? 0}
+              </span>
+            </TabsTrigger>
+          );
+        })}
+      </TabsList>
+    </Tabs>
   );
 }

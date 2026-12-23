@@ -1,13 +1,19 @@
-import { Head, useForm } from "@inertiajs/react";
-import { Button } from "@zilfu/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@zilfu/ui/field";
-import { Input } from "@zilfu/ui/input";
+import { Head, Link, useForm } from "@inertiajs/react";
+import { Button } from "@zilfu/design/button";
+import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@zilfu/design/field";
+import { Input } from "@zilfu/design/input";
 import { LoaderCircleIcon } from "lucide-react";
 import { GoogleButton } from "@/features/auth";
 import { AuthLayout } from "@/layouts/auth-layout";
 import { useFormSubmission } from "@/shared/hooks/use-form-submission";
 
-export default function SignIn() {
+export default function SignIn({
+  can_sign_up,
+  google_sign_in,
+}: {
+  can_sign_up: boolean;
+  google_sign_in: boolean;
+}) {
   const form = useForm({ email: "", password: "" });
 
   const onSubmit = useFormSubmission(() => {
@@ -30,17 +36,19 @@ export default function SignIn() {
       <AuthLayout
         title="Welcome back"
         subtitle="Sign in to your Zilfu account to pick up where you left off."
-        alternate={{ note: "New to Zilfu?", label: "Sign up", href: "/signup" }}
+        alternate={
+          can_sign_up ? { note: "New to Zilfu?", label: "Sign up", href: "/signup" } : undefined
+        }
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-6">
           <FieldGroup className="gap-5">
             <Field data-invalid={Boolean(form.errors.email)}>
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
+                size="lg"
                 id="email"
                 type="email"
                 name="email"
-                className="h-10"
                 autoComplete="email"
                 placeholder="you@example.com"
                 required
@@ -55,12 +63,20 @@ export default function SignIn() {
             </Field>
 
             <Field data-invalid={Boolean(form.errors.password)}>
-              <FieldLabel htmlFor="password">Password</FieldLabel>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <Link
+                  href="/forgot-password"
+                  className="rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <Input
+                size="lg"
                 id="password"
                 type="password"
                 name="password"
-                className="h-10"
                 autoComplete="current-password"
                 required
                 aria-invalid={Boolean(form.errors.password)}
@@ -81,11 +97,15 @@ export default function SignIn() {
             {form.processing ? "Signing in…" : "Sign in"}
           </Button>
 
-          <FieldSeparator className="my-0 [&_[data-slot=field-separator-content]]:bg-card">
-            Or continue with
-          </FieldSeparator>
+          {google_sign_in && (
+            <>
+              <FieldSeparator className="my-0 [&_[data-slot=field-separator-content]]:bg-card">
+                Or continue with
+              </FieldSeparator>
 
-          <GoogleButton label="Continue with Google" />
+              <GoogleButton label="Continue with Google" />
+            </>
+          )}
         </form>
       </AuthLayout>
     </>

@@ -1,5 +1,5 @@
-import { Badge } from "@zilfu/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/ui/card";
+import { Badge } from "@zilfu/design/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/design/card";
 import { cn } from "@/shared/lib/utils";
 import { useSocials } from "@/shared/platforms/use-socials";
 import { postStatuses } from "../post-statuses";
@@ -40,7 +40,6 @@ export function SocialPostKpis({
           return (
             <Card
               key={stat.social}
-              size="sm"
               role="article"
               aria-label={`${name}: ${stat.count.toLocaleString()} ${postLabel}`}
               className="gap-3"

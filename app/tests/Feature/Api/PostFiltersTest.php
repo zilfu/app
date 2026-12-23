@@ -99,3 +99,19 @@ it('caps per_page at 200', function () {
         ->assertSuccessful()
         ->assertJsonPath('meta.per_page', 200);
 });
+
+it('returns every post once across pages when they share a scheduled time', function () {
+    $space = Space::factory()->create();
+    $account = Account::factory()->for($space)->create();
+
+    $posts = Post::factory()->count(5)->for($space->user)->for($account)->create([
+        'scheduled_at' => '2026-03-15 10:00:00',
+    ]);
+
+    $ids = collect([1, 2, 3])->flatMap(fn (int $page): array => $this->actingAs($space->user)
+        ->getJson("/api/spaces/{$space->id}/posts?per_page=2&page={$page}")
+        ->assertSuccessful()
+        ->json('data.*.id'));
+
+    expect($ids->all())->toBe($posts->pluck('id')->sortDesc()->values()->all());
+});

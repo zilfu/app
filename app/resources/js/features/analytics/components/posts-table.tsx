@@ -1,15 +1,7 @@
-import { router } from "@inertiajs/react";
-import { Badge } from "@zilfu/ui/badge";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/ui/empty";
-import { Tooltip, TooltipContent, TooltipItem, TooltipTrigger } from "@zilfu/ui/tooltip";
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  ExternalLinkIcon,
-  InfoIcon,
-  LineChartIcon,
-} from "lucide-react";
-import { useMemo } from "react";
+import { Link, router } from "@inertiajs/react";
+import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
 import {
   Pagination,
   PaginationContent,
@@ -18,7 +10,16 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@/components/ui/pagination";
+} from "@zilfu/design/pagination";
+import { Tooltip, TooltipContent, TooltipItem, TooltipTrigger } from "@zilfu/design/tooltip";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ExternalLinkIcon,
+  InfoIcon,
+  LineChartIcon,
+} from "lucide-react";
+import { useMemo } from "react";
 import { formatShortDateTime } from "@/shared/lib/dates";
 import { formatMetricValue } from "@/shared/platforms/metrics";
 import {
@@ -145,13 +146,14 @@ function SortableHeader({
         {column.label}
         <Tooltip>
           <TooltipTrigger asChild>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon-sm"
               aria-label={`${column.label}: ${note}`}
-              className="-m-1 shrink-0 rounded-full p-1"
+              className="-m-1"
             >
-              <InfoIcon className="size-3.5" />
-            </button>
+              <InfoIcon />
+            </Button>
           </TooltipTrigger>
           <TooltipContent rich side="bottom">
             <TooltipItem term={column.label}>
@@ -278,7 +280,7 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b text-[10px] font-medium tracking-[0.12em] text-muted-foreground/80 uppercase">
+              <tr className="border-b eyebrow text-muted-foreground/80">
                 <th scope="col" className="py-3.5 pr-4 pl-0 text-left font-medium">
                   Post
                 </th>
@@ -365,14 +367,14 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
                           <Caption excerpt={row.excerpt} />
                         )}
                         {row.imported && (
-                          <Badge variant="secondary" className="shrink-0 text-[10px]">
+                          <Badge variant="secondary" className="shrink-0 text-2xs">
                             Imported
                           </Badge>
                         )}
                       </span>
                     </td>
 
-                    <td className="px-4 py-3.5 text-[13px] whitespace-nowrap text-muted-foreground">
+                    <td className="px-4 py-3.5 text-sm whitespace-nowrap text-muted-foreground">
                       {published.cell(row)}
                     </td>
 
@@ -380,7 +382,7 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
                       return (
                         <td
                           key={column.key}
-                          className="px-4 py-3.5 text-right font-mono text-[13px] tabular-nums last:pr-0"
+                          className="px-4 py-3.5 text-right font-mono text-sm tabular-nums last:pr-0"
                         >
                           {column.cell(row)}
                         </td>
@@ -409,10 +411,14 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
               <PaginationContent>
                 {current_page > 1 && (
                   <PaginationItem>
-                    <PaginationPrevious
-                      href={pageUrl(current_page - 1)}
-                      only={POSTS_RELOAD_PROPS}
-                    />
+                    <PaginationPrevious asChild>
+                      <Link
+                        href={pageUrl(current_page - 1)}
+                        only={POSTS_RELOAD_PROPS}
+                        preserveScroll
+                        preserveState
+                      />
+                    </PaginationPrevious>
                   </PaginationItem>
                 )}
 
@@ -425,12 +431,18 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
                   ) : (
                     <PaginationItem key={page}>
                       <PaginationLink
-                        href={pageUrl(page)}
-                        only={POSTS_RELOAD_PROPS}
+                        asChild
                         isActive={page === current_page}
                         aria-label={`Go to page ${page}`}
                       >
-                        {page}
+                        <Link
+                          href={pageUrl(page)}
+                          only={POSTS_RELOAD_PROPS}
+                          preserveScroll
+                          preserveState
+                        >
+                          {page}
+                        </Link>
                       </PaginationLink>
                     </PaginationItem>
                   );
@@ -438,7 +450,14 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
 
                 {current_page < last_page && (
                   <PaginationItem>
-                    <PaginationNext href={pageUrl(current_page + 1)} only={POSTS_RELOAD_PROPS} />
+                    <PaginationNext asChild>
+                      <Link
+                        href={pageUrl(current_page + 1)}
+                        only={POSTS_RELOAD_PROPS}
+                        preserveScroll
+                        preserveState
+                      />
+                    </PaginationNext>
                   </PaginationItem>
                 )}
               </PaginationContent>

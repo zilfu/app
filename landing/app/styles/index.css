@@ -1,10 +1,8 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
-@import "@zilfu/ui/styles.css";
+@import "@zilfu/design/styles.css";
 
 @source "../../../packages/telemetry/src";
-
-@source "../../../packages/ui/src";
 
 @layer base {
   html {

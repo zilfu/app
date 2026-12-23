@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\OrganizationRole;
 use App\Enums\Plan;
 use App\Enums\PostStatus;
+use App\Mail\Account\ResetPassword;
 use App\Mail\Account\VerifyEmailAddress;
 use App\Models\Concerns\HasPrimaryApiToken;
 use App\Models\Concerns\NormalizesEmail;
@@ -222,9 +223,13 @@ class User extends Authenticatable
         return (bool) $this->is_admin;
     }
 
+    /**
+     * Whether every plan limit is lifted for this user. A self-hosted server
+     * has no plans to buy, so there it is true of everyone.
+     */
     public function hasGiftedPlan(): bool
     {
-        return (bool) $this->is_gifted;
+        return config('app.self_hosted') || $this->is_gifted;
     }
 
     public function onPaidPlan(): bool
@@ -473,6 +478,12 @@ class User extends Authenticatable
     public function sendEmailVerificationNotification(): void
     {
         Mail::to($this)->send(new VerifyEmailAddress($this));
+    }
+
+    /** @param  string  $token */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        Mail::to($this)->send(new ResetPassword($this, $token));
     }
 
     protected function casts(): array

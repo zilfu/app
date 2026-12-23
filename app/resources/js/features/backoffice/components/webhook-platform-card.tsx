@@ -1,5 +1,5 @@
-import { Badge } from "@zilfu/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/ui/card";
+import { Badge } from "@zilfu/design/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/design/card";
 import { formatDateTime } from "@/shared/lib/dates";
 import type { BackofficeWebhookPlatform } from "../types";
 
@@ -27,7 +27,7 @@ export function WebhookPlatformCard({ platform }: { platform: BackofficeWebhookP
   const badge = statusBadge[platform.status];
 
   return (
-    <Card size="sm">
+    <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm capitalize">{platform.platform}</CardTitle>

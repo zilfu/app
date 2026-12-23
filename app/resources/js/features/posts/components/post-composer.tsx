@@ -1,6 +1,6 @@
-import { Alert, AlertDescription, AlertTitle } from "@zilfu/ui/alert";
-import { Button } from "@zilfu/ui/button";
-import { SheetFooter } from "@zilfu/ui/sheet";
+import { Alert, AlertDescription, AlertTitle } from "@zilfu/design/alert";
+import { Button } from "@zilfu/design/button";
+import { SheetFooter } from "@zilfu/design/sheet";
 import { AlertTriangleIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useFormSubmission } from "@/shared/hooks/use-form-submission";

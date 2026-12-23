@@ -1,0 +1,30 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { TypeScale, Weights } from "./foundations";
+
+<Meta title="Foundations/Typography" />
+
+# Typography
+
+Outfit, from `@fontsource-variable/outfit`. Most copy is 14px; hierarchy comes from weight and colour, not size.
+
+## Scale
+
+<Unstyled>
+  <TypeScale />
+</Unstyled>
+
+## Weights
+
+Three weights. No `font-bold`.
+
+<Unstyled>
+  <Weights />
+</Unstyled>
+
+## Rules
+
+- Sentence case: "Schedule post".
+- `tabular-nums` for numbers in columns.
+- `tracking-tight` on titles 16px and up.
+- `eyebrow` for small uppercase labels over groups and table heads. `text-2xs` (10px) only for badges and keyboard hints.
+- No arbitrary sizes like `text-[11px]`.
