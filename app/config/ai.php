@@ -48,6 +48,10 @@ return [
             'driver' => 'openai',
             'key' => env('OPENAI_API_KEY'),
             'url' => env('OPENAI_URL', 'https://api.openai.com/v1'),
+            // OpenAI keeps every response for 30 days unless told not to. The
+            // assistant sends the whole conversation each time, so it has no
+            // use for a stored copy.
+            'store' => false,
         ],
 
         'gemini' => [

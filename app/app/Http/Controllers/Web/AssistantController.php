@@ -11,7 +11,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
+use Laravel\Ai\Messages\AssistantMessage;
+use Laravel\Ai\Messages\Message;
+use Laravel\Ai\Messages\ToolResultMessage;
 use Laravel\Ai\Responses\StreamableAgentResponse;
+use Laravel\Ai\Vercel\Chat;
 use Laravel\Ai\Vercel\Vercel;
 
 class AssistantController extends Controller
@@ -54,9 +58,38 @@ class AssistantController extends Controller
         abort_if($chat->decisions() === null && blank($chat->message()?->content), 422, 'Write a message first.');
 
         return (new Assistant($request->user(), $request->attributes->get('space')))
-            ->withMessages($chat->history())
+            ->withMessages($this->history($chat))
             ->stream($chat)
             ->usingProtocol($chat->protocol());
+    }
+
+    /**
+     * The earlier turns, with every tool call still tied to its result.
+     *
+     * OpenAI requires a second id to pair the two, which `useChat` has no
+     * field for, so it is gone once the conversation has been through the
+     * browser. It only has to match on both sides, so the id the browser did
+     * keep takes its place.
+     *
+     * @return list<Message>
+     */
+    private function history(Chat $chat): array
+    {
+        $messages = $chat->history();
+
+        foreach ($messages as $message) {
+            $items = match (true) {
+                $message instanceof AssistantMessage => $message->toolCalls,
+                $message instanceof ToolResultMessage => $message->toolResults,
+                default => [],
+            };
+
+            foreach ($items as $item) {
+                $item->resultId ??= $item->id;
+            }
+        }
+
+        return $messages;
     }
 
     /**

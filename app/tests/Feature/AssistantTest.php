@@ -6,6 +6,7 @@ use App\Features\Flags;
 use App\Models\Account;
 use App\Models\Post;
 use App\Models\Space;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Laravel\Ai\Messages\AssistantMessage;
 use Laravel\Ai\Messages\ToolResultMessage;
@@ -271,6 +272,55 @@ it('answers what the person typed instead of a confirmation they moved on from',
             && ($ran ? str_contains($result->result, 'was carried out') : true);
     });
 })->with(['it had already run' => true, 'it never ran' => false]);
+
+describe('openai', function () {
+    beforeEach(function () {
+        config([
+            'ai.default' => 'openai',
+            'ai.model' => 'gpt-6-luna',
+            'ai.providers.openai.key' => 'test-key',
+        ]);
+
+        // The provider's answer is not what is tested here, only what it is sent.
+        Http::fake(['api.openai.com/*' => Http::response('', 500)]);
+    });
+
+    /** What the only request to OpenAI carried under the given key. */
+    function sentToOpenAi(string $key): mixed
+    {
+        Http::assertSentCount(1);
+
+        return Http::recorded()->first()[0]->data()[$key] ?? null;
+    }
+
+    it('ties every tool call to its result by the same id', function (Closure $messages) {
+        chat($messages());
+
+        $input = collect(sentToOpenAi('input'));
+        $call = $input->firstWhere('type', 'function_call');
+        $result = $input->firstWhere('type', 'function_call_output');
+
+        expect($call['call_id'] ?? null)->toBe('call_1')
+            ->and($result['call_id'] ?? null)->toBe('call_1');
+    })->with([
+        'a later message' => [fn () => [
+            userMessage('Which accounts?'),
+            ['id' => 'a1', 'role' => 'assistant', 'parts' => [
+                ['type' => 'tool-list-accounts-tool', 'toolCallId' => 'call_1', 'state' => 'output-available', 'input' => ['space_id' => 1], 'output' => '{"data":[]}'],
+                ['type' => 'text', 'text' => 'None yet.'],
+            ]],
+            userMessage('Thanks'),
+        ]],
+        'a confirmed post' => [fn () => answeredConfirmation(true)],
+        'a message after a declined post' => [fn () => [...answeredConfirmation(false), userMessage('Make it shorter')]],
+    ]);
+
+    it('asks openai not to keep the conversation', function () {
+        chat([userMessage('Hi')]);
+
+        expect(sentToOpenAi('store'))->toBeFalse();
+    });
+});
 
 it('publishes nothing when the person declines', function () {
     Assistant::fake(['What should I change?']);
