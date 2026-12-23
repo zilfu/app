@@ -1,3 +1,13 @@
+## [1.30.0](https://github.com/zilfu/app/compare/v1.29.0...v1.30.0) (2026-12-23)
+
+### Features
+
+* **landing:** lead the home page title with open-source social media scheduler ([#73](https://github.com/zilfu/app/issues/73)) ([6183c1f](https://github.com/zilfu/app/commit/6183c1f43d3baf0f6d330489c869e7bee27f99dd))
+
+### Bug Fixes
+
+* **landing:** keep the hero still while the tool names rotate ([#74](https://github.com/zilfu/app/issues/74)) ([4aa3da1](https://github.com/zilfu/app/commit/4aa3da187a2f0ec00ee6227ac398e475b3cb3557))
+
 ## [1.29.0](https://github.com/zilfu/app/compare/v1.28.0...v1.29.0) (2026-12-22)
 
 ### Features
