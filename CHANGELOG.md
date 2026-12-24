@@ -1,3 +1,25 @@
+## [1.34.0](https://github.com/zilfu/app/compare/v1.33.0...v1.34.0) (2026-12-24)
+
+### Features
+
+* **landing:** add a guide to linkedin api errors on company pages ([#90](https://github.com/zilfu/app/issues/90)) ([1b987a1](https://github.com/zilfu/app/commit/1b987a12d24d192cb73151ea95951b6bbf5f7e08))
+* **landing:** add a guide to pinterest api pins that only you can see ([#89](https://github.com/zilfu/app/issues/89)) ([3fac64c](https://github.com/zilfu/app/commit/3fac64cdd69a5a41de32fa22404a32b953d6b738))
+* **landing:** add a guide to tiktok api posts that stay private ([#91](https://github.com/zilfu/app/issues/91)) ([5438cd0](https://github.com/zilfu/app/commit/5438cd03918ea86fa12a64c93066c4a981b8558a))
+* **landing:** add a recipe for instagram carousels from google sheets ([#96](https://github.com/zilfu/app/issues/96)) ([fbd2b1b](https://github.com/zilfu/app/commit/fbd2b1bc961d2ef754e888c53fcfa0da92e56e12))
+* **landing:** add guides to instagram errors 9004, 2207052 and 2207026 ([#88](https://github.com/zilfu/app/issues/88)) ([af69116](https://github.com/zilfu/app/commit/af69116f33626edf6004491f8e3857b4375e705c))
+* **landing:** add recipes for posting from n8n and make ([#93](https://github.com/zilfu/app/issues/93)) ([a3ea1ba](https://github.com/zilfu/app/commit/a3ea1baa00441485070123141af75a3fcd32231f))
+* **landing:** compare zilfu with postiz and mixpost ([#92](https://github.com/zilfu/app/issues/92)) ([47c1355](https://github.com/zilfu/app/commit/47c1355f08616b22f740d3d57cacb5c19743064c))
+* **landing:** list social media api changes and deadlines ([#94](https://github.com/zilfu/app/issues/94)) ([ab0b87f](https://github.com/zilfu/app/commit/ab0b87f7c8cc35ddd037cbc71ceaa3f4cbec9dfe))
+
+### Bug Fixes
+
+* **app:** keep linkedin posts working after february 2027 ([#95](https://github.com/zilfu/app/issues/95)) ([753ca01](https://github.com/zilfu/app/commit/753ca015b8525f8a40a3411161e98e58adda839d))
+* **landing:** compare planoly and pallyy at their current prices ([#87](https://github.com/zilfu/app/issues/87)) ([9c34b47](https://github.com/zilfu/app/commit/9c34b478a6e6bd655910502998fe345f40bb6ba4))
+* **landing:** recommend buffer alternatives with current prices ([#86](https://github.com/zilfu/app/issues/86)) ([02cbf33](https://github.com/zilfu/app/commit/02cbf330b04e120e19f47418e4a36f254ea77611))
+* **landing:** recommend later alternatives with current prices ([#85](https://github.com/zilfu/app/issues/85)) ([5a2ce28](https://github.com/zilfu/app/commit/5a2ce287a5ec6c78907b9abef21d94955a8ba36b))
+* **landing:** say that self-hosted servers can post public youtube videos ([#84](https://github.com/zilfu/app/issues/84)) ([4abdf96](https://github.com/zilfu/app/commit/4abdf960d800d78dc01f7e7b728dd1cad816cbe4))
+* **landing:** send visitors of removed pages to the closest live page ([#83](https://github.com/zilfu/app/issues/83)) ([bfc910b](https://github.com/zilfu/app/commit/bfc910b2ec59dd98a49e777c983afcec88038a15))
+
 ## [1.33.0](https://github.com/zilfu/app/compare/v1.32.0...v1.33.0) (2026-12-24)
 
 ### Features
