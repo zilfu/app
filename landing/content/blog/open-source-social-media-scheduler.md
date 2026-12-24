@@ -106,7 +106,7 @@ Postiz is the best known of the six, with more than 44,000 stars on GitHub. It c
 
 It needs more parts than the others: PostgreSQL, Redis and Temporal, which the official Docker setup includes. Its documentation asks for at least 2 GB of memory and recommends 8 GB.
 
-**Choose something else if** posts need approval. Clients can comment on a preview page, but the documentation says: "there is no 'approved' flag that blocks publishing."
+**Choose something else if** posts need approval. Clients can comment on a preview page, but the documentation says: "there is no 'approved' flag that blocks publishing." Our page on [Zilfu and Postiz](/vs/postiz) compares the two line by line.
 
 ### TryPost: for posts written by AI agents
 
@@ -130,7 +130,7 @@ By default, OpenPost runs in one container and keeps its data in SQLite, so ther
 
 Mixpost Lite is free, and posts to Facebook Pages, X, Mastodon, Bluesky and Pixelfed. Mixpost Pro costs $299 once for one domain, and adds Instagram, LinkedIn, TikTok, YouTube, Pinterest, Threads and Google Business. It also adds approvals, the inbox and the API. The price includes one year of updates. After that, it keeps working, and another year of updates costs $299.
 
-**Choose something else if** you want everything to be open source. Pro has a commercial license.
+**Choose something else if** you want everything to be open source. Pro has a commercial license. We also compare [Zilfu and Mixpost](/vs/mixpost) line by line.
 
 ## What does the AGPL license mean for you?
 
