@@ -1,3 +1,9 @@
+## [1.34.1](https://github.com/zilfu/app/compare/v1.34.0...v1.34.1) (2026-12-24)
+
+### Bug Fixes
+
+* **landing:** update the contact address in the docs and on the site ([#97](https://github.com/zilfu/app/issues/97)) ([8c91f72](https://github.com/zilfu/app/commit/8c91f72ec7fac7c3dcee47fc7053b24347905188))
+
 ## [1.34.0](https://github.com/zilfu/app/compare/v1.33.0...v1.34.0) (2026-12-24)
 
 ### Features
