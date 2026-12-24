@@ -3,7 +3,7 @@ title: Connect networks
 description: Create the developer apps that let your own Zilfu server publish to each social network.
 section: Self-hosting
 order: 810
-updated_at: 2026-12-22
+updated_at: 2026-12-24
 ---
 
 Each network asks you to register an app before your server may publish. You do this once for each network, and only for the networks you use.
@@ -43,7 +43,7 @@ The rules below are for an app that only you and your team use. If other people 
 | TikTok    | TikTok has to audit your app. Until then, you can only post to a private account                                                     |
 | LinkedIn  | LinkedIn has to approve your app, and only accepts registered organizations with a LinkedIn Page                                     |
 | Pinterest | Pinterest has to give your app Standard access. Until then, only you can see the pins                                                |
-| YouTube   | Google has to audit your app. Until then, every video stays private                                                                  |
+| YouTube   | No review. Zilfu starts every video as Private, so change **Privacy** in the post to make it public                                  |
 | X         | No review, but X [charges for every post](https://docs.x.com/x-api/getting-started/pricing). You buy credits in the developer portal |
 
 Networks change their rules often, so check their portal as well.
@@ -66,7 +66,7 @@ Add `CLIENT_ID` and `CLIENT_SECRET` to the start shown here. TikTok uses `TIKTOK
 - **Instagram:** use the product called "Instagram API with Instagram Login".
 - **TikTok:** verify the domain of your images and videos. This is your Zilfu domain, or the one in `AWS_URL` if you use a bucket.
 - **LinkedIn:** request the product called "Community Management API".
-- **YouTube:** in Google Cloud, set the app to **In production**. If you leave it in **Testing**, you have to reconnect every seven days.
+- **YouTube:** in Google Cloud, set the app to **In production**. If you leave it in **Testing**, you have to reconnect every seven days. Google may warn that your app is not verified when you connect. This is normal for an app of your own.
 
 ## Get comments right away
 

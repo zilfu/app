@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-labelledby="nr-title nr-desc" font-family="'Bricolage Grotesque', 'Outfit', system-ui, sans-serif">
-  <title id="nr-title">Four networks let you post right away from your own app, and four have to approve it first</title>
-  <desc id="nr-desc">Two groups of networks, for an app that only posts to your own accounts. Ready without a review: Instagram, Facebook, Threads and X, which charges for each post. Approval needed first: TikTok, LinkedIn, Pinterest and YouTube.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 496" width="680" height="496" role="img" aria-labelledby="nr-title nr-desc" font-family="'Bricolage Grotesque', 'Outfit', system-ui, sans-serif">
+  <title id="nr-title">Five networks let you post right away from your own app, and three have to approve it first</title>
+  <desc id="nr-desc">Two groups of networks, for an app that only posts to your own accounts. Ready without a review: Instagram, Facebook, Threads, YouTube and X, which charges for each post. Approval needed first: TikTok, LinkedIn and Pinterest.</desc>
 
   <text x="0" y="20" font-size="16" font-weight="600" fill="#1a1714">What stands between your server and a public post</text>
   <text x="0" y="40" font-size="13" fill="#847a70">For your own developer app, posting to your own accounts.</text>
@@ -20,6 +20,9 @@
     <rect x="0.5" y="244.5" width="333" height="56" rx="6" fill="none" stroke="rgba(26,23,20,0.14)"/>
     <text x="14" y="268" font-size="13.5" font-weight="600" fill="#1a1714">X</text>
     <text x="14" y="287" font-size="12.5" fill="#847a70">No review, but you pay for each post</text>
+    <rect x="0.5" y="310.5" width="333" height="56" rx="6" fill="none" stroke="rgba(26,23,20,0.14)"/>
+    <text x="14" y="334" font-size="13.5" font-weight="600" fill="#1a1714">YouTube</text>
+    <text x="14" y="353" font-size="12.5" fill="#847a70">No review for your own channel</text>
   </g>
   <g transform="translate(346,64)">
     <rect width="334" height="4" rx="2" fill="#ff5a36" opacity="0.75"/>
@@ -33,10 +36,7 @@
     <rect x="0.5" y="178.5" width="333" height="56" rx="6" fill="none" stroke="rgba(26,23,20,0.14)"/>
     <text x="14" y="202" font-size="13.5" font-weight="600" fill="#1a1714">Pinterest</text>
     <text x="14" y="221" font-size="12.5" fill="#847a70">Approval first. Until then, only you see pins</text>
-    <rect x="0.5" y="244.5" width="333" height="56" rx="6" fill="none" stroke="rgba(26,23,20,0.14)"/>
-    <text x="14" y="268" font-size="13.5" font-weight="600" fill="#1a1714">YouTube</text>
-    <text x="14" y="287" font-size="12.5" fill="#847a70">Audit first. Until then, videos stay private</text>
   </g>
-  <text x="0" y="400" font-size="12" fill="#847a70">From each network's developer rules, December 2026.</text>
-  <text x="0" y="418" font-size="12" fill="#847a70">If other people connect their accounts too, most networks review the app.</text>
+  <text x="0" y="466" font-size="12" fill="#847a70">From each network's developer rules, December 2026.</text>
+  <text x="0" y="484" font-size="12" fill="#847a70">If other people connect their accounts too, most networks review the app.</text>
 </svg>
