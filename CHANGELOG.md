@@ -1,3 +1,10 @@
+## [1.33.0](https://github.com/zilfu/app/compare/v1.32.0...v1.33.0) (2026-12-24)
+
+### Features
+
+* **app:** confirm your email with a code, not only a link ([#81](https://github.com/zilfu/app/issues/81)) ([2a90d2f](https://github.com/zilfu/app/commit/2a90d2f3929e86e07e1c71707b350b307fad5086))
+* **app:** report first payments to meta from customers who came from ads ([#82](https://github.com/zilfu/app/issues/82)) ([7d2f83d](https://github.com/zilfu/app/commit/7d2f83d73816ed3b08b88c33f937dbbe94bad2c0))
+
 ## [1.32.0](https://github.com/zilfu/app/compare/v1.31.1...v1.32.0) (2026-12-23)
 
 ### Features
