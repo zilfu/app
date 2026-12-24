@@ -78,7 +78,7 @@ export const comparisons = [
     name: "Pallyy",
     path: "/vs/pallyy",
     blurb:
-      "About $10 for each extra social set and each extra user. Zilfu holds multiple accounts per network with unlimited team.",
+      "$10 for each extra social set, and teams start at $99. Zilfu holds multiple accounts per network with unlimited team.",
   },
   {
     name: "Vista Social",

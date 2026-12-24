@@ -82,7 +82,7 @@ export const llmsSections = {
       path: "/vs/pallyy",
       label: "Pallyy alternative",
       blurb:
-        "Zilfu vs Pallyy — multiple accounts per network in one flat plan from $19/mo with unlimited team members, instead of Pallyy's per-social-set pricing (a second same-network account is another set, about $10/mo) and about $10/mo per extra user. Pallyy leads on its social inbox and Instagram grid planner.",
+        "Zilfu vs Pallyy — multiple accounts per network in one flat plan from $19/mo with unlimited team members, instead of Pallyy's per-social-set pricing (a second same-network account is another set, $10/mo) and its one-person Pro plan (teams start at $99/mo). Pallyy leads on its social inbox and Instagram grid planner.",
     },
     {
       path: "/vs/agorapulse",
