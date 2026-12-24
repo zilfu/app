@@ -842,6 +842,30 @@ it('returns all six member metrics on api versions 202604 and later', function (
     ]);
 });
 
+it('collects saves from member posts on the default api version', function () {
+    $account = Account::factory()->linkedin()->create();
+
+    $post = Post::factory()->published()->create([
+        'account_id' => $account->id,
+        'user_id' => $account->space->user_id,
+        'metadata' => ['platform_id' => 'urn:li:share:1'],
+    ]);
+
+    // From 202605 LinkedIn sends metricType as a string instead of an object.
+    Http::fake([
+        'api.linkedin.com/rest/memberCreatorPostAnalytics*queryType=POST_SAVE*' => Http::response([
+            'elements' => [['count' => 4, 'metricType' => 'POST_SAVE']],
+        ]),
+        'api.linkedin.com/rest/memberCreatorPostAnalytics*' => Http::response([
+            'elements' => [['count' => 1, 'metricType' => 'IMPRESSION']],
+        ]),
+    ]);
+
+    $results = $this->driver->fetch($account, collect([$post]));
+
+    expect($results[$post->id])->toMatchArray(['impressions' => 1, 'saves' => 4]);
+});
+
 it('preserves sibling posts when one post has a metric failure', function () {
     $account = Account::factory()->linkedin()->create();
 
