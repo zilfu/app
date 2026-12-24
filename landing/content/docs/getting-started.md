@@ -3,7 +3,7 @@ title: Getting started
 description: Create your Zilfu account, connect a social account, and schedule your first post in about five minutes.
 section: Get started
 order: 100
-updated_at: 2026-12-22
+updated_at: 2026-12-24
 ---
 
 Zilfu is an open-source social media scheduler. You write a post once, choose the accounts it goes to, and pick a time. Zilfu publishes it, collects the comments, and shows you how it did.
@@ -12,7 +12,7 @@ This page takes you from sign-up to your first scheduled post. You can also [run
 
 ## 1. Create your account
 
-[Sign up](https://app.zilfu.app/signup) and confirm your email address. Then start your free trial: 7 days of the Pro plan, with no card needed.
+[Sign up](https://app.zilfu.app/signup) and confirm your email address: enter the code we email you, or open the link in that email. Then start your free trial: 7 days of the Pro plan, with no card needed.
 
 Your first **workspace** is ready when you sign in. A workspace holds the social accounts and posts of one brand or client. You can add more later.
 

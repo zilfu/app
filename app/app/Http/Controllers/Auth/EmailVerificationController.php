@@ -3,11 +3,17 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\VerifyEmailCodeRequest;
+use App\Services\EmailVerificationCode;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * Confirming an email address, which is what unlocks the free trial.
@@ -46,7 +52,38 @@ class EmailVerificationController extends Controller
     }
 
     /**
-     * Another copy of the link, a few per account per window. The address is
+     * The code from the same email, for when it is read on another device. It
+     * leaves by a full page load, as the link arrives by one: the paywall can
+     * send the browser on to a page outside the app, such as a consent screen.
+     */
+    public function verifyCode(VerifyEmailCodeRequest $request, EmailVerificationCode $codes): SymfonyResponse
+    {
+        $user = $request->user();
+
+        if (! $user->hasVerifiedEmail()) {
+            if (! $codes->allowsTry($user)) {
+                throw ValidationException::withMessages([
+                    'code' => 'Too many tries. Open the link in the email, or try again in an hour.',
+                ]);
+            }
+
+            if (! $codes->matches($user, $request->validated('code'))) {
+                throw ValidationException::withMessages([
+                    'code' => 'That code is wrong or has expired. Use the one in the newest email.',
+                ]);
+            }
+
+            $user->markEmailAsVerified();
+            $codes->forget($user);
+
+            event(new Verified($user));
+        }
+
+        return Inertia::location(route('paywall'));
+    }
+
+    /**
+     * Another copy of the email, a few per account per window. The address is
      * unproven until confirmed, which is the point of this flow, so without a
      * per-account cap anyone could sign up as someone else and flood them.
      */
@@ -61,12 +98,12 @@ class EmailVerificationController extends Controller
         $key = "email-verification-resend:{$user->id}";
 
         if (RateLimiter::tooManyAttempts($key, self::RESENDS_PER_WINDOW)) {
-            return back()->with('error', 'We just sent you a link. Please give it a few minutes before asking again.');
+            return back()->with('error', 'We just sent you an email. Please give it a few minutes before asking again.');
         }
 
         RateLimiter::hit($key, self::RESEND_WINDOW_SECONDS);
         $user->sendEmailVerificationNotification();
 
-        return back()->with('success', 'We sent you a new link.');
+        return back()->with('success', 'We sent you a new code.');
     }
 }
