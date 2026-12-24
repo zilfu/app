@@ -27,30 +27,6 @@ class OrganizationMemberFactory extends Factory
     }
 
     /**
-     * A member with no permissions (read-only access).
-     */
-    public function readOnly(): static
-    {
-        return $this->state(fn () => ['permissions' => []]);
-    }
-
-    /**
-     * A member with every permission.
-     */
-    public function fullAccess(): static
-    {
-        return $this->state(fn () => ['permissions' => OrganizationRole::Manager->permissions()]);
-    }
-
-    /**
-     * A member who can create and edit drafts but not publish.
-     */
-    public function draftOnly(): static
-    {
-        return $this->state(fn () => ['permissions' => OrganizationRole::Creator->permissions()]);
-    }
-
-    /**
      * A member with a specific set of permissions.
      *
      * @param  array<int, SpacePermission>  $permissions

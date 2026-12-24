@@ -32,11 +32,4 @@ class WebhookFactory extends Factory
             'is_active' => false,
         ]);
     }
-
-    public function allEvents(): static
-    {
-        return $this->state(fn () => [
-            'events' => array_column(WebhookEvent::cases(), 'value'),
-        ]);
-    }
 }

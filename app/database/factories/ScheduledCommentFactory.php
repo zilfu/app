@@ -49,18 +49,4 @@ class ScheduledCommentFactory extends Factory
             'published_at' => now(),
         ]);
     }
-
-    public function error(): static
-    {
-        return $this->state(fn () => [
-            'status' => ScheduledCommentStatus::Error,
-        ]);
-    }
-
-    public function skipped(): static
-    {
-        return $this->state(fn () => [
-            'status' => ScheduledCommentStatus::Skipped,
-        ]);
-    }
 }

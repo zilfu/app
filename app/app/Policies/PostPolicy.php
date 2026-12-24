@@ -35,16 +35,6 @@ class PostPolicy
         return $this->hasPostPermission($user, $post, SpacePermission::PublishPosts);
     }
 
-    public function submitForApproval(User $user, Post $post): bool
-    {
-        return $this->hasPostPermission($user, $post, SpacePermission::CreatePosts);
-    }
-
-    public function approve(User $user, Post $post): bool
-    {
-        return $this->hasPostPermission($user, $post, SpacePermission::ApprovePosts);
-    }
-
     private function hasPostPermission(User $user, Post $post, SpacePermission $permission): bool
     {
         $space = $post->account?->space;

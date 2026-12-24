@@ -12,10 +12,6 @@ export function useSocial(social?: string): Platform | undefined {
     : undefined;
 }
 
-export function useSocialIcon(social?: string) {
-  return useSocial(social)?.icon;
-}
-
 /**
  * The network as it reads in a sentence. The inbox talks *about* the network
  * ("anyone on Facebook can see it"), never about the connect-flow product

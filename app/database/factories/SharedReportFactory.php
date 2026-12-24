@@ -24,14 +24,4 @@ class SharedReportFactory extends Factory
             'rolling_days' => 30,
         ];
     }
-
-    public function fixed(string $from, string $to): static
-    {
-        return $this->state(fn (): array => [
-            'range_mode' => ReportRangeMode::Fixed,
-            'rolling_days' => null,
-            'starts_on' => $from,
-            'ends_on' => $to,
-        ]);
-    }
 }

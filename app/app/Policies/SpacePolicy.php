@@ -64,9 +64,4 @@ class SpacePolicy
     {
         return $space->hasPermission($user, SpacePermission::ApprovePosts);
     }
-
-    public function deletePosts(User $user, Space $space): bool
-    {
-        return $space->hasPermission($user, SpacePermission::DeletePosts);
-    }
 }

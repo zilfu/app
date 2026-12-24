@@ -6,7 +6,6 @@ import { XIcon } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { createPortal } from "react-dom";
-import { MOBILE_BREAKPOINT } from "@/shared/hooks/use-mobile";
 import { useProductTour } from "@/shared/hooks/use-product-tour";
 import {
   clearTourProgress,
@@ -15,6 +14,8 @@ import {
 } from "@/shared/lib/product-tour-progress";
 import { TOUR_STEPS } from "../tour-steps";
 import type { TourStep } from "../tour-steps";
+
+const MOBILE_BREAKPOINT = 768;
 
 type Point = { x: number; y: number };
 
