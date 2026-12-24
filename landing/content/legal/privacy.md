@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 description: Privacy Policy for Zilfu. Learn how we collect, use, and protect your personal information.
-updated_at: 2026-12-23
+updated_at: 2026-12-24
 ---
 
 Welcome to Zilfu ("we," "our," or "us"). This Privacy Policy explains how we collect, use, and protect information when you use our social media management platform at [https://zilfu.app](https://zilfu.app). By accessing or using our Service, you agree to the terms outlined in this policy.
@@ -66,13 +66,13 @@ Cookies are small data files stored on your device that help remember your prefe
 
 - **Strictly necessary:** Required for the site to function, including authentication, security, and remembering your current workspace. These are always active and cannot be disabled.
 - **Analytics:** Help us understand how visitors use Zilfu so we can improve the product. We use PostHog, processed on EU-based servers.
-- **Marketing:** Measure the visits and sign-ups that come from our ads on Meta, using the Meta Pixel and Conversions API (cookies \_fbp and \_fbc).
+- **Marketing:** Measure the visits, sign-ups and first payments that come from our ads on Meta, using the Meta Pixel and Conversions API (cookies \_fbp and \_fbc).
 
 When you first visit, a consent banner lets you accept all categories, reject everything that is not strictly necessary, or choose individually in the settings. Non-essential cookies are not set until you opt in. You can review or change your choices at any time using the “Cookie settings” link in the footer, and you can also manage cookies through your browser settings, though disabling them might limit certain site functionalities.
 
 We also offer an in-app support chat (Crisp) so you can reach us for help. The chat is available within the app, but it only stores a conversation cookie once you open and use it — a service you have explicitly requested — so it sits outside the categories above. See [Crisp's privacy policy](https://crisp.chat/en/privacy/).
 
-With your consent to marketing cookies, we measure how our advertising on Meta (Facebook and Instagram) performs, using the Meta Pixel and Meta's Conversions API. Meta receives the pages you visit on zilfu.app and, if you create an account, a single sign-up event. Apart from the address of the page where the sign-up is recorded, it does not receive the pages you visit inside the app. The sign-up event can include a hashed version of your email address and of your account identifier. Both signals include technical data such as your IP address, your browser, and the \_fbp and \_fbc cookies, which let Meta link a sign-up to an ad and count it once. Nothing is sent to Meta unless you accept marketing cookies, and you can withdraw consent at any time from the “Cookie settings” link, which clears these cookies. See [Meta's privacy policy](https://www.facebook.com/privacy/policy/).
+With your consent to marketing cookies, we measure how our advertising on Meta (Facebook and Instagram) performs, using the Meta Pixel and Meta's Conversions API. Meta receives the pages you visit on zilfu.app and, if you create an account, a single sign-up event. If you start paying within 28 days of signing up, it also receives a single event with the amount and currency of your first payment, never your card details. Apart from the address of the page where the sign-up is recorded, it does not receive the pages you visit inside the app. The sign-up and payment events can include a hashed version of your email address and of your account identifier, and the \_fbp and \_fbc cookies, which let Meta link them to an ad. Page visits and the sign-up event also include technical data such as your IP address and your browser. To report the payment, we keep a copy of those two cookies with your account for up to 28 days. Nothing is sent to Meta unless you accept marketing cookies, and you can withdraw consent at any time from the “Cookie settings” link, which clears these cookies. We delete the copy kept with your account the next time you open Zilfu in that browser. See [Meta's privacy policy](https://www.facebook.com/privacy/policy/).
 
 ## 7. Security Measures
 

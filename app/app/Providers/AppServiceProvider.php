@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\ActivateSubscriptionAccess;
 use App\Actions\AdoptSubscriptionPaymentMethod;
+use App\Actions\ReportFirstPayment;
 use App\Enums\Plan;
 use App\Mail\Billing\SubscriptionCancelledForNonPayment;
 use App\Models\PersonalAccessToken;
@@ -199,6 +200,7 @@ class AppServiceProvider extends ServiceProvider
                 'customer.subscription.deleted' => $this->handleSubscriptionEnded($user, $data),
                 /** Cashier has just synced the default payment method off this event. */
                 'customer.updated' => app(FreeTrial::class)->reportConversion($user),
+                'invoice.payment_succeeded' => app(ReportFirstPayment::class)->handle($user, $data),
                 default => null,
             };
         });
