@@ -259,7 +259,7 @@ There is also no free tier. Billed monthly, Premium is $149 for one profile, Lau
 
 They answer different questions, and the market has quietly decided the AI connector is the cheaper one to give away.
 
-MCP tells an assistant what it _can_ do. Metricool ships its MCP server on every plan while gating its REST API to Advanced; Buffer ships both on every plan; Zilfu ships both plus webhooks on every plan. We take that inversion apart properly in our [Buffer alternatives piece](/blog/best-buffer-alternatives), where it holds across three vendors.
+MCP tells an assistant what it _can_ do. Metricool ships its MCP server on every plan while gating its REST API to Advanced; Buffer ships both on every plan; Zilfu ships both plus webhooks on every plan. Our [Buffer alternatives piece](/blog/best-buffer-alternatives) shows which plan includes each one on six tools.
 
 Webhooks tell your systems what _happened_. Without them a failed publish is invisible until something polls, and polling is exactly what X's new read pricing makes expensive. Buffer has none, which is conspicuous next to how complete the rest of its developer surface is. Zilfu fires eight events: `post.published`, `post.failed`, `post.scheduled`, `comment.published`, `comment.failed`, `comment.received`, `account.connected` and `account.disconnected`.
 

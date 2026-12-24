@@ -42,7 +42,7 @@ const faq = [
   {
     question: "How much does Buffer cost per channel in 2026?",
     answer:
-      "Buffer bills per connected channel. As of October 2026, Essentials is $5 per channel per month and Team is $10 per channel per month at Buffer's annual rates, so ten channels on Team come to $100 a month. Channels above ten get a lower rate Buffer doesn't publish. Zilfu is flat: $19/month for 10 accounts, $79 for 100, $179 for 300.",
+      "Buffer bills per connected channel. As of October 2026, Essentials is $5 per channel per month and Team is $10 per channel per month at Buffer's annual rates, so ten channels on Team come to $100 a month. Channels above ten cost less, $4 a month from the 11th if you pay monthly. Zilfu is flat: $19/month for 10 accounts, $79 for 100, $179 for 300.",
   },
   {
     question: "Does Buffer charge for extra team members?",
@@ -107,7 +107,7 @@ export function meta() {
         isPartOf: { "@id": `${siteOrigin}/#website` },
         about: { "@id": `${siteOrigin}/#software` },
         datePublished: "2026-06-10T00:00:00Z",
-        dateModified: "2026-10-20T00:00:00Z",
+        dateModified: "2026-12-24T00:00:00Z",
         publisher: { "@id": `${siteOrigin}/#organization` },
       },
     },
@@ -426,8 +426,8 @@ const ESSENTIALS = 5;
 const TEAM = 10;
 
 // Common setups priced on both. A second person or approvals force Buffer's
-// Team plan. Buffer discounts channels above ten by an unpublished amount, so
-// every setup stays at ten or fewer.
+// Team plan. Buffer charges less for channels above ten, so every setup stays at
+// ten or fewer.
 const scenarios = [
   { who: "Solo creator", setup: "1 person, 6 channels", people: 1, channels: 6, approvals: false },
   {
@@ -615,8 +615,8 @@ export default function Page() {
           </div>
           <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-5 text-pretty text-muted-foreground">
             Published rates as of October 2026. Buffer Essentials is $5 and Team $10 per
-            channel/month, billed annually; channels above ten get an unpublished discount. Accurate
-            to the best of our knowledge; verify on each provider's pricing page.
+            channel/month, billed annually; channels above ten cost less. Accurate to the best of
+            our knowledge; verify on each provider's pricing page.
           </p>
         </section>
 

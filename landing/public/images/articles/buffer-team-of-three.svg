@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 392" width="680" height="392" role="img" aria-labelledby="bt-title bt-desc" font-family="'Bricolage Grotesque', 'Outfit', system-ui, sans-serif">
+  <title id="bt-title">Three people with ten accounts pay from $19 to $120 a month</title>
+  <desc id="bt-desc">Horizontal bars showing the monthly cost of three people and ten social accounts. Buffer costs $120, SocialBee costs $69, Metricool costs $67, Later costs $55, SocialPilot costs $50, Postiz costs $39, Zilfu costs $19. Postiz does not include approvals that stop a post. Hootsuite, at $1,497, and Publer are left out. All prices are for monthly billing.</desc>
+
+  <text x="0" y="20" font-size="16" font-weight="600" fill="#1a1714">The same small team, priced on seven tools</text>
+  <text x="0" y="40" font-size="13" fill="#847a70">Monthly cost for 3 people and 10 accounts: 2 brands on 5 networks each.</text>
+
+  <g transform="translate(0,26)">
+    <g font-size="11" fill="#847a70">
+      <text x="190" y="42" text-anchor="middle">$0</text>
+      <text x="328" y="42" text-anchor="middle">$50</text>
+      <text x="466" y="42" text-anchor="middle">$100</text>
+      <text x="604" y="42" text-anchor="middle">$150</text>
+    </g>
+    <g stroke="rgba(26,23,20,0.10)" stroke-width="1">
+      <line x1="328" y1="48" x2="328" y2="304"/>
+      <line x1="466" y1="48" x2="466" y2="304"/>
+      <line x1="604" y1="48" x2="604" y2="304"/>
+    </g>
+    <line x1="190" y1="48" x2="190" y2="304" stroke="rgba(26,23,20,0.28)" stroke-width="1"/>
+    <g font-size="12.5" fill="#1a1714">
+      <text x="182" y="72" text-anchor="end">Buffer</text>
+      <text x="182" y="108" text-anchor="end">SocialBee</text>
+      <text x="182" y="144" text-anchor="end">Metricool</text>
+      <text x="182" y="180" text-anchor="end">Later</text>
+      <text x="182" y="216" text-anchor="end">SocialPilot</text>
+      <text x="182" y="252" text-anchor="end">Postiz *</text>
+      <text x="182" y="288" text-anchor="end">Zilfu</text>
+    </g>
+    <g font-size="10" fill="#847a70">
+      <text x="182" y="85" text-anchor="end">Team, 10 channels</text>
+      <text x="182" y="121" text-anchor="end">Accelerate, 2 extra users</text>
+      <text x="182" y="157" text-anchor="end">Advanced, 15 brands</text>
+      <text x="182" y="193" text-anchor="end">Growth, 1 extra user</text>
+      <text x="182" y="229" text-anchor="end">Standard, 15 accounts</text>
+      <text x="182" y="265" text-anchor="end">Team, 10 channels</text>
+      <text x="182" y="301" text-anchor="end">Pro, 10 accounts</text>
+    </g>
+    <rect x="190" y="60" width="331" height="20" rx="3" fill="#ff5a36" opacity="0.75"/>
+    <rect x="190" y="96" width="190" height="20" rx="3" fill="#1a1714" opacity="0.28"/>
+    <rect x="190" y="132" width="185" height="20" rx="3" fill="#1a1714" opacity="0.28"/>
+    <rect x="190" y="168" width="152" height="20" rx="3" fill="#1a1714" opacity="0.28"/>
+    <rect x="190" y="204" width="138" height="20" rx="3" fill="#1a1714" opacity="0.28"/>
+    <rect x="190" y="240" width="108" height="20" rx="3" fill="#1a1714" opacity="0.28"/>
+    <rect x="190" y="276" width="52" height="20" rx="3" fill="#1a1714" opacity="0.28"/>
+    <g font-size="11.5" font-weight="600" fill="#847a70">
+      <text x="529" y="74">$120</text>
+      <text x="388" y="110">$69</text>
+      <text x="383" y="146">$67</text>
+      <text x="350" y="182">$55</text>
+      <text x="336" y="218">$50</text>
+      <text x="306" y="254">$39</text>
+      <text x="250" y="290">$19</text>
+    </g>
+    <text x="0" y="328" font-size="12" fill="#847a70">Prices for monthly billing, checked in December 2026. Hootsuite costs $1,497, too much to show here.</text>
+    <text x="0" y="346" font-size="12" fill="#847a70">* Without approvals that stop a post from going out.</text>
+  </g>
+</svg>
