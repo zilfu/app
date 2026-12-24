@@ -54,14 +54,6 @@ class BioBlockFactory extends Factory
         ]);
     }
 
-    public function text(?string $text = null): static
-    {
-        return $this->state([
-            'type' => BioBlockType::Text,
-            'content' => ['text' => $text ?? fake()->paragraph()],
-        ]);
-    }
-
     public function image(?string $path = null, ?string $alt = null, ?string $linkUrl = null): static
     {
         return $this->state([
@@ -80,10 +72,5 @@ class BioBlockFactory extends Factory
             'type' => BioBlockType::Embed,
             'content' => ['url' => $url],
         ]);
-    }
-
-    public function hidden(): static
-    {
-        return $this->state(['is_visible' => false]);
     }
 }

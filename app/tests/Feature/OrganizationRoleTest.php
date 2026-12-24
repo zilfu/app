@@ -28,29 +28,19 @@ it('defines the standard role permission bundles', function () {
         ]);
 });
 
-it('resolves organization-scoped user role helpers', function () {
+it('resolves the role of an organization member', function () {
     $organization = Organization::factory()->create();
 
-    expect($organization->user->roleFor($organization))->toBe(OrganizationRole::Owner)
-        ->and($organization->user->isOwnerFor($organization))->toBeTrue();
+    expect($organization->user->roleFor($organization))->toBe(OrganizationRole::Owner);
 
-    $roles = [
-        [OrganizationRole::Creator, 'isCreatorFor'],
-        [OrganizationRole::Publisher, 'isPublisherFor'],
-        [OrganizationRole::Approver, 'isApproverFor'],
-        [OrganizationRole::Manager, 'isManagerFor'],
-    ];
-
-    foreach ($roles as [$role, $helper]) {
+    foreach (OrganizationRole::assignable() as $role) {
         $member = User::factory()->create();
         $organization->members()->attach($member->id, [
             'permissions' => $role->permissionValues(),
             'joined_at' => now(),
         ]);
 
-        expect($member->roleFor($organization))->toBe($role)
-            ->and($member->hasRoleFor($organization, $role))->toBeTrue()
-            ->and($member->{$helper}($organization))->toBeTrue();
+        expect($member->roleFor($organization))->toBe($role);
     }
 });
 
@@ -62,8 +52,7 @@ it('leaves a legacy permission combination without a role', function () {
         'joined_at' => now(),
     ]);
 
-    expect($member->roleFor($organization))->toBeNull()
-        ->and($member->isCreatorFor($organization))->toBeFalse();
+    expect($member->roleFor($organization))->toBeNull();
 });
 
 it('lets only owners and standard managers manage workspace settings', function () {

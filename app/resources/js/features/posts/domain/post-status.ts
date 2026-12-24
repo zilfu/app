@@ -20,4 +20,3 @@ export const EDITABLE_STATUSES = new Set(["0", "2", "3"]); // Scheduled, Error, 
 export const DELETABLE_STATUSES = new Set(["0", "1", "2", "3"]); // Scheduled, Published, Error, Draft
 export const RETRYABLE_STATUSES = new Set(["2"]); // Error
 export const VIEWABLE_STATUSES = new Set(["1"]); // Published
-export const PENDING_STATUS = "5"; // Pending Approval

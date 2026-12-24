@@ -25,19 +25,6 @@ enum SpacePermission: string
         };
     }
 
-    public function description(): string
-    {
-        return match ($this) {
-            self::CreatePosts => 'Compose new posts and drafts.',
-            self::EditPosts => 'Edit existing posts.',
-            self::PublishPosts => 'Schedule, publish, and retry posts.',
-            self::ApprovePosts => 'Review and approve posts submitted for approval.',
-            self::DeletePosts => 'Delete posts.',
-            self::ManageAccounts => 'Connect and disconnect social accounts.',
-            self::ManageTeam => 'Invite, remove, and re-permission members.',
-        };
-    }
-
     /**
      * All permission backing values.
      *

@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\Post;
-use App\Models\PostReview;
 use App\Models\Space;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -28,29 +27,5 @@ class PostReviewFactory extends Factory
             'publish_now' => false,
             'scheduled_at' => now()->addHour(),
         ];
-    }
-
-    public function approved(): static
-    {
-        return $this->state(fn () => [
-            'decision' => PostReview::DECISION_APPROVED,
-            'decided_at' => now(),
-        ]);
-    }
-
-    public function changesRequested(): static
-    {
-        return $this->state(fn () => [
-            'decision' => PostReview::DECISION_CHANGES_REQUESTED,
-            'decided_at' => now(),
-        ]);
-    }
-
-    public function publishNow(): static
-    {
-        return $this->state(fn () => [
-            'publish_now' => true,
-            'scheduled_at' => null,
-        ]);
     }
 }

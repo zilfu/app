@@ -137,36 +137,6 @@ class User extends Authenticatable
         return $organization->roleFor($this);
     }
 
-    public function hasRoleFor(Organization $organization, OrganizationRole $role): bool
-    {
-        return $this->roleFor($organization) === $role;
-    }
-
-    public function isOwnerFor(Organization $organization): bool
-    {
-        return $this->hasRoleFor($organization, OrganizationRole::Owner);
-    }
-
-    public function isCreatorFor(Organization $organization): bool
-    {
-        return $this->hasRoleFor($organization, OrganizationRole::Creator);
-    }
-
-    public function isPublisherFor(Organization $organization): bool
-    {
-        return $this->hasRoleFor($organization, OrganizationRole::Publisher);
-    }
-
-    public function isApproverFor(Organization $organization): bool
-    {
-        return $this->hasRoleFor($organization, OrganizationRole::Approver);
-    }
-
-    public function isManagerFor(Organization $organization): bool
-    {
-        return $this->hasRoleFor($organization, OrganizationRole::Manager);
-    }
-
     public function spaces(): HasMany
     {
         return $this->hasMany(Space::class);

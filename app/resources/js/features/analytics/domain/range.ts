@@ -1,6 +1,5 @@
 export {
   monthToDate,
-  parseDay,
   presetRange,
   shiftDays,
   todayIn,

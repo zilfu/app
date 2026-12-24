@@ -27,11 +27,4 @@ class ReviewRoundFactory extends Factory
             'scheduled_at' => now()->addDay(),
         ];
     }
-
-    public function approved(): static
-    {
-        return $this->state(fn () => [
-            'decision' => PostReview::DECISION_APPROVED,
-        ]);
-    }
 }

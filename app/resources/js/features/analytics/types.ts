@@ -22,16 +22,6 @@ export type CollectionState =
   | "disconnected"
   | "never_collected";
 
-/** Why a metric or an account has no trustworthy number. */
-export type UnavailableReason =
-  | "permission_missing"
-  | "metric_deprecated"
-  | "social_disabled"
-  | "not_supported"
-  | "not_collected_yet";
-
-export type Remedy = "reconnect" | "wait";
-
 export type ReportAccount = {
   id: number;
   social: string;
