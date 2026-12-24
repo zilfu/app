@@ -7,7 +7,7 @@ related:
   - social-media-automation-tools
 category: Comparison
 published_at: 2026-12-22
-updated_at: 2026-12-22
+updated_at: 2026-12-24
 read_minutes: 8
 author:
   name: Maria
@@ -44,7 +44,7 @@ The software is the easy part. Before you can post from your own server, you nee
 > - Five of the six are free with every feature on your own server. Mixpost keeps most networks for its paid version, at $299 once.
 > - The free versions of all six use the AGPL-3.0 license. You can use them at work.
 > - You need your own developer app for most networks, whichever tool you choose.
-> - Instagram, Facebook, Threads and X work without a review for your own accounts. TikTok, Pinterest, YouTube and LinkedIn company pages need an approval first.
+> - Instagram, Facebook, Threads, YouTube and X work without a review for your own accounts. TikTok, Pinterest and LinkedIn company pages need an approval first.
 > - Postiz has the most networks, but approval there doesn't stop a post from going out.
 
 > **Good to know:** we make Zilfu, so we put it first. We also list what it can't do, and when another tool is the better choice.
@@ -66,7 +66,7 @@ The software is the easy part. Before you can post from your own server, you nee
 
 A hosted scheduler has its own app, which the networks have already checked. On your own server, you are the developer. You register an app in each network's portal, and copy its keys into your settings.
 
-![Which networks let you post publicly from your own app. Instagram, Facebook, Threads and X need no review for your own accounts, and X charges for each post. TikTok, LinkedIn, Pinterest and YouTube have to approve the app first](/images/articles/open-source-network-review.svg)
+![Which networks let you post publicly from your own app. Instagram, Facebook, Threads, YouTube and X need no review for your own accounts, and X charges for each post. TikTok, LinkedIn and Pinterest have to approve the app first](/images/articles/open-source-network-review.svg)
 
 | Network   | Before your posts are public, if you only use your own accounts                                         |
 | --------- | ------------------------------------------------------------------------------------------------------- |
@@ -77,7 +77,7 @@ A hosted scheduler has its own app, which the networks have already checked. On 
 | TikTok    | An audit. Until then, you can only post to a private account                                            |
 | LinkedIn  | Approval for company pages, only for registered organizations. Zilfu needs it for personal profiles too |
 | Pinterest | Standard access. Until then, only you can see your pins                                                 |
-| YouTube   | An audit. Until then, every video stays private                                                         |
+| YouTube   | No review. Google may warn that your app isn't verified when you connect                                |
 
 If other people connect their accounts to your server, such as your clients, most networks have to review the app in any case. The steps for each network are in our [guide to connecting networks](/docs/self-hosting-networks). They are nearly the same for every tool on this page.
 
@@ -144,7 +144,7 @@ This is a short summary and not legal advice.
 
 ## Should you host it yourself or not?
 
-Host it yourself if you know Docker, if you mostly use Instagram, Facebook, Threads or X, and if you want to keep your data on your own server.
+Host it yourself if you know Docker, if you mostly use Instagram, Facebook, Threads, YouTube or X, and if you want to keep your data on your own server.
 
 Choose a hosted version if you need TikTok or LinkedIn this week, or if nobody on your team wants to look after a server. [Zilfu](/pricing) starts at $19 a month for 10 accounts, with unlimited posts and people, and you can try it for 7 days without a card. Postiz, TryPost, BrightBean Studio and Mixpost have hosted versions too.
 
@@ -167,3 +167,4 @@ We checked these pages on 22 December 2026. For TryPost, BrightBean Studio and O
 - **OpenPost.** [GitHub](https://github.com/rodrgds/openpost).
 - **Mixpost.** [Self-hosted licenses](https://mixpost.app/self-hosted), [pricing](https://mixpost.app/pricing) and [the Lite package](https://packagist.org/packages/inovector/mixpost).
 - **X.** [API pricing](https://docs.x.com/x-api/getting-started/pricing).
+- **YouTube.** [API revision history](https://developers.google.com/youtube/data/revision_history), entry of 2 November 2026, checked on 24 December 2026.
