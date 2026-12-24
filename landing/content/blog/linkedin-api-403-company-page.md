@@ -73,7 +73,7 @@ You can see the first one in the [developer portal](https://developer.linkedin.c
 
 For the fourth one, [LinkedIn's documentation](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api) accepts these roles: `ADMINISTRATOR`, `CONTENT_ADMIN` and `DIRECT_SPONSORED_CONTENT_POSTER`. Being an employee, or following the page, is not enough.
 
-If all five are fine, check the `Linkedin-Version` header. LinkedIn retires old versions, so use a recent month, such as `202608`.
+If all five are fine, check the `Linkedin-Version` header. LinkedIn retires old versions, so use a recent month, such as `202611`. We keep a list of [when each version ends](/blog/social-media-api-changes).
 
 ### Which product gives which permission
 
