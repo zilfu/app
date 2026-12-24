@@ -1,14 +1,14 @@
 ---
-title: "Later Alternatives 2026: No Free Plan, No X"
-excerpt: "Later alternatives, priced honestly: no free plan, no X, and an $18.75 entry tier that cannot buy a second Instagram at any price. Ten lists, one agreement."
+title: "8 Best Later Alternatives in 2026, With Prices"
+excerpt: "Eight Later alternatives with their real prices, free ones included. See which ones post to X, which show your Instagram grid, and what a second account costs."
 related:
   - best-buffer-alternatives
   - best-hootsuite-alternatives
   - best-metricool-alternatives
 category: Comparison
 published_at: 2026-06-21
-updated_at: 2026-10-19
-read_minutes: 12
+updated_at: 2026-12-24
+read_minutes: 8
 author:
   name: Maria
   title: Content Lead
@@ -16,208 +16,202 @@ author:
 funnel:
   - landing.vs.later
   - landing.vs.planoly
+  - landing.vs.pallyy
   - landing.features.multiple-accounts
 faq:
-  - q: Does Later still have a free plan?
-    a: 'No. [Later''s pricing page](https://later.com/pricing/) offers **"Free for 14 days"** and nothing at zero cost: the ladder starts at Starter, **$18.75 a month billed yearly**. Page one disagrees with itself about this, with one list still describing Later''s free plan as "workable but capped" and another titled "Free Plan Is Gone".'
-  - q: What are the best Later alternatives in 2026?
-    a: "Counted across the ten page-one lists rather than ranked: **Buffer appears on all ten**, Hootsuite on 8, then Planoly and Agorapulse on 6, Sprout Social and Loomly on 5. The ten lists give ten different first picks, and nine rank their own publisher first, so treat any ordering as advertising and the recurrence counts as the finding."
-  - q: Does Later still support X (Twitter)?
-    a: "No. Later ended X support on **28 August 2025** and stopped allowing new X connections. Its own pricing page has not fully caught up: the **Spanish-language FAQ on later.com/pricing still lists Twitter** among the profiles it auto-publishes to, eleven months later."
-  - q: How much does Later cost?
-    a: 'Annual-billed, **Starter is $18.75 a month, Growth $37.50 and Scale $82.50**, framed on the page as "3 months free | 25% off". Extra social sets are $11.25 a month and extra users $3.75, but **Starter allows neither**: its own card reads "Extra Social Sets, users and AI credits not available".'
-  - q: What is a Later social set?
-    a: 'A bundle of one profile per network, and it is the whole billing model. Later defines it as **"one of each profile we support: Instagram, Facebook, TikTok, Pinterest, LinkedIn, YouTube, Threads and Snapchat"**. Starter holds **one set**, so a second Instagram account needs a second set, which Starter cannot buy at any price.'
-  - q: How much does a second Instagram account cost on Later?
-    a: 'On Starter, it is not for sale: the card ends **"Extra Social Sets, users and AI credits not available"**. The cheapest route is **Growth at $37.50 a month**, double the entry price, which includes **"2 social sets (16 profiles total) (2 of each)"**. A third same-network account is where the **$11.25** add-on starts applying.'
-  - q: Which networks does Later publish to on the entry plan?
-    a: 'All of them, and the pricing page makes that easy to misread. The Starter card carries the line **"Instagram, Facebook, & TikTok Best Time to Post"**, which is one feature and not the network list. The plan comparison below it marks **Auto Publish Posts "Yes"** on all three tiers and gives Starter one profile on each of the eight networks, capped at **30 posts per profile per month**.'
-  - q: Which Later plan includes approvals?
-    a: "Growth and above. Later's pricing page puts its **Content Approval Workflow** and External Comment Workflow on Growth, which is **$37.50 a month annual-billed**. Starter is single-user, so there is nobody to approve anything on the entry tier."
+  - q: What is the best Later alternative in 2026?
+    a: "It depends on why you are leaving. <strong>Zilfu</strong>, which we make, costs the least for ten accounts or more, and for a team that approves posts. <strong>Planoly</strong> and <strong>Pallyy</strong> are the closest if you plan your Instagram grid. <strong>Buffer</strong> is the simplest for one person, and it posts to X. <strong>Metricool</strong> has the best analytics for the price."
+  - q: Is there a free alternative to Later?
+    a: "Yes. <strong>Buffer</strong> has a free plan for 3 channels, with 10 scheduled posts for each. <strong>Pallyy</strong> has one for 15 image posts a month, and <strong>Metricool</strong> one for 20 posts a month, without LinkedIn or X. <strong>Meta Business Suite</strong> is free if you only use Facebook, Instagram and Threads."
+  - q: Does Later have a free plan?
+    a: 'Later''s <a href="https://help.later.com/hc/en-us/articles/360059362253">help center</a> describes a Free plan with 12 posts a month for each profile and one user. The <a href="https://later.com/pricing/">pricing page</a> does not show it. There you only find paid plans with a <strong>14-day trial</strong>.'
+  - q: How much does Later cost in 2026?
+    a: "Paid monthly, <strong>Starter costs $25, Growth $50 and Scale $110</strong>. Paid yearly, they cost $18.75, $37.50 and $82.50 a month. On Growth and Scale, an extra social set costs $15 a month and an extra user $5. You cannot add either to Starter."
+  - q: What is a social set in Later?
+    a: "One profile on each network that Later supports, as a bundle. If you have <strong>two Instagram accounts, you need two sets</strong>, even if the rest of the second set stays empty. Starter has one set, Growth two and Scale six."
+  - q: Does Later post to X (Twitter)?
+    a: 'No. Later <a href="https://help.later.com/hc/en-us/articles/33709975610135-Ending-Support-for-X-formerly-Twitter">ended support for X</a> on 28 August 2025. Zilfu, Buffer, Pallyy, SocialPilot and Postiz post to X. Metricool does too, for $10 a month for each X account. Planoly only sends you a reminder.'
+  - q: Which Later alternative shows my Instagram grid?
+    a: "<strong>Planoly</strong> and <strong>Pallyy</strong> let you plan the grid before you post. <strong>Buffer</strong> and <strong>Metricool</strong> show a preview of it. Zilfu does not have a grid view."
   - q: Does Later have an API?
-    a: "Not for its scheduler. No Later page offers a public API, webhooks or an MCP server on any Later Social plan, though none denies it outright either. The only API on the site belongs to **Later Influence**, a separate creator-marketing product. If you plan to publish from a script or an assistant, Later is the wrong shape."
-  - q: What is the best free Later alternative?
-    a: "**Buffer's** free plan covers 3 channels with 10 queued posts each, and is the one most page-one lists name for people leaving Later over the free tier. Zilfu plans start at $19/month for 10 connected accounts, with unlimited posts, team members, approvals, and API access. **Zoho Social's** allows unlimited posting on 1 brand."
-  - q: "Later vs Planoly: which is better for Instagram?"
-    a: "For the visual grid specifically, Planoly is the closer match to what Later was known for, which is why **6 of the 10 page-one lists** name it as the swap. If the grid is the reason you are shopping, start with Planoly, though we have not costed its pricing against its own page."
-  - q: Is Planoly a good Later alternative?
-    a: "It depends on why you are leaving Later. Planoly replaces the grid planner and not much else: it is not the name the page-one lists give for the free-plan problem, and we have not checked its pricing against its own page to the standard used in our comparison table, so treat it as a shortlist entry rather than a costed recommendation."
-  - q: Can I move my Later content to another tool?
-    a: "Not automatically. None of the pricing or help pages we checked describes importing another tool's queue, so anything still sitting unpublished in Later needs copying out before you cancel. Published posts stay live on each platform regardless, so the only thing genuinely at risk is your unpublished queue."
+    a: "Its pricing page and plan guide do not mention one for scheduling posts. If you want to post from your own code or an AI assistant, <strong>Zilfu</strong>, <strong>Buffer</strong> and <strong>Postiz</strong> have an API on every plan."
+  - q: Can I move my scheduled posts from Later to another tool?
+    a: "Plan to do it by hand. Copy the captions, download your media, and schedule the posts again in the new tool. Posts that are already published stay online."
 ---
 
-Later has **no free plan** and no X support, and the Later alternatives lists ranking for this search have not caught up with either. Its pricing page now offers "Free for 14 days" and starts at $18.75 a month; it dropped X in August 2025. Page one still argues about both, and so, in one place, does Later.
+The best Later alternative depends on what made you look for one. If you have many accounts, or a team that approves posts, Zilfu costs the least. If you plan your Instagram grid, try Planoly or Pallyy. If you work alone and want a free plan or X, start with Buffer.
+
+Later is still a good tool for planning how an Instagram profile looks. It has three limits that you may run into: a second account on the same network costs $25 a month more, it does not post to X, and approvals need a bigger plan. Below we compare eight alternatives and say who each one is for.
 
 > **Key takeaways**
 >
-> - Starter holds one profile per network, and refuses to sell you a second one at any price, so the cheapest second Instagram is the $18.75 jump to Growth.
-> - Approvals start at Growth too, and Starter is single-user.
-> - No Later page we checked offers an API, webhooks or MCP.
-> - Its entry tier does publish to all eight networks, including YouTube, which one list says it never added.
-> - Nine of the ten page-one lists rank their own publisher first, and all ten name Buffer.
+> - Later costs $25, $50 or $110 a month, or 25% less if you pay yearly.
+> - Starter has one profile for each network. For a second Instagram account, you need Growth.
+> - Later stopped posting to X in August 2025. Six of these eight tools can do it.
+> - Buffer, Pallyy, Metricool and Meta Business Suite have a free plan. So does Planoly, in its mobile app.
+> - For three people with ten accounts, the alternatives cost from $19 to $120 a month. Later costs $55.
 
-## Does Later still have a free plan?
+> **Good to know:** we make Zilfu, so we put it first. We also list what it can't do, and when another tool is the better choice.
 
-No. Later's pricing page reads **"Manage your entire social media strategy. Free for 14 days"** and lists three paid tiers starting at **Starter, $18.75 USD a month, billed yearly** ([Later](https://later.com/pricing/)). There is no zero-cost option anywhere on it.
+## The 8 Later alternatives at a glance
 
-Page one cannot agree about this. **OneUp Today** tells readers "Later's own free plan is workable but capped". **Carly** titles its list "7 Best Later Alternatives in 2026 (Free Plan Is Gone)". **Blotato** ranks Buffer second as the pick for "creators who left Later for the free plan it killed". Three results on the same page of one search, disagreeing about whether the plan exists at all. The same pattern holds on X and on YouTube, both below.
+| Tool                    | Best for                              | Starts at (billed monthly)    | Posts to X       | Instagram grid | Free to try               |
+| ----------------------- | ------------------------------------- | ----------------------------- | ---------------- | -------------- | ------------------------- |
+| **Zilfu**               | Several accounts, teams, approvals    | $19 for 10 accounts           | Yes              | No             | 7-day trial, no card      |
+| **Planoly**             | Planning an Instagram grid            | $29 for 1 account per network | Reminder only    | Yes            | Free plan, 10 posts       |
+| **Pallyy**              | The grid, for more than one brand     | $25 for 1 account per network | Yes              | Yes            | Free plan, 15 image posts |
+| **Buffer**              | One person with a few accounts        | $6 for each channel           | Yes              | Preview        | Free plan, 3 channels     |
+| **Metricool**           | Analytics on a small budget           | $25 for 5 brands              | $10 more a month | Preview        | Free plan, 20 posts       |
+| **SocialPilot**         | Small agencies                        | $30 for 7 accounts            | Yes              | Not listed     | 14-day trial, no card     |
+| **Postiz**              | Many networks, or your own server     | $29 for 5 channels            | Yes              | Not listed     | 7-day trial, open source  |
+| **Meta Business Suite** | Only Facebook, Instagram and Threads  | Free                          | No               | Not listed     | Free                      |
+| **Later**               | Creators who plan one Instagram brand | $25 for 1 account per network | No               | Yes            | 14-day trial              |
 
-![Three rows comparing what Later's own pages say now against what is still written elsewhere. Later's pricing page offers only a 14-day trial, yet OneUp Today still calls its free plan workable but capped. Later dropped X in August 2025, and its own Spanish-language FAQ still lists Twitter. Later carries YouTube on every tier, but PostEverywhere tells readers it never added YouTube.](/images/articles/later-stale-record.svg)
+"Not listed" means that we didn't find it in the pages we checked. It may still exist.
 
-This correction matters because one of the queries feeding this search, _free alternative to Later_, arrives expecting that free tier to be the fallback. It is not there any more. The table below distinguishes free tiers from paid alternatives, including Zilfu.
+## How much does Later cost in 2026?
 
-## What does Later actually cost, and what do you get?
+| Plan    | Paid monthly | Paid yearly, a month | Social sets | Users | Posts for each profile | Approvals and inbox |
+| ------- | ------------ | -------------------- | ----------- | ----- | ---------------------- | ------------------- |
+| Starter | $25          | $18.75               | 1           | 1     | 30 a month             | No                  |
+| Growth  | $50          | $37.50               | 2           | 2     | 180 a month            | Yes                 |
+| Scale   | $110         | $82.50               | 6           | 4     | Unlimited              | Yes                 |
 
-Later pricing is annual-billed by default and runs **Starter $18.75, Growth $37.50 and Scale $82.50** a month, presented on the page as "3 months free | 25% off" ([Later](https://later.com/pricing/)). Extra social sets cost **$11.25 a month** and extra users **$3.75**, which sounds modest until you see which tier can actually buy them.
+On Growth and Scale, an extra social set costs $15 a month and an extra user $5, or $11.25 and $3.75 if you pay yearly. You cannot add them to Starter.
 
-### What the Starter card actually says
+Later's [pricing page](https://later.com/pricing/) shows the yearly prices first. The monthly ones come from [SocialPilot](https://www.socialpilot.co/blog/later-pricing) and [Enrich Labs](https://www.enrichlabs.ai/blog/later-pricing), which list the same numbers.
 
-Narrower than its headline suggests, and not in the place the headline points at. Starter's card sells **"1 social set (8 profiles total) (1 of each)"** and **1 user**, caps you at **30 posts per profile per month**, and closes with **"Extra Social Sets, users and AI credits not available"**.
+### What is a social set?
 
-Read the parenthesis rather than the total. Eight profiles sounds generous; **one of each** is the constraint. Later defines a set as "one of each profile we support: Instagram, Facebook, TikTok, Pinterest, LinkedIn, YouTube, Threads and Snapchat" ([Later](https://later.com/pricing/)), so the eight are one apiece. You get every network Later supports and exactly one account on each, with no way to buy a ninth.
+A social set is one profile on each network: Instagram, Facebook, TikTok, Pinterest, LinkedIn, YouTube, Threads and Snapchat. That works well for one brand with one account everywhere.
 
-### The "Instagram, Facebook, & TikTok" line is not the network list
+It gets expensive when you have several accounts on the same network. A shop with four Instagram accounts needs four sets. That is Growth plus two extra sets, so $80 a month, even if it uses no other network.
 
-One line on that card invites a misreading, because it looks exactly like a network list. It reads **"Instagram, Facebook, & TikTok Best Time to Post"**, and it is one feature rather than three networks. The plan comparison lower down the same page settles it: **Auto Publish Posts is marked "Yes" on all three tiers**, and the Social Sets row gives Starter one profile on each of the eight networks ([Later](https://later.com/pricing/)). The entry plan publishes to everything Later publishes to.
+## What does a second Instagram account cost?
 
-**The real three-network limit is the timing feature itself.** Best Time to Post covers Instagram, Facebook and TikTok and nothing else Later publishes to, on every tier including Scale ([Later](https://later.com/pricing/)). Growth adds only the multi-profile view of those same three, described on the comparison as optimal times "for Instagram, Facebook, and TikTok profiles". If your question is when to post on LinkedIn or Pinterest, no Later plan answers it.
+This is the question that separates these tools. Here is what you pay on top of the cheapest plan:
 
-### What else Starter caps: 30 posts a profile, one user
+| Tool                    | A second Instagram account                |
+| ----------------------- | ----------------------------------------- |
+| **Zilfu**               | Nothing. It is one of your 10 accounts    |
+| **Metricool**           | Nothing. It is one of your 5 brands       |
+| **SocialPilot**         | Nothing. It is one of your 7 accounts     |
+| **Postiz**              | Nothing. It is one of your 5 channels     |
+| **Meta Business Suite** | Nothing. There is no paid plan            |
+| **Buffer**              | $6 a month                                |
+| **Pallyy**              | $10 a month, for a second set             |
+| **Planoly**             | $19 a month more, because you need Growth |
+| **Later**               | $25 a month more, because you need Growth |
 
-Volume is the other ceiling, and it is counted per profile: **30 posts per profile per month**, against 180 on Growth and unlimited on Scale. Thirty a month is roughly one a day, so any profile you post to daily is already at the ceiling, however few networks you run.
+## What does the same work cost on each tool?
 
-**Approvals sit on Growth** too, so a client sign-off loop doubles the entry price on its own. Starter is single-user, which means there is nobody on it to approve anything.
+We priced the same two cases as in our [Hootsuite comparison](/blog/best-hootsuite-alternatives). Both have ten accounts: two brands, each on Instagram, Facebook, TikTok, LinkedIn and Pinterest.
 
-## Later's own pricing page still lists Twitter
+![Monthly cost for three people with ten accounts: Buffer 120 dollars, Pallyy 99, Metricool 67, Later 55, Planoly 53 without approvals, SocialPilot 50, Postiz 39 without approvals and Zilfu 19](/images/articles/later-team-of-three.svg)
 
-<!-- [UNIQUE INSIGHT] -->
+| Tool            | One person | Three people, with approvals | Plan for the team                             |
+| --------------- | ---------- | ---------------------------- | --------------------------------------------- |
+| **Zilfu**       | $19        | $19                          | Pro, with 10 accounts and unlimited people    |
+| **Postiz**      | $39        | $39, but no approvals \*     | Team, with 10 channels and unlimited people   |
+| **SocialPilot** | $42        | $50                          | Standard, with 15 accounts and 3 users        |
+| **Planoly**     | $48        | $53, but no approvals \*     | Growth with 2 users, plus a user for $5       |
+| **Later**       | $50        | $55                          | Growth with 2 users, plus a user for $5       |
+| **Metricool**   | $25        | $67                          | Advanced, with 15 brands and unlimited people |
+| **Pallyy**      | $35        | $99                          | Agency, with 10 sets and 3 users              |
+| **Buffer**      | $60        | $120                         | Team, 10 channels at $12                      |
 
-Later [ended X support on 28 August 2025](https://help.later.com/hc/en-us/articles/33709975610135-Ending-Support-for-X-formerly-Twitter) and stopped accepting new X connections. Eleven months later, the Spanish-language FAQ block on `later.com/pricing` still answers a question about auto-publishing with a list of profiles including **"Twitter"**. The English copy was updated; the localised copy was not.
+\* In Postiz, people can comment on a post, but approval does not stop it from going out. Planoly's pages don't mention approvals.
 
-> **Why this small thing is in a pricing comparison:** it is the clearest illustration of why the rest of this page checks vendor claims against vendor pages rather than against each other. If a company's own pricing page can be eleven months stale in one language, a competitor's blog post about that company is not evidence of anything.
+These are prices for paying month by month. Meta Business Suite is not in the table, because it does not cover TikTok, LinkedIn or Pinterest.
 
-## The social set is what decides your bill
+As you can see, Later is not expensive for this team. It fits two brands with one account on each network. Move one of those accounts to a network you already use, and you need a third set.
 
-Later counts **social sets** rather than accounts, and a set holds exactly one profile per network. That single rule decides most Later bills, and it makes the tool expensive for a shape of customer it otherwise suits well: anyone running more than one account on the same platform.
+## The alternatives, one by one
 
-A second Instagram account requires an entire second social set, and Starter cannot buy one at any price: its card refuses extras outright. The cheapest second account on any network is therefore not an add-on line at all. It is **Growth at $37.50**, which doubles the bill and arrives as **"2 social sets (16 profiles total) (2 of each)"**. Anyone running two brands, or a personal account alongside a business one, meets that doubling rather than an add-on.
+### Zilfu: for several accounts and teams that approve posts
 
-Only at the third same-network account does the **$11.25** add-on start applying. It buys a whole set rather than a slot, which covers a third account on every network at once: generous if you are growing evenly, wasteful if you are not.
+Zilfu counts accounts, not sets. It costs $19 a month for 10 accounts, $79 for 100 and $179 for 300, in any mix. Ten Instagram accounts cost the same as ten different networks.
 
-Then it runs out of road. **Scale ships "6 social sets (48 profiles total) (6 of each)"** for $82.50, and Growth plus four add-on sets is $37.50 + $45.00. That is $82.50 exactly. Same money, same six sets, except Scale also lifts the post cap and doubles the users. Which makes the add-on worth buying for a third, fourth or fifth set and never for a sixth. On Scale it starts mattering again only at a seventh.
+Every plan has unlimited posts and people, and [approvals](/features/approvals) are included, so a client can say yes to a post without a paid seat. There is an [inbox for comments](/features/inbox) from Instagram, Facebook and Threads. You can also post from your own code or an [AI assistant](/agents). It is open source, so you can run it on your own server.
 
-This is the same trap Metricool sets with brands, and we work the arithmetic through properly in the [Metricool alternatives piece](/blog/best-metricool-alternatives). If you run [several accounts on one network](/features/multiple-accounts), it is the first question to ask of anything on your shortlist, ahead of price.
+**Choose something else if** you plan your Instagram grid by eye, or need Stories, YouTube, Snapchat or private messages. Zilfu publishes to Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest and X. Here is [Later compared with Zilfu](/vs/later).
 
-## Does Later have an API, webhooks or an MCP server?
+### Planoly: for planning an Instagram grid
 
-Not for its scheduler. No Later page denies it in as many words; rather, nothing on the pages we checked offers one, and the only API among them belongs to Later Influence, a separate creator-marketing product. That is unusual in 2026, when Buffer, Metricool, Planable and Hootsuite all ship something.
+Planoly is the closest to what Later is known for. You arrange your grid before you post, and every plan includes a link in bio page where you can sell products. Starter costs $29 a month, Growth $48 with 2 workspaces and Professional $79 with 6. They cost $24, $38 and $64 if you pay yearly.
 
-It matters more than it did two years ago, because the thing people now want to point at a scheduler is an assistant. If you plan to publish from a script, a workflow tool or an AI agent, Later is the wrong shape at any price, and no tier changes that.
+A workspace works like a social set in Later, so the bill grows in the same way. The free plan has 10 posts a month and works in the mobile app.
 
-## Later's competitors write the Later alternatives lists
+**Choose something else if** you post to X, because Planoly only sends you a reminder and you finish the post yourself. Here is [Planoly compared with Zilfu](/vs/planoly).
 
-Later competitors, almost without exception. Of the ten ranked lists on page one, **nine rank their own publisher first**: Blotato, Planable, Sprout Social, PostEverywhere, Postoria, Post Planner, GudSho, RADAAR and OneUp Today. That is not a scandal so much as a structural fact worth pricing in before you read any ordering.
+### Pallyy: for the grid, with more than one brand
 
-The tenth is Carly, a booking and scheduling-link tool with no social scheduler to sell, and it opens with Buffer. We found the same shape on the [Buffer](/blog/best-buffer-alternatives) and [Hootsuite](/blog/best-hootsuite-alternatives) searches: the one publisher with nothing in the race names somebody else.
+Pallyy also shows your next posts as a grid, and you can drag them into a new order. Pro costs $25 a month for one person and one set, and each extra set costs $10. Clients can approve posts through a link, without a paid seat. It covers X, YouTube, Bluesky and Google Business Profile too.
 
-Self-ranking is the visible bias, and the easy one to correct for. Harder is that these pages describe a moving product from memory. PostEverywhere's entry puts it in one sentence: **"Later supports Instagram, Facebook, TikTok, Pinterest, LinkedIn, and Threads, but dropped X/Twitter and never added YouTube."**
+**Choose something else if** you work in a team. You cannot add people to Pro, and Agency costs $99 a month with 3 users and 10 sets. Here is [Pallyy compared with Zilfu](/vs/pallyy).
 
-Half of that is right. Later did drop X. But its own pricing page names YouTube among the eight networks in a social set and lists YouTube Shorts among the post types it schedules, and the same six-network list quietly drops Snapchat as well. A reader who needs either one is being told to rule out a tool that does both. A list can be current on the change everybody wrote about and stale on the one nobody did.
+### Buffer: for one person with a few accounts
 
-> **Worth knowing:** Zilfu sells a scheduler too, so this page is written by an interested party like the other nine. What we can offer instead of a ranking is Later's own pages quoted directly, and a plain statement below of what Later does better than us.
+Buffer is easy to learn. The free plan has 3 channels with 10 scheduled posts each. After that, you pay $6 a month for each channel. It posts to X, YouTube, Bluesky, Mastodon and Google Business Profile, and answers comments on every plan. It can also show a preview of your Instagram grid.
 
-## Which Later alternatives do the lists actually agree on?
+**Choose something else if** a second person or approvals matter, because both need the Team plan at $12 for each channel. We compare more tools in our guide to [Buffer alternatives](/blog/best-buffer-alternatives).
 
-<!-- [ORIGINAL DATA] -->
+### Metricool: for analytics on a small budget
 
-One: Buffer. Strip the orderings out and count names instead, because how often a tool recurs is the single signal no individual publisher controls. The ten lists fill **90 ranked slots with 31 distinct tools**, and **13 of those tools are named by exactly one list**.
+Metricool is the one to try if you care most about numbers, including those of your competitors. Starter costs $25 a month for 5 brands. It shows a preview of your Instagram feed, also on the free plan.
 
-**Buffer is on all ten.** It is the only unanimous name on the page, and it earns that from a jury made up mostly of its competitors: nine of the ten rank their own publisher above it, four of them putting Buffer immediately second anyway. Hootsuite is next on 8, then **Planoly** and **Agorapulse** on 6, Sprout Social and Loomly on 5, and a cluster of four on 4 each: Publer, SocialPilot, Metricool and Planable.
+A brand holds one account for each network, like a social set. The difference is that the cheapest paid plan has five of them.
 
-Notice what that unanimity is actually about, because the lists are consistent on it: they name Buffer for the price and the free plan, not for the thing Later was used for. Blotato's entry is "Buffer: Best for creators who left Later for the free plan it killed", and the same lists that pick Buffer for that reason name Planoly separately for the visual grid.
+**Choose something else if** you post to X from many accounts, because each one costs $10 a month more. Approvals and team members need Advanced, at $67. Our guide to [Metricool alternatives](/blog/best-metricool-alternatives) has more detail.
 
-Buffer's free tier covers 3 channels at 10 queued posts each, and it bills per channel above that, which makes a second Instagram another billed channel rather than a tier jump ([Buffer](https://buffer.com/pricing)). It solves the money question and leaves the grid question open.
+### SocialPilot: for small agencies
 
-Ten lists, then, produce ten different first picks and one tool nobody leaves out. Read the recurring names as a shortlist you will keep meeting rather than a verdict on fit. Zilfu appears on none of them.
+SocialPilot counts accounts, in any mix. Essentials costs $30 a month for 7 accounts and one user. Standard costs $50 with 15 accounts, 3 users, an inbox and approvals inside your team. An extra account costs $4 a month.
 
-## Four questions to ask of any tool similar to Later
+**Choose something else if** clients have to approve posts on a small budget. That needs Premium, at $100. Here is [SocialPilot compared with Zilfu](/vs/socialpilot).
 
-Later is unusual on the first and the last of these, billing in sets rather than accounts and offering no developer surface at all, which is why a straight feature grid flatters it and a structural comparison does not. Ask them of everything on your shortlist and the field sorts itself without anybody's ranking.
+### Postiz: for many networks, or your own server
 
-1. **What is the bill counted in?** Later counts social sets of eight profiles, one per network. Not accounts, not seats.
-2. **What does a second account on the same network cost?** A whole extra set. Starter cannot buy one, so the second costs the jump to Growth, $18.75 a month more. The third costs $11.25, and buys a set rather than a slot.
-3. **Which tier unlocks approvals?** Growth, at double the entry price, and Starter is single-user.
-4. **Is there an API, webhooks or an MCP server?** Later advertises none of the three on any plan.
+Postiz covers about 30 networks, including Reddit, Discord and Bluesky. Plans cost $29 a month for 5 channels, $39 for 10, $49 for 30 and $99 for 100, all with an API. The code is open source, so you can also run it yourself for free. We compare it with others in our guide to [open source schedulers](/blog/open-source-social-media-scheduler).
 
-Every unmarked cell below is quoted or paraphrased from the vendor's own pricing page or help centre, checked on 1 August 2026.
+**Choose something else if** posts must be approved before they go out.
 
-| Tool          | Bill counted in           | Second account, same network                                    | Free forever plan                         | Approvals from                   | API / webhooks / MCP                                                  |
-| ------------- | ------------------------- | --------------------------------------------------------------- | ----------------------------------------- | -------------------------------- | --------------------------------------------------------------------- |
-| **Later**     | Social sets of 8 profiles | **Not sold on Starter.** Growth includes 2 sets, then $11.25 \* | No, 14-day trial                          | Growth, $37.50                   | **None offered** \*                                                   |
-| **Zilfu**     | Accounts                  | One ordinary slot                                               | No — plans from $19/mo                    | Every paid plan, from $19        | Yes / yes / yes, every plan                                           |
-| Buffer        | Channels                  | Another billed channel                                          | Yes: 3 channels, 10 queued each           | Team                             | Yes / no / yes, every plan                                            |
-| Metricool     | Brands                    | **A whole brand**, so possibly a tier step                      | Yes: 1 brand, 20 posts, no LinkedIn or X  | Advanced, $53                    | Advanced / undocumented \* / **every plan**                           |
-| Hootsuite     | Seats                     | One of 10 on Standard, free above it                            | No, 14-day trial                          | Advanced, $399                   | Free, by developer approval / Advanced, inbox only / yes, per product |
-| Sprout Social | Seats                     | One of 5, free on Professional up                               | No, 30-day trial                          | Professional \*                  | Advanced / no / no                                                    |
-| SocialPilot   | Social media accounts     | One slot, then $4 a month                                       | No, 14-day trial                          | Standard \*                      | Enterprise / no / no                                                  |
-| SocialBee     | Social profiles           | Its own slot, extra in blocks of 5                              | No, 14-day trial                          | Accelerate                       | **No public API**                                                     |
-| Publer        | Social accounts           | Add-on, $4 to $7 a month                                        | Yes: 3 accounts, no X                     | Not stated \*                    | Business / no / no                                                    |
-| Planable      | Workspaces                | Social pages in a workspace \*                                  | No, 50 posts total then paid              | Basic, and it is the tier ladder | Pro / no / MCP on paid plans                                          |
-| Zoho Social   | Brands                    | **A second brand**, $17 a month up \*                           | Yes: 1 brand, unlimited posts, X included | Premium                          | Not stated \*                                                         |
+### Meta Business Suite: free, for Facebook and Instagram
 
-\* Marks an answer the vendor does not state outright. Later's own row carries two of them. Its second-account cell is a derivation, not a quote: the Starter card refuses extras and the Growth card includes two sets, and nothing on the page joins those facts up for you. Its API cell reads "none offered" rather than "none exists", because no Later page advertises an API, webhooks or MCP and none denies them either.
+Meta's own tool is free and has no paid version. You can schedule posts, and answer comments and private messages from Facebook and Instagram in one place. It also covers Threads in part.
 
-Among the rest:
+**Choose something else if** you use any other network, or want to schedule many posts at once.
 
-- **SocialPilot** renders its approval tiers inconsistently between passes.
-- **Sprout Social's** approval tier comes from a support article rather than its live pricing page.
-- **Publer** names no approval tier anywhere we looked, and **Zoho Social** names no API; Zoho's brand add-on price is the one figure here taken from a 2021 help article rather than a live page.
-- **Planable** does not say whether two same-network accounts can share a workspace.
-- **Metricool** has no page we checked that describes a webhook either way.
+## When is Later worth the price?
 
-Planoly is absent from the table because we have not costed it against its own pricing page to this standard, not because the lists ignore it.
+Stay with Later if one of these is true:
 
-## Where Zilfu fits, and where Later still wins
+- **Your Instagram grid is the main thing.** Later lets you arrange it before you post. Of the eight tools here, only Planoly and Pallyy do the same.
+- **You have one account on each network.** Then one social set covers everything, for $25 a month.
+- **You post to Snapchat.** None of the tools above lists it on the pages we checked.
 
-Zilfu counts **accounts**, one at a time, with no set to buy. The question that forces a Later tier jump never arises here: a second Instagram is one ordinary slot at exactly the price of the first, and the ladder runs $19, $79 and $179 a month for 10, 100 and 300 of them.
+## How do you switch from Later?
 
-[Approvals with unlimited client reviewers](/features/approvals) arrive on every paid plan from $19 rather than on a higher team tier, while the [REST API, webhooks and MCP server](/features/api) are included on every plan. The [Zilfu and Later comparison](/vs/later) works the set arithmetic through against your own profile counts.
+1. **Count your accounts on each network.** The network with the most accounts decides how many sets you pay for in Later. Most alternatives count in a different way.
+2. **Decide if you need the grid.** If you do, your list is short: Planoly, Pallyy, Buffer or Metricool.
+3. **Copy your scheduled posts.** Save the captions and download the media that you only keep in Later.
+4. **Test with one brand.** Connect its accounts to the new tool and schedule one week of posts.
+5. **Clear the old queue.** Remove the scheduled posts from Later, so nothing is published twice.
+6. **Move your link in bio.** If your Instagram profile links to a Later page, make the new page first and then change the link.
+7. **Cancel before your plan renews.** This matters most if you pay yearly.
 
-**Where Later wins is the thing it was built for.** Its visual planner and grid preview have no equivalent here, because Zilfu has no grid planner at all. Later also runs a creator and affiliate network through Later Influence, and its Link in Bio is more developed than our [link-in-bio page](/features/link-in-bio). Zilfu has no social listening, no unified inbox, no built-in AI writer, and its approvals are single-reviewer. Its client reports are branded share links rather than a white-label dashboard.
-
-If the visual grid is why you used Later, [**Planoly**](/vs/planoly) is the name 6 of the 10 lists keep giving, uncosted here for the reason set out under the table.
-
-## How do you leave Later without losing your queue?
-
-Copy your scheduled posts out first, because that is the one thing genuinely at risk. **None of the pricing or help pages we checked describes importing another tool's queue.** Nothing you have queued in Later will follow you out, then, and it needs copying before you cancel rather than after. Published posts stay live on each platform regardless of which tool queued them.
-
-Then count profiles per network before you price any of the Later alternatives above. If you run exactly one account on each network you use, Later's Starter is competitive and the comparison is close. If you run two Instagram accounts, or two of anything, the entry tier cannot do it at any price and the honest comparison is against Growth at $37.50, not Starter at $18.75.
-
-Zilfu's [plans](/pricing) start at $19/month for 10 connected accounts, with unlimited posts, team members, approvals, and API access.
+You can try [Zilfu](/pricing) for 7 days without a card, or read the [full comparison with Later](/vs/later).
 
 ## Sources
 
-All pages fetched 1 August 2026. The page-one listicles were retrieved as raw HTML and parsed programmatically rather than read.
+We checked all prices between 22 and 24 December 2026. They are in US dollars, without tax.
 
-- **Later.** [Pricing: social sets, tiers and add-ons](https://later.com/pricing/).
-- **Later.** [Create and manage social sets](https://help.later.com/hc/en-us/articles/360044369654-Create-Manage-Social-Sets).
-- **Later.** [Ending support for X (formerly Twitter)](https://help.later.com/hc/en-us/articles/33709975610135-Ending-Support-for-X-formerly-Twitter).
-- **Blotato.** [6 best Later alternatives for multi-platform creators](https://www.blotato.com/blog/best-later-alternatives).
-- **Planable.** [7 best Later alternatives in 2026](https://planable.io/blog/later-alternatives/).
-- **Sprout Social.** [15 best Later alternatives](https://sproutsocial.com/insights/later-alternatives/).
-- **PostEverywhere.** [8 best Later alternatives](https://posteverywhere.ai/blog/later-alternatives).
-- **RADAAR.** [Top 10 alternatives to Later](https://www.radaar.io/resources-121/blog-388/top-10-alternatives-to-later-4389/).
-- **GudSho.** [10 Later alternatives to consider in 2026](https://www.gudsho.com/blog/later-alternatives/).
-- **Post Planner.** [11 best Later alternatives](https://www.postplanner.com/blog/later-alternatives).
-- **OneUp Today.** [6 best Later alternatives in 2026](https://oneup.today/later-alternatives).
-- **Postoria.** [10 best Later alternatives](https://postoria.io/blog/later-alternatives).
-- **Carly.** [7 best Later alternatives in 2026](https://www.usecarly.com/blog/later-alternatives/).
-- **Buffer.** [Pricing: per-channel plans](https://buffer.com/pricing).
-- **Metricool.** [Pricing](https://metricool.com/pricing/) and [MCP versus API access](https://help.metricool.com/mcp-vs-api-access-what-is-the-difference-5y3ib).
-- **Hootsuite.** [Plans and pricing](https://www.hootsuite.com/plans).
-- **SocialPilot.** [Pricing](https://www.socialpilot.co/pricing).
-- **SocialBee.** [Pricing](https://socialbee.com/pricing/).
-- **Sprout Social.** [Pricing: per seat](https://sproutsocial.com/pricing/).
-- **Publer.** [Plans and pricing](https://publer.com/help/en/article/what-are-publers-plans-and-pricing-15h4yqh/).
-- **Planable.** [Pricing: per workspace](https://planable.io/pricing/).
-- **Zoho Social.** [Free edition](https://www.zoho.com/social/free-edition.html).
+- **Later.** [Pricing](https://later.com/pricing/), [plan guide](https://help.later.com/hc/en-us/articles/40920284785687-Reference-Guide-Plan-Availability-for-Later-Social), [how to choose a plan](https://help.later.com/hc/en-us/articles/360059362253) and [the end of support for X](https://help.later.com/hc/en-us/articles/33709975610135-Ending-Support-for-X-formerly-Twitter). Monthly prices from [SocialPilot](https://www.socialpilot.co/blog/later-pricing) and [Enrich Labs](https://www.enrichlabs.ai/blog/later-pricing).
+- **Planoly.** [Paid plans](https://www.planoly.com/help/account-and-workspace/choose-a-paid-plan), [free plan](https://www.planoly.com/help/account-and-workspace/free-plan) and [pricing](https://www.planoly.com/pricing).
+- **Pallyy.** [Pricing](https://pallyy.com/pricing) and [Instagram grid](https://pallyy.com/integrations/instagram).
+- **Buffer.** [Prices and features of each plan](https://support.buffer.com/article/595-features-available-on-each-buffer-plan) and [grid preview](https://support.buffer.com/article/590-instagram-shop-grid).
+- **Metricool.** [Pricing](https://metricool.com/pricing/) and [feed preview](https://metricool.com/instagram-feed-preview-with-metricool/).
+- **SocialPilot.** [Plans](https://www.socialpilot.co/plans).
+- **Postiz.** [Pricing](https://postiz.com/pricing) and [documentation](https://docs.postiz.com/llms-full.txt).
+- **Meta Business Suite.** [Comparison by Buffer](https://buffer.com/resources/buffer-vs-meta-business-suite/).
+- **Zilfu.** [Plans and billing](/docs/billing).
