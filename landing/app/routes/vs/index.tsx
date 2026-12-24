@@ -195,7 +195,7 @@ export default function Page() {
             carries the date it was last reviewed. Where a competitor is genuinely better we say so:
             Metricool's analytics are deeper than ours, for one. Vendor pricing moves often, so
             check the current rate before you switch, and if you spot something stale,{" "}
-            <a href="mailto:hello@zilfu.app" className={link}>
+            <a href="mailto:info@zilfu.app" className={link}>
               tell us
             </a>
             .

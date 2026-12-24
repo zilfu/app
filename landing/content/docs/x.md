@@ -3,7 +3,7 @@ title: X
 description: Connect an X (Twitter) account to Zilfu and publish text, images, videos, and multi-part threads.
 section: Networks
 order: 380
-updated_at: 2026-12-22
+updated_at: 2026-12-24
 ---
 
 Zilfu publishes text, images, videos, and multi-part threads to X. It also collects analytics.
@@ -37,10 +37,10 @@ Follow-up comments, the inbox, and the import of earlier posts do not work with 
 
 ## Common errors
 
-| Message                                                             | What to do                                                                                                |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| "X counts this post as … characters, over its 280-character limit." | Shorten the text                                                                                          |
-| "X accepted the connection for …, but …"                            | X limits what Zilfu can post. Reconnecting does not help. Email [hello@zilfu.app](mailto:hello@zilfu.app) |
-| "X no longer accepts the connection …"                              | Reconnect, then retry the post                                                                            |
+| Message                                                             | What to do                                                                                              |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| "X counts this post as … characters, over its 280-character limit." | Shorten the text                                                                                        |
+| "X accepted the connection for …, but …"                            | X limits what Zilfu can post. Reconnecting does not help. Email [info@zilfu.app](mailto:info@zilfu.app) |
+| "X no longer accepts the connection …"                              | Reconnect, then retry the post                                                                          |
 
 For other problems, see [Troubleshooting](/docs/troubleshooting).

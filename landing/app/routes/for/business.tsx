@@ -369,7 +369,7 @@ function Counter() {
           <div className="mt-auto pt-10">
             <p className="text-2xl font-semibold tracking-tight">Over 300 accounts?</p>
             <p className="mt-2 text-muted-foreground">
-              <a href="mailto:hello@zilfu.app" className={link}>
+              <a href="mailto:info@zilfu.app" className={link}>
                 Email us
               </a>{" "}
               and we'll set you up.

@@ -3,7 +3,7 @@ title: Contributing
 description: Report a problem, improve these docs, or run Zilfu on your computer to change the code.
 section: Developers
 order: 660
-updated_at: 2026-12-12
+updated_at: 2026-12-24
 ---
 
 Zilfu is developed in the open on [GitHub](https://github.com/zilfu/app). You do not have to write code to help.
@@ -12,7 +12,7 @@ Zilfu is developed in the open on [GitHub](https://github.com/zilfu/app). You do
 
 Open an [issue](https://github.com/zilfu/app/issues). For a problem, say what you did, what you expected, and what happened. Add the exact message if there was one, and remove any API keys.
 
-If you found a security problem, do not open an issue. Email [hello@zilfu.app](mailto:hello@zilfu.app) instead.
+If you found a security problem, do not open an issue. Email [info@zilfu.app](mailto:info@zilfu.app) instead.
 
 ## Improve these docs
 
