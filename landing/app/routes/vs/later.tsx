@@ -51,7 +51,7 @@ const faq = [
   {
     question: "Does Later have a free plan in 2026?",
     answer:
-      "Effectively no. Later's pricing page lists only paid plans with a 14-day trial; its help center still references a limited legacy free plan, but new signups shouldn't count on it. Zilfu plans start at $19/month for 10 connected accounts, with unlimited posts, team members, and approvals.",
+      "Later's help center describes a limited Free plan, with one user and 12 posts a month per profile. Its pricing page doesn't show it, and only offers paid plans with a 14-day trial. Zilfu plans start at $19/month for 10 connected accounts, with unlimited posts, team members, and approvals.",
   },
   {
     question: "Does Later still support X (Twitter)?",
@@ -106,7 +106,7 @@ export function meta() {
         isPartOf: { "@id": `${siteOrigin}/#website` },
         about: { "@id": `${siteOrigin}/#software` },
         datePublished: "2026-06-10T00:00:00Z",
-        dateModified: "2026-10-20T00:00:00Z",
+        dateModified: "2026-12-24T00:00:00Z",
         publisher: { "@id": `${siteOrigin}/#organization` },
       },
     },
