@@ -1,0 +1,334 @@
+{
+  "name": "Post to Instagram, LinkedIn and TikTok with Zilfu",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 380,
+        "height": 420,
+        "content": "## Post to Instagram, LinkedIn and TikTok\n\nFill in the form with a file, a caption and the networks. The workflow uploads the file to Zilfu and creates one post for each account.\n\n### Setup\n1. Connect your accounts in [Zilfu](https://zilfu.app).\n2. Copy your API key in Zilfu, under **Settings → REST APIs**.\n3. Open **Get workspace** and create a **Bearer Auth** credential with that key.\n4. Pick the same credential in the four other nodes that ask for one.\n\nTry it with **Save as a draft** first. Nothing is published."
+      },
+      "id": "f1745e2b-fb2c-57be-b0e0-d814ce9c29d6",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-420, -80]
+    },
+    {
+      "parameters": {
+        "responseMode": "lastNode",
+        "formTitle": "New post",
+        "formDescription": "Send one photo or video to your social accounts.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "File",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg,.jpeg,.png,.webp,.mp4,.mov",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Caption",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Networks",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Instagram"
+                  },
+                  {
+                    "option": "LinkedIn"
+                  },
+                  {
+                    "option": "TikTok"
+                  },
+                  {
+                    "option": "Facebook"
+                  },
+                  {
+                    "option": "Threads"
+                  },
+                  {
+                    "option": "X"
+                  }
+                ]
+              },
+              "multiselect": true,
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "When",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Save as a draft"
+                  },
+                  {
+                    "option": "Next free posting time"
+                  },
+                  {
+                    "option": "Post now"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0a1ad64a-d404-56ad-818d-ecb0ef8e3d64",
+      "name": "New post form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [0, 0],
+      "webhookId": "f62a488a-e469-5577-905e-826f8170b62f"
+    },
+    {
+      "parameters": {
+        "url": "https://app.zilfu.app/api/spaces",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "d54b4f06-9e66-553d-be25-33ff5d3600fd",
+      "name": "Get workspace",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 160]
+    },
+    {
+      "parameters": {
+        "url": "=https://app.zilfu.app/api/spaces/{{ $('Get workspace').item.json.data[0].id }}/accounts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "c9428d62-f837-5da4-aeea-916334c6aadb",
+      "name": "Get accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 160]
+    },
+    {
+      "parameters": {
+        "url": "=https://app.zilfu.app/api/spaces/{{ $('Get workspace').item.json.data[0].id }}/queue",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "f17d1731-79ec-5727-972d-64d8aa21be9f",
+      "name": "Get free posting times",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 160]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.zilfu.app/api/media/sign",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mime: $('New post form').item.binary.File.mimeType }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "69ac3fc7-e867-54b7-bab9-f009fe7e48d6",
+      "name": "Get upload address",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 160]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "59a3812b-2421-5534-ac84-414eb4b37c3e",
+      "name": "Add the file back",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [1100, 0]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $json.upload_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "={{ $('New post form').item.binary.File.mimeType }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "File",
+        "options": {}
+      },
+      "id": "7e6d62a6-006e-5ebb-9f80-f2f66cce21d6",
+      "name": "Upload file",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.zilfu.app/api/spaces/{{ $('Get workspace').item.json.data[0].id }}/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  space_id: $('Get workspace').item.json.data[0].id,\n  is_draft: $('New post form').item.json.When === 'Save as a draft' || ($('New post form').item.json.When === 'Next free posting time' && !$('Get free posting times').item.json.data[$itemIndex]),\n  at: $('New post form').item.json.When === 'Next free posting time' && $('Get free posting times').item.json.data[$itemIndex] ? $('Get free posting times').item.json.data[$itemIndex].timestamp_ms : null,\n  items: $('Get accounts').item.json.data\n    .filter(account => account.is_active && $('New post form').item.json.Networks.map(name => name.toLowerCase()).includes(account.social))\n    .map(account => ({\n      account_id: account.id,\n      social: account.social,\n      main: {\n        content: $('New post form').item.json.Caption,\n        media: [{\n          url: $('Get upload address').item.json.url,\n          type: $('New post form').item.binary.File.mimeType.startsWith('video/') ? 'video' : 'image'\n        }]\n      },\n      metadata: account.social === 'tiktok' ? { privacy_level: 'PUBLIC_TO_EVERYONE' } : null\n    }))\n}) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "b282d41a-6633-5725-9dda-bddd7fdb5672",
+      "name": "Create posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, 0]
+    }
+  ],
+  "connections": {
+    "New post form": {
+      "main": [
+        [
+          {
+            "node": "Get workspace",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Add the file back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get workspace": {
+      "main": [
+        [
+          {
+            "node": "Get accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get accounts": {
+      "main": [
+        [
+          {
+            "node": "Get free posting times",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get free posting times": {
+      "main": [
+        [
+          {
+            "node": "Get upload address",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get upload address": {
+      "main": [
+        [
+          {
+            "node": "Add the file back",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Add the file back": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Create posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
