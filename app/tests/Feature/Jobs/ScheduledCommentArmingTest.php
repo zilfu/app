@@ -15,8 +15,8 @@ beforeEach(function () {
 
 it('arms pending comments when the parent post publishes', function () {
     Http::fake([
-        'graph.threads.net/v1.0/*/threads' => Http::response(['id' => 'c1']),
-        'graph.threads.net/v1.0/c1*' => Http::response(['status' => 'FINISHED']),
+        'graph.threads.net/v1.0/*/threads' => Http::response(['id' => 'container-1']),
+        'graph.threads.net/v1.0/container-1*' => Http::response(['status' => 'FINISHED']),
         'graph.threads.net/v1.0/*/threads_publish' => Http::response(['id' => 'pub-1']),
         'graph.threads.net/v1.0/pub-1*' => Http::response(['permalink' => 'https://threads.net/t/1']),
     ]);

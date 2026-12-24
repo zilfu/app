@@ -94,4 +94,4 @@ See [API errors](/docs/api-errors) for more.
 
 ## Still stuck?
 
-Email [hello@zilfu.app](mailto:hello@zilfu.app). Include the workspace name, the post, and the exact message.
+Email [info@zilfu.app](mailto:info@zilfu.app). Include the workspace name, the post, and the exact message.
