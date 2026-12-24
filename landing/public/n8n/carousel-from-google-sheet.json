@@ -1,0 +1,402 @@
+{
+  "name": "Post Instagram carousels from a Google Sheet with Zilfu",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 380,
+        "height": 560,
+        "content": "## Post Instagram carousels from a Google Sheet\n\nEach row of the sheet is one post. Once an hour, the workflow takes the first row with the status **Ready**, copies its images to Zilfu and creates the carousel.\n\n### Setup\n1. Make a sheet with these columns: **Caption**, **Images**, **Networks**, **Date**, **Status**.\n2. Connect your accounts in [Zilfu](https://zilfu.app).\n3. Connect Google and pick your sheet in **Get next ready row** and **Mark row as done**. Connect Google Drive in **Download image**.\n4. Copy your API key in Zilfu, under **Settings → REST APIs**.\n5. Open **Get workspace** and create a **Bearer Auth** credential with that key. Pick it in the three other nodes that ask for one.\n\nA row without a date is saved as a draft."
+      },
+      "id": "f1745e2b-fb2c-57be-b0e0-d814ce9c29d6",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-420, -80]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "d9528316-85de-5d2f-961b-a3d5d71ed554",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Ready"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "id": "9668e656-dbe5-5afb-9c63-4e45c187a2b3",
+      "name": "Get next ready row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "url": "https://app.zilfu.app/api/spaces",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "d54b4f06-9e66-553d-be25-33ff5d3600fd",
+      "name": "Get workspace",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "url": "=https://app.zilfu.app/api/spaces/{{ $('Get workspace').first().json.data[0].id }}/accounts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "c9428d62-f837-5da4-aeea-916334c6aadb",
+      "name": "Get accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per image link, in the order of the cell.\nconst row = $('Get next ready row').first().json;\nconst links = String(row.Images ?? '').split(/[\\s,]+/).filter(Boolean);\n\nif (links.length === 0 || links.length > 10) {\n  throw new Error(`Row ${row.row_number}: add 1 to 10 image links, separated by commas.`);\n}\nif (links.some(link => !link.startsWith('https://'))) {\n  throw new Error(`Row ${row.row_number}: every image must be a full link that starts with https://`);\n}\n\nconst networks = String(row.Networks || 'Instagram').toLowerCase().split(/[\\s,]+/).filter(Boolean);\n\n// Without a date in the future, the post is saved as a draft.\nconst date = String(row.Date ?? '').match(/\\d{4}-\\d{2}-\\d{2} \\d{1,2}:\\d{2}/)?.[0] ?? '';\nconst time = DateTime.fromFormat(date, 'yyyy-MM-dd H:mm', { zone: $now.zoneName });\nconst at = time.isValid && time > $now ? time.toMillis() : null;\n\nreturn links.map(link => ({ json: { link, networks, at } }));"
+      },
+      "id": "71c35ae7-1c7f-53f0-964c-b567ba73473d",
+      "name": "Read the row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 0]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "file",
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $json.link }}"
+        },
+        "options": {
+          "binaryPropertyName": "Image"
+        }
+      },
+      "id": "ad161292-333d-5b75-924a-b0c4a374f7ab",
+      "name": "Download image",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [1100, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.zilfu.app/api/media/sign",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mime: $('Download image').item.binary.Image.mimeType }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "69ac3fc7-e867-54b7-bab9-f009fe7e48d6",
+      "name": "Get upload address",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, 160]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "0b474819-b900-58eb-b8a8-5af819f4e7ac",
+      "name": "Add the image back",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [1540, 0]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $json.upload_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "={{ $('Download image').item.binary.Image.mimeType }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "Image",
+        "options": {}
+      },
+      "id": "26b7f9bf-1095-5ba0-88e9-a52e2e417cd6",
+      "name": "Upload image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1760, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.zilfu.app/api/spaces/{{ $('Get workspace').first().json.data[0].id }}/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  space_id: $('Get workspace').first().json.data[0].id,\n  is_draft: !$('Read the row').first().json.at,\n  at: $('Read the row').first().json.at,\n  items: $('Get accounts').first().json.data\n    .filter(account => account.is_active && $('Read the row').first().json.networks.includes(account.social))\n    .map(account => ({\n      account_id: account.id,\n      social: account.social,\n      main: {\n        content: $('Get next ready row').first().json.Caption,\n        media: $('Get upload address').all().map((address, i) => ({\n          url: address.json.url,\n          type: $('Download image').all()[i].binary.Image.mimeType.startsWith('video/') ? 'video' : 'image'\n        }))\n      },\n      metadata: account.social === 'tiktok' ? { privacy_level: 'PUBLIC_TO_EVERYONE' } : null\n    }))\n}) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "78e0e3ad-dfb0-5ea0-b370-204ff621c0b2",
+      "name": "Create the carousel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1980, 0],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Get next ready row').first().json.row_number }}",
+            "Status": "Done"
+          },
+          "matchingColumns": ["row_number"],
+          "schema": [
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "57a16921-cd3e-50bd-9199-664e36acb163",
+      "name": "Mark row as done",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [2200, 0],
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Get next ready row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get next ready row": {
+      "main": [
+        [
+          {
+            "node": "Get workspace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get workspace": {
+      "main": [
+        [
+          {
+            "node": "Get accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get accounts": {
+      "main": [
+        [
+          {
+            "node": "Read the row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the row": {
+      "main": [
+        [
+          {
+            "node": "Download image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download image": {
+      "main": [
+        [
+          {
+            "node": "Get upload address",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Add the image back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get upload address": {
+      "main": [
+        [
+          {
+            "node": "Add the image back",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Add the image back": {
+      "main": [
+        [
+          {
+            "node": "Upload image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload image": {
+      "main": [
+        [
+          {
+            "node": "Create the carousel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create the carousel": {
+      "main": [
+        [
+          {
+            "node": "Mark row as done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

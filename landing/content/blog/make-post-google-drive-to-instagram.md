@@ -148,6 +148,8 @@ For each account, add the same five `items` fields with the next number: `items[
 - **TikTok:** also add `items[1][metadata][privacy_level]` with `PUBLIC_TO_EVERYONE`. Without it, only you can see the post.
 - **Pinterest:** also add `items[1][metadata][board_id]`. The [API recipes](/docs/api-recipes#pin-to-a-pinterest-board) show how to find it.
 
+This scenario posts one file at a time. For several images in one post, see [carousels from a Google Sheet](/blog/instagram-carousel-google-sheets-make-n8n).
+
 ## Schedule the posts instead of saving drafts
 
 When your drafts look right, decide what should happen next:

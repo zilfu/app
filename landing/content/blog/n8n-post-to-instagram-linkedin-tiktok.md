@@ -128,7 +128,7 @@ Both workflows make the same requests. If you want to build your own, these are 
 5. **`PUT`** sends the file to that address, with the body set to **n8n Binary File**.
 6. **`POST /spaces/{id}/posts`** creates one post for each account.
 
-The [API recipes](/docs/api-recipes) have each request in full. If you use Make instead of n8n, we have [the same recipe for Make](/blog/make-post-google-drive-to-instagram).
+The [API recipes](/docs/api-recipes) have each request in full. If you use Make instead of n8n, we have [the same recipe for Make](/blog/make-post-google-drive-to-instagram). For posts with several images, see [carousels from a Google Sheet](/blog/instagram-carousel-google-sheets-make-n8n).
 
 ## Things you may want to change
 
