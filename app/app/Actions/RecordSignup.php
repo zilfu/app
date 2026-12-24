@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Jobs\ReportSignupToMeta;
+use App\Models\AdAttribution;
 use App\Models\User;
 use App\Services\MetaConversionsApi;
 use App\Support\CookieConsent;
@@ -25,6 +26,13 @@ class RecordSignup
         if ($eventId === null || ! $this->meta->isConfigured() || ! CookieConsent::allowsMarketing($request)) {
             return;
         }
+
+        // Kept for the first payment, which ReportFirstPayment reports.
+        AdAttribution::query()->create([
+            'user_id' => $user->id,
+            'fbp' => $request->cookie('_fbp'),
+            'fbc' => $request->cookie('_fbc'),
+        ]);
 
         ReportSignupToMeta::dispatch([
             'event_id' => $eventId,

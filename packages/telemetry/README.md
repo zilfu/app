@@ -68,8 +68,9 @@ built into an image.
 
 - The app reads `POSTHOG_KEY`, `POSTHOG_HOST`, `META_PIXEL_ID` and `TELEMETRY_COOKIE_DOMAIN` from
   `app/config/telemetry.php`. Without a PostHog key or a pixel, the consent banner stays off.
-- `META_CONVERSIONS_API_TOKEN` also reports sign-ups from the server. It is a secret: only the app
-  reads it, and it never reaches the browser or the landing site.
+- `META_CONVERSIONS_API_TOKEN` also reports sign-ups from the server, and the first payment of
+  people who allowed marketing when they signed up. It is a secret: only the app reads it, and it
+  never reaches the browser or the landing site.
 - The landing site reads them on the server (`landing/app/lib/telemetry-config.server.ts`) and puts
   them on each page. `POSTHOG_HOST` is the PostHog API host or a reverse proxy, defaulting to
   `https://eu.i.posthog.com`; `TELEMETRY_COOKIE_DOMAIN` defaults to `zilfu.app`.
