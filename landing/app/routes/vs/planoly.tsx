@@ -42,7 +42,7 @@ const faq = [
   {
     question: "I run two Instagram accounts. What's the difference?",
     answer:
-      "On Planoly, two Instagram accounts means two social sets, which costs more. On Zilfu, both live in one workspace at no extra charge; your plan only caps the total number of connected accounts, not how many sit on the same network.",
+      "On Planoly, two Instagram accounts means two social sets, so you need Growth at $48/month instead of Starter at $29. On Zilfu, both live in one workspace at no extra charge; your plan only caps the total number of connected accounts, not how many sit on the same network.",
   },
   {
     question: "Does Zilfu have a visual Instagram grid planner like Planoly?",
@@ -52,17 +52,17 @@ const faq = [
   {
     question: "Does Zilfu charge per seat like Planoly?",
     answer:
-      "No. Every Zilfu plan includes unlimited team members. Planoly includes a small number of users per tier and charges per extra seat.",
+      "No. Every Zilfu plan includes unlimited team members. Planoly includes one user on Starter, two on Growth and six on Pro. An extra seat costs $5/month on Growth and $3 on Pro, and Starter can't add any.",
   },
   {
     question: "Can clients approve posts on Zilfu?",
     answer:
-      "Yes, on every plan, with unlimited reviewers. Planoly's approvals are role-based on its Growth tier and up, and reviewers occupy paid user seats.",
+      "Yes, on every plan, with unlimited reviewers. Planoly's help pages describe comments and a read-only link you can share with a client, but no step that holds a post until someone approves it.",
   },
   {
     question: "Which networks does each support?",
     answer:
-      "Zilfu supports Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook and X, with YouTube in development. Planoly is built around Instagram and also covers YouTube and Amazon.",
+      "Zilfu supports Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook and X, with YouTube in development. Planoly is built around Instagram and also covers YouTube and Amazon. It doesn't post to X for you: it sends a reminder and you finish the post yourself.",
   },
 ];
 
@@ -92,7 +92,7 @@ export function meta() {
         isPartOf: { "@id": `${siteOrigin}/#website` },
         about: { "@id": `${siteOrigin}/#software` },
         datePublished: "2026-06-25T00:00:00Z",
-        dateModified: "2026-10-20T00:00:00Z",
+        dateModified: "2026-12-24T00:00:00Z",
         publisher: { "@id": `${siteOrigin}/#organization` },
       },
     },
@@ -187,16 +187,16 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Pricing model", "Flat tiers", "Per social set + per seat", "zilfu"],
       ["Second account, same network", "Included", "New paid social set", "zilfu"],
-      ["Extra teammate", "Included", "Paid per-seat add-on", "zilfu"],
-      ["One account per network, solo", "$19 / month", "~$16 / month Starter", "planoly"],
+      ["Extra teammate", "Included", "$5 / month, on Growth", "zilfu"],
+      ["One account per network, solo", "$19 / month", "$29 / month Starter", "zilfu"],
     ],
   },
   {
     title: "Approvals & team",
     rows: [
-      ["Approval workflow", "Every plan", "Growth+, role-based", "zilfu"],
-      ["Client reviewers", "Unlimited, free", "Paid user seats", "zilfu"],
-      ["Team members", "Unlimited", "Paid add-ons", "zilfu"],
+      ["Approval workflow", "Every plan", "None listed", "zilfu"],
+      ["Client reviewers", "Unlimited, free", "Read-only link", "zilfu"],
+      ["Team members", "Unlimited", "1 to 6 included", "zilfu"],
     ],
   },
   {
@@ -212,7 +212,8 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     title: "Channels",
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
-      ["Threads, Pinterest, X", "Yes", "Yes", null],
+      ["Threads, Pinterest", "Yes", "Yes", null],
+      ["X", "Yes", "Reminder only", "zilfu"],
       ["YouTube", "Coming soon", "Yes", "planoly"],
       ["Amazon", "No", "Yes", "planoly"],
     ],
@@ -220,8 +221,8 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
   {
     title: "Automation & API",
     rows: [
-      ["REST API", "Every plan", "Limited", "zilfu"],
-      ["MCP server for AI agents", "Hosted, included", "None", "zilfu"],
+      ["REST API", "Every plan", "None listed", "zilfu"],
+      ["MCP server for AI agents", "Hosted, included", "Hosted, included", null],
     ],
   },
 ];
@@ -346,7 +347,7 @@ function HeadToHead() {
         <p className="self-center text-center text-sm text-muted-foreground">vs</p>
         <p>
           <span className="block text-2xl font-semibold tracking-tight">Planoly</span>
-          <span className="text-sm text-muted-foreground">From ~$16 / month per set</span>
+          <span className="text-sm text-muted-foreground">From $29 / month</span>
         </p>
       </div>
 
@@ -403,16 +404,14 @@ function HeadToHead() {
   );
 }
 
-// Planoly's published monthly rates, as checked June 2026; they move between
-// billing terms, so treat them as approximate. A social set holds one account
-// per network; extra sets run about $10 and extra users about $5.
+// Planoly's published rates when billed monthly, as checked December 2026. A
+// social set holds one account per network. Infinity marks an add-on that the
+// plan doesn't sell.
 const planolyPlans = [
-  { name: "Starter", price: 16, sets: 1, users: 1, approvals: false },
-  { name: "Growth", price: 28, sets: 2, users: 1, approvals: true },
+  { name: "Starter", price: 29, sets: 1, users: 1, extraSet: Infinity, extraUser: Infinity },
+  { name: "Growth", price: 48, sets: 2, users: 2, extraSet: 10, extraUser: 5 },
+  { name: "Pro", price: 79, sets: 6, users: 6, extraSet: 8, extraUser: 3 },
 ];
-
-const EXTRA_SET = 10;
-const EXTRA_USER = 5;
 
 // Common setups priced on both. `sets` is the most accounts on any one
 // network. Zilfu takes the smallest plan that holds the accounts.
@@ -423,38 +422,37 @@ const scenarios = [
     people: 1,
     accounts: 3,
     sets: 2,
-    approvals: false,
   },
   {
     who: "Small brand team",
-    setup: "2 people, 3 Instagram accounts and a Pinterest, approvals",
+    setup: "2 people, 3 Instagram accounts and a Pinterest",
     people: 2,
     accounts: 4,
     sets: 3,
-    approvals: true,
   },
   {
     who: "Small agency",
-    setup: "3 people, 5 clients with an Instagram and a Facebook Page each, approvals",
+    setup: "3 people, 5 clients with an Instagram and a Facebook Page each",
     people: 3,
     accounts: 10,
     sets: 5,
-    approvals: true,
   },
 ];
 
+// What a setup adds to the plan's own price, beyond what the plan includes.
+function addOns(needed: number, included: number, each: number) {
+  return needed > included ? (needed - included) * each : 0;
+}
+
 function price(scenario: (typeof scenarios)[number]) {
   const planoly = planolyPlans
-    .filter((candidate) => {
-      return !scenario.approvals || candidate.approvals;
-    })
     .map((candidate) => {
-      const sets = Math.max(0, scenario.sets - candidate.sets);
-      const users = Math.max(0, scenario.people - candidate.users);
-
       return {
         name: candidate.name,
-        total: candidate.price + sets * EXTRA_SET + users * EXTRA_USER,
+        total:
+          candidate.price +
+          addOns(scenario.sets, candidate.sets, candidate.extraSet) +
+          addOns(scenario.people, candidate.users, candidate.extraUser),
       };
     })
     .reduce((cheapest, candidate) => {
@@ -489,14 +487,14 @@ const reasons = [
     label: "Every network",
     figure: "Not just Instagram",
     body: "Schedule Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook and X together, on one flat plan.",
-    rival: "Instagram-first, with other networks in a separate workspace.",
+    rival: "Instagram-first, and X posts go out as reminders you finish yourself.",
     icon: Check,
   },
   {
     label: "Team & approvals",
     figure: "Unlimited users and reviewers",
     body: "Invite teammates and clients at no per-seat cost, with approvals on every plan.",
-    rival: "paid seats, and reviewers occupy your user cap.",
+    rival: "1 user on Starter and 2 on Growth, and its pages list no approval step.",
     icon: Users,
   },
 ];
@@ -619,9 +617,10 @@ export default function Page() {
             <HeadToHead />
           </div>
           <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-5 text-pretty text-muted-foreground">
-            Published rates as of June 2026, which vary by billing term: Starter around $16/month
-            and Growth around $28/month, with extra social sets (about $10) and extra users (about
-            $5) as paid add-ons; a social set holds one account per network. Verify on planoly.com.
+            Published rates as of December 2026, billed monthly: Starter $29, Growth $48 and Pro
+            $79, or $24, $38 and $64 a month when billed yearly. On Growth, an extra social set is
+            $10 and an extra user $5. A social set holds one account per network. Planoly also has a
+            free plan with 10 posts a month in its mobile app. Verify on planoly.com.
           </p>
         </section>
 
@@ -631,7 +630,7 @@ export default function Page() {
               What the same team <span className="text-muted-foreground">costs.</span>
             </h2>
             <p className="mt-4 max-w-64 text-muted-foreground">
-              Three common setups, priced on both at June 2026 monthly rates, add-ons included.
+              Three common setups, priced on both at December 2026 monthly rates, add-ons included.
             </p>
           </div>
           <ul className="border-t">

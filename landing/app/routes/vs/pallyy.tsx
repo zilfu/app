@@ -20,7 +20,7 @@ import { openGraphImage, siteOrigin } from "~/lib/meta";
 const pageTitle = "Pallyy Alternative — Multiple Accounts Per Network, No Per-Set Fees | Zilfu";
 
 const description =
-  "A Pallyy alternative without per-social-set metering. Zilfu holds several accounts per network on one flat plan from $19/mo, with unlimited team members, where Pallyy charges ~$10 for each extra set and each extra user.";
+  "A Pallyy alternative without per-social-set metering. Zilfu holds several accounts per network on one flat plan from $19/mo, with unlimited team members, where Pallyy charges $10 for each extra set and starts teams at $99.";
 
 const url = `${siteOrigin}/vs/pallyy`;
 
@@ -37,17 +37,17 @@ const faq = [
   {
     question: "Is Zilfu a cheaper Pallyy alternative?",
     answer:
-      "It depends on your accounts. Pallyy is priced per social set, one account per network, so a second Instagram account or another client is a new set at about $10/month, and extra teammates are about $10/month each. Zilfu is flat from $19/month with several accounts per network and unlimited team members included, so it gets cheaper the more you add.",
+      "It depends on your accounts. Pallyy is priced per social set, one account per network, so a second Instagram account or another client is a new set at $10/month. Its $25 Pro plan is for one person, so a team needs Agency at $99/month. Zilfu is flat from $19/month with several accounts per network and unlimited team members included, so the gap grows as you add accounts and people. For one account per network, Pallyy also has a free plan with 15 scheduled image posts a month.",
   },
   {
     question: "I run two Instagram accounts. What's the difference?",
     answer:
-      "On Pallyy, two Instagram accounts means two social sets, roughly $10/month extra. On Zilfu, both live in one workspace at no extra charge; your plan only caps the total number of connected accounts, not how many sit on the same network.",
+      "On Pallyy, two Instagram accounts means two social sets, which is $10/month extra. On Zilfu, both live in one workspace at no extra charge; your plan only caps the total number of connected accounts, not how many sit on the same network.",
   },
   {
     question: "Does Zilfu charge per teammate like Pallyy?",
     answer:
-      "No. Every Zilfu plan includes unlimited team members. Pallyy charges about $10/month per extra user on top of the plan.",
+      "No. Every Zilfu plan includes unlimited team members. Pallyy's Pro plan is for one person and can't add more. Agency costs $99/month with three users, and each extra user is $10/month.",
   },
   {
     question: "Does Pallyy do anything Zilfu does not?",
@@ -92,7 +92,7 @@ export function meta() {
         isPartOf: { "@id": `${siteOrigin}/#website` },
         about: { "@id": `${siteOrigin}/#software` },
         datePublished: "2026-06-25T00:00:00Z",
-        dateModified: "2026-10-20T00:00:00Z",
+        dateModified: "2026-12-24T00:00:00Z",
         publisher: { "@id": `${siteOrigin}/#organization` },
       },
     },
@@ -186,16 +186,16 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     title: "Pricing & accounts",
     rows: [
       ["Pricing model", "Flat tiers", "Per social set + per user", "zilfu"],
-      ["Second account, same network", "Included", "New set, ~$10 / month", "zilfu"],
-      ["Extra teammate", "Included", "~$10 / month each", "zilfu"],
-      ["One account per network, solo", "$19 / month", "$15 / month Starter", "pallyy"],
+      ["Second account, same network", "Included", "New set, $10 / month", "zilfu"],
+      ["First teammate", "Included", "Needs Agency, $99 / month", "zilfu"],
+      ["One account per network, solo", "$19 / month", "$25 / month Pro", "zilfu"],
     ],
   },
   {
     title: "Approvals & team",
     rows: [
       ["Client review", "Approve or request changes", "Shared calendar link", null],
-      ["Team members", "Unlimited", "+$10 / user", "zilfu"],
+      ["Team members", "Unlimited", "1 on Pro, 3 on Agency", "zilfu"],
     ],
   },
   {
@@ -216,10 +216,11 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     ],
   },
   {
-    title: "Automation & API",
+    title: "Automation & openness",
     rows: [
-      ["REST API", "Every plan", "Limited", "zilfu"],
-      ["MCP server for AI agents", "Hosted, included", "None", "zilfu"],
+      ["REST API", "Every plan", "Included", null],
+      ["MCP server for AI agents", "Hosted, included", "Hosted, included", null],
+      ["Open source, self-hosting", "Yes", "No", "zilfu"],
     ],
   },
 ];
@@ -344,7 +345,7 @@ function HeadToHead() {
         <p className="self-center text-center text-sm text-muted-foreground">vs</p>
         <p>
           <span className="block text-2xl font-semibold tracking-tight">Pallyy</span>
-          <span className="text-sm text-muted-foreground">From $15 / month per set</span>
+          <span className="text-sm text-muted-foreground">From $25 / month</span>
         </p>
       </div>
 
@@ -401,25 +402,24 @@ function HeadToHead() {
   );
 }
 
-// Pallyy's published monthly rates, as checked June 2026. A social set holds
-// one account per network; extra sets and extra users run about $10 each.
-// What the $99 Agency and $199 Scale tiers bundle isn't published here, so
-// every setup below stays cheaper than Agency on Starter plus add-ons.
-const pallyyPlans = [{ name: "Starter", price: 15, sets: 1, users: 1, approvals: true }];
-
-const EXTRA_SET = 10;
-const EXTRA_USER = 10;
+// Pallyy's published rates when billed monthly, as checked December 2026. A
+// social set holds one account per network. Infinity marks an add-on that the
+// plan doesn't sell at a published price.
+const pallyyPlans = [
+  { name: "Pro", price: 25, sets: 1, users: 1, extraSet: 10, extraUser: Infinity },
+  { name: "Agency", price: 99, sets: 10, users: 3, extraSet: 10, extraUser: 10 },
+  { name: "Scale", price: 199, sets: 30, users: 10, extraSet: Infinity, extraUser: Infinity },
+];
 
 // Common setups priced on both. `sets` is the most accounts on any one
 // network. Zilfu takes the smallest plan that holds the accounts.
 const scenarios = [
   {
     who: "Two-account creator",
-    setup: "2 Instagram accounts and a teammate",
-    people: 2,
+    setup: "1 person, 2 Instagram accounts",
+    people: 1,
     accounts: 2,
     sets: 2,
-    approvals: false,
   },
   {
     who: "Brand team",
@@ -427,30 +427,30 @@ const scenarios = [
     people: 3,
     accounts: 4,
     sets: 3,
-    approvals: false,
   },
   {
     who: "Small agency",
-    setup: "3 people, 4 clients with an Instagram and a Facebook Page each",
+    setup: "3 people, 8 clients with an Instagram and a Facebook Page each",
     people: 3,
-    accounts: 8,
-    sets: 4,
-    approvals: false,
+    accounts: 16,
+    sets: 8,
   },
 ];
 
+// What a setup adds to the plan's own price, beyond what the plan includes.
+function addOns(needed: number, included: number, each: number) {
+  return needed > included ? (needed - included) * each : 0;
+}
+
 function price(scenario: (typeof scenarios)[number]) {
   const pallyy = pallyyPlans
-    .filter((candidate) => {
-      return !scenario.approvals || candidate.approvals;
-    })
     .map((candidate) => {
-      const sets = Math.max(0, scenario.sets - candidate.sets);
-      const users = Math.max(0, scenario.people - candidate.users);
-
       return {
         name: candidate.name,
-        total: candidate.price + sets * EXTRA_SET + users * EXTRA_USER,
+        total:
+          candidate.price +
+          addOns(scenario.sets, candidate.sets, candidate.extraSet) +
+          addOns(scenario.people, candidate.users, candidate.extraUser),
       };
     })
     .reduce((cheapest, candidate) => {
@@ -478,21 +478,21 @@ const reasons = [
     label: "Multi-account",
     figure: "Same network, no new set",
     body: "Connect as many Instagram, Facebook or TikTok accounts as you like in one workspace, with no per-set surcharge.",
-    rival: "each extra same-network account needs another social set at about $10/month.",
+    rival: "each extra same-network account needs another social set at $10/month.",
     icon: Scale,
   },
   {
     label: "Team",
     figure: "Unlimited teammates, free",
     body: "Add colleagues, freelancers and client reviewers without a per-user line item.",
-    rival: "extra users are about $10/month each.",
+    rival: "Pro is for one person, and Agency starts at $99/month with three.",
     icon: Users,
   },
   {
-    label: "Developer tools",
-    figure: "API and MCP included",
-    body: "A documented REST API and a hosted MCP server on every plan, so your stack and AI agents can publish directly.",
-    rival: "no MCP server and limited API access.",
+    label: "Open source",
+    figure: "Run it yourself if you like",
+    body: "Zilfu's code is public, so you can host it on your own server. The hosted plans include the REST API and an MCP server for AI agents.",
+    rival: "an API and an MCP server too, but only as a hosted service.",
     icon: Code,
   },
 ];
@@ -549,7 +549,7 @@ export default function Page() {
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
             Pallyy prices per social set, one account per network, so a second Instagram is a second
-            set at ~$10/mo, and each extra teammate is ~$10/mo. Zilfu is flat from $19/month for 10
+            set at $10/mo, and a team needs its $99 Agency plan. Zilfu is flat from $19/month for 10
             accounts in any mix, with unlimited team members.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
@@ -609,16 +609,16 @@ export default function Page() {
                 Zilfu vs Pallyy, <span className="text-muted-foreground">line by line.</span>
               </span>
             }
-            lead="Pallyy takes DMs, its grid planner and network breadth. Zilfu takes multi-account pricing, team flexibility and developer tools."
+            lead="Pallyy takes DMs, its grid planner and network breadth. Zilfu takes multi-account pricing, unlimited team members and open source."
           />
           <div className="mt-14">
             <HeadToHead />
           </div>
           <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-5 text-pretty text-muted-foreground">
-            Published rates as of June 2026: Free, Starter $15, Pro $25, Agency $99 and Scale $199
-            per month, with an extra social set and an extra user about $10/month each; a social set
-            holds one account per network. Accurate to the best of our knowledge; verify on each
-            provider's pricing page.
+            Published rates as of December 2026, billed monthly: Free, Pro $25, Agency $99 and Scale
+            $199. An extra social set is $10 on Pro and Agency, and an extra user is $10 on Agency.
+            A social set holds one account per network. Accurate to the best of our knowledge;
+            verify on each provider's pricing page.
           </p>
         </section>
 
@@ -628,7 +628,7 @@ export default function Page() {
               What the same team <span className="text-muted-foreground">costs.</span>
             </h2>
             <p className="mt-4 max-w-64 text-muted-foreground">
-              Three common setups, priced on both at June 2026 monthly rates, add-ons included.
+              Three common setups, priced on both at December 2026 monthly rates, add-ons included.
             </p>
           </div>
           <ul className="border-t">
