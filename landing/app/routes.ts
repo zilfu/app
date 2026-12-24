@@ -76,5 +76,7 @@ export default [
     route("vs/pallyy", "routes/vs/pallyy.tsx"),
     route("vs/vista-social", "routes/vs/vista-social.tsx"),
     route("vs/planable", "routes/vs/planable.tsx"),
+    route("vs/postiz", "routes/vs/postiz.tsx"),
+    route("vs/mixpost", "routes/vs/mixpost.tsx"),
   ]),
 ] satisfies RouteConfig;

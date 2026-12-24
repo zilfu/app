@@ -92,4 +92,16 @@ export const comparisons = [
     blurb:
       "Charges $33–$49 per workspace, caps posts at 60–150, and sells analytics as an add-on. Zilfu has neither cap.",
   },
+  {
+    name: "Postiz",
+    path: "/vs/postiz",
+    blurb:
+      "Also open source, with 30+ networks, but approval doesn't block publishing. Zilfu holds posts until someone approves.",
+  },
+  {
+    name: "Mixpost",
+    path: "/vs/mixpost",
+    blurb:
+      "Teams and approvals start at $79/mo hosted, or $299 once on your own server. Zilfu includes both from $19/mo.",
+  },
 ];

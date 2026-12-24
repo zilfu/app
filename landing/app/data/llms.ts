@@ -40,7 +40,7 @@ export const llmsSections = {
       path: "/vs",
       label: "Comparisons",
       blurb:
-        "Zilfu compared with 15 other schedulers — Hootsuite, Buffer, Later, Metricool, Sprout Social, Sendible, Agorapulse, SocialPilot, Publer, SocialBee, Loomly, Planoly, Pallyy, Vista Social and Planable. Covers what each one meters (per seat, per social account, or per workspace) and where each genuinely beats Zilfu.",
+        "Zilfu compared with 17 other schedulers — Hootsuite, Buffer, Later, Metricool, Sprout Social, Sendible, Agorapulse, SocialPilot, Publer, SocialBee, Loomly, Planoly, Pallyy, Vista Social, Planable, Postiz and Mixpost. Covers what each one meters (per seat, per social account, or per workspace) and where each genuinely beats Zilfu.",
     },
     {
       path: "/vs/buffer",
@@ -131,6 +131,18 @@ export const llmsSections = {
       label: "Planable alternative",
       blurb:
         "Zilfu vs Planable — approvals, analytics, and unlimited posts included on flat plans from $19/mo, instead of Planable's per-workspace pricing ($33–49 per client per month) with 60–150 post caps and analytics as a paid add-on. Planable leads on multi-level approval chains, on-post annotations, and universal content.",
+    },
+    {
+      path: "/vs/postiz",
+      label: "Postiz alternative",
+      blurb:
+        "Zilfu vs Postiz — both are AGPL-3.0 and free to self-host with every feature. Zilfu holds posts until someone approves them and starts at $19/mo for 10 accounts with unlimited team members, while a Postiz preview only collects comments and its teams start at $39/mo. Postiz leads on network breadth (30+), Instagram Stories, AI images and videos, and price between 11 and 30 accounts.",
+    },
+    {
+      path: "/vs/mixpost",
+      label: "Mixpost alternative",
+      blurb:
+        "Zilfu vs Mixpost — one AGPL-3.0 version with every feature free on your own server, instead of a limited free Lite and a $299 Pro license. Hosted, Zilfu has approvals, unlimited team members, a comment inbox and X from $19/mo, where Mixpost Cloud starts teams and approvals at $79/mo and has no X. Mixpost leads on Bluesky, Mastodon, Google Business, Instagram Stories and AI writing.",
     },
     {
       path: "/privacy",

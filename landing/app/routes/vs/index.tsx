@@ -4,10 +4,10 @@ import { FinalCta } from "~/components/final-cta";
 import { comparisons } from "~/data/comparisons";
 import { openGraphImage, siteOrigin } from "~/lib/meta";
 
-const pageTitle = "Social media scheduler comparisons: Zilfu vs 15 tools";
+const pageTitle = "Social media scheduler comparisons: Zilfu vs 17 tools";
 
 const description =
-  "Zilfu vs Hootsuite, Buffer, Later, Metricool and 11 more schedulers. What each one meters (seats, accounts, workspaces) and where each wins.";
+  "Zilfu vs Hootsuite, Buffer, Later, Metricool and 13 more schedulers. What each one meters (seats, accounts, workspaces) and where each wins.";
 
 const url = `${siteOrigin}/vs`;
 
