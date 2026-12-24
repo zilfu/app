@@ -250,7 +250,7 @@ it('caps how often the link can be resent', function () {
 it('refuses a verification link that belongs to another account', function () {
     $user = User::factory()->withoutPlan()->unverified()->create();
     $other = User::factory()->withoutPlan()->unverified()->create();
-    $url = (new VerifyEmailAddress($other))->content()->with['url'];
+    $url = (new VerifyEmailAddress($other, '123456'))->content()->with['url'];
 
     $this->actingAs($user)->get($url)->assertForbidden();
     expect($other->fresh()->hasVerifiedEmail())->toBeFalse();

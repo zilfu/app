@@ -3,7 +3,7 @@ title: Troubleshooting
 description: Find out why a post failed, fix it, and send it again. Also covers connections, sign-in, and missing posts.
 section: Using Zilfu
 order: 295
-updated_at: 2026-12-22
+updated_at: 2026-12-24
 ---
 
 ## A post failed
@@ -55,6 +55,14 @@ It was published as private. Posts created with the API or an AI assistant are p
 | "Instagram requires a Business or Creator account." | Change the account type in the Instagram app                                                |
 | "No Facebook Pages were shared with Zilfu."         | Try again and tick your Pages                                                               |
 | "You've reached the … plan limit"                   | [Delete an account](/docs/accounts#delete-an-account) or choose a larger plan               |
+
+## I can't confirm my email address
+
+Enter the 6-digit code from the email on the page that asks for it. You can read the email on any device. The link in the email only works on a device where you are signed in to Zilfu.
+
+The code and the link work for one hour. If they have expired, or no email arrives, look in your spam folder, then select **Send a new code**. Only the code in the newest email works.
+
+After 5 wrong codes, wait an hour or open the link instead.
 
 ## I forgot my password
 

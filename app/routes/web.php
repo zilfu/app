@@ -127,6 +127,8 @@ Route::post('/invitations/{token}/accept', [InvitationController::class, 'accept
 Route::middleware('auth')->group(function () {
     Route::post('/signout', SignoutController::class)->name('signout');
     Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    /** No throttle: EmailVerificationCode counts the tries, and says so on the form. */
+    Route::post('/email/verify', [EmailVerificationController::class, 'verifyCode'])->name('verification.code');
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->middleware(['signed', 'throttle:6,1,verification-verify'])->name('verification.verify');
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])->middleware('throttle:6,1,verification-send')->name('verification.send');
     Route::get('/paywall', [PaywallController::class, 'show'])->name('paywall');

@@ -141,7 +141,7 @@ class PaywallController extends Controller
     }
 
     /**
-     * Mail the confirmation link the first time an unverified owner is sent to
+     * Mail the confirmation code and link the first time an unverified owner is sent to
      * confirm, which covers a fresh signup and an account from before
      * verification existed alike. The hour keeps reloads of the notice from
      * mailing again; asking for another copy is the notice page's resend.
