@@ -7,7 +7,7 @@ related:
   - how-to-post-to-multiple-social-media-accounts-at-once
 category: Guide
 published_at: 2026-06-21
-updated_at: 2026-12-22
+updated_at: 2026-12-24
 read_minutes: 23
 author:
   name: Maria
@@ -89,7 +89,7 @@ The second group is easy to underrate if you are technical, because the interfac
 
 Three ceilings sit between your script and a published post, and they are enforced by three different parties.
 
-1. **The platform.** Meta caps published posts per account per day, X charges per call, and TikTok and LinkedIn gate access rather than volume. No scheduler can lift any of them.
+1. **The platform.** Meta caps published posts per account per day, X charges per call, and TikTok and LinkedIn gate access rather than volume. No scheduler can lift any of them. These rules change often, so we keep a list of [recent changes and deadlines](/blog/social-media-api-changes).
 2. **The scheduler's own throttle.** Requests per second, minute, hour or 30-day window, depending on the vendor.
 3. **The scheduler's commercial quota.** Posts a month, connected accounts, channels, brands or social profiles, depending on how the bill is counted.
 
