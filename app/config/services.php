@@ -130,7 +130,7 @@ return [
         'scopes' => 'r_basicprofile w_member_social w_organization_social rw_organization_admin r_organization_social r_member_postAnalytics',
         // LinkedIn REST API version (YYYYMM). Each version is supported ~12 months from release.
         // Current versions: https://learn.microsoft.com/en-us/linkedin/marketing/versioning
-        'api_version' => env('LINKEDIN_API_VERSION', '202602'),
+        'api_version' => env('LINKEDIN_API_VERSION', '202611'),
     ],
 
 ];

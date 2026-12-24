@@ -3,7 +3,7 @@ title: Analytics
 description: See how your posts and accounts perform, export the numbers, and share a report with a client.
 section: Using Zilfu
 order: 270
-updated_at: 2026-12-22
+updated_at: 2026-12-24
 ---
 
 [Analytics](/analytics) shows one account at a time. Choose an account and a date range, and you see how its posts did, how its audience changed, and which posts worked best. Everyone on the team can open it.
@@ -27,7 +27,7 @@ Networks count things differently. A "view" on TikTok is not a "view" on Instagr
 | Threads          | Views, likes, replies, reposts, quotes, shares                            | Followers                |
 | TikTok           | Views, likes, comments, shares                                            | Not available            |
 | LinkedIn page    | Impressions, reactions, comments, reposts, clicks                         | Followers                |
-| LinkedIn profile | Impressions, reach, reactions, comments, reposts                          | Not available            |
+| LinkedIn profile | Impressions, reach, reactions, comments, reposts, saves                   | Not available            |
 | Pinterest        | Impressions, saves, pin clicks, outbound clicks, all for the last 90 days | Followers, monthly views |
 | YouTube          | Views, likes, comments                                                    | Subscribers              |
 | X                | Impressions, likes, replies, reposts, quotes, bookmarks                   | Followers                |
