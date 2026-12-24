@@ -1,4 +1,5 @@
 import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
+import { redirects } from "./routes/redirect";
 
 export default [
   route("docs/api", "routes/docs/api.ts"),
@@ -10,6 +11,10 @@ export default [
   route("sitemap.xml", "routes/sitemap.ts"),
   route("llms.txt", "routes/llms.ts"),
   route("llms-full.txt", "routes/llms-full.ts"),
+  // One file serves them all, so each route needs an id of its own.
+  ...Object.keys(redirects).map((path) => {
+    return route(path.slice(1), "routes/redirect.ts", { id: `redirect:${path}` });
+  }),
   layout("layouts/app-layout.tsx", [
     index("routes/index.tsx"),
     route("pricing", "routes/pricing.tsx"),
