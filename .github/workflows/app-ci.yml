@@ -18,9 +18,18 @@ on:
       - ".oxfmtrc.json"
       - ".oxlintrc.json"
       - ".github/workflows/app-ci.yml"
-      - ".github/actions/export-api-spec/**"
+      - ".github/actions/**"
       - "scripts/api-spec.mjs"
       - ".github/workflows/publish-images.yml"
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops the run it replaces. Runs on main and in a release each get
+# their own group, so nothing stops them.
+concurrency:
+  group: app-ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 defaults:
   run:
@@ -30,6 +39,7 @@ jobs:
   tests:
     name: Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -41,17 +51,7 @@ jobs:
 
       - run: composer install --no-progress --prefer-dist
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.30.0
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-js
 
       - run: pnpm run build
 
@@ -69,11 +69,12 @@ jobs:
           APP_URL: http://localhost
         run: pnpm spec:export
 
-      - run: php artisan test --compact
+      - run: php artisan test --compact --parallel
 
   pint:
     name: Pint
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -84,45 +85,27 @@ jobs:
 
       - run: composer install --no-progress --prefer-dist
 
-      - run: vendor/bin/pint --test
+      - run: vendor/bin/pint --test --parallel
 
   format:
     name: Format
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.30.0
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-js
 
       - run: pnpm -w format:check
 
   js:
     name: JS
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.30.0
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-js
 
       - run: pnpm -w lint
 
@@ -134,18 +117,30 @@ jobs:
 
       - run: pnpm --filter @zilfu/telemetry test
 
+  landing:
+    name: Landing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: landing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup-js
+
       - uses: ./.github/actions/export-api-spec
         with:
           app-url: https://app.zilfu.app
 
-      - run: pnpm --dir ../landing typecheck
+      - run: pnpm typecheck
         env:
           API_SPEC_PREGENERATED: "1"
           VITE_APP_URL: https://app.zilfu.app
 
-      - run: pnpm --dir ../landing test
+      - run: pnpm test
 
-      - run: pnpm --dir ../landing build
+      - run: pnpm build
         env:
           API_SPEC_PREGENERATED: "1"
           VITE_APP_URL: https://app.zilfu.app
@@ -153,46 +148,17 @@ jobs:
   design:
     name: Design
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: packages/design
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.30.0
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-js
 
       - run: pnpm typecheck
 
       - run: pnpm build
 
       - run: pnpm build-storybook
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.30.0
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - run: pnpm install --frozen-lockfile
-
-      - run: pnpm run build
