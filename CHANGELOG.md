@@ -1,3 +1,13 @@
+## [1.34.2](https://github.com/zilfu/app/compare/v1.34.1...v1.34.2) (2026-12-26)
+
+### Bug Fixes
+
+* **landing:** keep words whole in tables on phones ([#103](https://github.com/zilfu/app/issues/103)) ([0270730](https://github.com/zilfu/app/commit/02707301e89591faec0f8c30213c1540e18b0f48))
+
+### Refactors
+
+* **app:** remove code that nothing uses ([#98](https://github.com/zilfu/app/issues/98)) ([db7857f](https://github.com/zilfu/app/commit/db7857f2b0b172ab62b889be7f94e4e159839822))
+
 ## [1.34.1](https://github.com/zilfu/app/compare/v1.34.0...v1.34.1) (2026-12-24)
 
 ### Bug Fixes
