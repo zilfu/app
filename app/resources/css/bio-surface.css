@@ -27,16 +27,16 @@
 
 .bio-profile {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
   gap: 1rem;
   width: 100%;
-  text-align: left;
+  text-align: center;
 }
 
 .bio-avatar {
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 5rem;
+  height: 5rem;
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
@@ -47,7 +47,7 @@
 }
 
 .bio-title {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 700;
   margin: 0;
   line-height: 1.3;
@@ -55,9 +55,9 @@
 }
 
 .bio-description {
-  font-size: 0.8125rem;
-  margin: 0.175rem 0 0;
-  opacity: 0.55;
+  font-size: 0.875rem;
+  margin: 0.25rem 0 0;
+  opacity: 0.65;
   line-height: 1.45;
 }
 
@@ -69,6 +69,10 @@
   flex-direction: column;
   gap: 0.625rem;
   margin-top: 1.5rem;
+}
+
+.bio-social-icons + .bio-blocks {
+  margin-top: 0.5rem;
 }
 
 /* Links */
@@ -141,13 +145,13 @@
   align-items: center;
   justify-content: center;
   color: var(--bio-text);
-  opacity: 0.45;
+  opacity: 0.75;
   transition: opacity 0.15s ease;
   border-radius: 50%;
 }
 
 .bio-social-icon:hover {
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .bio-social-icon svg {

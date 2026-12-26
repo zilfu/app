@@ -7,7 +7,9 @@ export function useDeleteBioBlock() {
   const { space } = useSpace();
 
   const remove = (block: BioBlock) => {
-    router.delete(`/spaces/${space?.id}/bio/blocks/${block.id}`, { preserveScroll: true });
+    router.delete(`/spaces/${space?.id}/bio/blocks/${block.id}`, {
+      preserveScroll: true,
+    });
   };
 
   return { remove };

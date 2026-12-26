@@ -8,6 +8,23 @@ use Illuminate\Validation\Rule;
 
 trait ValidatesBioBlockContent
 {
+    /**
+     * Get the names that people see in an error, as the editor calls them.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'content.label' => 'text',
+            'content.text' => 'text',
+            'content.url' => 'link',
+            'content.link_url' => 'link',
+            'content.path' => 'image',
+            'content.alt' => 'description',
+        ];
+    }
+
     /** @return array<string, array<mixed>> */
     protected function contentRules(?string $type): array
     {

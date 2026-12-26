@@ -23,4 +23,10 @@ class StoreBioPageRequest extends FormRequest
             'theme' => ['required', 'string', Rule::in(array_column(BioTheme::cases(), 'value'))],
         ];
     }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['slug.unique' => 'This address is already taken.'];
+    }
 }
