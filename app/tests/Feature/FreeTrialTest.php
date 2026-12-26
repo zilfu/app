@@ -284,6 +284,37 @@ it('retires the trial once a paid plan bought through checkout is live', functio
     Mail::assertNothingQueued();
 });
 
+it('finishes the upgrade when Stripe has already cancelled the trial', function () {
+    Queue::fake();
+    fakeStripeTrials()->cancelErrorCode = 'resource_missing';
+    $user = User::factory()->withoutPlan()->onFreeTrial()->create(['stripe_id' => 'cus_trial']);
+    $trial = $user->subscription('default');
+    $user->subscriptions()->create([
+        'type' => 'default', 'stripe_id' => 'sub_paid', 'stripe_status' => 'active',
+        'stripe_price' => 'price_pro_test', 'quantity' => 1,
+    ]);
+
+    app(FreeTrial::class)->retireReplacedTrials($user->fresh());
+
+    expect($trial->fresh()->stripe_status)->toBe('canceled')
+        ->and(resendEventsPushed(ResendEvent::TrialConverted))->toBe(1);
+});
+
+it('keeps the trial when Stripe refuses to cancel it for another reason', function () {
+    Queue::fake();
+    fakeStripeTrials()->cancelErrorCode = 'lock_timeout';
+    $user = User::factory()->withoutPlan()->onFreeTrial()->create(['stripe_id' => 'cus_trial']);
+    $trial = $user->subscription('default');
+    $user->subscriptions()->create([
+        'type' => 'default', 'stripe_id' => 'sub_paid', 'stripe_status' => 'active',
+        'stripe_price' => 'price_pro_test', 'quantity' => 1,
+    ]);
+
+    expect(fn () => app(FreeTrial::class)->retireReplacedTrials($user->fresh()))
+        ->toThrow(Stripe\Exception\InvalidRequestException::class)
+        ->and($trial->fresh()->stripe_status)->toBe('trialing');
+});
+
 it('does not call a trial retired in its last hour a trial ending', function () {
     Queue::fake();
     Mail::fake();

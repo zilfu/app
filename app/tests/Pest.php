@@ -203,8 +203,14 @@ function fakeStripeTrials(bool $fail = false, string $retrieveStatus = 'trialing
 
         public array $cancelled = [];
 
+        public ?string $cancelErrorCode = null;
+
         public function cancel(string $id, array $params = []): Stripe\Subscription
         {
+            if ($this->cancelErrorCode !== null) {
+                throw Stripe\Exception\InvalidRequestException::factory("Stripe refused to cancel {$id}.", stripeCode: $this->cancelErrorCode);
+            }
+
             $this->cancelled[] = $id;
 
             return Stripe\Subscription::constructFrom(['object' => 'subscription', 'id' => $id, 'status' => 'canceled']);
