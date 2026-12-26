@@ -24,7 +24,7 @@ function sameConsent(left: ConsentState | null, right: ConsentState | null): boo
   );
 }
 
-/** Creating a controller is SSR-safe. Only start() and browser actions touch the DOM. */
+/** Create the telemetry. This is safe on the server, because only start() uses the DOM. */
 export function createTelemetry(config: TelemetryConfig) {
   let snapshot = SERVER_SNAPSHOT;
   let started = false;
@@ -38,7 +38,7 @@ export function createTelemetry(config: TelemetryConfig) {
   function storedChoice(): StoredConsent | null {
     const stored = readStoredConsent();
 
-    // A choice made before the pixel was configured never covered marketing, so ask again.
+    // Ask again when the choice was made before there was a pixel.
     return asksForMarketing && stored?.marketing === undefined ? null : stored;
   }
 
@@ -54,12 +54,12 @@ export function createTelemetry(config: TelemetryConfig) {
       return;
     }
 
-    // Clear stale identifiers before SDK initialization, including domain cookies.
+    // Remove old ids before the SDK starts.
     const revoked = (consentManifest.categories as ConsentCategory[]).filter((category) => {
       return !consent?.[category] && (category !== "marketing" || asksForMarketing);
     });
 
-    // Revoke before clearing cookies, so the running pixel cannot write them back.
+    // Revoke first, or the running pixel would write its cookies again.
     const pixelRevoked = meta.applyConsent(consent?.marketing ?? false);
 
     purgeVendorStorage(revoked, cookieDomain);
@@ -169,7 +169,7 @@ export function createTelemetry(config: TelemetryConfig) {
       void analytics?.capture("$pageview", { $current_url: url });
       meta.pageview(url);
     },
-    /** Returns false until marketing consent, so the caller can retry when consent changes. */
+    /** Returns false without consent, so the caller can try again later. */
     captureMeta(name: string, properties?: EventProperties, eventId?: string): boolean {
       start();
       refreshConsent();

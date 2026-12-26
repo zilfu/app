@@ -35,7 +35,10 @@ function parse(value: string): StoredConsent | null {
   }
 }
 
-/** Read all same-name cookies during the host-only → domain-cookie migration. */
+/**
+ * Get the stored choice. There can be two cookies with this name, one for the host and
+ * one for the domain.
+ */
 export function readStoredConsent(): StoredConsent | null {
   const entries = document.cookie.split(";").map((entry) => {
     return entry.trim();
@@ -49,7 +52,7 @@ export function readStoredConsent(): StoredConsent | null {
     return parse(entry.slice(manifest.cookieName.length + 1));
   });
 
-  // A malformed or stale duplicate must not revive an older permission.
+  // An invalid or older cookie must not restore a permission.
   if (
     choices.length === 0 ||
     choices.some((choice) => {
@@ -89,7 +92,7 @@ export function writeStoredConsent(
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   const expires = new Date(timestamp + manifest.maxAgeSeconds * 1000).toUTCString();
 
-  // Remove legacy host-only cookies before installing the shared cookie.
+  // Remove the host's cookie before setting the domain's.
   if (cookieDomain) {
     expireCookie(manifest.cookieName);
     if (window.location.hostname !== cookieDomain) {

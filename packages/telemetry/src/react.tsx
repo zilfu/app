@@ -37,7 +37,7 @@ const CATEGORIES = [
   },
 ] as const;
 
-/** Marketing is only offered, and only saved, where a pixel is configured. */
+/** Marketing is only asked for when there is a pixel. */
 function choiceForAll(telemetry: Telemetry, allowed: boolean): ConsentState {
   return telemetry.asksForMarketing
     ? { analytics: allowed, marketing: allowed }
@@ -143,7 +143,7 @@ function ConsentSettings({ telemetry, privacyUrl }: { telemetry: Telemetry; priv
   );
 }
 
-/** Render once at each application's root; both surfaces use the app's shared UI and theme. */
+/** Asks for consent. Render it once, at the root. */
 export function ConsentManager({
   telemetry,
   privacyUrl,

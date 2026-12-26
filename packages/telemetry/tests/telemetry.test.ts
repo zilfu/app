@@ -190,7 +190,7 @@ describe("Meta pixel", () => {
 
     telemetry.setConsent({ analytics: false, marketing: true });
 
-    // jsdom reports an unimplemented navigation if this reloads.
+    // jsdom reports an error when the page reloads.
     const error = vi.spyOn(console, "error");
 
     telemetry.setConsent({ analytics: false, marketing: false });

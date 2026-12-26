@@ -1,6 +1,6 @@
 export interface ConsentState {
   analytics: boolean;
-  /** Missing when no Meta pixel is configured, because nobody was asked. */
+  /** Missing when there is no Meta pixel. */
   marketing?: boolean;
 }
 
@@ -26,7 +26,7 @@ export interface TelemetryConfig {
     apiHost: string;
     uiHost: string;
   };
-  /** Public id. Without it, marketing consent is not asked for. */
+  /** Without it, nobody is asked about marketing. */
   metaPixelId?: string;
   disabled?: boolean;
   user?: TelemetryUser | null;

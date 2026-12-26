@@ -11,12 +11,12 @@ export function createPostHogTracker(config: TelemetryConfig, cookieDomain?: str
   let capturingPageview = false;
 
   function sync(client: PostHog, refreshConsent = false): void {
-    // Purging vendor storage can remove the SDK's own rejection marker.
+    // Clearing the storage can also remove PostHog's own opt-out.
     if (appliedConsent !== granted || (refreshConsent && !granted)) {
       if (granted) {
         client.opt_in_capturing();
       } else {
-        // Clear loaded identity even when storage cleanup already removed its consent marker.
+        // Reset the user, even when the opt-out is already gone.
         if (appliedConsent === true || client.get_property("$user_id")) {
           client.reset(true);
         }
@@ -58,13 +58,14 @@ export function createPostHogTracker(config: TelemetryConfig, cookieDomain?: str
           ui_host: options.uiHost,
           capture_pageview: false,
           capture_pageleave: true,
-          // Consent transitions can still emit SDK pageviews; routers own every view.
+          // PostHog can report a page view when the consent changes, but our router
+          // reports them all.
           before_send: (event) => {
             return event?.event === "$pageview" && !capturingPageview ? null : event;
           },
           persistence: "localStorage+cookie",
           cross_subdomain_cookie: Boolean(cookieDomain),
-          // Preserve Zilfu's existing policy: cookieless until analytics is granted.
+          // No cookies until analytics is allowed.
           cookieless_mode: "on_reject",
         });
         loadedClient = client;
@@ -73,7 +74,7 @@ export function createPostHogTracker(config: TelemetryConfig, cookieDomain?: str
         return client;
       })
       .catch(() => {
-        // A blocked analytics download must never interrupt the application.
+        // Analytics must not break the page when it is blocked.
         clientPromise = undefined;
 
         return null;
