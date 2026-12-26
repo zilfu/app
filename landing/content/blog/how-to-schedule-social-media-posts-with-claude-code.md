@@ -7,7 +7,7 @@ related:
   - social-media-approval-tool
 category: Guide
 published_at: 2026-12-22
-updated_at: 2026-12-22
+updated_at: 2026-12-26
 read_minutes: 8
 author:
   name: Maria
@@ -209,22 +209,21 @@ Remember that these options schedule the writing. The posts themselves wait in Z
 
 ## CLI or MCP?
 
-Zilfu also has an MCP server, which Claude Code can use without a separate app. Add it with one command, using the key from **Settings → REST APIs**:
+Zilfu also has an MCP server, which Claude Code can use without a separate app. Add it with two commands, then approve it in the browser:
 
 ```bash
-claude mcp add --transport http zilfu \
-  https://app.zilfu.app/mcp/social-media \
-  --header "Authorization: Bearer YOUR_KEY"
+claude mcp add --transport http zilfu https://app.zilfu.app/mcp/social-media
+claude mcp login zilfu
 ```
 
 |                         | CLI                            | MCP server                   |
 | ----------------------- | ------------------------------ | ---------------------------- |
-| Set up                  | Install with npm, then sign in | One command with your key    |
+| Set up                  | Install with npm, then sign in | Two commands, then sign in   |
 | Create and schedule     | Yes                            | Yes                          |
 | Upload a local file     | Yes, with one command          | You upload it in the browser |
 | Edit or retry a post    | No                             | Yes                          |
 | Use in your own scripts | Yes                            | No                           |
-| Works in the Claude app | No                             | Yes, with a browser sign-in  |
+| Works in the Claude app | No                             | Yes                          |
 
 Start with the CLI if your work is in a terminal. Choose MCP if you want to change posts after creating them, or if you also use Claude on the web or your phone. They use the same account, so you can switch at any time.
 
@@ -242,7 +241,7 @@ If you would rather write the code yourself, our [comparison of social media API
 
 ## Sources
 
-We ran the `zilfu` commands on 22 December 2026 with version 1.28.0, against a test copy of Zilfu. We read the Claude Code pages on the same day.
+We ran the `zilfu` commands on 22 December 2026 with version 1.28.0, against a test copy of Zilfu. We read the Claude Code pages on the same day. We checked the two MCP commands on 26 December 2026 with Claude Code 2.1.358.
 
 - **Zilfu.** [CLI commands](/docs/cli-commands), [CLI in scripts](/docs/cli-scripting), [connect an assistant](/docs/mcp-connecting) and [approvals](/docs/approvals).
 - **Claude Code.** [Permissions](https://code.claude.com/docs/en/permissions), [scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks), [cloud scheduled tasks](https://code.claude.com/docs/en/routines) and [running Claude Code from a script](https://code.claude.com/docs/en/headless).

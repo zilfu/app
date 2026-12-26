@@ -31,6 +31,7 @@ use App\Http\Controllers\Web\AnalyticsPageController;
 use App\Http\Controllers\Web\ApprovalsPageController;
 use App\Http\Controllers\Web\AssistantController;
 use App\Http\Controllers\Web\CheckoutCompleteController;
+use App\Http\Controllers\Web\ConnectedAssistantController;
 use App\Http\Controllers\Web\DevToolsController;
 use App\Http\Controllers\Web\LinkPreviewController;
 use App\Http\Controllers\Web\MediaUploadSessionController;
@@ -183,6 +184,9 @@ Route::middleware(['auth', 'plan'])->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/api-tokens/reveal', [ApiTokenController::class, 'reveal'])->name('api-tokens.reveal');
     Route::post('/api-tokens/rotate', [ApiTokenController::class, 'rotate'])->name('api-tokens.rotate');
+
+    /** Web-only too: an assistant must not be able to disconnect the others. */
+    Route::delete('/connected-assistants/{client}', [ConnectedAssistantController::class, 'destroy'])->whereUuid('client')->name('connected-assistants.destroy');
 });
 
 /**

@@ -68,7 +68,8 @@ it('carries a connector from consent through to a working token', function () {
         'code' => $params['code'],
     ])->assertOk()->json();
 
-    expect($tokens)->toHaveKeys(['access_token', 'refresh_token', 'expires_in']);
+    expect($tokens)->toHaveKeys(['access_token', 'refresh_token', 'expires_in'])
+        ->and($tokens['expires_in'])->toBeLessThanOrEqual(3600);
 
     /**
      * The point of all of it: the token opens the MCP server, as the user who
@@ -182,6 +183,29 @@ it('opens consent as a page of its own after sign-in', function () {
         ->assertStatus(409)
         ->assertHeader('X-Inertia-Location', url($authorizeUrl));
 });
+
+it('names the assistant by where it returns to, not by what it calls itself', function (string $redirectUri, array $see, array $dontSee) {
+    $clientId = test()->postJson('/oauth/register', [
+        'client_name' => 'Totally Claude',
+        'redirect_uris' => [$redirectUri],
+    ])->assertCreated()->json('client_id');
+
+    $this->actingAs(User::factory()->create())
+        ->get('/oauth/authorize?'.http_build_query([
+            'client_id' => $clientId,
+            'redirect_uri' => $redirectUri,
+            'response_type' => 'code',
+            'scope' => 'mcp:use',
+            'code_challenge' => pkceChallenge(str_repeat('a', 64)),
+            'code_challenge_method' => 'S256',
+        ]))
+        ->assertOk()
+        ->assertSee($see)
+        ->assertDontSee($dontSee);
+})->with([
+    'a site we know' => ['https://chatgpt.com/connector/oauth/abc', ['Connect ChatGPT to', 'chatgpt.com'], ['Totally Claude', 'a program on your']],
+    'a program on the computer' => ['http://localhost:54142/callback', ['Connect Totally Claude to', 'a program on your'], ['You will return to']],
+]);
 
 it('returns a new Google user to consent with their free trial started', function () {
     $clientId = registerConnectorClient();

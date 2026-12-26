@@ -25,6 +25,7 @@ it('serves the same key to the agents page', function () {
         ->assertInertia(fn ($page) => $page
             ->component('settings/ai-agents')
             ->has('apiKey.masked')
+            ->where('assistants', [])
             ->where('mcpUrl', url('/mcp/social-media'))
         );
 });

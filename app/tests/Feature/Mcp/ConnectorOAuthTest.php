@@ -64,12 +64,54 @@ it('registers a public client for a connector that asks', function () {
         ->name->toBe('Claude');
 });
 
-it('registers a client for the claude.com callback Anthropic is moving to', function () {
+/**
+ * Each row is what that client sends in one registration. One refused address
+ * refuses the whole request, so the ones sent together are tested together.
+ */
+it('registers every assistant we support', function (string $name, array $redirectUris) {
+    $this->postJson('/oauth/register', [
+        'client_name' => $name,
+        'redirect_uris' => $redirectUris,
+    ])->assertCreated();
+})->with([
+    ['Claude', ['https://claude.com/api/mcp/auth_callback']],
+    ['ChatGPT', ['https://chatgpt.com/connector/oauth/abc123']],
+    ['ChatGPT', ['https://chatgpt.com/connector_platform_oauth_redirect']],
+    ['Claude Code', ['http://localhost:54142/callback']],
+    ['Codex', ['http://127.0.0.1:46829/callback']],
+    ['Cursor', [
+        'cursor://anysphere.cursor-mcp/oauth/callback',
+        'https://www.cursor.com/agents/mcp/oauth/callback',
+        'http://localhost:8787/callback',
+    ]],
+    ['Visual Studio Code', ['http://127.0.0.1:33418/', 'https://vscode.dev/redirect', 'https://insiders.vscode.dev/redirect']],
+    ['Warp', ['warp://mcp/oauth2callback']],
+]);
+
+it('refuses an address that only looks like one we serve', function (string $redirectUri) {
     $this->postJson('/oauth/register', [
         'client_name' => 'Claude',
-        'redirect_uris' => ['https://claude.com/api/mcp/auth_callback'],
-    ])->assertCreated();
-});
+        'redirect_uris' => ['https://claude.ai/api/mcp/auth_callback', $redirectUri],
+    ])->assertStatus(400);
+
+    expect(Client::query()->count())->toBe(0);
+})->with([
+    'https://claude.ai.attacker.example/callback',
+    'https://claude.ai@attacker.example/callback',
+    'http://localhost.attacker.example/callback',
+    'http://chatgpt.com/connector/oauth/abc123',
+    'javascript://claude.ai/%0aalert(1)',
+]);
+
+it('lets the pages of claude and chatgpt call the server, and no other site', function (string $origin, int $status) {
+    Passport::actingAs(User::factory()->create(), ['mcp:use']);
+
+    mcpCall(['Origin' => $origin])->assertStatus($status);
+})->with([
+    ['https://claude.ai', 200],
+    ['https://chatgpt.com', 200],
+    ['https://attacker.example', 403],
+]);
 
 it('refuses to register a client pointing anywhere we do not serve', function () {
     /**

@@ -14,9 +14,8 @@ export interface ApiContentProps {
 }
 
 /**
- * The API surface: the same key as the agents section — one credential covers
- * the REST API, MCP and the CLI — then the two ways to call it, and the extra
- * tokens for the machines you want to revoke one at a time.
+ * The API surface: the key, then the two ways to call the API with it, and the
+ * extra tokens for the machines you want to revoke one at a time.
  */
 export function ApiContent({ apiKey, tokens, apiUrl, embedded = false }: ApiContentProps) {
   const key = useApiKey(apiKey);

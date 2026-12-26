@@ -2,17 +2,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilf
 import { Tabs, TabsList, TabsTrigger } from "@zilfu/design/tabs";
 import { useState } from "react";
 import { MCP_CLIENTS } from "../domain/mcp-clients";
-import type { ApiKeyState } from "../use-cases/use-api-key";
 import { CopyBlock } from "./copy-block";
 
 /**
  * The in-app door to MCP. Zilfu drives the scheduling; the agent does the
  * writing — keep the copy on that side of the line, there is no native writer.
  *
- * Every snippet here is complete: the key is masked on screen but real on the
- * clipboard, so a copied block works as pasted.
+ * It deliberately shows no key. An assistant is given the address, sends the
+ * person to Zilfu's own approval screen, and gets access they can end in the
+ * list below without touching anything else they connected.
  */
-export function AgentSetupCard({ mcpUrl, apiKey }: { mcpUrl: string; apiKey: ApiKeyState }) {
+export function ConnectAssistantCard({ mcpUrl }: { mcpUrl: string }) {
   const [clientId, setClientId] = useState(MCP_CLIENTS[0].id);
 
   const client =
@@ -23,17 +23,16 @@ export function AgentSetupCard({ mcpUrl, apiKey }: { mcpUrl: string; apiKey: Api
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Connect your AI agent</CardTitle>
+        <CardTitle>Connect an assistant</CardTitle>
         <CardDescription>
-          Zilfu speaks MCP. Point Claude Code, Cursor, or any MCP client at this endpoint and it can
-          list your accounts, draft posts into your queue, and set your posting times — signed in
-          with the key above.
+          Let Claude, ChatGPT or a coding agent list your accounts, draft and schedule posts, and
+          read your analytics. You approve it once in the browser, so there is no key to copy.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground">MCP endpoint</span>
-          <CopyBlock label="MCP endpoint" value={mcpUrl} />
+          <span className="text-xs font-medium text-muted-foreground">Address</span>
+          <CopyBlock label="address" value={mcpUrl} />
         </div>
 
         <Tabs
@@ -43,7 +42,7 @@ export function AgentSetupCard({ mcpUrl, apiKey }: { mcpUrl: string; apiKey: Api
           }}
           className="min-w-0"
         >
-          <TabsList aria-label="MCP client" className="max-w-full overflow-x-auto">
+          <TabsList aria-label="Assistant" className="max-w-full overflow-x-auto">
             {MCP_CLIENTS.map((candidate) => {
               return (
                 <TabsTrigger key={candidate.id} value={candidate.id} className="flex-none">
@@ -54,21 +53,18 @@ export function AgentSetupCard({ mcpUrl, apiKey }: { mcpUrl: string; apiKey: Api
           </TabsList>
         </Tabs>
 
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-muted-foreground">{client.instruction}</span>
-          <CopyBlock
-            label={client.label}
-            value={client.snippet(mcpUrl, apiKey.display)}
-            onCopy={() => {
-              return apiKey.copy((plain) => {
-                return client.snippet(mcpUrl, plain);
-              });
-            }}
-          />
-        </div>
+        {client.snippet && (
+          <CopyBlock label={`${client.label} setup`} value={client.snippet(mcpUrl)} />
+        )}
+
+        <ol className="flex list-decimal flex-col gap-1.5 pl-4 text-xs text-muted-foreground">
+          {client.steps.map((step) => {
+            return <li key={step}>{step}</li>;
+          })}
+        </ol>
 
         <p className="text-xs text-muted-foreground">
-          Using another client?{" "}
+          Using something else, or a client that asks for a key?{" "}
           <a
             href="https://zilfu.app/docs/mcp-connecting"
             target="_blank"

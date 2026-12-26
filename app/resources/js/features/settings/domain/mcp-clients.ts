@@ -1,80 +1,85 @@
 /**
- * Per-client MCP setup, because every client spells the same three facts —
- * endpoint, transport, bearer header — differently, and getting one key name
- * wrong (`url` vs `serverUrl` vs `httpUrl`) fails silently at startup.
+ * How to add Zilfu to each assistant, in the words its own app uses.
  *
- * Each snippet was taken from that client's own documentation. When one of
- * them changes its config format, this file is the only thing to correct.
+ * None of these carry a key: every client here signs in through the browser
+ * when it is given nothing but the address. Each one was checked against that
+ * client's own documentation, and the endpoint field is the part to watch:
+ * `url` and `httpUrl` mean different things, and the wrong one fails silently.
  */
 export type McpClient = {
   id: string;
   label: string;
-  /** Where the snippet goes, in one line. */
-  instruction: string;
-  snippet: (url: string, key: string) => string;
+  steps: string[];
+  /** What to run or paste, when there is more to it than the address. */
+  snippet?: (url: string) => string;
 };
 
 export const MCP_CLIENTS: McpClient[] = [
   {
+    id: "claude",
+    label: "Claude",
+    steps: [
+      "In Claude, open Settings → Connectors → Add custom connector.",
+      "Paste the address above and add it.",
+      "Click Connect, then approve on the Zilfu screen that opens.",
+    ],
+  },
+  {
+    id: "chatgpt",
+    label: "ChatGPT",
+    steps: [
+      "In ChatGPT on the web, open Plugins, click the plus, then Add custom MCP server. If you can't see it, your plan or workspace may not allow it.",
+      "Name it Zilfu, paste the address above and keep OAuth.",
+      "Create it and install it, then approve on the Zilfu screen that opens.",
+    ],
+  },
+  {
     id: "claude-code",
     label: "Claude Code",
-    instruction: "Run this in your terminal.",
-    snippet: (url, key) => {
-      return `claude mcp add --transport http zilfu \\\n  ${url} \\\n  --header "Authorization: Bearer ${key}"`;
+    steps: ["Run this in your terminal.", "Approve on the Zilfu screen that opens."],
+    snippet: (url) => {
+      return `claude mcp add --transport http zilfu ${url}\nclaude mcp login zilfu`;
     },
   },
   {
     id: "codex",
     label: "Codex",
-    instruction: "Add this to ~/.codex/config.toml.",
-    snippet: (url, key) => {
-      return `[mcp_servers.zilfu]\nurl = "${url}"\n\n[mcp_servers.zilfu.http_headers]\nAuthorization = "Bearer ${key}"`;
+    steps: ["Run this in your terminal.", "Approve on the Zilfu screen that opens."],
+    snippet: (url) => {
+      return `codex mcp add zilfu --url ${url}`;
     },
   },
   {
     id: "cursor",
     label: "Cursor",
-    instruction: "Add this to ~/.cursor/mcp.json, or .cursor/mcp.json for one project.",
-    snippet: (url, key) => {
-      return json({ mcpServers: { zilfu: { url, headers: { Authorization: `Bearer ${key}` } } } });
+    steps: [
+      "Add this to ~/.cursor/mcp.json, or .cursor/mcp.json for one project.",
+      "Sign in when Cursor asks, then approve on the Zilfu screen that opens.",
+    ],
+    snippet: (url) => {
+      return json({ mcpServers: { zilfu: { url } } });
+    },
+  },
+  {
+    id: "vs-code",
+    label: "VS Code",
+    steps: [
+      "Add this to .vscode/mcp.json.",
+      "Start the server and allow the sign-in, then approve on the Zilfu screen that opens.",
+    ],
+    snippet: (url) => {
+      return json({ servers: { zilfu: { type: "http", url } } });
     },
   },
   {
     id: "gemini-cli",
     label: "Gemini CLI",
-    instruction: "Add this to ~/.gemini/settings.json.",
-    snippet: (url, key) => {
-      return json({
-        mcpServers: { zilfu: { httpUrl: url, headers: { Authorization: `Bearer ${key}` } } },
-      });
-    },
-  },
-  {
-    id: "windsurf",
-    label: "Windsurf",
-    instruction: "Add this to ~/.codeium/windsurf/mcp_config.json.",
-    snippet: (url, key) => {
-      return json({
-        mcpServers: { zilfu: { serverUrl: url, headers: { Authorization: `Bearer ${key}` } } },
-      });
-    },
-  },
-  {
-    id: "warp",
-    label: "Warp",
-    instruction: "Paste this into Settings → AI → MCP Servers → Add.",
-    snippet: (url, key) => {
-      return json({ zilfu: { url, headers: { Authorization: `Bearer ${key}` } } });
-    },
-  },
-  {
-    id: "amp",
-    label: "Amp",
-    instruction: "Add this to your Amp settings.json.",
-    snippet: (url, key) => {
-      return json({
-        "amp.mcpServers": { zilfu: { url, headers: { Authorization: `Bearer ${key}` } } },
-      });
+    steps: [
+      "Run this in your terminal.",
+      "Start gemini, type /mcp auth zilfu, then approve on the Zilfu screen that opens.",
+    ],
+    snippet: (url) => {
+      return `gemini mcp add --transport http zilfu ${url}`;
     },
   },
 ];

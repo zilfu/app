@@ -21,7 +21,7 @@ const faq = [
   {
     question: "What is the AI assistant connection?",
     answer:
-      "Zilfu runs an MCP server, so AI assistants like Claude, Cursor or Codex can work inside your workspace: read your accounts and numbers, and create posts for you.",
+      "Zilfu runs an MCP server, so AI assistants like Claude, ChatGPT or Codex can work inside your workspace: read your accounts and numbers, and create posts for you.",
   },
   {
     question: "Does Zilfu have its own AI writer?",
@@ -36,12 +36,12 @@ const faq = [
   {
     question: "How do I connect it?",
     answer:
-      "In Claude, add Zilfu as a connector and sign in. Other clients use the key from Settings → AI agents, which has copy-paste setup for each. The same key works for the API and the CLI.",
+      "Give your assistant one address, then sign in and approve it in the browser. It works in Claude, ChatGPT, Claude Code, Codex, Cursor and more, and Settings → AI agents has the steps for each. There is no key to copy.",
   },
   {
     question: "Is it safe?",
     answer:
-      "It can never do more than you can. Every action is checked against your permissions, posts from someone without publish rights go to approval, and you can revoke the key at any time.",
+      "It can never do more than you can. Every action is checked against your permissions, posts from someone without publish rights go to approval, and you can disconnect an assistant at any time.",
   },
   {
     question: "Which plans include it?",

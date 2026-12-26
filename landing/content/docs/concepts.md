@@ -3,7 +3,7 @@ title: Core concepts
 description: What organizations, workspaces, accounts, posts, and posting times are in Zilfu, and how they fit together.
 section: Get started
 order: 110
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 Everything in Zilfu fits into this picture:
@@ -59,4 +59,4 @@ What a team member is allowed to do. A **Creator** writes posts that someone els
 
 ## API key
 
-One key that lets software act as you. The [API](/docs/api-quickstart), the [CLI](/docs/cli-getting-started), and [AI assistants](/docs/mcp-overview) all use it.
+One key that lets software act as you. The [API](/docs/api-quickstart) uses it, and so does the [CLI](/docs/cli-getting-started) on a server. [AI assistants](/docs/mcp-connecting) sign in through the browser instead.

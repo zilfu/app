@@ -251,6 +251,7 @@ export type SettingsPanelPayload =
           created_at: string;
           last_used_at: string | null;
         }>;
+        assistants: Array<{ id: string; name: string; last_used_at: string }>;
         mcpUrl: string;
         apiUrl: string;
       };
