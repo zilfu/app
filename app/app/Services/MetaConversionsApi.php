@@ -37,7 +37,7 @@ class MetaConversionsApi
     }
 
     /**
-     * The first payment of someone who signed up with marketing consent.
+     * Report the first payment of someone who signed up with marketing consent.
      *
      * @param  array{
      *     event_id: string,
@@ -56,7 +56,8 @@ class MetaConversionsApi
             'event_name' => 'Subscribe',
             'event_time' => $payment['event_time'],
             'event_id' => $payment['event_id'],
-            // Stripe charges the card when the trial ends, with nobody on a page.
+            // Stripe charges the card when the trial ends, without anyone on a
+            // page.
             'action_source' => 'system_generated',
             'custom_data' => [
                 'value' => $payment['value'],
@@ -94,7 +95,7 @@ class MetaConversionsApi
                     ]),
                 ]],
                 'test_event_code' => $config['test_event_code'],
-                // In the body, not the URL: Sentry records request URLs.
+                // Sent in the body, because Sentry records request URLs.
                 'access_token' => $config['token'],
             ]))
             ->throw();

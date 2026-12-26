@@ -36,9 +36,6 @@ class ListAccountAnalyticsTool extends Tool
 {
     use SelectsReportAccount;
 
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request, AccountReport $report): Response
     {
         $data = $request->validate(
@@ -72,8 +69,6 @@ class ListAccountAnalyticsTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, JsonSchema>
      */
     public function schema(JsonSchema $schema): array

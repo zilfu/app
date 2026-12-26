@@ -41,14 +41,8 @@ return [
             'provider' => 'users',
         ],
 
-        /*
-         * Passport exists for exactly one caller: the MCP server at
-         * /mcp/social-media, which OAuth clients such as Claude's custom
-         * connectors reach through the authorization code grant. Everything
-         * else in this application — the API, the CLI, the SDK — stays on
-         * Sanctum personal access tokens, and that endpoint accepts both
-         * (see routes/ai.php). Passport is not the API's authentication.
-         */
+        // Only for assistants that connect to the MCP server. The API uses
+        // Sanctum, and the MCP server accepts both.
         'api' => [
             'driver' => 'passport',
             'provider' => 'users',
@@ -130,10 +124,9 @@ return [
     | Email Verification Before The Free Trial
     |--------------------------------------------------------------------------
     |
-    | An email signup confirms its address before the paywall offers the free
-    | trial; it is the trial's guard against throwaway signups. Turn it off on
-    | a development machine, where mail only reaches the log, to go straight
-    | from signup to the trial offer. Never off in production.
+    | Whether new users must confirm their email address before the free trial.
+    | This guards against throwaway accounts, so only turn it off for
+    | development.
     |
     */
 

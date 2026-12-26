@@ -3,10 +3,10 @@
 namespace App\Enums;
 
 /**
- * Events the app fires at Resend to trigger Automations. The values are a
- * contract with the flows configured on Resend's side: renaming one here
- * silently strands the automation waiting on it, since a trigger that never
- * arrives just sits until its timeout.
+ * The events the app sends to Resend.
+ *
+ * The automations at Resend listen for these exact names, so renaming one
+ * breaks them.
  */
 enum ResendEvent: string
 {
@@ -15,9 +15,9 @@ enum ResendEvent: string
     case PostCreated = 'post.created';
     case TrialStarted = 'trial.started';
 
-    /** A trialist added a card, so the trial will convert: the reminder flow's exit. */
+    /** A trialist added a card, so the trial will convert. */
     case TrialConverted = 'trial.converted';
 
-    /** The trial ran out (or was cancelled) without converting. */
+    /** The trial ended without converting. */
     case TrialEnded = 'trial.ended';
 }

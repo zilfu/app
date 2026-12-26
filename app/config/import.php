@@ -9,10 +9,8 @@ return [
     | Import Window
     |--------------------------------------------------------------------------
     |
-    | How many days back the daily rolling import (posts:import-recent) fetches
-    | for each connected account. Because the window is re-imported every day
-    | and posts are upserted by their platform id, each run also refreshes the
-    | stored (signed, expiring) media URLs.
+    | How many days back the daily import fetches posts. Importing a post again
+    | also refreshes its media URLs, which expire.
     |
     */
 
@@ -23,8 +21,8 @@ return [
     | Retention
     |--------------------------------------------------------------------------
     |
-    | Imported posts older than this many days are removed by posts:prune-imported.
-    | Set to null to disable pruning entirely.
+    | The number of days after which imported posts are deleted, or null to keep
+    | them.
     |
     */
 
@@ -37,8 +35,8 @@ return [
     | Per-driver Skip Policy
     |--------------------------------------------------------------------------
     |
-    | The post kinds each platform driver excludes from import. Values map to
-    | App\Enums\PostKind (original, reply, repost, quote).
+    | The kinds of posts each platform doesn't import, as values of
+    | App\Enums\PostKind.
     |
     */
 

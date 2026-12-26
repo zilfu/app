@@ -6,12 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * One compact row per account for the discovery call.
- *
- * Rows are never merged: each carries its own collection state, so a caller
- * listing a space sees which accounts are paused, disconnected or unsupported
- * before drilling into one of them, instead of reading a pooled number that
- * quietly excludes them.
+ * One compact row per account, each with its own collection state.
  *
  * @property array<string, mixed> $resource
  */
@@ -51,9 +46,6 @@ class AccountReportSummaryResource extends JsonResource
     }
 
     /**
-     * Whether collection is ok, partial, paused, disconnected, unsupported or
-     * has never run, with the reason and the remedy.
-     *
      * @return array{state: string, reason: string|null, remedy: string|null, last_collected_at: string|null, cadence_hours: int, polling_window_days: int}
      */
     private function collectionStatus(): array
@@ -77,17 +69,7 @@ class AccountReportSummaryResource extends JsonResource
     }
 
     /**
-     * The account's interaction score, whether the platform reported it or it
-     * was summed here, and which metrics went into it.
-     *
-     * `native` is the platform's declaration and never changes with the range;
-     * `source` and `components` describe this range. `source` is `native` when
-     * every scored post carried the platform's own total, `summed` when none did
-     * and the components named are the keys really added up, and `mixed` when the
-     * range holds both — there `components` is the union of what contributed to
-     * some post and is NOT summable to the total, because the native figure and
-     * the parts behind it both appear. A range with no posts lists what the score
-     * could have been built from.
+     * See AccountReportResource::interactions().
      *
      * @return array{key: string, label: string, definition: string, native: bool, source: string, components: list<string>, value: int|null, previous: int|null, change_pct: float|null, change_unit: string, status: string, reason: string|null, remedy: string|null}|null
      */
@@ -97,8 +79,6 @@ class AccountReportSummaryResource extends JsonResource
     }
 
     /**
-     * Declared rates, pooled across the range, each naming what it divided by.
-     *
      * @return list<array{key: string, label: string, definition: string, numerator_key: string, denominator_key: string, denominator_label: string|null, denominator_unit: string|null, basis: string, value: float|null, per_post_mean: float|null, previous: float|null, change_pp: float|null, change_unit: string, status: string, reason: string|null, remedy: string|null}>
      */
     private function rates(): array
@@ -107,9 +87,6 @@ class AccountReportSummaryResource extends JsonResource
     }
 
     /**
-     * How many posts and days the range actually rests on. Null when the
-     * platform has no analytics driver.
-     *
      * @return array{posts_in_range: int, posts_imported: int, days_in_range: int, days_with_posts: int}|null
      */
     private function coverage(): ?array

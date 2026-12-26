@@ -14,8 +14,8 @@ class MediaSigner
     public const MINUTES = 15;
 
     /**
-     * Build a presigned PUT URL scoped to the user's upload prefix: the bucket's
-     * own, or ReceiveMediaController's when media is kept on this server.
+     * Build a signed PUT URL for the user's upload folder, on the bucket or on
+     * this server.
      *
      * @return array{upload_url: string, url: string, path: string, expires_at: string}
      */

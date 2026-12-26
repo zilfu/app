@@ -38,14 +38,10 @@ class InboxCommentWriter
     ];
 
     /**
-     * Idempotently upsert an inbound comment. Safe under at-least-once delivery:
-     * a concurrent insert of the same (account, remote_comment_id) is caught and
-     * folded into an update. `wasRecentlyCreated` is true only for the row that
-     * actually created the record, so callers can fire "received" exactly once.
+     * Create or update an inbound comment.
      *
-     * On update, cosmetic fields (avatar/name) only overwrite when the incoming
-     * value is non-null — so a webhook re-delivery (no avatar) never wipes an
-     * avatar the reconciliation poll backfilled.
+     * Safe when the same comment is delivered twice at once:
+     * `wasRecentlyCreated` is true only for the call that created the row.
      *
      * @param  array<string, mixed>  $row
      */
@@ -74,9 +70,8 @@ class InboxCommentWriter
             }
         }
 
-        // A reply can arrive before its parent (a webhook for someone answering a
-        // reply we only have as a pending CommentReply, say). Once the parent is
-        // here, pull any comments that self-rooted in the meantime into this thread.
+        // A reply can arrive before its parent, so move the waiting ones into
+        // this thread.
         $this->regroupDescendants($account, (string) $row['remote_comment_id'], $threadRoot);
 
         $this->settleThread($account, $threadRoot);
@@ -97,9 +92,8 @@ class InboxCommentWriter
     }
 
     /**
-     * Store every successful post reconciliation without repeating the same
-     * reads and maintenance work per comment or per post. Single-event ingestion
-     * continues to use store(), where immediate descendant repair is desirable.
+     * Store the comments of several posts, without repeating the same reads and
+     * repairs for each. A single event goes through store().
      *
      * @param  iterable<int, array{post: Post, rows: iterable<int, array<string, mixed>>}>  $reconciliations
      * @return Collection<int, Collection<int, InboxComment>> Comments keyed by post id.
@@ -220,9 +214,7 @@ class InboxCommentWriter
     }
 
     /**
-     * Re-point comments that replied to $parentRemoteId (directly or transitively)
-     * into $root. Only touches rows currently rooted elsewhere, so a settled
-     * thread is a no-op; the guard caps pathological/cyclic data.
+     * Move the direct and indirect replies to a comment into its thread.
      */
     private function regroupDescendants(Account $account, string $parentRemoteId, string $root): void
     {
@@ -246,9 +238,8 @@ class InboxCommentWriter
     }
 
     /**
-     * Repair descendants of every processed comment one level at a time. Stable
-     * children are not traversed, matching regroupDescendants(), while a real
-     * fragment is followed transitively without one empty query per input row.
+     * Move the replies to every processed comment into their threads, one level
+     * at a time.
      *
      * @param  array<string, string>  $parentRoots
      * @return list<string>
@@ -298,11 +289,10 @@ class InboxCommentWriter
     }
 
     /**
-     * Resolve the conversation root for an incoming row. A comment that replies
-     * directly to the post (or has no parent) is its own root; otherwise it
-     * inherits the parent's root. When the parent has not been ingested yet
-     * (out-of-order delivery) we default to self — the chronological poll
-     * re-runs `store()` once the parent exists and repoints it.
+     * Get the comment a conversation starts from.
+     *
+     * A comment on the post starts its own. When the parent isn't stored yet,
+     * so does the reply, until the parent arrives.
      *
      * @param  array<string, mixed>  $row
      */
@@ -325,9 +315,8 @@ class InboxCommentWriter
             return $parent->thread_root_remote_id ?? $parent->remote_comment_id;
         }
 
-        // The parent may be a reply we published in-app that was never ingested
-        // as an owned comment (Threads sends no webhook for our own replies).
-        // Anchor to the comment that reply answered so the thread stays whole.
+        // The parent may be a reply sent from Zilfu, which Threads sends no
+        // webhook for. Use the comment that reply answered.
         $anchor = CommentReply::query()
             ->where('account_id', $account->id)
             ->where('metadata->platform_id', $parentId)
@@ -433,14 +422,12 @@ class InboxCommentWriter
     }
 
     /**
-     * Recompute the conversation's surfaced state from the whole thread, storing
-     * it on the lead comment (the first inbound message — the row we list).
-     * Status follows who spoke last: Open when their newest turn is unanswered,
-     * Replied when ours (a platform reply or a pending/published in-app reply) is
-     * newest. An archived conversation stays archived on a plain reconcile, but
-     * a genuinely new inbound turn reopens it so nothing is missed.
-     * `latest_activity_at` always tracks the newest turn so active conversations
-     * sort to the top.
+     * Update the conversation's status and latest activity on its first inbound
+     * comment.
+     *
+     * It is Open when their latest comment is unanswered, and Replied when ours
+     * is the newest. An archived conversation reopens only for a new inbound
+     * comment.
      */
     private function settleThread(Account $account, string $threadRoot): void
     {
@@ -517,8 +504,8 @@ class InboxCommentWriter
                 $lead->status = $weSpokeLast ? InboxCommentStatus::Replied : InboxCommentStatus::Open;
             }
 
-            // Backfill the post link from any sibling that has it, so a reply that
-            // self-rooted via webhook (no post mapping) still shows "in reply to…".
+            // A reply that arrived by webhook has no post, so copy it from
+            // another comment in the thread.
             if ($lead->post_id === null) {
                 $siblingPostId = $comments->pluck('post_id')->filter()->first();
 
@@ -538,11 +525,10 @@ class InboxCommentWriter
     }
 
     /**
-     * Newest moment we replied in-app within the thread, but only counting replies
-     * not yet echoed back as an owned comment. Once a reply is mirrored on-platform
-     * its owned comment carries the authoritative time; double-counting the in-app
-     * row's server clock could wrongly beat a later inbound reply and mark the
-     * conversation answered.
+     * Get when we last replied from Zilfu, ignoring replies the platform has
+     * already sent back.
+     *
+     * Those carry the platform's own time, which is the one to trust.
      *
      * @param  Collection<int, CommentReply>  $replies
      * @param  array<int, string>  $ownedRemoteIds
@@ -580,12 +566,12 @@ class InboxCommentWriter
             'remote_author_id' => $row['remote_author_id'] ?? $comment->remote_author_id,
             'author_username' => $row['author_username'] ?? $comment->author_username,
             'author_name' => $row['author_name'] ?? $comment->author_name,
-            // Don't clobber a backfilled avatar with a null from a webhook re-delivery.
+            // A webhook carries no avatar, so keep the one already stored.
             'author_avatar' => $row['author_avatar'] ?? $comment->author_avatar,
             'content' => $row['content'] ?? $comment->content,
             'permalink' => $row['permalink'] ?? $comment->permalink,
-            // Authorship never changes: once ours, stay ours. A later re-delivery with
-            // a missing/mismatched handle must not flip it back to an unread comment.
+            // Once a comment is ours it stays ours, even if a later delivery
+            // lacks the handle.
             'is_owned_by_me' => $comment->is_owned_by_me || (bool) ($row['is_owned_by_me'] ?? false),
             'remote_created_at' => $row['remote_created_at'] ?? $comment->remote_created_at,
             'metadata' => array_merge($comment->metadata ?? [], $row['metadata'] ?? []),
@@ -595,8 +581,7 @@ class InboxCommentWriter
             $comment->post_id = $post->id;
         }
 
-        // Seeing the comment in a fetch means it is not removed; undo any prior
-        // tombstone (handles a transient miss or an un-deleted comment).
+        // The platform returned this comment, so it is not removed.
         if ($comment->removed_at !== null) {
             $comment->removed_at = null;
 

@@ -5,8 +5,7 @@ namespace App\Contracts;
 use App\Models\Account;
 
 /**
- * Optional comment-driver capability for fetching several post conversations
- * concurrently during reconciliation.
+ * For comment drivers that can fetch several conversations at once.
  */
 interface BatchCommentDriver extends CommentDriver
 {

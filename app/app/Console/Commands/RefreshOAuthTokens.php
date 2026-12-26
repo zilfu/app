@@ -18,10 +18,8 @@ class RefreshOAuthTokens extends Command
         $threshold = now()->addDays(3)->toIso8601String();
 
         /**
-         * Only enabled socials: a platform switched off by leaving its keys
-         * unset has nothing to refresh with, and a refresh sent with blank
-         * credentials could disconnect accounts that are fine (see
-         * OAuthManager::ensureFreshToken).
+         * A disabled platform has no credentials, and a refresh without them
+         * could disconnect accounts.
          */
         $accounts = Account::query()
             ->whereIn('social', $manager->enabled())

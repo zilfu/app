@@ -8,13 +8,10 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Blocks read-only members from management pages and endpoints.
+ * Blocks members without any permission from management pages and endpoints.
  *
- * Resolves the space from the route binding ({space}) or, on web pages, from
- * the ResolveCurrentSpace middleware, and denies the request when the user is a
- * member with no permissions. Members holding any permission pass this coarse
- * gate; the specific capability is then enforced by per-resource policies. Must
- * run after the `space` middleware.
+ * Policies check the specific permission afterwards. Must run after the `space`
+ * middleware.
  */
 class EnsureWriter
 {

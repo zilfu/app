@@ -27,12 +27,14 @@ class InstagramAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
 {
     use ReportsAnalyticsFailures;
 
-    /** Keep account-level worker concurrency from becoming a Meta API burst. */
+    /**
+     * Limits how many calls one account makes to Meta at once.
+     */
     private const POST_INSIGHTS_CONCURRENCY = 5;
 
     /**
-     * Instagram's insights API already answers in Zilfu's canonical spelling,
-     * so the requested names double as the stored keys.
+     * Instagram already uses Zilfu's canonical names, so these double as the
+     * stored keys.
      *
      * @var list<string>
      */
@@ -53,12 +55,9 @@ class InstagramAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
     ];
 
     /**
-     * Instagram reports `views` and `reach` for the same audience, so the two
-     * are kept distinct rather than collapsed: views counts every play or
-     * display, reach counts unique accounts. Reach is the rate denominator
-     * because a per-person rate is the one that compares to published
-     * benchmarks; views is the headline because it is the bigger, more
-     * familiar number in the native app.
+     * Views counts every play or display and is the headline. Reach counts
+     * unique accounts and is the rate denominator, so rates compare to
+     * published benchmarks.
      */
     public function metricSet(Account $account): MetricSet
     {
@@ -176,9 +175,8 @@ class InstagramAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
 
         $platformId = (string) $first->metadata['platform_id'];
 
-        // Probe once before starting the pool. A revoked token or account-wide
-        // permission failure must still stop after one request, as it did when
-        // the whole sweep was serial.
+        // Probe once before starting the pool, so a revoked token or missing
+        // permission stops after one request.
         if (! $this->collectInsightsResponse(
             $account,
             $first,
@@ -237,9 +235,8 @@ class InstagramAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
     }
 
     /**
-     * Fold one successful response into the result set or apply the same
-     * failure policy used by the former serial loop. False means the failure
-     * is account-wide and no later response should be consumed.
+     * Fold one response into the results. False means the failure is
+     * account-wide and the run must stop.
      *
      * @param  array<int, array<string, mixed>>  $results
      */
@@ -291,9 +288,8 @@ class InstagramAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
                 ]);
 
                 /**
-                 * The abort is account-wide, so every post metric this
-                 * account declares is uncollected — not just the ones on
-                 * the post that happened to fail first.
+                 * The abort is account-wide, so every declared post metric is
+                 * uncollected.
                  */
                 app(MetricHealthRecorder::class)->unavailable(
                     $account,
@@ -373,9 +369,8 @@ class InstagramAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
     }
 
     /**
-     * Accounts connected before the insights scope was added fail every
-     * insights call until the user reconnects, so the whole account
-     * fetch is aborted on the first permission error.
+     * Accounts connected before the insights scope was added fail every call
+     * until they reconnect.
      */
     private function isPermissionError(\Throwable $e): bool
     {
@@ -399,10 +394,8 @@ class InstagramAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
     }
 
     /**
-     * Instagram returns a Graph "object does not exist" error (subcode 33)
-     * when a post was deleted on the platform or is no longer accessible,
-     * so the post is flagged and excluded from future fetches instead of
-     * being reported on every cycle.
+     * Subcode 33 means the post was deleted on Instagram or is no longer
+     * accessible.
      */
     private function isPostUnavailable(\Throwable $e): bool
     {

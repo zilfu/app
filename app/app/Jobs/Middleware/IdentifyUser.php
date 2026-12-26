@@ -6,15 +6,10 @@ use App\Support\SentryUser;
 use Closure;
 
 /**
- * Names the account a queued job is working for, so a failure inside it reports
- * against that account instead of nobody.
+ * Names the account a queued job works for on its error reports.
  *
- * This has to run inside the job rather than from a JobProcessing listener,
- * which would have to unserialize the payload a second time to see the models
- * the job carries. Nothing clears the id afterwards on purpose: the worker
- * reports the exception after the job returns, and Sentry pops the scope it
- * pushed for the job only when the next one starts, so a job that sets no id
- * still cannot inherit this one's.
+ * The id isn't cleared afterwards, because the worker reports the exception
+ * after the job. Sentry resets it when the next job starts.
  */
 class IdentifyUser
 {

@@ -3,9 +3,10 @@
 namespace App\Enums\Analytics;
 
 /**
- * Whether a metric describes a single post or the account as a whole. The
- * distinction is load-bearing on Facebook, where post `likes` is the Like
- * reaction on one post and account `likes` is the Page's fan count.
+ * Whether a metric describes one post or the whole account.
+ *
+ * Facebook uses `likes` for both: the Like reactions on a post, and the Page's
+ * fans.
  */
 enum MetricScope: string
 {

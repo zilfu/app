@@ -65,7 +65,8 @@ class PostController extends Controller
             }))
             ->with(['account', 'children.media', 'scheduledComments', 'media'])
             ->latest('scheduled_at')
-            // A cluster shares one scheduled time, so without a tiebreaker a post could repeat on, or fall between, two pages.
+            // Posts created together share a scheduled time, so the id keeps
+            // the pages stable.
             ->latest('id')
             ->paginate(min((int) ($validated['per_page'] ?? 15), 200));
 
@@ -105,9 +106,8 @@ class PostController extends Controller
         $hadPosts = $request->user()->posts()->exists();
 
         if (! $isDraft && ! $canPublish) {
-            // Members who can't publish send their posts into approval instead of going
-            // live. Create them as drafts (nothing publishes), then submit each post for
-            // its own approval carrying the schedule the author chose.
+            // Members who can't publish send their posts into approval, so
+            // create them as drafts first and keep the schedule for the review.
             $created = $creator->create(array_merge($validated, ['is_draft' => true]), $request->user(), $createdWith);
 
             $at = $validated['at'] ?? null;
@@ -178,12 +178,8 @@ class PostController extends Controller
         $this->assertPostInSpace($space, $post);
 
         /**
-         * `has()` is asked of the request rather than of the validated data,
-         * which cannot answer it: `metadata` is an array rule with child rules
-         * under it, so Validator::validated() skips the parent key and rebuilds
-         * it from whichever children were present. An empty bag has none, so it
-         * arrives as no key at all, and clearing the last setting on a network
-         * would silently do nothing.
+         * Ask the request, because validation drops an empty `metadata`, which
+         * is how the last setting is cleared.
          */
         $updater->update($post, $space, $request->user(), $request->validated(), $request->has('metadata'));
 

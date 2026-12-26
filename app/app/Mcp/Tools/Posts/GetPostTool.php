@@ -22,9 +22,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsOpenWorld(false)]
 class GetPostTool extends Tool
 {
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request): Response
     {
         $data = $request->validate(
@@ -62,8 +59,6 @@ class GetPostTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, JsonSchema>
      */
     public function schema(JsonSchema $schema): array

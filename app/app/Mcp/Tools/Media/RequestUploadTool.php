@@ -19,9 +19,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 #[IsOpenWorld(false)]
 class RequestUploadTool extends Tool
 {
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request): Response
     {
         $session = MediaUploadSession::create([

@@ -24,9 +24,6 @@ class DeletePostCommentTool extends Tool
 {
     use FindsPostInSpace;
 
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request, FollowUpComments $comments): Response
     {
         [$space, $post] = $this->findPostInSpace($request);
@@ -61,8 +58,6 @@ class DeletePostCommentTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, JsonSchema>
      */
     public function schema(JsonSchema $schema): array

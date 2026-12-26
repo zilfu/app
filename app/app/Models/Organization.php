@@ -18,8 +18,7 @@ class Organization extends Model
     use HasFactory;
 
     /**
-     * The placeholder for an organization created without a name at hand, until
-     * the owner names it in settings. Signup names it after the new user.
+     * The name of an organization until its owner chooses one.
      */
     public const DEFAULT_NAME = 'Acme';
 
@@ -61,16 +60,16 @@ class Organization extends Model
     }
 
     /**
-     * The team. Membership is held here rather than per space: everyone in it
-     * reaches every space the organization holds, including ones created after
-     * they joined.
+     * The team. Each member reaches every space the organization holds.
      */
     public function members(): BelongsToMany
     {
         return $this->allMembers()->wherePivotNull('quota_suspended_at');
     }
 
-    /** Active and plan-suspended members, for roster and lifecycle management. */
+    /**
+     * The team, including suspended members.
+     */
     public function allMembers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'organization_members')
@@ -85,9 +84,9 @@ class Organization extends Model
     }
 
     /**
-     * The link in every weekly digest that turns it off. Signed and without
-     * an expiry: it has to work from an email opened months later, by someone
-     * who is not signed in.
+     * Get the link that turns the weekly digest off.
+     *
+     * It never expires, because someone may open an old email.
      */
     public function weeklyDigestUnsubscribeUrl(): string
     {
@@ -95,17 +94,11 @@ class Organization extends Model
     }
 
     /**
-     * Take the timezone the browser detected, for every space in the
-     * organization. UTC counts as unset, matching the default for a new
-     * organization, so a choice the owner made is never overwritten.
+     * Take over the timezone detected by the browser, unless one was already
+     * chosen. UTC counts as not chosen.
      *
-     * Lenient on purpose: it is fed from the browser when the trial starts or
-     * a checkout opens, where a zone PHP does not list (an old alias, say)
-     * must not get in the way, so anything unrecognised is simply ignored.
-     *
-     * Posting times are deliberately not seeded alongside it. A schedule the
-     * user never chose is one they have to discover and undo, and it puts
-     * invented slots on the calendar of somebody who has not asked for any.
+     * An unknown timezone is ignored, because this must not interrupt a trial
+     * or checkout.
      */
     public function adoptDetectedTimezone(?string $timezone): void
     {
@@ -126,7 +119,9 @@ class Organization extends Model
         return $this->user_id === $user->id;
     }
 
-    /** Whether this non-owner's otherwise-valid membership is parked by plan enforcement. */
+    /**
+     * Determine if the user's membership is suspended because of the plan.
+     */
     public function hasSuspendedMembership(User $user): bool
     {
         return ! $this->isOwnedBy($user)
@@ -151,9 +146,8 @@ class Organization extends Model
     }
 
     /**
-     * The user's effective permissions across this organization: every
-     * permission if they own it, otherwise their stored membership permissions,
-     * or an empty array if they have no access.
+     * Get the user's permissions in this organization. The owner has all of
+     * them, and a stranger none.
      *
      * @return array<int, SpacePermission>
      */
@@ -187,7 +181,9 @@ class Organization extends Model
             || in_array($permission, $this->permissionsFor($user), true);
     }
 
-    /** The user's exact standard role here, or null for a legacy permission set. */
+    /**
+     * Get the user's role, or null when their permissions match none.
+     */
     public function roleFor(User $user): ?OrganizationRole
     {
         if ($this->isOwnedBy($user)) {

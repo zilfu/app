@@ -61,15 +61,17 @@ return [
     | Self-hosted Mode
     |--------------------------------------------------------------------------
     |
-    | For a server that people run for themselves rather than sell access to.
-    | There is no billing and nothing is limited, the first account becomes the
-    | administrator, and sign-up closes after it: everyone else is invited.
+    | For people who run their own server. There is no billing and there are no
+    | limits. The first account becomes the administrator, and everyone else
+    | joins by invitation.
     |
     */
 
     'self_hosted' => (bool) env('SELF_HOSTED', false),
 
-    /** Where the dashboard sends people to review Zilfu. Blank: the feedback board. */
+    /**
+     * Where the dashboard asks for reviews. Defaults to the feedback board.
+     */
     'review_url' => env('REVIEW_URL') ?: null,
 
     /*
@@ -146,9 +148,8 @@ return [
     | Trusted Proxies
     |--------------------------------------------------------------------------
     |
-    | Production sits behind the Caddy ingress, which terminates TLS. Its
-    | X-Forwarded-* headers are only honoured from the addresses listed here:
-    | "*" for any, or a comma-separated list. Unset trusts nobody.
+    | The proxies whose X-Forwarded-* headers are trusted: "*" for any, or a
+    | comma-separated list. None are trusted by default.
     |
     */
 

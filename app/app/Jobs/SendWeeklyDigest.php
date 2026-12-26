@@ -18,8 +18,7 @@ class SendWeeklyDigest implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 120;
 
-    // The hourly command queues the organization again until its week is
-    // stamped, so a lost lock only has to clear before the next run.
+    // The command runs every hour, so a lost lock clears before the next run.
     public int $uniqueFor = 3600;
 
     /**
@@ -49,9 +48,8 @@ class SendWeeklyDigest implements ShouldBeUnique, ShouldQueue
             Mail::to($owner)->send(new WeeklyDigestMail($digest, $organization->weeklyDigestUnsubscribeUrl()));
         }
 
-        // Stamped after delivery, and for a quiet week too: a mail failure
-        // leaves the week open for the next hourly run, while a week with
-        // nothing to say is not rebuilt every hour until Sunday.
+        // Saved after sending, so a failed email is tried again. Saved for a
+        // quiet week too, so it isn't checked every hour.
         $organization->forceFill(['weekly_digest_sent_for' => $this->day])->saveQuietly();
     }
 }

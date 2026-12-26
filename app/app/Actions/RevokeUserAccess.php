@@ -7,12 +7,11 @@ use App\Services\ConnectedAssistants;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Cut off every credential an account holds: password, remember-me cookie,
- * sessions, API tokens and MCP OAuth grants.
+ * Revokes every credential of an account: password, sessions, API tokens and
+ * OAuth grants.
  *
- * Used when someone proves ownership of an email that an unverified account
- * already claimed. Whoever made that account picked its password without ever
- * proving the address was theirs, so nothing they hold can carry over.
+ * Used when someone proves they own an email that an unverified account had
+ * already claimed.
  */
 class RevokeUserAccess
 {
@@ -30,7 +29,8 @@ class RevokeUserAccess
 
         $this->endSessions->handle($user);
 
-        // The account keeps having a key; just not the one the old holder saw.
+        // The account still needs a key, but not the one its previous holder
+        // saw.
         $user->ensurePrimaryApiToken();
     }
 }

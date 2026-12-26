@@ -19,10 +19,8 @@ class YouTubeDriver implements DeclaresRefreshWindow, InspectsGrantedScopes, OAu
     use VerifiesGrantedScopes;
 
     /**
-     * Google's access token lives 3599 seconds, so the manager's default
-     * one-hour margin would renew it on every single use. Fifteen minutes
-     * still clears PublishPost's 600-second job budget by a wide margin, so a
-     * token that survives the check cannot expire mid-upload.
+     * Google's tokens last an hour, so the default margin would renew them on
+     * every use. Fifteen minutes still outlasts PublishPost's timeout.
      */
     public function refreshWindowSeconds(): int
     {
@@ -30,13 +28,10 @@ class YouTubeDriver implements DeclaresRefreshWindow, InspectsGrantedScopes, OAu
     }
 
     /**
-     * Google hands back a complete scope string for a live token, which is
-     * exactly what InspectsGrantedScopes requires before a non-null `granted`
-     * list is legal — a partial list would be read as exhaustive and mark
-     * every scope missing from it as denied.
+     * Google returns the complete scope list of a live token.
      *
-     * Anything short of a clean 200 leaves the account honestly Unknown: a
-     * network blip is not evidence that a permission was withdrawn.
+     * Any other answer leaves the account Unknown, because a network error
+     * doesn't mean a permission was withdrawn.
      */
     public function inspectScopes(Account $account): array
     {
@@ -54,12 +49,6 @@ class YouTubeDriver implements DeclaresRefreshWindow, InspectsGrantedScopes, OAu
                 'access_token' => $token,
             ])->throw()->json();
         } catch (\Throwable $e) {
-            /**
-             * Logged for the reason FacebookDriver logs the same failure: a
-             * tokeninfo call that keeps failing leaves every YouTube account
-             * permanently Unknown, and without a line here nothing explains why
-             * no grant is ever recorded.
-             */
             Log::warning('YouTube scope inspection failed', [
                 'account_id' => $account->id,
                 'message' => $e->getMessage(),
@@ -78,18 +67,10 @@ class YouTubeDriver implements DeclaresRefreshWindow, InspectsGrantedScopes, OAu
     }
 
     /**
-     * access_type=offline and prompt=consent are both mandatory, not
-     * belt-and-braces.
+     * Google only issues a refresh token with access_type=offline, and only
+     * repeats it for a returning user with prompt=consent.
      *
-     * Google issues a refresh_token only under access_type=offline, and on a
-     * *re*-consent it omits the refresh_token entirely unless prompt=consent
-     * forces the consent screen again. Drop either one and the connect still
-     * looks perfectly healthy — right up until the access token expires about
-     * an hour later and OAuthManager::ensureFreshToken has nothing to renew
-     * with, at which point the channel is dead with no user-visible cause.
-     *
-     * Unlike FacebookDriver there is no owner-only scope to append here: both
-     * YouTube scopes are approved and both are always requested.
+     * Without either one, the connection would stop working after an hour.
      */
     public function getAuthUrl(string $state): string
     {
@@ -107,22 +88,11 @@ class YouTubeDriver implements DeclaresRefreshWindow, InspectsGrantedScopes, OAu
     }
 
     /**
-     * A connect with no refresh_token is refused outright rather than stored.
+     * Refuse a connection without a refresh token, because storing it would
+     * overwrite the working token of an existing account.
      *
-     * OAuthController filters a null refresh_token out of the session before
-     * writing it, so a reconnect that returned none would silently overwrite
-     * and destroy the working refresh token already on the account — invisible
-     * until the next hour boundary. prompt=consent means this should never
-     * fire; if it does, failing the connect loudly is the only honest outcome.
-     *
-     * The refusals written for the user to read are OAuthConnectRefusedException
-     * rather than plain RuntimeExceptions, because the callback's catch-all
-     * turns anything else into "Failed to connect account."
-     *
-     * The granted list is returned so the connect can persist it: a scope
-     * withheld today is a capability missing months from now, and only the
-     * drivers that return `granted_scopes` give AccountScopes anything to
-     * explain that with.
+     * OAuthConnectRefusedException is the only type whose message reaches the
+     * user.
      */
     public function exchange(string $code, array $stateData = []): array
     {
@@ -142,12 +112,6 @@ class YouTubeDriver implements DeclaresRefreshWindow, InspectsGrantedScopes, OAu
             throw new OAuthConnectRefusedException('YouTube did not return a refresh token. Reconnect and approve the Google consent screen again.');
         }
 
-        /**
-         * The same guard refresh() carries, for the same reason: OAuthController
-         * puts this value straight into `now()->addSeconds(...)`, where an
-         * absent one is a TypeError inside the callback that the catch-all
-         * reports as "Failed to connect account." with no cause on it.
-         */
         if (blank($response['expires_in'] ?? null)) {
             throw new OAuthConnectRefusedException('YouTube returned a token with no expiry. Try connecting the account again.');
         }
@@ -163,18 +127,11 @@ class YouTubeDriver implements DeclaresRefreshWindow, InspectsGrantedScopes, OAu
     }
 
     /**
-     * Google does not rotate refresh tokens — a renewal response carries no
-     * refresh_token at all — so a null one is dropped and OAuthManager falls
-     * back to the one already stored. A revoked or expired refresh token comes
-     * back as HTTP 400 invalid_grant, which is the only case a reconnect can
-     * actually fix.
+     * Google doesn't rotate refresh tokens, so a null one is dropped and the
+     * stored one is kept.
      *
-     * That key, and only that key. A callback-less `array_filter` over the whole
-     * bag drops every falsy value, which undoes the guard below it: `expires_in:
-     * 0` is not blank, passes the guard, and is then stripped — putting an
-     * undefined key into OAuthManager's `now()->addSeconds(...)` inside the
-     * refresh lock and past every `catch (OAuthRefreshException)` the callers
-     * wrote, which is the exact failure the guard exists to prevent.
+     * Only that key is filtered: dropping every falsy value would also remove
+     * `expires_in: 0`, which OAuthManager needs.
      */
     public function refresh(array $session): array
     {
@@ -192,11 +149,7 @@ class YouTubeDriver implements DeclaresRefreshWindow, InspectsGrantedScopes, OAu
         $body = $response->json();
 
         /**
-         * A 200 that is missing either field is not a token, whatever it says.
-         * Reading them unguarded put an undefined key straight into
-         * OAuthManager's `now()->addSeconds(...)`, inside the refresh lock and
-         * past every `catch (OAuthRefreshException)` the callers wrote — so the
-         * account would be neither renewed nor marked disconnected.
+         * A 200 without either field is not a token.
          */
         if (blank($body['access_token'] ?? null) || blank($body['expires_in'] ?? null)) {
             throw new OAuthRefreshException(
@@ -219,23 +172,11 @@ class YouTubeDriver implements DeclaresRefreshWindow, InspectsGrantedScopes, OAu
     }
 
     /**
-     * The username is the channel's customUrl handle with its leading '@'
-     * stripped, never snippet.title: the handle doubles as the profile-url
-     * slug and Account::handleProfileUrl rejects anything outside
-     * [A-Za-z0-9._-], so a display name like 'Acme Kitchen' would resolve to
-     * no profile link at all. A channel that never claimed a handle has no
-     * customUrl, and falls back to its channel id — decided by comparing the
-     * stripped handle against '', because `?:` would send the channel handled
-     * '@0' down that fallback too.
+     * Get the channel's profile.
      *
-     * That reasoning binds the handle and nothing else, which is what
-     * `display_name` is for: it carries snippet.title, so an unhandled channel
-     * is shown by its name instead of as UCxxxxxxxxxxxxxxxxxxxxxx everywhere
-     * the product prints an account.
-     *
-     * Only items[0] is read. A Google account with no YouTube channel returns
-     * an empty items array, which is a connect that cannot work and is refused
-     * here with a sentence that says why.
+     * The username is the channel's handle, or its id when it has none, because
+     * profile links are built from it. The channel's title goes in
+     * `display_name`.
      */
     public function getUserProfile(string $accessToken): array
     {

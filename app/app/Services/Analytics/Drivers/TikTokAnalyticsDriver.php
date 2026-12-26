@@ -25,9 +25,7 @@ class TikTokAnalyticsDriver implements AnalyticsDriver, DescribesMetrics
     use ReportsAnalyticsFailures;
 
     /**
-     * TikTok's video fields renamed to Zilfu's canonical spelling. The keys
-     * double as the requested `fields` list, alongside the `id` used to match
-     * a video back to its post.
+     * TikTok's video fields, mapped to Zilfu's canonical names.
      */
     private const METRIC_MAP = [
         'view_count' => 'views',
@@ -37,13 +35,11 @@ class TikTokAnalyticsDriver implements AnalyticsDriver, DescribesMetrics
     ];
 
     /**
-     * The error codes that mean the token cannot read video stats at all, so
-     * every declared metric is uncollectable until the user reconnects.
+     * The error codes that mean the token can't read video stats until the user
+     * reconnects.
      *
-     * TikTok refuses a whole `fields` list when the token lacks the scope one
-     * of those fields needs — approval in the developer portal does not imply
-     * the granted token carries the scope — so a refusal is never partial and
-     * never resolves on its own.
+     * TikTok refuses the whole `fields` list over one missing scope, so a
+     * refusal is never partial.
      *
      * @var list<string>
      */
@@ -53,9 +49,8 @@ class TikTokAnalyticsDriver implements AnalyticsDriver, DescribesMetrics
     ];
 
     /**
-     * Codes that describe a condition the next four-hourly run will clear on
-     * its own: quota, spam throttling and TikTok's own outages. Flagging these
-     * would tell the user to reconnect a connection that is perfectly healthy.
+     * The error codes that clear on their own by the next run, and so never
+     * flag anything.
      *
      * @var list<string>
      */
@@ -68,12 +63,7 @@ class TikTokAnalyticsDriver implements AnalyticsDriver, DescribesMetrics
     public function __construct(private readonly MetricHealthRecorder $health) {}
 
     /**
-     * TikTok's video query returns counters and nothing else — the driver has
-     * no account call at all, so no account metric is declared. That makes
-     * MetricSet::supportsAudienceHistory() false, which is deliberate: the page
-     * then states that TikTok exposes no follower history rather than drawing
-     * an empty chart. Declaring a followers metric here would promise a series
-     * that is never collected.
+     * TikTok exposes no follower history, so no account metric is declared.
      */
     public function metricSet(Account $account): MetricSet
     {
@@ -131,13 +121,9 @@ class TikTokAnalyticsDriver implements AnalyticsDriver, DescribesMetrics
     }
 
     /**
-     * TikTok answers a refusal two ways — an HTTP error, or HTTP 200 carrying
-     * an `error.code` other than `ok` — and both used to end in the same silent
-     * `continue`. A chunk that was refused then wrote nothing, which on disk is
-     * indistinguishable from four genuine zeroes, so the report served a
-     * measured-looking zero for every video in it. The refusal is now
-     * classified: a missing scope aborts the account and is recorded, anything
-     * self-healing is left alone.
+     * TikTok refuses either with an HTTP error or with a 200 carrying an
+     * `error.code` other than `ok`. A missing scope aborts the run and is
+     * recorded, anything else is left to the next run.
      */
     public function fetch(Account $account, Collection $posts): array
     {
@@ -183,9 +169,8 @@ class TikTokAnalyticsDriver implements AnalyticsDriver, DescribesMetrics
                     }
 
                     /**
-                     * Not a scope problem and not attributable to any one
-                     * metric, so nothing is flagged — but the chunk is dropped,
-                     * so it stays visible here rather than vanishing.
+                     * Not attributable to any one metric, so it is logged
+                     * rather than flagged.
                      */
                     Log::warning('TikTok analytics: video query refused, chunk skipped', [
                         'account_id' => $account->id,
@@ -244,12 +229,11 @@ class TikTokAnalyticsDriver implements AnalyticsDriver, DescribesMetrics
     }
 
     /**
-     * Whether an id is one /v2/video/query/ can be asked about.
+     * Determine if /v2/video/query/ can be asked about an id.
      *
-     * Posts published before TikTokPublishDriver stopped passing a publish id
-     * off as a video id carry one under `platform_id`, and the endpoint refuses
-     * the entire request over it — so they are dropped here rather than sent.
-     * `posts:repair-tiktok-ids` resolves or retires them.
+     * Older posts may hold a publish id instead of a video id, and the endpoint
+     * refuses the entire request over one. `posts:repair-tiktok-ids` resolves
+     * or retires them.
      */
     private function isQueryableVideoId(mixed $platformId): bool
     {
@@ -257,10 +241,7 @@ class TikTokAnalyticsDriver implements AnalyticsDriver, DescribesMetrics
     }
 
     /**
-     * The refusal code in a TikTok error object, or null when it says `ok`.
-     *
-     * TikTok sends the same envelope on success, so the presence of an `error`
-     * key means nothing on its own — only a code other than `ok` does.
+     * Get the refusal code in a TikTok error object, or null when it says `ok`.
      */
     private function errorCodeIn(mixed $error): ?string
     {
@@ -279,13 +260,8 @@ class TikTokAnalyticsDriver implements AnalyticsDriver, DescribesMetrics
     }
 
     /**
-     * Record that the token cannot read video stats and say so in the logs.
-     *
-     * The refusal is account-wide rather than per-video — one `fields` list
-     * covers every metric this driver declares — so the whole post-scope
-     * catalogue is flagged, not just the chunk that happened to fail first. A
-     * log line alone would not do: the report reads health off the account, and
-     * without a flag it cannot tell a refused metric from a measured zero.
+     * Record that the token can't read video stats, which costs every declared
+     * post metric.
      */
     private function flagScopeRefusal(Account $account, string $code, int $status): void
     {

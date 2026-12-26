@@ -93,11 +93,8 @@ class ApprovalsPageController extends Controller
             ],
             'counts' => $counts,
             'reviews' => PostReviewResource::collection($reviews),
-            // Resolve the complete resource response, not only its outer
-            // array. Calling resolve() here leaves nested resources such as
-            // comments and account wrapped as { data: ... }, unlike reviews
-            // inside the paginated collection. Both page paths must expose
-            // the same shape to the review workspace.
+            // Resolve the complete response, so nested resources have the same
+            // shape as in the paginated list.
             'selected' => $review
                 ? PostReviewResource::make($review)->response($request)->getData(true)['data']
                 : null,

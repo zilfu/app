@@ -8,18 +8,12 @@ use Resend\Exceptions\ErrorException;
 use Resend\Laravel\Facades\Resend;
 
 /**
- * Adds users to the Resend mailing list (a Segment, formerly an Audience)
- * configured via `services.resend.segment_id`. When no segment is configured
- * the service is a no-op, so the Resend client is never resolved (which would
- * otherwise throw when no API key is set, e.g. in tests and local development).
+ * Manages the users on the Resend mailing list.
+ *
+ * Does nothing without a configured segment.
  */
 class ResendSegment
 {
-    /**
-     * Create the user as a global Resend contact and add them to the configured
-     * segment. Resend's global-contacts model no longer scopes the create call
-     * by audience; the segment is attached via the `segments` payload instead.
-     */
     public function subscribe(User $user): void
     {
         $segmentId = config('services.resend.segment_id');
@@ -40,10 +34,8 @@ class ResendSegment
     }
 
     /**
-     * Delete the contact so a deleted user gets no more broadcasts or
-     * automation emails. Global, like the prune command: Resend has no
-     * "remove from segment". A contact that is already gone (or was never
-     * created) counts as done.
+     * Delete the contact, so a deleted user gets no more emails. One that is
+     * already gone counts as done.
      */
     public function remove(string $email): void
     {
@@ -61,12 +53,10 @@ class ResendSegment
     }
 
     /**
-     * Every contact in the configured segment, walked page by page.
+     * Get every contact in the segment.
      *
-     * Pagination stops on a short page: a full one might still be the last, but
-     * asking again for nothing costs a single request, whereas guessing wrong
-     * silently truncates the list — and callers use this to decide what to
-     * create or delete.
+     * Stops at a page that isn't full. The list must be complete, because
+     * callers use it to decide what to delete.
      *
      * @return array<int, array{id: string, email: string}>
      */

@@ -13,16 +13,15 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
 /**
- * Inbound Meta comment webhooks, one route per platform ({social} is
- * constrained to comment-capable platforms at the route level). Every hit is
- * recorded as an InboundWebhookEvent so webhook health is observable in the
- * backoffice.
+ * Receives Meta's comment webhooks, one route per platform.
+ *
+ * Every hit is recorded, so the backoffice can show the webhooks' health.
  */
 class CommentWebhookController extends Controller
 {
     /**
-     * Meta's subscription verification handshake. Query keys arrive with dots
-     * converted to underscores (hub.mode -> hub_mode).
+     * Answer Meta's subscription check. PHP turns the dots in the query keys
+     * into underscores.
      */
     public function verify(Request $request, string $social): Response
     {
@@ -44,10 +43,8 @@ class CommentWebhookController extends Controller
     }
 
     /**
-     * Inbound comment notifications. Verify the signature over the raw body,
-     * then hand each normalized row to a queued job — the controller does no DB
-     * work beyond telemetry so it can return 200 immediately and mapping misses
-     * stay retryable.
+     * Verify the signature and queue a job for each comment, so Meta gets its
+     * answer immediately.
      */
     public function handle(Request $request, CommentManager $manager, string $social): JsonResponse
     {

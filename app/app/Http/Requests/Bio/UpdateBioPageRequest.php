@@ -18,7 +18,7 @@ class UpdateBioPageRequest extends FormRequest
     /** @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string> */
     public function rules(): array
     {
-        // The API documentation generator calls this with no route bound.
+        // The API documentation generator calls this without a route.
         $bioPage = $this->route('space')?->bioPage;
 
         return [

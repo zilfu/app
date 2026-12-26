@@ -7,9 +7,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Shortcuts for working on the app locally, run from the dev command menu
- * (⌘K). Each one 404s outside the local environment, so production never
- * has them.
+ * Shortcuts for local development, run from the dev command menu (⌘K). Each one
+ * answers 404 in any other environment.
  */
 class DevToolsController extends Controller
 {

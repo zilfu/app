@@ -9,20 +9,11 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Rewrites the stored platform id of Facebook posts saved under something Graph
- * cannot address as a post. A post id carries the page id and an underscore,
- * which is what selects the candidates here, and there are two ways to land in
- * that state:
+ * Repairs the stored id of Facebook posts that Graph can't address: a video's
+ * id, or a post id without its page prefix.
  *
- * A video id, from a /videos publish that could not resolve a post id while the
- * video was still transcoding. /{video}/insights answers no post_* metric and
- * `shares` is not a field on a video node, so these collect nothing.
- *
- * A post id stripped of its page prefix, which is how the video node sometimes
- * answers `post_id`. Graph refuses the bare form outright — "(#12) singular
- * statuses API is deprecated" — so first comments, comment sync and analytics
- * all fail against it. Re-qualifying it with the page id is the whole repair,
- * so that is tried before paying for a video lookup.
+ * Without this, those posts get no analytics, comments or first comment. Adding
+ * the prefix is tried first, because it saves a lookup.
  */
 class RepairFacebookPostIdsCommand extends Command
 {
@@ -111,12 +102,8 @@ class RepairFacebookPostIdsCommand extends Command
     }
 
     /**
-     * Point the post at the repaired id, and any follow-up comment that already
-     * snapshotted the broken one.
-     *
-     * A comment is armed with a copy of the parent's platform id, so a post
-     * repaired on its own leaves an armed comment still aimed at an id Graph
-     * refuses. Published ones are left alone: their target is history.
+     * Save the repaired id on the post, and on its follow-up comment if that
+     * hasn't been published.
      */
     private function rewrite(Post $post, string $postId): void
     {
@@ -134,11 +121,8 @@ class RepairFacebookPostIdsCommand extends Command
     }
 
     /**
-     * The stored id re-qualified with the page, if that is all it was missing.
-     *
-     * Answers null on anything but a node Graph reads back, so a video id — for
-     * which the page-prefixed form is meaningless — falls through to the lookup
-     * rather than being rewritten into a second unaddressable id.
+     * Get the stored id with its page prefix, or null when Graph can't read it
+     * either.
      */
     private function qualifiedPostId(string $token, string $pageId, string $storedId): ?string
     {
@@ -157,8 +141,6 @@ class RepairFacebookPostIdsCommand extends Command
     }
 
     /**
-     * Facebook posts whose stored id carries no page prefix.
-     *
      * @return \Illuminate\Database\Eloquent\Collection<int, Post>
      */
     private function candidates()

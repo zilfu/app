@@ -10,9 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
 /**
- * Someone's membership of an organization, and with it every space the
- * organization holds. Permissions are the same enum spaces have always used —
- * they are simply held once rather than once per space.
+ * A membership of an organization, and so of every space it holds.
  */
 class OrganizationMember extends Pivot
 {

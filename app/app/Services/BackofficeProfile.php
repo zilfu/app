@@ -18,10 +18,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * The read models behind the backoffice user and organization pages. Both pages
- * show the same kinds of facts — a plan, posts, accounts, API access — scoped
- * differently (one user's posts vs. every post in an organization's spaces), so
- * each method takes the scope and the pages pick what they need.
+ * Builds the data for the backoffice user and organization pages. Both show the
+ * same facts, so each method takes the scope.
  */
 class BackofficeProfile
 {
@@ -31,10 +29,10 @@ class BackofficeProfile
     ) {}
 
     /**
-     * The pools a user's work runs on. Counts are injectable so a listing can
-     * batch them for a whole page; the limits are plan lookups and cost nothing.
-     * `plan_label` names the plan even for a gifted user — `is_gifted` is what
-     * lifts the caps.
+     * Get what a user's plan allows and how much of it is used.
+     *
+     * Pass the counts to batch them for a whole page. `is_gifted` lifts the
+     * limits, whatever `plan_label` says.
      *
      * @return array{plan: string, plan_label: string, is_gifted: bool, subscribed: bool, subscription_status: string|null, accounts_used: int, max_connectable_accounts: int|null, posts_used_this_month: int, monthly_post_limit: int|null}
      */
@@ -56,13 +54,12 @@ class BackofficeProfile
     }
 
     /**
-     * The other people's organizations each user reaches the app through, for a
-     * whole page of users in one query. A member never pays: their access is
-     * the owner's plan, which the user's own plan says nothing about.
+     * Get the organizations each user belongs to without owning them, in one
+     * query for a whole page.
      *
      * Active memberships are listed only while the owner has plan access, best
-     * plan first. Suspended ones are always listed, since they explain why
-     * somebody who belongs to an organization is locked out.
+     * plan first. Suspended ones are always listed, because they explain a
+     * lockout.
      *
      * @param  array<int, int>  $userIds
      * @return Collection<int, array<int, array{organization: array{id: int, name: string}, plan_label: string, suspended: bool}>>
@@ -100,7 +97,6 @@ class BackofficeProfile
                 ->all());
     }
 
-    /** Orders plans by how much they allow; a gift lifts every cap. */
     private function planRank(User $owner): int
     {
         return $owner->hasGiftedPlan()
@@ -108,7 +104,9 @@ class BackofficeProfile
             : $this->accountQuota->currentPlan($owner)->accountLimit();
     }
 
-    /** The quota plus the subscription lifecycle and payment method behind it. */
+    /**
+     * Get the quota, the subscription's status and the payment method.
+     */
     public function billing(User $user): array
     {
         $user->loadMissing('subscriptions');
@@ -129,8 +127,8 @@ class BackofficeProfile
     }
 
     /**
-     * Authored root posts in scope, counted every way the pages read them.
-     * Imported posts count only in `imported`: they say nothing about use.
+     * Count the root posts in scope by status. Imported posts only count in
+     * `imported`.
      *
      * @param  Builder<Post>  $posts
      */
@@ -154,8 +152,8 @@ class BackofficeProfile
     }
 
     /**
-     * Newest authored root posts in scope, with the error a failed one
-     * carries. `$status` narrows to one status, e.g. only failures.
+     * Get the newest root posts in scope, optionally with one status, and the
+     * error of each failed one.
      *
      * @param  Builder<Post>  $posts
      */
@@ -196,8 +194,8 @@ class BackofficeProfile
     }
 
     /**
-     * Every social account in the given spaces with the state that decides
-     * whether it can publish: disconnected beats parked beats connected.
+     * Get the accounts in the given spaces, each with its state: disconnected,
+     * parked or connected.
      *
      * @param  array<int, int>  $spaceIds
      */
@@ -233,10 +231,10 @@ class BackofficeProfile
     }
 
     /**
-     * API keys and MCP/OAuth connections held by the given users. Every user
-     * gets a primary key at signup, so `last_used_at` is the signal, not the
-     * key's existence. OAuth tokens carry no last-use time; the newest issue
-     * stands in for it, since clients refresh as they are used.
+     * Get the API keys and OAuth connections of the given users.
+     *
+     * Everyone gets a key at sign-up, so `last_used_at` shows real use. OAuth
+     * tokens don't record their use, so their newest issue date stands in.
      *
      * @param  array<int, int>  $userIds
      */
@@ -281,7 +279,7 @@ class BackofficeProfile
     }
 
     /**
-     * Webhooks, bio pages and shared reports configured in the given spaces.
+     * Get the webhooks, bio pages and shared reports of the given spaces.
      *
      * @param  array<int, int>  $spaceIds
      */

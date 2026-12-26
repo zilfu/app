@@ -18,17 +18,10 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Analytics over REST, one account at a time.
+ * The analytics of one account at a time, taken from AccountReport like the
+ * page and the MCP tools.
  *
- * Every number comes from AccountReport, the same service the Inertia page and
- * the MCP tools read, so the three surfaces cannot drift. There is no
- * cross-account roll-up here and no `include` parameter: the index lists each
- * account's own summary row and the show endpoint returns that account's whole
- * report, which is what makes pooling two platforms' incompatible metrics
- * impossible rather than merely discouraged.
- *
- * Read-only members can call both. Analytics is a read surface, so these routes
- * sit outside the `writer` group deliberately.
+ * Read-only members can call these routes too.
  */
 class AnalyticsController extends Controller
 {
@@ -104,8 +97,7 @@ class AnalyticsController extends Controller
     }
 
     /**
-     * The reporting window, resolved in the organization timezone so "today" means the
-     * same day here as it does on the page and in the CSV.
+     * Get the reporting window, in the organization timezone.
      *
      * @return array{0: \Carbon\Carbon, 1: \Carbon\Carbon, 2: string}
      */

@@ -6,12 +6,10 @@ use App\Enums\ReplyKind;
 use App\Enums\ReplyTargetType;
 
 /**
- * Describes the published post a reply/comment should attach to, plus how the
- * driver should attach it. Drivers translate ($remoteId, $kind) into their own
- * API surface (a thread reply or an object comment). $targetType says what
- * $remoteId points at — platforms like Instagram use different endpoints for
- * commenting on media (/{media-id}/comments) versus replying to a comment
- * (/{comment-id}/replies), while Threads accepts either id the same way.
+ * The post or comment a reply attaches to, and how.
+ *
+ * `$targetType` says what `$remoteId` names, because Instagram uses another
+ * endpoint for each.
  */
 class ReplyTarget
 {

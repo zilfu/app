@@ -1,8 +1,6 @@
 <?php
 
 /**
- * Sentry Laravel SDK configuration file.
- *
  * @see https://docs.sentry.io/platforms/php/guides/laravel/configuration/options/
  */
 return [
@@ -10,11 +8,10 @@ return [
     // @see https://docs.sentry.io/concepts/key-terms/dsn-explainer/
     'dsn' => env('SENTRY_LARAVEL_DSN', env('SENTRY_DSN')),
 
-    // Split platform API RequestExceptions into distinct issues per provider
-    // error code instead of one issue per throw location.
+    // Groups errors from the platforms by their error code.
     'before_send' => [App\Support\SentryFingerprint::class, 'beforeSend'],
 
-    // Performance events skip before_send, and carry the same request URL.
+    // These skip before_send, but contain the request's URL too.
     'before_send_transaction' => [App\Support\SentryFingerprint::class, 'beforeSendTransaction'],
 
     // @see https://spotlightjs.com/

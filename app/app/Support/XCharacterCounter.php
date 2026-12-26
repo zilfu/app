@@ -15,9 +15,10 @@ final class XCharacterCounter
     ];
 
     /**
-     * X gives emoji and code points outside its four light ranges a weight of
-     * two. An entire emoji grapheme still weighs two, including variation
-     * selectors, skin tones, flags and zero-width-joiner sequences.
+     * Count characters the way X does.
+     *
+     * An emoji always counts as two, and so do characters outside X's four
+     * light ranges.
      */
     public static function count(string $value): int
     {

@@ -64,8 +64,7 @@ class PostReview extends Model
     }
 
     /**
-     * Superseded decision cycles, preserved as an immutable history each time
-     * the cluster is resubmitted after a decision.
+     * The earlier decisions, kept each time the post is submitted again.
      */
     public function rounds(): HasMany
     {
@@ -73,7 +72,7 @@ class PostReview extends Model
     }
 
     /**
-     * The single post under review (the thread's root post).
+     * The reviewed post, which is the first one of a thread.
      */
     public function post(): BelongsTo
     {
@@ -86,8 +85,8 @@ class PostReview extends Model
     }
 
     /**
-     * Users who may approve this review: the space owner plus any member
-     * holding the approve_posts permission.
+     * Get who may approve this review: the space's owner and the members with
+     * the permission.
      *
      * @return Collection<int, User>
      */
@@ -115,8 +114,8 @@ class PostReview extends Model
     }
 
     /**
-     * Members who should be notified about new comments: the requester plus
-     * every staff member who has commented on this review.
+     * Get who is told about new comments: the requester and every staff member
+     * who commented.
      *
      * @return Collection<int, User>
      */

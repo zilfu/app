@@ -4,8 +4,8 @@ return [
     'url' => env('APP_URL'),
 
     /**
-     * Font packs available on bio pages. Keys are stored in bio_pages.settings.
-     * `family` is the CSS font-family value; `bunny` is the fonts.bunny.net family query.
+     * The fonts for bio pages, by the key stored in their settings. `bunny` is
+     * the font's name on fonts.bunny.net.
      */
     'fonts' => [
         'inter' => ['label' => 'Inter', 'family' => "'Inter', system-ui, sans-serif", 'bunny' => 'inter:400,500,600,700'],

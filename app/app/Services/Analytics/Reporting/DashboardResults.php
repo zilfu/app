@@ -12,13 +12,10 @@ use App\Services\Analytics\AnalyticsRange;
 use Carbon\Carbon;
 
 /**
- * The dashboard's few figures for one account over the last 30 days, each with
- * the days behind it.
+ * The dashboard's figures for one account over the last 30 days.
  *
- * Cut from the account report rather than computed beside it, so the dashboard
- * and the analytics page cannot disagree about a number, or about whether there
- * is one. What a network does not report is left out here instead of shown as a
- * dash: the analytics page is where a missing number gets explained.
+ * Taken from the account report, so the dashboard and the analytics page always
+ * agree. What a network doesn't report is left out.
  */
 class DashboardResults
 {
@@ -66,9 +63,8 @@ class DashboardResults
         $hasPosts = ($report['coverage']['posts_in_range'] ?? 0) > 0;
 
         /**
-         * Without a post in range the other two are zero for lack of anything
-         * to add up. Beside a follower count that is a fact worth showing; on
-         * their own they would be a chart of nothing.
+         * Without a post in range, the other figures are only worth showing
+         * beside a follower count.
          */
         $figures = $hasPosts || $followers !== null
             ? array_values(array_filter([
@@ -85,8 +81,7 @@ class DashboardResults
     }
 
     /**
-     * How far the posts got, under the network's own name for it: views,
-     * impressions, reach.
+     * Get how far the posts got, under the network's own name for it.
      *
      * @param  array<string, mixed>  $report
      * @return array<string, mixed>|null
@@ -102,7 +97,8 @@ class DashboardResults
 
         $points = array_map(fn (array $point): array => [
             'date' => $point['date'],
-            // A day with nothing published earned nothing. A post whose number is missing is a gap.
+            // A day without posts counts as zero. A post whose number is
+            // missing leaves a gap.
             'value' => $point['values'] === null ? 0 : ($point['values'][$key] ?? null),
         ], $report['series']['points'] ?? []);
 
@@ -110,10 +106,10 @@ class DashboardResults
     }
 
     /**
-     * Every interaction by the day its post went out. The report charts likes,
-     * comments and the rest apart, and adding those lines up would double-count
-     * on a network that also sends a total of its own, so the days are scored
-     * the way the report's own total is.
+     * Get every interaction by the day its post went out.
+     *
+     * Scored the way the report's total is, because adding up its separate
+     * charts could count a network's own total twice.
      *
      * @param  array<string, mixed>  $report
      * @return array<string, mixed>|null
@@ -162,7 +158,7 @@ class DashboardResults
 
         $byDay = collect($audience['points'])->keyBy('date');
 
-        // Every day of the range, so this line spans the same dates as the other two.
+        // Cover every day of the range, like the other two lines.
         $points = array_map(fn (array $point): array => [
             'date' => $point['date'],
             'value' => $byDay->get($point['date'])['values'][$key] ?? null,

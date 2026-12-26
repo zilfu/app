@@ -21,9 +21,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsOpenWorld(false)]
 class ListFreeSlotsTool extends Tool
 {
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request, FreeSlots $slots): Response
     {
         $data = $request->validate(
@@ -41,8 +38,6 @@ class ListFreeSlotsTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, JsonSchema>
      */
     public function schema(JsonSchema $schema): array

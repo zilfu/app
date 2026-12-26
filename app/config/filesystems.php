@@ -33,10 +33,10 @@ return [
     | Media Disk
     |--------------------------------------------------------------------------
     |
-    | Where images, videos and avatars are kept. Networks download media from
-    | here, so its files have a public URL.
+    | The disk that stores images, videos and avatars. Social networks download
+    | media from it, so its files need a public URL.
     |
-    | Supported: "s3", and "public" for storage/app/public on this server.
+    | Supported: "s3", "public"
     |
     */
 

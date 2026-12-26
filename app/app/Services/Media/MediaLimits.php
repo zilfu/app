@@ -7,22 +7,16 @@ use App\Models\Media;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Both sets of limits an asset is held to, and they answer different questions.
+ * The limits an asset is held to.
  *
- * {@see uploadViolation()} asks whether a file can exist here at all, and is the
- * only one an upload is gated on — the ceiling past which we cannot process it,
- * checked when the upload is signed and again on ingest.
- *
- * Everything else asks whether an asset can be published, and deliberately does
- * not gate the library: what the user picked lands there so they can see it.
- * What is gated is using it — the composer says so the moment it is attached,
- * saving a post refuses, and publishing refuses again for anything that reached
- * the queue by another route.
+ * uploadViolation() decides whether a file can be stored at all. The other
+ * checks decide whether it can be published, so a file that no network takes
+ * can still sit in the library.
  */
 class MediaLimits
 {
     /**
-     * The limits as the client consumes them, shared with every Inertia page.
+     * Get the limits as the client uses them.
      *
      * @return array{mimes: list<string>, upload: array{image: int, video: int}, image: array{max_bytes: int, max_pixels: int}, video: array{max_bytes: int, max_width: int, max_duration: int}, video_overrides: array<string, array<string, int>>, image_shapes: array<string, array<string, float>>}
      */
@@ -47,10 +41,6 @@ class MediaLimits
                 fn (array $spec) => array_map(intval(...), $spec),
                 (array) config('media.publish_video', []),
             ),
-            /**
-             * Not an override of anything: there is no global aspect rule for
-             * these to raise or lower, only the networks that have one at all.
-             */
             'image_shapes' => array_map(
                 fn (array $spec) => array_map(floatval(...), $spec),
                 (array) config('media.publish_image', []),
@@ -59,7 +49,7 @@ class MediaLimits
     }
 
     /**
-     * The largest file we will accept at all, for a given mime.
+     * Get the largest upload we accept for a MIME type.
      */
     public function uploadCeiling(?string $mime): int
     {
@@ -69,11 +59,9 @@ class MediaLimits
     }
 
     /**
-     * Why we will not take this upload, checked before a byte is transferred
-     * and again once the object is on the disk.
+     * Get why an upload can't be stored, if it can't.
      *
-     * Distinct from {@see violation()}: that one judges whether an asset can be
-     * published, this one whether it can exist here at all.
+     * Checked when the upload is signed and again once the file has arrived.
      */
     public function uploadViolation(?int $size, ?string $mime): ?string
     {
@@ -91,22 +79,18 @@ class MediaLimits
     }
 
     /**
-     * Why this asset cannot be published, phrased for whoever attached it.
+     * Get why an asset can't be published, if it can't.
      *
-     * `$social` raises the video ceilings to that network's own where it takes
-     * more than the strict global default — YouTube's three-minute Shorts being
-     * the case that forced it. Omitted, the globals apply, which is what every
-     * caller that does not yet know the target wants.
+     * Pass $social to apply that network's own video limits instead of the
+     * defaults.
      */
     public function violation(Media $media, ?string $social = null): ?string
     {
         $mimes = (array) config('media.limits.mimes', []);
 
         /**
-         * An asset whose type nobody recorded is let through for the same
-         * reason an unmeasured one is: imported analytics media never passed
-         * through us, so there is no type here to judge. Refusing it would
-         * also name nothing — the sentence would read "is a  file".
+         * Imported analytics media never passed through us, so it has no type
+         * to check.
          */
         if (($media->mime ?? '') !== '' && ! in_array($media->mime, $mimes, true)) {
             return "{$this->label($media)} is a {$media->mime} file, which the platforms do not accept. Use JPEG, PNG, WebP or MP4.";
@@ -117,10 +101,8 @@ class MediaLimits
 
         if ($media->size !== null && $media->size > $limits['max_bytes']) {
             /**
-             * An image over the limit is over *ours*, not a network's — the
-             * publisher resizes anything below this to whatever the network
-             * takes. So the ask is to shrink it before uploading, not to meet
-             * some platform's spec.
+             * This is our own limit. Images below it are resized for each
+             * network.
              */
             return sprintf(
                 $isVideo
@@ -154,20 +136,11 @@ class MediaLimits
     }
 
     /**
-     * Why this network will not take the shape of this image, or null.
+     * Get why a network refuses the shape of an image, if it does.
      *
-     * Kept apart from {@see violation()} because it is the one rule that can be
-     * true of some of a post's targets and false of the rest: a 2:3 portrait
-     * Instagram refuses publishes perfectly to LinkedIn, X and the others. So
-     * saving deliberately does not ask this — the composer sends one set of
-     * attachments for the whole fan-out, and a 422 here would refuse every
-     * other network's copy on Instagram's behalf. The composer asks it per
-     * selected network and says so, and publishing asks it again, by which
-     * point the post belongs to one account and the answer is about it alone.
-     *
-     * Images only, and only for a network that states bounds. Meta documents
-     * the rejection for images alone (36003 / 2207009); applied to video it
-     * would refuse the 9:16 reel that is Instagram's most ordinary upload.
+     * Kept apart from violation() because it can be true for only some of a
+     * post's networks, so saving a post doesn't check it. Meta only applies
+     * this rule to images.
      */
     public function shapeViolation(Media $media, ?string $social = null): ?string
     {
@@ -182,9 +155,7 @@ class MediaLimits
         }
 
         /**
-         * Unmeasured or unreadable, which {@see violation()} is what judges —
-         * and it runs against the same asset, so saying it twice here would
-         * only risk saying it differently.
+         * violation() already covers images without dimensions.
          */
         if (($media->width ?? 0) <= 0 || ($media->height ?? 0) <= 0) {
             return null;
@@ -211,13 +182,7 @@ class MediaLimits
     }
 
     /**
-     * The numbers an asset of this kind has to clear, read from the config and
-     * nothing else.
-     *
-     * Not from {@see toArray()}, which is only the shape the composer happens to
-     * want: what we refuse to publish must not move the day that shape does, and
-     * every attachment of every publish would otherwise pay for the mimes list
-     * and both upload ceilings to learn two numbers.
+     * Get the limits for publishing this type of asset.
      *
      * @return array{max_bytes: int, max_pixels: int}|array{max_bytes: int, max_width: int, max_duration: int}
      */
@@ -228,9 +193,8 @@ class MediaLimits
         $limits = (array) config("media.limits.{$kind}", []);
 
         /**
-         * Only video is raised per network. An image over a network's spec is
-         * resized on the way out rather than refused, so there is nothing for
-         * an override to buy there.
+         * Images need no per-network limits, because they are resized on the
+         * way out.
          */
         if ($kind === 'video' && $social !== null) {
             $limits = [...$limits, ...(array) config("media.publish_video.{$social}", [])];
@@ -240,26 +204,22 @@ class MediaLimits
     }
 
     /**
-     * Images are judged on total pixels rather than on either axis, and against
-     * what we can process rather than what a network accepts — an image the
-     * networks find too big is resized for them on the way out.
-     *
-     * Pixel count is what decides that: GD decodes to width × height × 4 bytes
-     * however well the file is compressed, so it, not the file size, is what
-     * puts the resize out of reach.
+     * Images are judged on total pixels, because GD's memory use depends on
+     * them rather than on the file size.
      *
      * @param  array{max_pixels: int}  $limits
      */
     private function imageViolation(Media $media, array $limits): ?string
     {
-        /** An asset we never held: imported analytics media, measured by nobody. */
+        /**
+         * Imported analytics media was never measured.
+         */
         if ($media->width === null || $media->height === null) {
             return null;
         }
 
         /**
-         * Every format we accept states its size in its header, so dimensions
-         * we could not read mean the file is not really one of them.
+         * Every format we accept states its size, so this isn't a valid image.
          */
         if ($media->width <= 0 || $media->height <= 0) {
             return "{$this->label($media)} could not be read as an image. Re-export it as JPEG, PNG or WebP and upload it again.";
@@ -298,9 +258,8 @@ class MediaLimits
         }
 
         /**
-         * Containers vary far more than image headers do and the probe is
-         * deliberately partial, so a video we could not measure is let through
-         * rather than blocking something that would have published fine.
+         * The probe doesn't cover every container, so let through a video we
+         * couldn't measure.
          */
         if (($media->width ?? 0) <= 0 || ($media->height ?? 0) <= 0) {
             return null;
@@ -310,13 +269,9 @@ class MediaLimits
     }
 
     /**
-     * Video is judged on width alone, and does not get resized its way out of
-     * it — Threads documents a hard maximum of "1920 horizontal pixels" and we
-     * have no transcoder.
+     * Videos can't be resized, so a frame that is too wide is refused.
      *
-     * Height is deliberately unbounded. No network caps it, and a cap would be
-     * wrong on the most ordinary file there is: a 1080×1920 vertical video is
-     * 1920 tall and perfectly publishable.
+     * Height is unlimited, because no network caps it.
      *
      * @param  array{max_width: int}  $limits
      */
@@ -354,11 +309,6 @@ class MediaLimits
         return round($seconds).'s';
     }
 
-    /**
-     * An aspect ratio as the writer would read it, against 1. Two decimals is
-     * what separates the bounds themselves (0.8 and 1.91) and so is the least
-     * that can state them; the trailing zero goes so 0.80 reads as 0.8.
-     */
     private function ratio(float $ratio): string
     {
         return rtrim(rtrim(number_format($ratio, 2), '0'), '.');

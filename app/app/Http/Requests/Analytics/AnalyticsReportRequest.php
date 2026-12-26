@@ -5,12 +5,8 @@ namespace App\Http\Requests\Analytics;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The reporting window, shared by the index and show endpoints.
- *
- * Both endpoints take the same two query parameters and hand them to
- * AnalyticsRange, which is what clamps and defaults them; the rules here only
- * reject input that is not a date at all, so a caller gets a 422 naming the
- * parameter instead of silently falling back to the last seven days.
+ * The reporting window. AnalyticsRange applies the defaults and limits, so this
+ * only refuses invalid dates.
  */
 class AnalyticsReportRequest extends FormRequest
 {

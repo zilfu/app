@@ -3,12 +3,10 @@
 namespace App\Enums\Analytics;
 
 /**
- * Why an account's analytics look the way they do, so an empty page can always
- * say which kind of empty it is.
+ * Why an account's analytics look the way they do.
  *
- * Deliberately excludes "no posts in this range": that is a fact about the
- * range the user picked, not about collection, and conflating the two is how a
- * healthy account with a quiet week ends up looking broken.
+ * "No posts in this range" is not one of these, because it says nothing about
+ * collection.
  */
 enum CollectionState: string
 {
@@ -31,17 +29,10 @@ enum CollectionState: string
     case NeverCollected = 'never_collected';
 
     /**
-     * The next step this state alone justifies, or null when it justifies none.
+     * Get the next step this state suggests, if any.
      *
-     * Partial is deliberately null: its remedy depends on why the metrics are
-     * missing, not on the state — a metric the platform removed cannot be
-     * reconnected back into existence — so CollectionStatus reads it off the
-     * recorded flags and is the single source of truth for it.
-     *
-     * NeverCollected answers "wait" only as a floor. An account can have
-     * collected nothing precisely because something is flagged on every metric
-     * it declares, and a flag that names a fixable cause outranks this: waiting
-     * for a sync that has already failed the same way is not a next step.
+     * Partial has none, because it depends on which metrics are missing: see
+     * CollectionStatus.
      */
     public function remedy(): ?string
     {

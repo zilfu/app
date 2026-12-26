@@ -30,8 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->encryptCookies(except: ['space_id', \App\Support\CookieConsent::name(), '_fbp', '_fbc']);
 
-        // The digest's unsubscribe is posted by mail clients (RFC 8058), which
-        // carry no session; its signed URL stands in for the token.
+        // Email apps post the digest's unsubscribe without a session. Its
+        // signed URL replaces the token.
         $middleware->validateCsrfTokens(except: ['stripe/webhook', 'webhooks/*', 'cli/token', 'digest/unsubscribe/*']);
 
         $middleware->alias([
@@ -48,9 +48,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         Integration::handles($exceptions);
 
-        // Passport reports every bearer token it rejects before answering 401.
-        // A client stuck on a bad token retries all day, so only failures on
-        // our side (5xx) are worth an error report.
+        // Passport reports every invalid token, and a client can retry one all
+        // day, so only report errors on our side.
         $exceptions->dontReportWhen(function (Throwable $e): bool {
             return $e instanceof OAuthServerException && $e->getHttpStatusCode() < 500;
         });

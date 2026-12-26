@@ -14,19 +14,11 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 
 /**
- * Resolves the video id of TikTok posts that were published without one.
+ * Finds the video id of TikTok posts that were published without one.
  *
- * Two kinds of post qualify. Posts published before TikTokPublishDriver stopped
- * passing a publish id off as a video id carry `v_pub_url~v2…` under
- * `platform_id`, which /v2/video/query/ rejects with `invalid_params` — taking
- * the whole 20-post chunk it travelled in down with it. Posts
- * published since carry no `platform_id` at all, only the publish id, because
- * TikTok had not named the video by the time the publish poll resolved.
- *
- * The status endpoint answers for a publish id inside TikTok's retention window
- * and hands back the video id once moderation has approved a public post. A
- * private post never earns one. Anything still unresolved after the grace
- * period is retired from collection rather than retried forever.
+ * Older posts stored the publish id instead, and later ones have no id because
+ * TikTok hadn't named the video yet. TikTok only names public posts that pass
+ * moderation, so the rest stop being collected after a grace period.
  */
 class RepairTikTokPostIdsCommand extends Command
 {
@@ -39,10 +31,8 @@ class RepairTikTokPostIdsCommand extends Command
     protected $description = 'Resolve the real video id for TikTok posts published without one';
 
     /**
-     * How long a post is left alone before an unresolved video id is treated as
-     * one that will never arrive. TikTok moderation is measured in hours, so a
-     * week is generous — but retiring a post still in review would cost it its
-     * analytics permanently, which is the one mistake worth padding against.
+     * TikTok's moderation takes hours. Giving up on a post is permanent, so
+     * wait well beyond that.
      */
     private const GRACE_DAYS = 7;
 
@@ -164,8 +154,7 @@ class RepairTikTokPostIdsCommand extends Command
     }
 
     /**
-     * TikTok posts carrying no video id: either none at all, or a publish id
-     * standing in for one.
+     * Get the TikTok posts without a video id.
      *
      * @return \Illuminate\Database\Eloquent\Collection<int, Post>
      */
@@ -191,8 +180,8 @@ class RepairTikTokPostIdsCommand extends Command
     }
 
     /**
-     * Decide what an unresolved post deserves: another chance while moderation
-     * could still be running, retirement from collection once it cannot be.
+     * Keep waiting while moderation may still be running, or stop collecting
+     * the post.
      */
     private function settle(Post $post, int &$pending, int &$unavailable): void
     {

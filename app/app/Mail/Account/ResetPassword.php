@@ -10,8 +10,9 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /**
- * The link that sets a new password. Encrypted on the queue, because the
- * database keeps only a hash of the token and the job would hold it in full.
+ * The link that sets a new password.
+ *
+ * Encrypted on the queue, because the database only keeps a hash of the token.
  */
 class ResetPassword extends Mailable implements ShouldBeEncrypted, ShouldQueue
 {

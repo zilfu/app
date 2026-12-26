@@ -8,11 +8,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 class SupportedSocial implements ValidationRule
 {
     /**
-     * Every social a post may target, whether or not it is enabled. The gate
-     * that keeps a platform switched off is the connect gate
-     * (OAuthManager::isEnabled), so nobody can hold an account row for one
-     * without passing it. Leaving a connectable social out here would let
-     * someone connect a channel and then be unable to post to it.
+     * Every platform a post can go to, whether or not it is enabled.
+     * OAuthManager decides which ones can be connected.
      *
      * @var list<string>
      */

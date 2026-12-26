@@ -6,11 +6,8 @@ use Dom\HTMLDocument;
 use Throwable;
 
 /**
- * Pulls the Open Graph card out of a fetched page, falling back the way the
- * platforms do: og:* first, then twitter:*, then the plain HTML head.
- *
- * PHP 8.4's HTML5 parser handles the encoding and the malformed markup that
- * real pages ship, so this needs no scraping dependency.
+ * Reads the link card out of a page: Open Graph first, then Twitter, then the
+ * plain HTML head.
  */
 class MetadataParser
 {
@@ -48,8 +45,7 @@ class MetadataParser
     }
 
     /**
-     * Open Graph puts its value on `property`, Twitter on `name`, and plenty of
-     * pages mix the two — so each key is tried against both.
+     * Pages mix up `property` and `name`, so each key is tried against both.
      *
      * @param  list<string>  $keys
      */
@@ -82,9 +78,8 @@ class MetadataParser
     }
 
     /**
-     * Resolves a card image against the page it came from. Anything that is not
-     * already absolute is rebuilt from the base URL's origin, which also means a
-     * `javascript:` value can never survive as a usable image source.
+     * Resolve the card's image against its page, which also rules out
+     * `javascript:` values.
      */
     private function absolute(string $url, string $baseUrl): ?string
     {

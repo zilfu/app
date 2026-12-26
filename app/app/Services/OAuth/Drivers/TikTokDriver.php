@@ -64,7 +64,7 @@ class TikTokDriver implements OAuthDriver
 
         $body = $response->json();
 
-        // TikTok can answer 200 with an error body instead of a 4xx.
+        // TikTok can answer 200 with an error body.
         if (! isset($body['access_token'])) {
             $errorCode = is_array($body) ? ($body['error'] ?? null) : null;
 

@@ -10,17 +10,16 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /**
- * Sent to the member who minted a client connect link each time a client uses
- * it — the agency's only signal that accounts arrived, and its alarm if a link
- * got passed to someone it should not have.
+ * Tells the member who created a connect link that a client used it.
  */
 class ConnectLinkUsedMail extends Mailable implements ShouldQueue
 {
     private string $spaceName;
 
     /**
-     * Names only, so the queued payload carries no account (and no token).
-     * Private: a public property would replace the escaped view data below.
+     * Private, because a public property would replace the escaped data below.
+     *
+     * Holds names only, so no token reaches the queue.
      *
      * @var list<array{name: string, social: string}>
      */
@@ -49,9 +48,8 @@ class ConnectLinkUsedMail extends Mailable implements ShouldQueue
     }
 
     /**
-     * Account names come from the client's platform profile, so they are
-     * escaped as Markdown: Blade's escaping stops HTML, not a display name like
-     * `[Reconnect here](https://…)` turning into a link in a Zilfu email.
+     * These names come from the client's profile, and Blade's escaping doesn't
+     * stop Markdown links.
      */
     private static function escapeMarkdown(string $value): string
     {

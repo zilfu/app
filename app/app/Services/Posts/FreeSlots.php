@@ -10,8 +10,8 @@ use Carbon\Carbon;
 class FreeSlots
 {
     /**
-     * The next posting times in the space's weekly schedule that no scheduled
-     * post has taken yet, soonest first, nine at most.
+     * Get the next free posting times in the space's schedule, soonest first,
+     * nine at most.
      *
      * @return list<array{datetime: string, timestamp_ms: int, label: string}>
      */

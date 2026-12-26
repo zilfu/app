@@ -7,8 +7,8 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 
 /**
- * The fields a post is made of, described once for the tools that create a
- * post and the ones that change it.
+ * The fields of a post, described once for the tools that create and change
+ * one.
  */
 trait DescribesPostFields
 {

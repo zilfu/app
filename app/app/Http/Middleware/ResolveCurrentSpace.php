@@ -15,7 +15,6 @@ class ResolveCurrentSpace
         $user = $request->user();
         $id = $request->cookie('space_id');
 
-        /** Same predicate as the fallback below and as every policy: {@see Space::scopeAccessibleBy}. */
         $space = $id ? Space::query()
             ->whereKey($id)
             ->accessibleBy($user)
@@ -29,10 +28,8 @@ class ResolveCurrentSpace
         }
 
         /**
-         * A member suspended by an owner's plan lapse still owns their login;
-         * they simply have no organization to resolve. Give that legitimate
-         * state a stable destination instead of passing null into every page
-         * controller that expects a current space.
+         * Someone whose only memberships are suspended has no current space, so
+         * send them to a page that explains it.
          */
         $hasSuspendedMembership = ! $space
             && $user->onboarded_at !== null

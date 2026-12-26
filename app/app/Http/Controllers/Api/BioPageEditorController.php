@@ -53,7 +53,9 @@ class BioPageEditorController extends Controller
 
         $bioPage = $space->bioPage()->create($validated);
 
-        /** Accounts whose platform gives us no addressable profile are skipped. */
+        /**
+         * Skips the accounts whose platform gives us no profile URL.
+         */
         $links = $space->accounts()
             ->where('is_active', true)
             ->get()

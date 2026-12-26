@@ -25,15 +25,7 @@ class PlatformContentLength implements DataAwareRule, ValidationRule
     private array $data = [];
 
     /**
-     * The network to judge against, when the payload does not carry one.
-     *
-     * Creating a post submits `items.*.social` beside the content, so the
-     * network is read off the payload. Updating one submits a single flat post
-     * whose network is the account it already belongs to — nothing in the body
-     * names it — so UpdatePostRequest passes it in from the route instead.
-     * Without that, the update path had no per-network limit at all: a 280-char
-     * X post could be edited to 3000 and only refused by X hours later, as a
-     * driver failure with no writer-facing cause.
+     * Pass $social when the payload doesn't name it, as when updating a post.
      */
     public function __construct(private ?string $social = null, private bool $isPhoto = false) {}
 
@@ -81,7 +73,9 @@ class PlatformContentLength implements DataAwareRule, ValidationRule
         }
     }
 
-    /** The sibling `social` of whichever item this attribute belongs to. */
+    /**
+     * Get the `social` of the item this attribute belongs to.
+     */
     private function socialFromPayload(string $attribute): ?string
     {
         if (! preg_match('/^items\.(\d+)\./', $attribute, $matches)) {

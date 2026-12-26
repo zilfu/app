@@ -95,7 +95,9 @@ class PostReviewController extends Controller
         return redirect()->back()->with('success', 'Withdrawn from review.');
     }
 
-    /** Add a comment that every review participant can see. */
+    /**
+     * Add a comment that every review participant can see.
+     */
     public function comment(StoreReviewCommentRequest $request, Space $space, Post $post): RedirectResponse
     {
         $review = $this->resolveReview($space, $post);

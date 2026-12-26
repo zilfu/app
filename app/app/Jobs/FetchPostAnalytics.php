@@ -21,7 +21,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
-use Illuminate\Support\Facades\Cache;
 
 class FetchPostAnalytics implements ShouldQueue
 {
@@ -53,15 +52,11 @@ class FetchPostAnalytics implements ShouldQueue
     }
 
     /**
-     * Accounts that have never published are not polled at all — refreshing
-     * their tokens and calling platform APIs every cycle would burn quota and
-     * could surface a dead refresh token as a surprise disconnect. Once an
-     * account has published anything, account snapshots keep collecting even
-     * after its posts age out of the 90-day fetch window.
+     * Accounts that never published are skipped, because refreshing their token
+     * could disconnect them for nothing.
      *
-     * The disabled-social check is re-run here rather than only at dispatch, so
-     * removing a platform's OAuth keys also drains jobs already queued or
-     * awaiting a retry.
+     * A disabled platform is checked here too, for the jobs that were already
+     * queued.
      */
     public function handle(AnalyticsManager $manager, OAuthManager $oauth): void
     {
@@ -138,7 +133,6 @@ class FetchPostAnalytics implements ShouldQueue
             $merged = array_merge($post->analytics ?? [], $metrics);
             $encoded = json_encode($merged, JSON_THROW_ON_ERROR);
 
-            // Unchanged rows are skipped, as a dirty-checked save() would.
             if ($merged !== $post->analytics) {
                 $updates[$post->id] = $encoded;
             }
@@ -151,7 +145,7 @@ class FetchPostAnalytics implements ShouldQueue
             ];
         }
 
-        // One UPDATE for the whole batch: saving each post was a query per post.
+        // One query for the whole batch, instead of one per post.
         BulkJsonUpdate::run('posts', 'analytics', $updates, now());
 
         if ($snapshots !== []) {
@@ -168,14 +162,11 @@ class FetchPostAnalytics implements ShouldQueue
     }
 
     /**
-     * LinkedIn's member endpoint accepts one metric for one post per request.
-     * A busy profile can therefore turn the 90-day polling window into several
-     * hundred serial requests and exceed the queue worker timeout before the
-     * collection stamp is written. Keep every post in scope, but process small
-     * chunks sequentially so each queue attempt has a bounded request count.
+     * LinkedIn's member endpoint takes one metric of one post per request, so a
+     * busy profile would exceed the job's timeout.
      *
-     * Organization analytics stay in the parent job because their driver
-     * already batches up to 20 posts into one request.
+     * Organizations stay in this job, because their driver already batches the
+     * posts.
      *
      * @param  Collection<int, Post>  $posts
      */
@@ -203,25 +194,11 @@ class FetchPostAnalytics implements ShouldQueue
     }
 
     /**
-     * Record a successful collection: clear the health flag on every metric
-     * that came back with a value, and stamp when collection last ran at this
-     * scope.
+     * Record a successful collection: clear the flags of the collected metrics
+     * and save the time.
      *
-     * An empty key list is not a collection. Drivers swallow per-post failures
-     * and answer with an empty array, so stamping unconditionally marked an
-     * account whose every insights call failed as freshly collected — the page
-     * then reads "synced 2 minutes ago" over a screen of measured-looking
-     * zeros instead of saying nothing has come back yet.
-     *
-     * Called at both exits, mirroring bustReportCache, because an account whose
-     * posts have all aged out of the 90-day window still snapshots its account
-     * metrics and returns early — that is a successful collection, and skipping
-     * it would freeze `last_collected_at` and leave a reconnected account
-     * claiming permission_missing forever.
-     *
-     * Flags on metrics the driver just failed to collect survive: only the keys
-     * passed here are cleared, and only at the scope they were collected at —
-     * a Facebook Page fan count says nothing about post Like reactions.
+     * An empty list is not a collection, because drivers return one when every
+     * call failed. Flags of metrics that weren't collected are kept.
      *
      * @param  list<string>  $keys
      */
@@ -237,15 +214,9 @@ class FetchPostAnalytics implements ShouldQueue
     }
 
     /**
-     * The column this scope's collection is stamped in.
+     * Get the column that stores when this scope was last collected.
      *
-     * The two calls above are two different collections, and one column could
-     * not tell them apart: the account snapshot ran first and stamped, the post
-     * fetch came back empty and correctly declined to, and the report read the
-     * one stamp and served every post metric as a freshly measured zero. Each
-     * scope now answers only for itself, which is what `CollectionStatus` asks
-     * it. The post scope keeps the unscoped column name it shipped with,
-     * because that is what nearly every declared metric is.
+     * Each scope has its own, because one can succeed while the other fails.
      */
     private function stampFor(MetricScope $scope): string
     {
@@ -255,8 +226,7 @@ class FetchPostAnalytics implements ShouldQueue
     }
 
     /**
-     * Every post metric key this run actually brought back, deduplicated across
-     * posts — a key missing from one post but present on another was collected.
+     * Get every post metric this run collected, for any post.
      *
      * @param  array<int, array<string, int|float|string>>  $analytics
      * @return list<string>
@@ -275,11 +245,8 @@ class FetchPostAnalytics implements ShouldQueue
     /**
      * Invalidate every cached analytics report.
      *
-     * Called once before the post fetch and once after it, because an account
-     * whose posts have all aged out of the 90-day window still snapshots
-     * follower counts and then returns early — leaving its audience series
-     * frozen behind a six-hour cache for as long as it keeps publishing
-     * nothing.
+     * Called before and after fetching the posts, because an account without
+     * recent posts returns early.
      */
     private function bustReportCache(): void
     {
@@ -287,35 +254,8 @@ class FetchPostAnalytics implements ShouldQueue
     }
 
     /**
-     * The calendar day both snapshot writes are filed under, in the space's
-     * timezone, resolved once per run.
-     *
-     * Every other day-bucketed figure on the analytics page is bucketed in the
-     * organization timezone — the daily series buckets `published_at` that way —
-     * while snapshots were stamped in the app timezone. On `Pacific/Auckland` the four-hourly run at 20:00 UTC is
-     * 08:00 the next morning locally, so a follower count measured on a NZ
-     * Tuesday was filed under the Monday the audience chart sat above; two
-     * charts on one screen attributed the same instant to different days, and
-     * the read side compares the range's local date strings against those
-     * stamps, so a day's growth could be counted twice or dropped entirely.
-     *
-     * A local midnight is returned rather than a bare string because the
-     * account row is matched on it by updateOrCreate, and only an instant binds
-     * the way the column was written; the per-post rows go through a raw upsert
-     * and take `toDateString()`, as they always did. `date` is a DATE column, so
-     * both reduce to the same single day.
-     *
-     * The space relation is read here, once, and the per-post loop reuses the
-     * returned value rather than asking again per row.
-     *
-     * Changing the basis leaves one transitional seam: the pre-change run of a
-     * UTC day and the first post-change run can land on two different dates for
-     * what is nearly the same instant, so an account can hold both a UTC-dated
-     * and a space-dated row across the changeover. That is accepted rather than
-     * backfilled. The unique key is (subject_type, subject_id, date), so each
-     * day still holds at most one row and the audience series still plots each
-     * date once; the only artefact is that the day either side of the switch was
-     * measured over a window whose edge moved by the offset.
+     * Get the day this run's snapshots belong to, in the organization's
+     * timezone, like every other figure on the analytics page.
      */
     private function snapshotDate(): Carbon
     {
@@ -325,11 +265,8 @@ class FetchPostAnalytics implements ShouldQueue
     }
 
     /**
-     * Account-level metrics are a per-driver capability; the job runs every
-     * four hours but snapshots are keyed by date, so the last fetch of the
-     * space's local day wins and one row per account per local day
-     * accumulates. See snapshotDate() for why the organization timezone decides which
-     * day that is.
+     * Save the account's metrics. The job runs every four hours, so the last
+     * run of the day wins.
      *
      * @return array<string, int>
      */

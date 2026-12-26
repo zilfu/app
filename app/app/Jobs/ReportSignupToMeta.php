@@ -7,7 +7,10 @@ use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-/** Queued so a sign-up never waits on Meta, and encrypted because it carries the email. */
+/**
+ * Queued so a sign-up never waits for Meta, and encrypted because it carries
+ * the email.
+ */
 class ReportSignupToMeta implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;

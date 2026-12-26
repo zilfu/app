@@ -30,10 +30,10 @@ class InboxController extends Controller
     use RespondsToInertia;
 
     /**
-     * Tab slug -> stored statuses. Replied conversations stay in the open
-     * list (the status badge tells them apart); owned-by-me rows are never
-     * listed. Order is load-bearing: a bare deep link resolves to the first
-     * tab that lists it, so 'unanswered' must precede 'open'.
+     * The statuses each tab lists.
+     *
+     * A link to a comment opens the first tab that lists it, so 'unanswered'
+     * must come before 'open'.
      */
     private const TABS = [
         'unanswered' => [InboxCommentStatus::Open],
@@ -60,8 +60,7 @@ class InboxController extends Controller
 
         $tab = $request->query('tab');
         if (! is_string($tab) || ! array_key_exists($tab, self::TABS)) {
-            // A bare deep link lands on the tab that actually lists the
-            // conversation, so the selected row is visible next to the thread.
+            // A link to a comment opens the tab that lists it.
             $tab = ($inboxComment
                 ? collect(self::TABS)->search(fn (array $statuses) => in_array($inboxComment->status, $statuses, true))
                 : false) ?: 'unanswered';
@@ -102,9 +101,8 @@ class InboxController extends Controller
                 ? InboxCommentResource::make($inboxComment->load(['account', 'post.media', 'threadComments.replies.user']))->resolve()
                 : null,
             'comments' => Inertia::defer(function () use ($filteredAccountIds, $statuses) {
-                // One row per conversation: list only the lead comment, newest
-                // activity first. Paginated (?page=N) rather than infinite-
-                // scrolled so a position survives archiving mid-list.
+                // One row per conversation, newest activity first. Paginated,
+                // so archiving a row keeps the reader's place.
                 $comments = InboxComment::query()
                     ->whereIn('account_id', $filteredAccountIds)
                     ->conversationLeads()
@@ -113,12 +111,12 @@ class InboxController extends Controller
                     ->orderByRaw('COALESCE(latest_activity_at, remote_created_at) DESC')
                     ->orderByDesc('id')
                     ->paginate(20)
-                    // Keeps tab + account_ids on the paginator's own links.
+                    // Keep the filters on the pagination links.
                     ->withQueryString();
 
                 $resource = InboxCommentResource::collection($comments);
-                // Rows render a preview; the open conversation ships its turns
-                // in `selected`. Sending both would send every page twice.
+                // The rows only show a preview, and `selected` holds the open
+                // conversation.
                 $resource->collection->each->withoutThread();
 
                 return $resource;
@@ -127,9 +125,7 @@ class InboxController extends Controller
     }
 
     /**
-     * Resolve a deep-linked comment to its canonical, viewable form: switch to
-     * its space when needed (via cookie + redirect, so every cookie-derived
-     * surface stays consistent) and normalize the URL to the conversation lead.
+     * Open a linked comment in its own space, at the start of its conversation.
      */
     private function resolveDeepLink(Request $request, Space $space, InboxComment $inboxComment): InboxComment|RedirectResponse
     {
@@ -138,9 +134,8 @@ class InboxController extends Controller
         abort_unless(Gate::allows('view', $commentSpace), 404);
 
         if ($commentSpace->id !== $space->id) {
-            // Queued so it outlives ResolveCurrentSpace's fallback cookie,
-            // which is written later in the response phase and would win over
-            // a cookie attached directly to this redirect.
+            // Queued, because ResolveCurrentSpace sets its own cookie later and
+            // would override one on this redirect.
             Cookie::queue(cookie('space_id', (string) $commentSpace->id, 525600, '/', null, false, false));
 
             return redirect()->route('inbox', ['inboxComment' => $inboxComment->id, ...$request->query()]);
@@ -160,7 +155,7 @@ class InboxController extends Controller
     }
 
     /**
-     * Queue a reply to an inbound comment. Reuses the publish reply axis.
+     * Queue a reply to an inbound comment.
      */
     public function reply(StoreInboxReplyRequest $request, Space $space, InboxComment $inboxComment, PublishManager $manager): CommentReplyResource|RedirectResponse
     {
@@ -178,7 +173,8 @@ class InboxController extends Controller
             'account_id' => $inboxComment->account_id,
             'user_id' => $request->user()->id,
             'content' => $request->validated()['content'],
-            // Reply to their most recent turn so it threads correctly on-platform.
+            // Reply to their latest comment, so the platform threads it
+            // correctly.
             'reply_to_remote_id' => $this->latestInboundRemoteId($inboxComment),
         ]);
 
@@ -188,11 +184,7 @@ class InboxController extends Controller
     }
 
     /**
-     * Re-attempt a failed reply. Resets it to Draft, clears the stale error, and
-     * re-threads to the freshest surviving inbound turn, then re-dispatches the
-     * publish job (idempotent on platform_id; runs only from Draft/Processing).
-     * The status flip is an atomic, status-guarded UPDATE so two concurrent
-     * retries can never queue two jobs.
+     * Send a failed reply again.
      */
     public function retry(Request $request, Space $space, CommentReply $reply, PublishManager $manager): CommentReplyResource|RedirectResponse
     {
@@ -203,8 +195,7 @@ class InboxController extends Controller
 
         $inbox = $reply->inboxComment;
 
-        // Same object pre-checks reply() runs — a clean 422 instead of burning a
-        // queue cycle the job would only markError anyway.
+        // Fail now with a clear message, instead of in the job.
         abort_if($inbox === null, 422, 'The comment this reply targets no longer exists.');
         abort_if($inbox->removed_at !== null, 422, 'This comment was removed and can no longer be replied to.');
 
@@ -212,9 +203,8 @@ class InboxController extends Controller
             abort(422, "Replying isn't supported on {$reply->account->social} yet.");
         }
 
-        // Atomic Error -> Draft. Of N concurrent retries exactly one row-update
-        // matches (affected = 1); the losers match 0 and abort — so at most one
-        // publish job is ever queued per retry-storm.
+        // Of several simultaneous retries only one can update the row, so only
+        // one job is queued.
         $flipped = CommentReply::query()
             ->whereKey($reply->getKey())
             ->where('status', CommentReplyStatus::Error)
@@ -222,25 +212,23 @@ class InboxController extends Controller
 
         abort_if($flipped === 0, 422, "This reply isn't in a failed state.");
 
-        // Winner-only work: clear the stale error and re-thread to the freshest
-        // inbound turn (the removed-target case is the commonest retryable
-        // failure), mirroring reply(). A model save so the casts apply.
+        // Clear the old error and reply to the latest comment, because the
+        // previous one may have been removed.
         $reply->update([
             'status' => CommentReplyStatus::Draft,
             'reply_to_remote_id' => $this->latestInboundRemoteId($inbox),
             'metadata' => Arr::except($reply->metadata ?? [], ['error', 'failed_at']),
         ]);
 
-        // Dispatch last, so the job can't flip to Processing before these writes
-        // land. notifyOnFailure: false — the user is watching, so a re-failure
-        // surfaces inline; a second alert email to the drafter would be noise.
+        // Dispatched last, so the job doesn't start before the reply is saved.
+        // The user is watching, so a second failure needs no email.
         PublishCommentReply::dispatch($reply, notifyOnFailure: false);
 
         return $this->inertiaOr($request, fn () => redirect()->back(), fn () => new CommentReplyResource($reply));
     }
 
     /**
-     * Archive or reopen a comment (local state only).
+     * Archive or reopen a comment. This changes nothing on the platform.
      */
     public function update(Request $request, Space $space, InboxComment $inboxComment): Response|RedirectResponse
     {
@@ -260,9 +248,6 @@ class InboxController extends Controller
         return $this->inertiaOr($request, fn () => redirect()->back(), fn () => response()->noContent());
     }
 
-    /**
-     * Bulk archive/reopen selected comments, scoped to the space.
-     */
     public function bulkUpdate(Request $request, Space $space): Response|RedirectResponse
     {
         Gate::authorize('editPosts', $space);
@@ -286,8 +271,8 @@ class InboxController extends Controller
     }
 
     /**
-     * The remote id of the newest still-present inbound turn in the conversation,
-     * falling back to the selected comment when it stands alone.
+     * Get the remote id of the latest inbound comment that still exists, or of
+     * the selected one.
      */
     private function latestInboundRemoteId(InboxComment $inboxComment): string
     {

@@ -11,9 +11,10 @@ use Illuminate\Http\Request;
 
 /**
  * Records a new account in product analytics and, with marketing consent, in
- * Meta's Conversions API. The browser reports the same sign-up to the Meta
- * pixel under the same event id (registration-tracking.ts), so Meta counts it
- * once. Call it only when an account is created, never on a returning login.
+ * Meta's Conversions API.
+ *
+ * The browser reports the same event id to the Meta pixel, so Meta counts it
+ * once. Only call this when an account is created.
  */
 class RecordSignup
 {
@@ -27,7 +28,7 @@ class RecordSignup
             return;
         }
 
-        // Kept for the first payment, which ReportFirstPayment reports.
+        // Kept for ReportFirstPayment.
         AdAttribution::query()->create([
             'user_id' => $user->id,
             'fbp' => $request->cookie('_fbp'),
@@ -43,7 +44,8 @@ class RecordSignup
             'user_agent' => $request->userAgent(),
             'fbp' => $request->cookie('_fbp'),
             'fbc' => $request->cookie('_fbc'),
-            // Without the query: Google's callback carries a sign-in code there.
+            // Without the query, because Google's callback carries a sign-in
+            // code there.
             'source_url' => $request->url(),
         ]);
     }

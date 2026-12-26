@@ -84,24 +84,20 @@ return [
         'client_id' => env('YOUTUBE_CLIENT_ID'),
         'client_secret' => env('YOUTUBE_CLIENT_SECRET'),
         'redirect_uri' => env('YOUTUBE_REDIRECT_URI'),
-        // Exactly the two scopes the OAuth verification approved.
-        // VerifiesGrantedScopes diffs this string against the grant and refuses
-        // the connect on anything missing, so a scope listed here is mandatory
-        // at connect.
-        // youtube.force-ssl, youtube, yt-analytics.readonly and
-        // yt-analytics-monetary.readonly must never appear: we do not hold
-        // them, so requesting one would fail every connect.
+        // The only two scopes our OAuth app is approved for. Requesting any
+        // other would make every connection fail.
         'scopes' => 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload',
     ],
 
-    // Reports sign-ups to Meta from the server, next to the browser pixel in
-    // config/telemetry.php. Without a token, only the pixel reports them.
+    // Reports sign-ups to Meta from the server. Without a token, only the
+    // browser's pixel does.
     'meta_conversions_api' => [
         'token' => env('META_CONVERSIONS_API_TOKEN'),
-        // Meta retires each version about two years after its release.
+        // Meta retires each version after about two years.
         // https://developers.facebook.com/docs/graph-api/changelog/versions
         'graph_version' => env('META_GRAPH_API_VERSION') ?: 'v26.0',
-        // Shows events under "Test events" in Events Manager. Leave empty in production.
+        // Shows events under "Test events" in Events Manager. Leave empty in
+        // production.
         'test_event_code' => env('META_TEST_EVENT_CODE'),
     ],
 
@@ -116,20 +112,14 @@ return [
         'client_id' => env('LINKEDIN_CLIENT_ID'),
         'client_secret' => env('LINKEDIN_CLIENT_SECRET'),
         'redirect_uri' => env('LINKEDIN_REDIRECT_URI'),
-        // Temporary escape hatch for moving existing personal-profile
-        // connections to a different LinkedIn developer application. LinkedIn
-        // person ids are app-scoped, so an exact reconnect-id match is
-        // impossible during that migration. Keep this off outside the window.
+        // Only turn this on while moving to another LinkedIn developer app,
+        // because LinkedIn's person ids differ per app.
         'app_migration_mode' => env('LINKEDIN_APP_MIGRATION_MODE', false),
-        // Default scopes target the Community Management API product:
-        // r_basicprofile (member identity) + w_member_social (post as member) +
-        // w_organization_social + rw_organization_admin (post as company pages) +
-        // r_organization_social (read org posts + org post statistics) +
-        // r_member_postAnalytics (read member post analytics).
-        // For OIDC apps instead, the set is: "openid profile email w_member_social"
+        // These belong to LinkedIn's Community Management API. An app that uses
+        // OpenID needs "openid profile email w_member_social" instead.
         'scopes' => 'r_basicprofile w_member_social w_organization_social rw_organization_admin r_organization_social r_member_postAnalytics',
-        // LinkedIn REST API version (YYYYMM). Each version is supported ~12 months from release.
-        // Current versions: https://learn.microsoft.com/en-us/linkedin/marketing/versioning
+        // Each version (YYYYMM) works for about a year.
+        // https://learn.microsoft.com/en-us/linkedin/marketing/versioning
         'api_version' => env('LINKEDIN_API_VERSION', '202611'),
     ],
 

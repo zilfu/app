@@ -29,9 +29,8 @@ class LinkedInPublishDriver implements PublishDriver
     }
 
     /**
-     * Post a comment on the member/organization's own published post via the
-     * socialActions comments edge (Community Management API). The parent post's
-     * URN (its x-restli-id, captured at publish time) is the comment target.
+     * Comment on the account's own published post. The post's URN is the
+     * target.
      *
      * @param  array{content: string, media: \Illuminate\Support\Collection, topic_tag: ?string}  $payload
      * @return array{id: string, permalink: ?string}
@@ -149,22 +148,10 @@ class LinkedInPublishDriver implements PublishDriver
     }
 
     /**
-     * The link card for a post that is nothing but text and a URL.
+     * Build the link card for a post that is only text with a link.
      *
-     * LinkedIn is the one network that will not build this itself — "the Posts
-     * API does not support URL scraping for article post creation, as it
-     * introduces unpredictability in how a post will appear when created by API
-     * partners" — so what Threads or X unfurl from the page has to be assembled
-     * here and handed over whole, thumbnail uploaded as an asset like any other
-     * image. Without it a link goes out as bare text, which is how every
-     * LinkedIn post published from here looked until this existed.
-     *
-     * Every step is best-effort and falls back to the next-simplest post rather
-     * than failing one that would otherwise have gone out: no link in the body,
-     * a page that will not load, a card with no title, or a thumbnail we cannot
-     * fetch or upload. Attached media wins over a link, because `content` holds
-     * one or the other and the picture someone chose is the more deliberate of
-     * the two.
+     * LinkedIn doesn't build one itself, unlike the other networks. Any failure
+     * falls back to a simpler post, and attached media wins over a link.
      *
      * @return array{article: array<string, string>}|null
      */
@@ -187,9 +174,7 @@ class LinkedInPublishDriver implements PublishDriver
     }
 
     /**
-     * The card image, bounded by what LinkedIn takes for any other still image
-     * so a page advertising an enormous one cannot cost the worker more than a
-     * post's own photo would.
+     * Upload the card's image, under the same limits as any other image.
      */
     private function uploadThumbnail(string $token, string $owner, ?string $url): ?string
     {
@@ -211,11 +196,8 @@ class LinkedInPublishDriver implements PublishDriver
     }
 
     /**
-     * Escape reserved characters for LinkedIn's "little text" format used by the
-     * Posts API `commentary` field. Any unescaped reserved character makes LinkedIn
-     * silently truncate the post at that character, so they must be backslash-escaped
-     * even when not part of a markup element. The same escaping applies to the
-     * socialActions comment `message.text` field if publishReply() is ever re-enabled.
+     * Escape the characters reserved by LinkedIn's "little text" format, which
+     * would otherwise truncate the post.
      *
      * @see https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/little-text-format
      */
@@ -234,11 +216,6 @@ class LinkedInPublishDriver implements PublishDriver
         );
     }
 
-    /**
-     * Registers an image with LinkedIn and pushes the bytes at the upload URL it
-     * hands back, whichever they came from — a post's own attachment off S3, or
-     * a link card's thumbnail off someone else's page.
-     */
     private function uploadImageBytes(string $token, string $owner, string $bytes, string $mime): string
     {
         $init = $this->http($token)

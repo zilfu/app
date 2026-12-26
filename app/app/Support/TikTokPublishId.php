@@ -3,19 +3,16 @@
 namespace App\Support;
 
 /**
- * Recognises a TikTok publish id — the handle for an upload job, which posts
- * published before TikTokPublishDriver stopped passing one off as a video id
- * still carry under `metadata.platform_id`.
+ * Recognizes a TikTok publish id, which names an upload rather than a video.
  *
- * It matters because /v2/video/query/ answers a request carrying one with a
- * 400, refusing every id in it, so a single such post cost its whole chunk of
- * 20 their metrics every four hours. TikTok forms these ids as
- * `v_<source>~v2…` — `v_pub_url~`, `v_pub_file~`, `v_inbox_url~`,
- * `v_inbox_file~` — and a video id looks nothing like it.
+ * Older posts store one as their `platform_id`, and TikTok refuses a whole
+ * request that contains one.
  */
 class TikTokPublishId
 {
-    /** Normalize TikTok's int64 status result without passing through a float. */
+    /**
+     * Get the id as a string, without the precision loss of a float.
+     */
     public static function videoId(array $status): ?string
     {
         $id = $status['data']['publicaly_available_post_id'][0] ?? null;

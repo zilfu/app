@@ -3,7 +3,7 @@
 namespace App\Services\Media;
 
 /**
- * A {@see ByteSource} over bytes already in memory.
+ * A byte source over content already in memory.
  */
 class StringBytes implements ByteSource
 {

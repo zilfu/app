@@ -37,12 +37,9 @@ class Webhook extends Model
     }
 
     /**
-     * A new signing secret.
+     * Create a signing secret.
      *
-     * Stored in cleartext because {@see \App\Services\WebhookDispatcher} needs
-     * it to HMAC every delivery — it cannot be hashed the way an API token is.
-     * It is a verification key, not a credential: holding it lets someone forge
-     * events at the subscriber's own endpoint, nothing more.
+     * It is stored as plain text, because every delivery is signed with it.
      */
     public static function freshSecret(): string
     {

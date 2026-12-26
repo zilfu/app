@@ -9,7 +9,9 @@ use Illuminate\Support\Str;
 
 class EnsurePersonalSpace
 {
-    /** Provision an owned workspace once, without changing any existing workspace. */
+    /**
+     * Create the user's own workspace, if they don't have one yet.
+     */
     public function handle(User $user): Space
     {
         return DB::transaction(function () use ($user): Space {

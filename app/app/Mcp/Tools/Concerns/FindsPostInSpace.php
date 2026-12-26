@@ -10,8 +10,8 @@ use Laravel\Mcp\Request;
 trait FindsPostInSpace
 {
     /**
-     * Read `space_id` and `post_id` from the call and load both. Whether the
-     * person may act on them is still the tool's to check.
+     * Load the space and post named in the call. The tool still checks what the
+     * person may do.
      *
      * @return array{0: Space, 1: Post}
      *

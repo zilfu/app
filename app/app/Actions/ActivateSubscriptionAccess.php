@@ -17,7 +17,10 @@ class ActivateSubscriptionAccess
         private FreeTrial $trial,
     ) {}
 
-    /** Both checkout returns and webhooks must grant the same paid access. */
+    /**
+     * Give the user everything a paid plan includes, after checkout or a
+     * webhook.
+     */
     public function handle(User $user): void
     {
         DB::transaction(function () use ($user): void {
@@ -34,8 +37,7 @@ class ActivateSubscriptionAccess
         });
 
         /**
-         * After the transaction, since it calls Stripe: a paid subscription
-         * that replaced a trial (an upgrade through checkout) retires it.
+         * Runs after the transaction, because it calls Stripe.
          */
         $this->trial->retireReplacedTrials(User::query()->findOrFail($user->id));
     }

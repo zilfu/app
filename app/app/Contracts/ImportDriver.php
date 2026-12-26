@@ -12,23 +12,22 @@ use App\Models\Account;
 interface ImportDriver
 {
     /**
-     * Fetch a single post by its platform id, normalized for import.
-     * Returns null when the post is a skipped kind (e.g. a reply or repost).
+     * Get one post by its platform id, or null when its kind isn't imported.
      *
      * @return ImportedPost|null
      */
     public function fetch(Account $account, string $platformId): ?array;
 
     /**
-     * List the account's own posts published within the last $days, with
-     * skipped kinds already filtered out and paging followed internally.
+     * Get the account's own posts of the last $days, without the kinds that
+     * aren't imported.
      *
      * @return array<int, ImportedPost>
      */
     public function recent(Account $account, int $days): array;
 
     /**
-     * The post kinds this driver excludes from import.
+     * Get the kinds of posts that aren't imported.
      *
      * @return array<int, PostKind>
      */

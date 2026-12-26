@@ -25,9 +25,8 @@ class ThreadsAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     use ReportsAnalyticsFailures;
 
     /**
-     * Threads' insights API already answers in Zilfu's canonical spelling, so
-     * the requested names double as the stored keys. This is what a run starts
-     * from; $insightsMetrics is what it goes on asking for.
+     * Threads already uses Zilfu's canonical names, so these double as the
+     * stored keys.
      *
      * @var list<string>
      */
@@ -41,8 +40,8 @@ class ThreadsAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     ];
 
     /**
-     * The metrics still worth asking Threads for, narrowed for the rest of the
-     * run whenever Meta rejects one of them.
+     * The metrics still worth asking for, narrowed when Meta rejects one of
+     * them.
      *
      * @var list<string>
      */
@@ -54,11 +53,8 @@ class ThreadsAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * Threads splits amplification three ways — a plain repost, a repost with
-     * commentary (quote), and a send outside Threads (share) — and all three
-     * are kept as separate metrics and all three count as interactions. The
-     * earlier implementation folded them into reposts alone, which threw the
-     * quote and share counts away entirely.
+     * Reposts, quotes and shares (sends outside Threads) are separate metrics,
+     * and all three count as interactions.
      */
     public function metricSet(Account $account): MetricSet
     {
@@ -137,29 +133,17 @@ class ThreadsAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * Threads answers with every post metric in a single insights call, so a
-     * failed call costs all six at once — and on disk a metric Threads refused
-     * is indistinguishable from one that was genuinely zero. Each failure is
-     * therefore classified before the post is abandoned, so the report can serve
-     * "—" where it cannot justify a number:
+     * One insights call carries every post metric, so a failure is classified
+     * before the post is abandoned:
      *
-     * - Token revoked: the account is flagged for reconnection and the run
-     *   aborts. No metric flag, because reconnecting resets health anyway.
-     * - Insights permission missing: every call this token makes fails the same
-     *   way until the user reconnects, so the run aborts and all post metrics
-     *   are flagged permission_missing account-wide.
-     * - Post gone from the platform: the post is flagged and skipped. Nothing
-     *   is uncollectable about the account, so no metric flag.
-     * - Metric rejected by Meta: probed one at a time, the survivors kept for
-     *   the rest of the run, and only the keys actually lost are flagged.
-     * - Anything else — 429, provider 5xx, a dropped connection: reported or
-     *   logged and skipped with no flag. Those clear on the next cycle, and a
-     *   flag written over a blip publishes a wrong diagnosis (a healthy token
-     *   told to reconnect) for the four hours until the next fetch clears it.
-     *
-     * The run also stops early if the probe leaves nothing to ask for: insights
-     * is the only source Threads has, so a list Meta has refused entirely means
-     * every remaining post would spend a request to learn the same thing.
+     * - Revoked token: the account is flagged for reconnection and the run
+     *   aborts.
+     * - Missing permission: every post metric is flagged and the run aborts.
+     * - Deleted post: the post is flagged and skipped.
+     * - Rejected metric: probed one at a time, and only the lost keys are
+     *   flagged.
+     * - Anything else is skipped without a flag, because the next run clears
+     *   it.
      */
     public function fetch(Account $account, Collection $posts): array
     {
@@ -210,9 +194,8 @@ class ThreadsAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
                     ]);
 
                     /**
-                     * The abort is account-wide, so every post metric this
-                     * account declares is uncollected — not just the ones on
-                     * the post that happened to fail first.
+                     * The abort is account-wide, so every declared post metric
+                     * is uncollected.
                      */
                     $this->health->unavailable(
                         $account,
@@ -254,8 +237,8 @@ class ThreadsAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * Lifetime metrics come back under total_value while windowed metrics
-     * use a values series, so both shapes are read.
+     * Lifetime metrics come back under total_value and windowed ones under a
+     * values series.
      */
     public function fetchAccountMetrics(Account $account): array
     {
@@ -306,9 +289,7 @@ class ThreadsAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * One insights payload folded into the metrics collected so far. Threads
-     * answers in Zilfu's own spelling, so the returned names are the stored
-     * keys and no mapping is needed.
+     * Fold one insights payload into the metrics collected so far.
      *
      * @param  array<string, mixed>  $response
      * @param  array<string, int>  $metrics
@@ -328,15 +309,12 @@ class ThreadsAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * Meta rejects the whole insights call when any single listed metric has
-     * been removed, so the list is asked for one metric at a time: the ones that
-     * answer are kept for the rest of the run, and only the ones Threads refused
-     * are flagged. Flagging the whole list instead would tell the reader that
-     * five live metrics had been deprecated because a sixth was.
+     * Ask for one metric at a time, because Meta rejects the whole call over a
+     * single removed one.
      *
-     * A metric whose probe fails for any other reason — a rate limit, a provider
-     * 5xx — is neither flagged nor dropped: nothing was proven about it, and the
-     * next cycle asks again. Only a refusal is evidence.
+     * Metrics that answer are kept for the rest of the run and only refused
+     * ones are flagged. A rate limit or a 5xx proves nothing, so that metric is
+     * kept too.
      *
      * @return array<string, int>
      */
@@ -386,12 +364,10 @@ class ThreadsAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * Accounts connected before threads_manage_insights joined the OAuth scopes
-     * fail every insights call until the user reconnects, so the whole account
-     * fetch is aborted on the first permission error.
+     * Accounts connected before threads_manage_insights was added fail every
+     * call until they reconnect.
      *
-     * Threads labels these "THApiException" where Graph says "OAuthException";
-     * both are accepted because the endpoint answers with either spelling.
+     * Threads labels these errors either "THApiException" or "OAuthException".
      */
     private function isPermissionError(\Throwable $e): bool
     {
@@ -415,15 +391,11 @@ class ThreadsAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * A metric Threads no longer serves. Matched on code 100 plus the word
-     * "metric" anywhere in the message, because Threads phrases the refusal
-     * several ways ("must be a valid insights metric", "metric[0] must be one of
-     * the following values") and only that word is common to all of them.
+     * Determine if Threads no longer serves a metric.
      *
-     * Code 100 alone would be far too broad — Graph also uses it for a deleted
-     * post and for the Threads authentication error, which is a revoked token,
-     * not a dead metric. Both are matched earlier in fetch() precisely so this
-     * looser test can be reached last.
+     * Threads phrases this refusal several ways that only share the word
+     * "metric". Code 100 alone also covers deleted posts and revoked tokens,
+     * which fetch() matches first.
      */
     private function isInvalidMetric(\Throwable $e): bool
     {
@@ -433,10 +405,8 @@ class ThreadsAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * Threads returns a Graph "object does not exist" error (subcode 33)
-     * when a post was deleted on the platform or is no longer accessible,
-     * so the post is flagged and excluded from future fetches instead of
-     * being reported on every cycle.
+     * Subcode 33 means the post was deleted on Threads or is no longer
+     * accessible.
      */
     private function isPostUnavailable(\Throwable $e): bool
     {

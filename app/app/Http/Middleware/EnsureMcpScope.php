@@ -9,13 +9,10 @@ use Laravel\Passport\Exceptions\MissingScopeException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Requires the MCP permission from OAuth tokens without changing the legacy
- * Sanctum path that shares the endpoint.
+ * Requires the MCP scope from OAuth tokens.
  *
- * Runs after the multi-guard `auth` middleware, so the current access token is
- * already attached to the user. Passport and Sanctum expose that token through
- * the same method; its concrete type tells us whether OAuth scope semantics
- * apply to this request.
+ * Sanctum tokens use the same endpoint and have no scopes. Must run after
+ * `auth`, which attaches the token to the user.
  */
 class EnsureMcpScope
 {

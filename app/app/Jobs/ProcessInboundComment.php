@@ -29,10 +29,8 @@ class ProcessInboundComment implements ShouldQueue
     public function __construct(public array $row) {}
 
     /**
-     * Pure DB work — no platform API call. The webhook payload already carries
-     * the handle, text and timestamp; the avatar/verified badge are backfilled
-     * for free by the hourly reconciliation (which fetches them in its
-     * one-call-per-post conversation read).
+     * This makes no API call. The hourly sync adds the avatar and the badge
+     * later.
      */
     public function handle(InboxCommentWriter $writer, WebhookDispatcher $dispatcher): void
     {
@@ -40,13 +38,13 @@ class ProcessInboundComment implements ShouldQueue
 
         if ($resolved === null) {
             if ($this->isOrphanedRecipient()) {
-                // Allow a connection write to catch up, without reporting each
-                // expected miss as an exception. The raw webhook is retained.
+                // Give the connection time to be saved. The webhook itself is
+                // stored.
                 if ($this->attempts() < $this->tries) {
                     $this->release($this->backoff[$this->attempts() - 1]);
                 } elseif ($this->recipientIsDisconnected()) {
-                    // Kept in failed_jobs for replay after reconnecting, but not
-                    // thrown: fail() records the job without a Sentry report.
+                    // Kept in failed_jobs to run again after a reconnect.
+                    // Unlike an exception, fail() sends no Sentry report.
                     $this->fail(new \RuntimeException('Inbound comment for a disconnected account '.($this->row['remote_comment_id'] ?? 'unknown')));
                 } else {
                     Log::info('Ignoring inbound comment for an unconnected recipient', [
@@ -59,9 +57,8 @@ class ProcessInboundComment implements ShouldQueue
                 return;
             }
 
-            // The target post/comment may not be readable yet (the webhook can beat
-            // its own publish write). Throw so tries/backoff retry it rather than
-            // dropping a real comment; a genuinely orphan comment lands in failed_jobs.
+            // The webhook can arrive before our own post is saved, so throw to
+            // try again.
             throw new \RuntimeException('Unmappable inbound comment '.($this->row['remote_comment_id'] ?? 'unknown'));
         }
 
@@ -69,10 +66,8 @@ class ProcessInboundComment implements ShouldQueue
         $row = $this->row;
         $row['metadata'] ??= [];
 
-        // Ownership without an API call: the author id is authoritative when the
-        // platform sends one (Instagram); otherwise fall back to the handle
-        // heuristic (Threads handles are unique, so a matching handle means we
-        // authored it — reconciliation later confirms via is_reply_owned_by_me).
+        // Instagram sends the author's id. Threads doesn't, but its handles are
+        // unique.
         if (! ($row['is_owned_by_me'] ?? false)) {
             if (! empty($row['remote_author_id'])) {
                 $row['is_owned_by_me'] = (string) $row['remote_author_id'] === (string) $account->sid;
@@ -83,10 +78,9 @@ class ProcessInboundComment implements ShouldQueue
 
         $comment = $writer->store($account, $post, $row);
 
-        // A reply whose parent we have never seen self-roots into its own
-        // conversation. Walk the chain up via the API (queued, so this job stays
-        // API-free) and backfill the missed turns — reconciliation cannot heal
-        // threads under posts we didn't publish.
+        // The parent was never seen, so fetch the missing comments in another
+        // job. The hourly sync can't, because it only covers posts published
+        // with Zilfu.
         if (
             $comment->thread_root_remote_id === $comment->remote_comment_id
             && $comment->remote_parent_id !== null
@@ -113,10 +107,9 @@ class ProcessInboundComment implements ShouldQueue
         $social = $this->row['social'] ?? null;
         $ownerId = $this->row['root_owner_id'] ?? null;
 
-        // Only these parsers take the recipient from Meta's entry.id. Threads'
-        // root author can be somebody else, so a missing match is not proof.
-        // A disconnected account counts as unconnected: its token is gone, so
-        // its webhooks can't be unsubscribed and keep arriving until reconnect.
+        // Only these platforms name the receiving account in the webhook. A
+        // disconnected account counts too, because its webhooks can't be
+        // stopped without a token.
         return in_array($social, ['facebook', 'instagram'], true)
             && is_string($ownerId) && $ownerId !== ''
             && ! Account::query()
@@ -136,9 +129,8 @@ class ProcessInboundComment implements ShouldQueue
     }
 
     /**
-     * Resolve which connected account (and which of our posts) a reply belongs
-     * to. `target_id` is always media we own, so it is the primary key; we fall
-     * back to the parent comment, then the root author id.
+     * Find the account and post a reply belongs to, by its target, its parent
+     * comment, and then the root post's author.
      *
      * @return array{0: Account, 1: ?Post}|null
      */

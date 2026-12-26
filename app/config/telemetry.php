@@ -26,8 +26,7 @@ return [
 
     'crisp_website_id' => env('CRISP_WEBSITE_ID'),
 
-    // Parent domain that shares the cookie choice with the marketing site.
-    // Without it, the choice stays on this host.
+    // The parent domain that shares the cookie choice with the marketing site.
     'cookie_domain' => env('TELEMETRY_COOKIE_DOMAIN'),
 
 ];

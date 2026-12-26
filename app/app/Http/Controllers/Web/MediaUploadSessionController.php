@@ -37,7 +37,10 @@ class MediaUploadSessionController extends Controller
 
         $data = $request->validate([
             'mime' => ['required', 'string', Rule::in((array) config('media.limits.mimes'))],
-            /** Optional and taken on trust; the object is measured again on ingest. */
+            /**
+             * Declared by the client, so the file is measured again when it
+             * arrives.
+             */
             'size' => ['nullable', 'integer', 'min:1'],
         ]);
 
@@ -128,7 +131,8 @@ class MediaUploadSessionController extends Controller
     }
 
     /**
-     * The bucket key behind an upload URL, or null when the URL is not on the bucket.
+     * Get the storage path behind an upload URL, or null when the URL isn't on
+     * the bucket.
      */
     private function uploadPath(string $url): ?string
     {

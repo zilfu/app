@@ -9,10 +9,8 @@ use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Telemetry for the inbound Meta comment webhooks (and their reconciliation
- * poll). One row per webhook hit / handshake / poll-caught miss, so a dead
- * webhook subscription is observable instead of being silently masked by the
- * hourly sync. Rows are pruned after 30 days.
+ * A record of each comment webhook, so a broken subscription is noticed. Rows
+ * are deleted after 30 days.
  */
 class InboundWebhookEvent extends Model
 {
@@ -34,8 +32,8 @@ class InboundWebhookEvent extends Model
     }
 
     /**
-     * Best-effort insert: telemetry must never break webhook ingestion, so
-     * failures are reported and swallowed.
+     * Record an event. Failures are reported but never thrown, so they can't
+     * stop a webhook.
      *
      * @param  array<string, mixed>|null  $payload
      */

@@ -35,9 +35,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsOpenWorld(false)]
 class ListAccountPostsTool extends Tool
 {
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request, PostList $posts): Response
     {
         $data = $request->validate(
@@ -81,10 +78,8 @@ class ListAccountPostsTool extends Tool
         $sort = $data['sort'] ?? PostList::DEFAULT_SORT;
 
         /**
-         * Which keys can be sorted on belongs to the account's platform, not to
-         * the request, so it cannot be a validation rule. The service throws a
-         * ValidationException the REST layer renders as a 422; MCP has to hand
-         * the agent a sentence it can act on, naming the keys it can retry with.
+         * The valid keys depend on the account's platform. The assistant gets a
+         * sentence that names them, instead of a validation error.
          */
         $sortable = $posts->sortableKeys($account);
 
@@ -111,8 +106,6 @@ class ListAccountPostsTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, JsonSchema>
      */
     public function schema(JsonSchema $schema): array

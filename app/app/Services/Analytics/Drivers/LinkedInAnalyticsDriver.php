@@ -36,12 +36,8 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     ];
 
     /**
-     * One statistics call carries as many URNs as the query string allows, so
-     * the fetch is chunked rather than sent whole: the job hands the driver
-     * every post published in the last 90 days, and a page that posts daily
-     * would otherwise build a single URL of ~90 encoded URNs — past both
-     * LinkedIn's list cap and the gateway's URL limit, and a 400 for the whole
-     * page instead of a partial result.
+     * LinkedIn caps the list size and the gateway caps the URL length, so the
+     * posts are fetched in chunks.
      */
     private const ORG_BATCH_SIZE = 20;
 
@@ -57,15 +53,10 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     public function __construct(private readonly MetricHealthRecorder $health) {}
 
     /**
-     * LinkedIn is the one platform where the reported metrics depend on the
-     * account and not only on the social: organizations are read from the
-     * share-statistics API and member profiles from the creator-analytics
-     * API, and the two return different fields under different names. The
-     * same `urn:li:organization:` test that routes fetch() routes the
-     * catalogue, so a number can never be paired with the other set's
-     * description. Members also report no account metrics at all — LinkedIn
-     * publishes no follower count for a personal profile — which is what
-     * makes supportsAudienceHistory() false for them.
+     * LinkedIn's metrics depend on the account: organizations use the
+     * share-statistics API and member profiles the creator-analytics API.
+     * Members report no account metrics, because LinkedIn publishes no follower
+     * count for them.
      */
     public function metricSet(Account $account): MetricSet
     {
@@ -77,11 +68,9 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * Organizations report impressions and unique impressions for the same
-     * audience, so both are kept: impressions counts every appearance and is
-     * the headline because it is the number the LinkedIn page admin view
-     * leads with, while unique impressions counts people and is therefore
-     * what the engagement rate divides by.
+     * Impressions counts every appearance and is the headline, as in LinkedIn's
+     * own page admin. Unique impressions counts people and is the rate
+     * denominator.
      */
     private function organizationSet(): MetricSet
     {
@@ -160,13 +149,7 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * Member profiles get the same impressions-versus-people treatment as
-     * organizations, with reach standing in for unique impressions.
-     *
-     * Saves is gated on the same API version as the fetch, because a metric
-     * the configured version cannot request is one this account will never
-     * have: declaring it unconditionally would put a permanently blank card on
-     * the page for every deployment on the default version.
+     * Saves is only declared when the configured API version can serve it.
      */
     private function memberSet(): MetricSet
     {
@@ -248,9 +231,7 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * POST_SAVE only exists as a queryType from LinkedIn-Version 202604, so
-     * anything older cannot collect it. Shared by the catalogue and the fetch
-     * so the two can never disagree about whether the metric exists.
+     * POST_SAVE only exists from LinkedIn-Version 202604.
      */
     private function supportsMemberSaves(): bool
     {
@@ -274,8 +255,7 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * LinkedIn exposes no follower count for member profiles, so account
-     * metrics are organization-only; member accounts snapshot nothing.
+     * LinkedIn exposes no follower count for member profiles.
      */
     public function fetchAccountMetrics(Account $account): array
     {
@@ -362,11 +342,9 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
         $encoded = array_map('rawurlencode', array_keys($lookup));
 
         /**
-         * Rest.li 2.0 separates the elements of a `List(...)` query parameter
-         * with a literal comma and percent-encodes the elements themselves.
-         * Encoding the separator too made LinkedIn read the whole list as one
-         * value — a single URN with commas in it — and 400 every batch holding
-         * more than one post.
+         * Rest.li 2.0 wants a literal comma between the elements of a
+         * `List(...)` parameter. Encoding it makes LinkedIn read the list as
+         * one value.
          */
         $listParam = 'List('.implode(',', $encoded).')';
         $url = sprintf(
@@ -399,20 +377,9 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
             ]);
 
             /**
-             * One share-statistics call carries every post metric a page
-             * reports, so a token LinkedIn refuses costs the whole post-scope
-             * catalogue at once — the Instagram shape, not the Facebook one.
-             * Without the record the batch just returns nothing, the run still
-             * stamps a collection off whatever else came back, and impressions,
-             * reactions and comments are all served as measured zeros with the
-             * engagement rate reading "—" underneath because it divides by one
-             * of them.
-             *
-             * Only a refusal is recorded. A sunset LinkedIn-Version or a
-             * malformed query 400s just as durably, but the remedy for those is
-             * a deploy rather than a reconnect, and the log plus the Sentry
-             * report above is where they belong; a 5xx or a 429 resolves itself
-             * on the next four-hourly run.
+             * One call carries every post metric, so a refused token costs them
+             * all. Only a refusal is recorded: other failures need a deploy or
+             * resolve themselves.
              */
             if ($this->isTokenRefused($e)) {
                 $this->health->unavailable(
@@ -457,11 +424,8 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * LinkedIn rejects the whole statistics batch with this 400 only when
-     * none of the given share/ugcPost URNs resolve anymore — i.e. every
-     * post in the batch was deleted on the platform. Mixed batches succeed
-     * with partial elements, so the posts are flagged and excluded from
-     * future fetches instead of being reported on every cycle.
+     * LinkedIn answers this 400 only when every post in the batch was deleted.
+     * Mixed batches succeed with partial elements.
      */
     private function isBatchUnavailable(\Throwable $e): bool
     {
@@ -471,10 +435,8 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * LinkedIn returns a 404 NOT_FOUND for a single member post entity once it
-     * has been deleted on the platform. The post is flagged and excluded from
-     * future fetches instead of being reported on every cycle. The NOT_FOUND
-     * message is matched so a generic endpoint 404 does not flag every post.
+     * LinkedIn answers a 404 NOT_FOUND for a deleted member post. The message
+     * is matched so a generic endpoint 404 doesn't flag every post.
      */
     private function isPostUnavailable(\Throwable $e): bool
     {
@@ -498,13 +460,9 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
                 continue;
             }
 
-            // The memberCreatorPostAnalytics entity union only accepts share
-            // URNs; a ugcPost URN is rejected with a 400 "not a member type of
-            // union" on every metric. These legacy member posts can't be
-            // analysed here, so skip them instead of reporting on every cycle.
-            // Nothing is flagged: the limitation is this one post's, while
-            // metric health speaks for the whole account, and the share posts
-            // beside it report every metric the profile declares.
+            // This endpoint only accepts share URNs, so legacy ugcPost posts
+            // are skipped. Nothing is flagged, because the account's other
+            // posts still report every metric.
             if (str_starts_with($platformId, 'urn:li:ugcPost:')) {
                 continue;
             }
@@ -543,11 +501,8 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
                     );
 
                     /**
-                     * A rate limit is the one failure that is over by the next
-                     * run, so it records no health: the account is simply
-                     * fetched again in four hours, and a flag that outlives its
-                     * cause would sit on the page until a later run happened to
-                     * collect the same key.
+                     * A rate limit is over by the next run, so it records no
+                     * health.
                      */
                     if ($rateLimited) {
                         if ($metrics !== []) {
@@ -580,8 +535,7 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * Older API versions reject the whole request with a 400 enum error when
-     * POST_SAVE is asked for.
+     * Older API versions reject the whole request when POST_SAVE is asked for.
      *
      * @return array<string, string>
      */
@@ -597,21 +551,11 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * Record that one member metric came back with nothing, when the failure is
-     * one that will repeat identically until something outside this run changes.
+     * Record that LinkedIn refused one member metric, when the failure will
+     * repeat on every run.
      *
-     * A member post is fetched one queryType at a time, so a single refusal
-     * costs exactly one stored key while its siblings land normally. The post
-     * therefore still reaches FetchPostAnalytics with a non-empty metric list,
-     * the run stamps a collection, and the missing key is indistinguishable on
-     * disk from a genuine zero: Reach was published as a confident 0 for a
-     * profile LinkedIn had never let us ask, with the engagement rate below it
-     * reading "—" because it divides by that same 0.
-     *
-     * Nothing is recorded for a transient failure. LinkedIn's analytics gateway
-     * 500s chronically on individual posts and rate-limits without warning, and
-     * both are gone by the next four-hourly run — a flag for either would
-     * outlive its cause and claim a metric is broken that is not.
+     * Each metric is fetched on its own, so without this record a refused one
+     * would read as a measured zero. Transient failures are not recorded.
      */
     private function recordRefusedMetric(Account $account, string $key, \Throwable $e): void
     {
@@ -629,16 +573,7 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * Narrow a set of normalized keys to the ones this account actually
-     * declares.
-     *
-     * LinkedIn is the one platform whose catalogue depends on the account and
-     * not only on the social, so a key list taken from the fetch side cannot be
-     * trusted to name something the report will ask about: `saves` exists only
-     * on API versions from 202604, and the organization and member sets share no
-     * complete key list at all. A flag on a key the account never declares is
-     * invisible to CollectionStatus and counts towards the dominant reason a
-     * banner names, so it is dropped here rather than stored.
+     * Narrow a set of normalized keys to the ones this account declares.
      *
      * @param  list<string>  $keys
      * @return list<string>
@@ -649,12 +584,11 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * LinkedIn is refusing the stored token rather than failing to answer: it
-     * either predates the scope the analytics endpoint needs (403 ACCESS_DENIED,
-     * which is what a member profile connected before r_member_postAnalytics
-     * gets) or is no longer valid at all (401). Both repeat on every run until
-     * the account is reconnected, which is exactly what PermissionMissing
-     * offers.
+     * Determine if LinkedIn refuses the stored token, which repeats on every
+     * run until the account is reconnected.
+     *
+     * 403 means it predates a required scope and 401 that it is no longer
+     * valid.
      */
     private function isTokenRefused(\Throwable $e): bool
     {
@@ -663,11 +597,8 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * LinkedIn rejected the queryType itself — the enum no longer accepts it on
-     * the configured version. Matched on the field name rather than the bare 400
-     * so a malformed query, which costs every metric equally and is our bug
-     * rather than the platform's, is not filed against one metric as though
-     * LinkedIn had removed it.
+     * Matched on the field name, because a malformed query is also a 400 but
+     * costs every metric equally.
      */
     private function isRejectedQueryType(\Throwable $e): bool
     {
@@ -691,10 +622,8 @@ class LinkedInAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
 
         Log::error($message, $context);
 
-        // LinkedIn's analytics gateway 500s chronically on individual posts
-        // (GATEWAY_INTERNAL_ERROR). A provider-side 5xx is retried next cycle
-        // and already visible through the log above, so it isn't reported as
-        // an exception on every cycle.
+        // LinkedIn's gateway often answers 5xx for individual posts. It is
+        // logged above and retried on the next run, so it isn't reported.
         if ($e instanceof RequestException && $e->response->status() >= 500) {
             return;
         }

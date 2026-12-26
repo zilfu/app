@@ -9,7 +9,9 @@ use Illuminate\Http\Request;
 
 class AppRatingController extends Controller
 {
-    /** Keep how many stars someone gives Zilfu. They can change their mind, so the last one stands. */
+    /**
+     * Save how many stars someone gives Zilfu, replacing their previous rating.
+     */
     public function __invoke(Request $request, CaptureProductEvent $events): RedirectResponse
     {
         $stars = $request->validate([

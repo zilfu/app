@@ -8,7 +8,9 @@ use App\Services\OAuth\OAuthManager;
 
 class CommentAncestryResolver
 {
-    /** Ancestor ceiling per walk; real reply chains are far shallower. */
+    /**
+     * Real reply chains are far shallower.
+     */
     private const MAX_DEPTH = 10;
 
     public function __construct(
@@ -18,13 +20,11 @@ class CommentAncestryResolver
     ) {}
 
     /**
-     * Backfill the missing ancestors of a self-rooted comment by walking up the
-     * replied_to chain via the platform API, then let the writer stitch the
-     * conversation back together. Heals turns whose webhooks were missed on
-     * posts reconciliation never polls (anything not published through us —
-     * our own replies are always readable with our token, which is exactly the
-     * turn that goes missing). Stops at the first known comment, the root post,
-     * or anything unreadable.
+     * Fetch the missing ancestors of a comment, then join the conversation back
+     * together.
+     *
+     * This repairs threads whose webhooks were missed on posts we don't poll.
+     * It stops at a known comment, the root post, or anything unreadable.
      *
      * @return bool Whether any missing turn was backfilled.
      */
@@ -67,7 +67,7 @@ class CommentAncestryResolver
 
             $row = $driver->fetchComment($account, $parentId);
 
-            // Unreadable, or a root post rather than a reply — nothing above to walk.
+            // Unreadable, or a root post with nothing above it.
             if ($row === null || $row['remote_parent_id'] === null) {
                 break;
             }
@@ -80,9 +80,7 @@ class CommentAncestryResolver
             return false;
         }
 
-        // Store topmost-first so every parent exists before its child; each
-        // store() resolves the row's root and regroups dangling descendants,
-        // which pulls the original fragment back into its conversation.
+        // Store the topmost first, so every parent exists before its child.
         foreach (array_reverse($chain) as $row) {
             $this->writer->store($account, null, $row);
         }

@@ -12,19 +12,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * A public link that lets an agency's client connect their own social
- * accounts into a space without a Zilfu login — and without handing anybody
- * their password: the client signs in on the platform's own consent screen
- * and Zilfu receives only the token.
+ * A public link that lets an agency's client connect their own accounts to a
+ * space, without a Zilfu login.
  *
- * A link connects anything its creator could connect themselves, and
- * re-sharing an account the space already holds refreshes it, so the same
- * link also repairs a client's expired login. Minting revokes the previous
- * live link, so each space has at most one out at a time.
- *
- * Lookups go through the token's hash. The raw token is also kept, encrypted
- * with the app key, so the agency can copy the link again from the accounts
- * panel while it is live — it is never returned anywhere else.
+ * It can also repair an expired connection. Each space has at most one active
+ * link. The token is found by its hash, and an encrypted copy lets the agency
+ * copy the link again.
  */
 class ConnectLink extends Model
 {
@@ -71,7 +64,7 @@ class ConnectLink extends Model
     }
 
     /**
-     * Mint a link and revoke whichever live one it replaces.
+     * Create a link and revoke the one it replaces.
      *
      * @return array{0: self, 1: string} the link and its raw token
      */
@@ -80,9 +73,7 @@ class ConnectLink extends Model
         $raw = Str::random(self::TOKEN_LENGTH);
 
         /**
-         * Serialized on the space row: two mints at once (two members, or a
-         * double click) would otherwise both revoke before either inserts and
-         * leave two live links, only one of which the panel can show.
+         * Locked, because two requests would otherwise leave two active links.
          */
         $link = DB::transaction(function () use ($space, $creator, $raw): self {
             Space::query()->whereKey($space->id)->lockForUpdate()->first();
@@ -128,9 +119,8 @@ class ConnectLink extends Model
     }
 
     /**
-     * Whether the link still opens anything: live, on a paid plan, and still
-     * vouched for by a member who may manage the space's accounts — a link
-     * minted by someone who has since been removed dies with their access.
+     * Determine if the link still works: it is active, the plan covers it, and
+     * its creator can still manage the accounts.
      */
     public function isUsable(): bool
     {
@@ -142,7 +132,9 @@ class ConnectLink extends Model
             && $this->space->hasPermission($this->creator, SpacePermission::ManageAccounts);
     }
 
-    /** Also where the OAuth callback sends the client back to: no session needed. */
+    /**
+     * The OAuth callback also sends the client back here, without a session.
+     */
     public function url(): string
     {
         return route('connect.show', $this->token);

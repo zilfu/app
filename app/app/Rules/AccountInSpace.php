@@ -8,19 +8,10 @@ use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
- * Refuses an item aimed at an account that does not belong to the space the
- * post is being created in.
+ * Refuses an account that isn't in the space the post is created in.
  *
- * `exists:accounts,id` only asks whether the row exists anywhere, and the gate
- * above it only asks whether the caller may post to *this* space — so between
- * the two, an id belonging to somebody else's space passed both and PostCreator
- * wrote the post against it unscoped, publishing to a channel the caller has no
- * access to. Nothing downstream re-checks: PublishPost resolves its driver and
- * its token from the account on the post.
- *
- * It lives here rather than in the controller because CreatePostsRules is
- * shared by the REST/web store path and the MCP tool, and only the tool carried
- * the check.
+ * `exists` only checks that the account exists, and nothing later checks its
+ * space.
  */
 class AccountInSpace implements DataAwareRule, ValidationRule
 {
@@ -38,9 +29,8 @@ class AccountInSpace implements DataAwareRule, ValidationRule
     }
 
     /**
-     * The same sentence `exists` earns, deliberately: an account in another
-     * workspace is one this caller cannot see, and saying it belongs elsewhere
-     * would answer a question they are not entitled to ask.
+     * The same message as `exists`, so nobody learns about accounts in other
+     * spaces.
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {

@@ -6,16 +6,10 @@ use App\Models\User;
 use Stripe\StripeObject;
 
 /**
- * Make the card a subscription pays with the customer's default too.
+ * Makes the card of a new subscription the customer's default too.
  *
- * Stripe Checkout keeps the card it collects on the subscription
- * (`default_payment_method`), not on the customer, while Cashier mirrors only
- * the customer's default into `pm_type`, which is all hasDefaultPaymentMethod()
- * reads. Left alone, every Checkout payer reads as having no card: the trial
- * banner asks them to add one, and PlanSwapper refuses a plan change it would
- * in fact be able to charge.
- *
- * Only ever fills a gap: a customer who already has a default keeps it.
+ * Stripe Checkout only stores the card on the subscription, while Cashier only
+ * reads the customer's default. An existing default is kept.
  */
 class AdoptSubscriptionPaymentMethod
 {

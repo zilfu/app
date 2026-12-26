@@ -32,9 +32,6 @@ class UpdatePostTool extends Tool
     use DescribesPostFields;
     use FindsPostInSpace;
 
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request, PostUpdater $updater): Response
     {
         if (($retryAfter = $this->chargePublishBudget($request)) !== null) {
@@ -89,8 +86,6 @@ class UpdatePostTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, JsonSchema>
      */
     public function schema(JsonSchema $schema): array

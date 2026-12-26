@@ -7,21 +7,14 @@ use Sentry\Event;
 use Sentry\EventHint;
 
 /**
- * Redact credential query parameters before grouping Sentry events.
- *
- * Connection failures can include the full URL in exception messages, which
- * send_default_pii and breadcrumb filtering do not scrub. HTTP status and
- * provider error codes distinguish failures from the same driver location.
+ * Removes credentials from Sentry events before they are grouped.
  */
 class SentryFingerprint
 {
     /**
-     * Query parameters whose value is a credential.
+     * The query parameters that hold a credential.
      *
-     * Matched only in `key=value` form, which is query-string syntax, so a
-     * response body's `"code": 10` — the thing the fingerprint below is built
-     * from — is left alone. `error_code=` is left alone too: an underscore is a
-     * word character, so the boundary before `code` does not open inside it.
+     * Only `key=value` matches, so the `"code": 10` in a response is kept.
      */
     private const SECRET_PARAMS = [
         'access_token',
@@ -40,8 +33,7 @@ class SentryFingerprint
     }
 
     /**
-     * Transactions skip before_send, yet carry the request URL — a connect
-     * link's credential included — so they get the same redaction.
+     * Transactions skip before_send, but carry the URL too.
      */
     public static function beforeSendTransaction(Event $event, ?EventHint $hint): Event
     {
@@ -51,13 +43,9 @@ class SentryFingerprint
     }
 
     /**
-     * Strip credentials from everything on the event that carries a free-text
-     * string we may have built from a URL.
+     * Remove credentials from every text on the event.
      *
-     * Breadcrumbs are deliberately not rewritten: they are immutable, the SDK
-     * already filters the http one's query, and the remaining path into them is
-     * a driver logging an exception message as log context — better fixed where
-     * it is logged than reconstructed here.
+     * Breadcrumbs can't be changed, and the SDK already filters their URLs.
      */
     private static function redact(Event $event): void
     {
@@ -70,8 +58,7 @@ class SentryFingerprint
         $event->setExceptions($exceptions);
 
         /**
-         * A client connect link, the picker it leads to, or a password reset
-         * link carries its credential in the path, so the request URL is scrubbed as well.
+         * Some links hold their credential in the path, so clean the URL too.
          */
         $request = $event->getRequest();
 
@@ -96,18 +83,18 @@ class SentryFingerprint
     }
 
     /**
-     * The value runs to the next separator, so the parameters around it survive
-     * — a redacted message still shows which call failed and with what.
+     * Only the value is removed, so the message still shows which call failed.
      */
     private static function scrub(string $value): string
     {
         $pattern = '/\b('.implode('|', self::SECRET_PARAMS).')=[^&\s"\'<>]*/i';
         $value = (string) preg_replace($pattern, '$1=[redacted]', $value);
 
-        // A password reset link holds its token in the path and the address in the query.
+        // A password reset link holds its token in the path and the address in
+        // the query.
         $value = (string) preg_replace('#/reset-password/[^\s"\'<>]+#', '/reset-password/[token]', $value);
 
-        // Connect-link and client-picker tokens ride the path, not the query.
+        // These tokens are in the path, not the query.
         return (string) preg_replace('#/(connect|oauth/import)/(?!done\b)[^/?\s"\'<>]+#', '/$1/[token]', $value);
     }
 

@@ -22,17 +22,16 @@ use Inertia\Response as InertiaResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Client connect links: an agency member mints one, sends it to their client,
- * and the client connects their own accounts into the space through the
- * platform's consent screen — no Zilfu login, no shared password.
+ * Lets an agency's client connect their own accounts to a space, without a
+ * Zilfu login.
  *
- * The provider round trip itself is OAuthController's: this only starts it
- * with a link-bound state, and the callback and page picker take it from
- * there through ConnectContext.
+ * This only starts the connection. OAuthController handles the rest.
  */
 class ConnectLinkController extends Controller
 {
-    /** Mint the space's link, replacing whichever one was out. */
+    /**
+     * Create the space's link, replacing the previous one.
+     */
     public function store(Request $request, Space $space, AccountQuota $quota): JsonResponse
     {
         Gate::authorize('manageAccounts', $space);
@@ -62,9 +61,7 @@ class ConnectLinkController extends Controller
     }
 
     /**
-     * The page the client opens, and where every connect sends them back to.
-     * Every outcome renders the same page so an invalid token and a revoked
-     * one look alike from outside.
+     * Show the client's page. An invalid token looks the same as a revoked one.
      */
     public function show(Request $request, string $token, OAuthManager $manager): Response
     {
@@ -73,9 +70,8 @@ class ConnectLinkController extends Controller
 
         if (! $link || ! $link->isUsable()) {
             /**
-             * A result in the flash means the connect went through and the
-             * link died while the client was at the provider. That outcome
-             * is theirs to see; "expired" alone would read as a failure.
+             * The connection succeeded and the link expired in the meantime, so
+             * show the result.
              */
             $hasResult = $request->session()->has('connect_success') || $request->session()->has('connect_error');
 
@@ -97,8 +93,7 @@ class ConnectLinkController extends Controller
     }
 
     /**
-     * Where a client lands when the connect cannot be tied back to a link:
-     * an unreadable state or an expired picker.
+     * Where a client lands when the connection can't be matched to a link.
      */
     public function done(Request $request): Response
     {
@@ -109,8 +104,8 @@ class ConnectLinkController extends Controller
     }
 
     /**
-     * The accounts a client just connected, as their success screen shows
-     * them. The ids only ever come from this server's own flash.
+     * Get the accounts a client just connected. The ids only come from this
+     * server's own flash.
      *
      * @return list<array{name: string, handle: string, social: string, avatar: string|null}>
      */
@@ -134,9 +129,8 @@ class ConnectLinkController extends Controller
     }
 
     /**
-     * Start the provider round trip for a client. Mirrors the member gates in
-     * OAuthController::redirect: the platform must be enabled, and capacity is
-     * the space owner's.
+     * Start the connection for a client. The same rules as for a member apply,
+     * with the owner's quota.
      */
     public function redirect(Request $request, string $token, string $social, OAuthManager $manager, AccountQuota $quota): RedirectResponse
     {
@@ -154,10 +148,9 @@ class ConnectLinkController extends Controller
         }
 
         /**
-         * Stopped up front only when this must be a new account: with none on
-         * the platform yet, nothing could be a re-share. Otherwise the client
-         * may be re-sharing one the space already holds, which takes no slot,
-         * so the callback decides once it knows which account it is.
+         * With an account on the platform already, the client may be sharing
+         * that one again, which takes no slot. The callback decides once it
+         * knows.
          */
         $hasAccountOnPlatform = $link->space->accounts()->where('social', $social)->exists();
 
@@ -174,8 +167,8 @@ class ConnectLinkController extends Controller
     }
 
     /**
-     * What a client is told when the space has no plan slot left. Addressed to
-     * them: they cannot upgrade anything, only pass it on.
+     * Get what a client is told when the plan is full. They can't upgrade, only
+     * pass it on.
      */
     public static function fullMessage(Space $space): string
     {
@@ -185,8 +178,7 @@ class ConnectLinkController extends Controller
     }
 
     /**
-     * Tell the agency a client used their link. One email per connect, listing
-     * every account it wrote, to the member who minted the link.
+     * Email the member who created the link, once per connection.
      *
      * @param  list<Account>  $accounts
      */
@@ -199,8 +191,8 @@ class ConnectLinkController extends Controller
         $link = $context->link;
 
         /**
-         * Sent after the accounts are written; a queue outage must not turn a
-         * finished connect into an error page for the client.
+         * A queue outage must not turn a finished connection into an error
+         * page.
          */
         try {
             Mail::to($link->creator)->queue(new ConnectLinkUsedMail($link->space, $accounts));
@@ -210,12 +202,11 @@ class ConnectLinkController extends Controller
     }
 
     /**
-     * Ready a client-facing page: kept out of search engines, sending no
-     * Referer, with product telemetry and the support chat off. Sentry
-     * redacts the token on both sides: app.tsx in the browser,
-     * SentryFingerprint on the server. On these pages the URL is the
-     * credential, and the visitor is the agency's client, not our user —
-     * even when they happen to be signed in to Zilfu in the same browser.
+     * Prepare a page for clients: no indexing, referrer, telemetry or support
+     * chat.
+     *
+     * The URL is a credential, so Sentry hides the token in both the browser
+     * (app.tsx) and the server (SentryFingerprint).
      */
     public static function protect(InertiaResponse $page, Request $request): Response
     {
@@ -228,8 +219,6 @@ class ConnectLinkController extends Controller
     }
 
     /**
-     * Every outcome of the client flow renders one page.
-     *
      * @param  array<string, mixed>  $props
      */
     private function page(Request $request, array $props): Response

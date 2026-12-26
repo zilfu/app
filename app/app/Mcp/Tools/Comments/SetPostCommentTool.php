@@ -28,9 +28,6 @@ class SetPostCommentTool extends Tool
     use ChargesPublishBudget;
     use FindsPostInSpace;
 
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request, FollowUpComments $comments): Response
     {
         [$space, $post] = $this->findPostInSpace($request);
@@ -80,7 +77,7 @@ class SetPostCommentTool extends Tool
             'delay_minutes' => ['required', 'integer', 'min:1', 'max:10080'],
         ])->validate();
 
-        // REST adds a comment behind `throttle:publish`, and changes one without it.
+        // The API also limits adding a comment, but not changing one.
         if (($retryAfter = $this->chargePublishBudget($request)) !== null) {
             return Response::error("Too many comments added. Try again in {$retryAfter} seconds.");
         }
@@ -100,8 +97,6 @@ class SetPostCommentTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, JsonSchema>
      */
     public function schema(JsonSchema $schema): array

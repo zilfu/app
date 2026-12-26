@@ -7,27 +7,16 @@ use App\Enums\ScopeGrant;
 use App\Models\Account;
 
 /**
- * What we know about the OAuth scopes behind an account's token, and what that
- * means for the features built on them.
+ * What we know about the OAuth scopes behind an account's token.
  *
- * The knowledge arrives from two directions and neither alone is enough.
- * Platforms that report their grants (Instagram, Facebook) let us know before
- * anything breaks; platforms that do not (Threads returns only access_token +
- * user_id, with no /me/permissions equivalent) can only teach us by refusing a
- * live call. So `granted` is written at connect and by the backfill command,
- * `denied` is written by drivers the moment a call comes back refused, and
- * everything else is honestly Unknown.
+ * Some platforms report their grants when connecting. Others, such as Threads,
+ * only reveal a missing scope by refusing a call.
  *
- * Unknown is the state that matters. It covers every account connected before
- * this was built and every Threads account forever, and it must resolve as
- * "let them try" — gating on it would break follow-up comments for exactly the
- * users they already work for.
+ * Anything else is Unknown, which must let the user try: it covers every older
+ * account.
  */
 class AccountScopes
 {
-    /**
-     * The recorded state of one scope for this account.
-     */
     public function state(Account $account, string $scope): ScopeGrant
     {
         $stored = $account->scope_state ?? [];
@@ -48,9 +37,8 @@ class AccountScopes
     }
 
     /**
-     * Whether a capability is known to be unusable on this account.
-     *
-     * False for Unknown by design — see the class docblock.
+     * Determine if a capability is known to be unusable. An Unknown scope is
+     * not.
      */
     public function lacks(Account $account, AccountCapability $capability): bool
     {
@@ -64,13 +52,7 @@ class AccountScopes
     }
 
     /**
-     * Every capability this account is known to have lost that is worth naming
-     * in a reconnect prompt.
-     *
-     * This used to take the viewer, because the inbox was once closed to
-     * customers and naming it to one pointed at a page they could not open. Every
-     * nameable capability is now reachable by anyone who can see the account,
-     * so the answer no longer depends on who is asking.
+     * Get the lost capabilities worth naming in a reconnect prompt.
      *
      * @return list<AccountCapability>
      */
@@ -84,12 +66,10 @@ class AccountScopes
     }
 
     /**
-     * Store the affirmative list a platform reported at connect or backfill.
+     * Store the scopes a platform reported.
      *
-     * A null list means the check could not run (Threads always, Facebook when
-     * /me/permissions fails). That must leave the account Unknown rather than
-     * writing an empty granted list, which would read as "everything denied"
-     * and flag a healthy connection.
+     * Null means the check could not run, and must leave the account Unknown
+     * rather than mark every scope as denied.
      *
      * @param  list<string>|null  $granted
      * @param  list<string>  $denied  Scopes withheld for this specific account —
@@ -113,11 +93,10 @@ class AccountScopes
     }
 
     /**
-     * Record that a live call was refused for want of this scope.
+     * Record that a call was refused for want of this scope.
      *
-     * Additive: it never touches `granted`, because a platform saying it
-     * granted a scope and then refusing the call is a real state — the grant
-     * was revoked out of band — and the refusal is the more recent truth.
+     * This leaves `granted` alone, because a scope can be revoked after it was
+     * granted.
      */
     public function recordDenied(Account $account, string $scope): void
     {
@@ -139,8 +118,8 @@ class AccountScopes
     }
 
     /**
-     * Record the denial covering a capability, when the driver knows which
-     * capability failed but shouldn't have to name the platform's scope.
+     * Record a denied capability, when the driver doesn't know the platform's
+     * scope for it.
      */
     public function recordCapabilityDenied(Account $account, AccountCapability $capability): void
     {
@@ -150,9 +129,7 @@ class AccountScopes
     }
 
     /**
-     * Drop everything we knew. Called when an account reconnects: the token
-     * that earned those refusals no longer exists, and the fresh connect
-     * writes its own `granted` moments later.
+     * Forget everything, because a reconnected account has a new token.
      */
     public function reset(Account $account): void
     {
@@ -164,8 +141,6 @@ class AccountScopes
     }
 
     /**
-     * The scopes one capability needs on one platform.
-     *
      * @return list<string>
      */
     public function scopesFor(string $social, AccountCapability $capability): array

@@ -12,23 +12,13 @@ use League\Flysystem\UnableToListContents;
 use Throwable;
 
 /**
- * Reclaims media objects that nothing points at any more.
+ * Deletes stored media that nothing points at anymore.
  *
- * Rows and objects come apart on three routes, and none of them can be closed
- * where it happens. Deleting a post takes its media rows by database cascade,
- * which fires no model events, so no hook is left to delete the object. An
- * upload that never became a row was never anyone's to delete — it sits under
- * `uploads/` from the moment the browser PUTs it. And a derivative belongs to
- * an object rather than to a row, so the row that commissioned it can be long
- * gone while its siblings still publish out of the same directory.
+ * Rows deleted by a cascade fire no events, uploads may never get a row, and
+ * resized copies outlive the row they were made for.
  *
- * Which leaves a sweep: list what is on the disk, keep what a surviving row
- * accounts for, delete the rest once it is old enough to be sure.
- *
- * The prefixes are an allowlist, and deliberately: this bucket also holds
- * `avatars/`, `bio-blocks/`, `logos/` and `images/`, which belong to bio pages
- * and accounts and are described by no `media` row at all. A sweep that walked
- * the bucket instead of these three prefixes would delete every one of them.
+ * Only these folders are swept, because the bucket also holds files without a
+ * media row, such as avatars and logos.
  */
 class PruneOrphanedMediaObjectsCommand extends Command
 {
@@ -37,47 +27,32 @@ class PruneOrphanedMediaObjectsCommand extends Command
     protected $description = 'Delete media objects on the storage disk that no media row accounts for';
 
     /**
-     * A derivative is written and read minutes apart inside one publish run, so
-     * a sweep landing between the two would 404 an in-flight post — worst on
-     * LinkedIn, which reads the bytes back itself rather than being handed a
-     * URL. A day is far more than that gap and far less than the cost of
-     * keeping copies nobody will ask for again.
+     * Long enough to never delete a copy that a running publish job still
+     * needs.
      */
     private const DERIVATIVE_DAYS = 1;
 
     /**
-     * How long an object may sit between the browser PUT and the save that
-     * ingests it. The upload session that fronts the MCP flow expires in an
-     * hour, but a composer left open holds its signed upload for as long as the
-     * tab does, so the floor is measured against an abandoned draft rather than
-     * against the session.
+     * Long enough for a composer that stays open with an unsaved upload.
      */
     private const UPLOAD_DAYS = 7;
 
     /**
-     * The one prefix where a mistake costs an asset rather than a copy that can
-     * be made again, so it gets the widest margin of the three.
+     * These can't be made again, so they get the widest margin.
      */
     private const ORIGINAL_DAYS = 30;
 
     /**
-     * Long enough that a row in the middle of being moved from one post to
-     * another is never mistaken for one nothing came back for. Every path that
-     * files media sets a `space_id`, so both keys are null only after a detach,
-     * and a detach stamps `updated_at` on its way past.
+     * Long enough for a row that is being moved from one post to another.
      */
     private const UNREACHABLE_DAYS = 1;
 
     private const PREFIXES = ['uploads', 'media', 'imports'];
 
     /**
-     * Milliseconds to wait before each new attempt at a listing that failed.
+     * The wait before each new attempt at a failed listing, in milliseconds.
      *
-     * The storage client's own retries are spent within a few seconds, which a
-     * brief loss of the connection to the bucket outlasts. Nothing is waiting
-     * on a nightly sweep, so it can sit out a blip of a minute or two instead
-     * of failing the whole run over it. An outage longer than that still fails
-     * the run, and should.
+     * It covers a storage outage of a minute or two.
      */
     private const LIST_BACKOFF = [5_000, 30_000, 60_000];
 
@@ -124,12 +99,10 @@ class PruneOrphanedMediaObjectsCommand extends Command
     }
 
     /**
-     * The orphans under one prefix, and the bytes they take up.
+     * Get the unused files in one folder and their total size.
      *
-     * The listing is paged and read lazily, so it can fail on any page. A new
-     * attempt therefore starts the prefix over rather than resuming: nothing
-     * is deleted until the whole listing is in, so a discarded half costs
-     * nothing.
+     * A failed listing starts over, which is safe because nothing is deleted
+     * until it is complete.
      *
      * @param  array<string, true>  $paths
      * @param  array<string, true>  $directories
@@ -156,12 +129,8 @@ class PruneOrphanedMediaObjectsCommand extends Command
     }
 
     /**
-     * Whether nothing accounts for this object any more, and it is old enough
-     * to be sure of that.
-     *
-     * An object whose age the disk will not state is kept. The listing carries
-     * it for both disks we run on, and a sweep that cannot tell how old
-     * something is has no business deleting it.
+     * Determine if a file is unused and old enough to delete. A file of unknown
+     * age is kept.
      *
      * @param  array<string, true>  $paths
      * @param  array<string, true>  $directories
@@ -171,10 +140,15 @@ class PruneOrphanedMediaObjectsCommand extends Command
         $path = $item->path();
 
         $days = match (true) {
-            /** Ingest moves the object to `media/`, so no row ever points here. */
+            /**
+             * Saving an upload moves it to `media/`, so no row ever points
+             * here.
+             */
             str_starts_with($path, 'uploads/') => self::UPLOAD_DAYS,
 
-            /** Checked ahead of `media/`, which it sits inside. */
+            /**
+             * Checked before `media/`, which contains it.
+             */
             str_starts_with($path, 'media/derivatives/') => isset($directories[dirname($path)])
                 ? null
                 : self::DERIVATIVE_DAYS,
@@ -196,17 +170,10 @@ class PruneOrphanedMediaObjectsCommand extends Command
     }
 
     /**
-     * Delete the rows nothing can reach, before asking what the rows account
-     * for.
+     * Delete the rows that nothing can reach, so this run can also delete their
+     * files.
      *
-     * `Api\PostController::update` no longer leaves these behind, but every one
-     * it stranded before that is still here, and a stranded row is not inert:
-     * it shares the upload's `path`, so it goes on satisfying the keep-set
-     * below on behalf of an asset nobody can see, list or delete. Swept first
-     * so the same run collects what they were holding.
-     *
-     * Both keys null is the whole test. Every path that files media sets a
-     * `space_id`, so a row in that state was detached rather than half-created.
+     * Every reachable row has a post or a space.
      */
     private function pruneUnreachableRows(bool $dryRun): int
     {
@@ -219,18 +186,10 @@ class PruneOrphanedMediaObjectsCommand extends Command
     }
 
     /**
-     * What every surviving row accounts for: the object it points at, and the
-     * directory of copies resized from that object.
+     * Get the files, and the folders of resized copies, that the remaining rows
+     * still use.
      *
-     * The derivative half has to be built from this side rather than read off
-     * the disk, because a directory name is a hash of a path rather than
-     * anything that can be looked up — {@see PublishMediaPreparer} keys copies
-     * by the object so that replicas of one upload share them. Asking the class
-     * that writes the key to state it keeps the two definitions from drifting.
-     *
-     * Rows filed against another disk are kept too. Their paths cannot collide
-     * with anything here in practice, and keeping one object too many is the
-     * side of that question to be wrong on.
+     * Folder names are hashes, so they are built by the class that writes them.
      *
      * @return array{0: array<string, true>, 1: array<string, true>}
      */

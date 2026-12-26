@@ -8,11 +8,10 @@ use App\Services\Analytics\Reporting\SharedReportBuilder;
 use Illuminate\Http\Response;
 
 /**
- * A client's view of their own numbers, with no account and no login.
+ * A shared report, which needs no account.
  *
- * An unknown token 404s with nothing else said. The link is the only credential
- * the report has, so there is exactly one way to take one down — delete it, or
- * rotate it — and exactly one thing a probe can learn: nothing.
+ * Its link is the only credential, so an unknown token only ever answers with a
+ * 404.
  */
 class PublicReportController extends Controller
 {

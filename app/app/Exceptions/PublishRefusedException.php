@@ -6,11 +6,10 @@ use Exception;
 use Throwable;
 
 /**
- * A platform refused a post for a reason no retry can change — a dead token,
- * a permission that is gone, an app the network will not let post right now.
+ * A platform refused a post for a reason that no retry can change.
  *
- * The message is written for the person who scheduled the post, because it is
- * what they read on the failed post; the status and body are kept for Sentry.
+ * The message is written for the person who scheduled the post. The status and
+ * body are kept for Sentry.
  */
 class PublishRefusedException extends Exception
 {

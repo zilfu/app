@@ -7,8 +7,7 @@ return [
     | Platform Names
     |--------------------------------------------------------------------------
     |
-    | Display names used in connect error messages, keyed by the driver name
-    | stored on Account.social.
+    | The names shown in connection errors, by driver.
     |
     */
 
@@ -28,9 +27,8 @@ return [
     | Scope Labels
     |--------------------------------------------------------------------------
     |
-    | Human wording for the permissions we request, so a declined scope can be
-    | named in the connect error instead of leaking the raw platform string.
-    | Unknown scopes fall back to the scope name itself.
+    | The names of the permissions we request, for connection errors. A scope
+    | without a label is shown as it is.
     |
     */
 
@@ -90,9 +88,7 @@ return [
         'r_organization_social' => 'Read organization posts',
         'r_member_postAnalytics' => 'Read post analytics',
 
-        // YouTube — keyed on the full scope URL, because Google grants and
-        // reports scopes as URLs and an unlabelled one would print
-        // "https://www.googleapis.com/auth/youtube.upload" at the user.
+        // YouTube, whose scopes are URLs
         'https://www.googleapis.com/auth/youtube.readonly' => 'Read your channel and videos',
         'https://www.googleapis.com/auth/youtube.upload' => 'Upload videos',
     ],
@@ -102,25 +98,18 @@ return [
     | Capability Scopes
     |--------------------------------------------------------------------------
     |
-    | Which OAuth scopes each user-facing capability needs, per platform. Read
-    | by App\Services\OAuth\AccountScopes to answer "can this account still do
-    | this?" without the rest of the app knowing platform scope strings.
+    | The OAuth scopes each feature needs, by platform. A platform that isn't
+    | listed never loses the feature.
     |
-    | A platform absent from a capability simply never loses it: LinkedIn
-    | follow-up comments run on Community Management API *app* access, not on
-    | a per-account scope, so no entry here would help.
-    |
-    | Only scopes that can genuinely be withheld belong here. Listing a scope
-    | the product cannot run without would turn a dead connection into a
-    | "capability unavailable" badge instead of the reconnect it needs.
+    | Only list scopes the account can work without. A missing scope it can't
+    | work without must lead to a reconnect instead.
     |
     */
 
     'capability_scopes' => [
         'threads' => [
-            // Threads reports no grants at all, so these resolve to Unknown
-            // until a live call is refused. Listed anyway so a recorded denial
-            // has something to map onto.
+            // Threads doesn't report its scopes, so these are only known once a
+            // call is refused.
             'first_comment' => ['threads_manage_replies'],
             'inbox' => ['threads_read_replies'],
             'post_import' => ['threads_read_replies'],

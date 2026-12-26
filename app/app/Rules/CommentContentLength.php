@@ -7,9 +7,7 @@ use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
- * Comment bodies have their own per-platform ceilings, distinct from the post
- * ceilings in PlatformContentLength — a Facebook post allows 63206 characters
- * but a Facebook comment only 8000.
+ * The limits for comments, which are lower than those for posts.
  */
 class CommentContentLength implements DataAwareRule, ValidationRule
 {
@@ -21,7 +19,9 @@ class CommentContentLength implements DataAwareRule, ValidationRule
         'linkedin' => 1250,
     ];
 
-    /** Threads, the first platform to ship the capability, has the tightest limit. */
+    /**
+     * The strictest of the limits below.
+     */
     public const FALLBACK = 500;
 
     /** @var array<string, mixed> */
@@ -40,10 +40,8 @@ class CommentContentLength implements DataAwareRule, ValidationRule
     }
 
     /**
-     * The strictest limit across a set of socials. The composer sends one
-     * follow-up body that fans out to every selected account, so it has to fit
-     * the tightest of them. Socials with no comment capability are ignored:
-     * PostCreator never attaches a ScheduledComment to those posts.
+     * Get the strictest limit across several platforms, because one comment
+     * goes to all of them. Platforms without comments are ignored.
      *
      * @param  array<int, mixed>  $socials
      */

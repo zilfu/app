@@ -21,12 +21,11 @@ class FacebookPublishDriver implements PublishDriver
     }
 
     /**
-     * Posts a text comment under one of the page's own published posts, or
-     * replies to an existing comment (the inbox path). Facebook uses the same
-     * /comments edge for both — a comment target nests the reply under it, so
-     * unlike Instagram no ReplyTargetType branch is needed. Requires
-     * pages_manage_engagement (approved 2026-07-07; pages imported before the
-     * scope joined the base list lack it until they are re-imported).
+     * Post a comment under the page's own post, or reply to an existing
+     * comment. Facebook uses the same endpoint for both.
+     *
+     * Requires pages_manage_engagement, which pages imported earlier lack until
+     * they are imported again.
      *
      * @param  array{content: string, media: \Illuminate\Support\Collection, topic_tag: ?string}  $payload
      * @return array{id: string, permalink: ?string}
@@ -141,17 +140,11 @@ class FacebookPublishDriver implements PublishDriver
     }
 
     /**
-     * The /videos edge answers with a VIDEO id, not the id of the post that
-     * carries it — unlike /photos, which offers `post_id` alongside. Everything
-     * downstream stores that id as `metadata.platform_id` and addresses it as a
-     * post: /{id}/insights answers no post_* metric for a video node, and
-     * `shares` is not a field on one, so an app-published video collected no
-     * analytics at all and vanished from every report. So resolve the real post
-     * id here, in the one call that was already being made for the permalink.
+     * Publish a video and resolve the id of the post that carries it.
      *
-     * A video still transcoding can answer without `post_id`; the video id is
-     * kept in that case, because a wrong-but-addressable id beats none, and
-     * `posts:repair-facebook-ids` sweeps the stragglers.
+     * Facebook answers with a video id, which has no post insights. A video
+     * still being processed may have no post id yet, so
+     * `posts:repair-facebook-ids` fixes those later.
      *
      * @return array{id: string, permalink: ?string}
      */
@@ -173,11 +166,8 @@ class FacebookPublishDriver implements PublishDriver
     }
 
     /**
-     * Graph refuses to read a page post addressed by the bare half of its id —
-     * it answers "(#12) singular statuses API is deprecated" — so only the
-     * page-qualified form is usable. The video node answers `post_id` in either
-     * form depending on the page, and the bare one took the first comment,
-     * comment sync and analytics down together for the post that received it.
+     * Facebook refuses to read a post by the bare half of its id, so always
+     * include the page's.
      */
     private function qualifyPostId(string $pageId, string $postId): string
     {
@@ -190,11 +180,8 @@ class FacebookPublishDriver implements PublishDriver
     }
 
     /**
-     * A video node answers `permalink_url` as a site-relative path
-     * (`/reel/{id}/`), where a post or comment node answers an absolute URL.
-     * The value is stored verbatim and rendered straight into an href, so a
-     * relative one resolved against our own domain: the link button on a
-     * Facebook video opened zilfu.app/reel/{id}/.
+     * Facebook returns a relative permalink for videos, which would otherwise
+     * point to our own domain.
      */
     private function absolutePermalink(mixed $permalink): ?string
     {
@@ -208,9 +195,8 @@ class FacebookPublishDriver implements PublishDriver
     }
 
     /**
-     * Read fields off a Graph node, answering an empty array rather than
-     * throwing: every caller is decorating an already-published post, and
-     * losing the permalink is not worth failing a publish that succeeded.
+     * Read fields from a Graph node, or an empty array on failure, since the
+     * post is already published.
      *
      * @return array<string, mixed>
      */

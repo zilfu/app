@@ -5,11 +5,10 @@ namespace App\Services;
 class BioEmbedParser
 {
     /**
-     * Parse a URL into a whitelisted embed definition.
+     * Parse a URL into an allowed embed.
      *
-     * The iframe src is always rebuilt from extracted IDs — user input is
-     * never passed through to the embed URL, so only the providers below
-     * can ever be framed.
+     * The iframe address is always rebuilt from the extracted id, so user input
+     * never reaches it.
      *
      * @return array{provider: string, src: string, aspect: string|null, height: int|null}|null
      */

@@ -5,25 +5,18 @@ namespace App\Contracts;
 use App\Models\Account;
 
 /**
- * An OAuth driver that can be asked, after the fact, what an existing token is
- * allowed to do.
+ * An OAuth driver that can check what an existing token may do.
  *
- * Optional on purpose: Threads implements nothing here because it cannot. Its
- * token exchange returns only access_token + user_id and it exposes no
- * permissions endpoint, so the only way to learn anything is to watch a call
- * fail — which DetectsScopeDenial handles instead.
+ * Threads can't, so DetectsScopeDenial learns it from failed calls.
  */
 interface InspectsGrantedScopes
 {
     /**
-     * What this account's stored token can and cannot do.
+     * Get what the account's token can and can't do.
      *
-     * `granted` must be either a **complete** list or null. A partial list is
-     * worse than none: AccountScopes reads a non-null list as exhaustive, so
-     * every scope missing from it resolves to Denied. A driver that can only
-     * answer about one scope reports that one under `denied` when it is
-     * refused, and reports nothing when it is not — leaving the account
-     * honestly Unknown.
+     * `granted` must be complete or null, because every scope missing from it
+     * counts as denied. A driver that can only check one scope reports it under
+     * `denied`.
      *
      * @return array{granted: list<string>|null, denied: list<string>}
      */

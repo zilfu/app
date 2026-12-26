@@ -24,12 +24,9 @@ use Laravel\Ai\Promptable;
 /**
  * The in-app chat assistant.
  *
- * It works through the MCP server's own tools, run in-process as the signed-in
- * person, so the chat can do exactly what an external MCP client can and
- * every permission, quota and approval rule is enforced by the same code.
- *
- * Nothing is stored: the browser holds the conversation, tool calls included,
- * and sends it back with each message.
+ * It runs the MCP server's own tools as the signed-in person, so the same
+ * permissions and quotas apply. The conversation is stored in the browser and
+ * sent with each message.
  */
 #[MaxSteps(12)]
 #[Timeout(120)]
@@ -38,9 +35,8 @@ class Assistant implements Agent, HasTools
     use Promptable;
 
     /**
-     * The MCP tools the chat offers. The upload-link pair is left out because
-     * the chat has its own attach button, and ping and session are plumbing
-     * for external clients.
+     * The MCP tools the chat offers. Uploads are left out, because the chat has
+     * its own attach button.
      *
      * @var list<class-string>
      */
@@ -64,9 +60,8 @@ class Assistant implements Agent, HasTools
     ) {}
 
     /**
-     * Whether the server has an API key for the configured provider. An empty
-     * string counts as unset, so a blank line in the environment leaves the
-     * assistant off (the same rule as OAuthManager::isEnabled).
+     * Determine if the configured provider has an API key. A blank one counts
+     * as unset.
      */
     public static function enabled(): bool
     {

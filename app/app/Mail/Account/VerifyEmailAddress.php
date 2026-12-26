@@ -11,13 +11,10 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Support\Facades\URL;
 
 /**
- * The code and the link that confirm an email address, the step before the
- * free trial. Encrypted on the queue, because only a hash of the code is kept
- * and the job would hold it in full.
+ * The code and link that confirm an email address.
  *
- * The URL is signed the way Laravel's own VerifyEmail notification signs it,
- * so EmailVerificationRequest can check it unchanged. It is built when the
- * mail is rendered, on the queue, so its hour runs from sending.
+ * Encrypted on the queue, because the database only keeps a hash of the code.
+ * The link is built when the email is sent, so it doesn't expire while waiting.
  */
 class VerifyEmailAddress extends Mailable implements ShouldBeEncrypted, ShouldQueue
 {

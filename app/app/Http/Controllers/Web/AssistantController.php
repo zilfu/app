@@ -21,9 +21,8 @@ use Laravel\Ai\Vercel\Vercel;
 class AssistantController extends Controller
 {
     /**
-     * The page is always there. Without an API key it says the assistant is
-     * not set up, so a self-hoster finds out the feature exists and what
-     * turns it on.
+     * The page opens without an API key too, and says the assistant isn't set
+     * up.
      */
     public function show(Request $request): Response
     {
@@ -31,21 +30,19 @@ class AssistantController extends Controller
 
         return Inertia::render('assistant', [
             'enabled' => Assistant::enabled(),
-            // So a post waiting for confirmation can name its accounts.
+            // Names the accounts of a post waiting for confirmation.
             'accounts' => AccountResource::collection($space?->accounts()->get() ?? []),
             'timezone' => $space?->timezone ?? 'UTC',
-            // So the card can say when a post is headed for another space.
+            // Shows when a post is headed for another space.
             'space_id' => $space?->id,
         ]);
     }
 
     /**
-     * Answer the newest turn of a `useChat` conversation as a stream.
+     * Stream the answer to the newest message of a `useChat` conversation.
      *
-     * The turn is either a new message from the person or their answer to a
-     * post that was waiting for confirmation: the SDK reads which from the
-     * conversation, and for an answer it runs or drops the waiting tool call
-     * before the model continues.
+     * That is either a new message or the answer to a post waiting for
+     * confirmation, which the SDK then runs or drops.
      */
     public function store(SendAssistantMessageRequest $request): StreamableAgentResponse
     {
@@ -64,12 +61,10 @@ class AssistantController extends Controller
     }
 
     /**
-     * The earlier turns, with every tool call still tied to its result.
+     * Get the earlier messages, with every tool call tied to its result.
      *
-     * OpenAI requires a second id to pair the two, which `useChat` has no
-     * field for, so it is gone once the conversation has been through the
-     * browser. It only has to match on both sides, so the id the browser did
-     * keep takes its place.
+     * OpenAI needs a second id for that, which `useChat` drops, so the
+     * remaining id takes its place.
      *
      * @return list<Message>
      */
@@ -95,11 +90,8 @@ class AssistantController extends Controller
     /**
      * Close every confirmation the person has moved on from.
      *
-     * When the newest message is one the person typed, a post still waiting
-     * for confirmation further up is no longer the question: left open, the
-     * SDK would answer it instead and drop what they typed. Each is closed as
-     * what it really was. One this server already ran, whose result was lost
-     * on the way back, is told to the model as done. Any other was never run.
+     * The SDK would otherwise answer it instead of the new message. A call that
+     * already ran is reported as done, any other as never run.
      *
      * @param  list<array<string, mixed>>  $messages
      * @return list<array<string, mixed>>
@@ -133,12 +125,10 @@ class AssistantController extends Controller
     }
 
     /**
-     * Reduce a message from the browser to what the model may be given.
+     * Keep only what the model may receive: text and tool parts.
      *
-     * Only text and tool parts are kept. A file part would have the SDK
-     * fetch whatever URL the browser named, so an attachment travels as
-     * metadata instead and reaches the model as the URL it has to hand to
-     * the post tool. The model cannot open an upload anyway.
+     * The SDK would fetch any URL in a file part, so an attachment is passed on
+     * as text.
      *
      * @param  array<string, mixed>  $message
      * @return array<string, mixed>

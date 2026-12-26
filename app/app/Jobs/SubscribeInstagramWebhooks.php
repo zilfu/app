@@ -29,12 +29,10 @@ class SubscribeInstagramWebhooks implements ShouldQueue
     }
 
     /**
-     * Instagram only delivers comment webhooks for accounts that opted in via
-     * subscribed_apps (unlike Threads, where the app-level dashboard
-     * subscription is enough). Failure is expected for accounts connected
-     * before instagram_business_manage_comments joined the base scope list —
-     * their tokens lack it until they reconnect. The hourly reconciliation
-     * still covers ingestion, so we log and move on instead of retrying.
+     * Instagram only sends webhooks for accounts that opted in.
+     *
+     * Accounts connected before the comment scope fail here. The hourly sync
+     * covers them, so this isn't retried.
      */
     public function handle(): void
     {

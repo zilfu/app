@@ -26,8 +26,7 @@ class PublishComment implements ShouldBeUnique, ShouldQueue
     public int $tries = 3;
 
     /**
-     * Mirrors PublishPost: media-bearing replies poll for platform processing,
-     * so the job needs headroom beyond the default 60 second timeout.
+     * The platforms can take minutes to process media.
      */
     public int $timeout = 600;
 
@@ -60,9 +59,8 @@ class PublishComment implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        // Idempotency: a prior attempt may have published on the platform but
-        // failed to persist the status (job crash between the call and the
-        // write). Never double-post — settle the row as Published and stop.
+        // An earlier attempt may have published this without saving the status,
+        // so never publish it twice.
         if (($comment->metadata['platform_id'] ?? null) !== null) {
             $comment->update([
                 'status' => ScheduledCommentStatus::Published,

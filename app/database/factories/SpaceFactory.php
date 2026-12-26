@@ -20,9 +20,7 @@ class SpaceFactory extends Factory
             'name' => fake()->word(),
             'user_id' => User::factory(),
             /**
-             * The owner's one organization, not a fresh one per space: team
-             * membership now hangs off it, so two spaces of the same owner have
-             * to land in the same organization the way they do in production.
+             * Two spaces of the same owner share one organization.
              */
             'organization_id' => fn (array $attributes) => Organization::query()->firstOrCreate(
                 ['user_id' => $attributes['user_id']],

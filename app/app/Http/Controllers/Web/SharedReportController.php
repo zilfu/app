@@ -11,12 +11,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * The agency's side of shared reports: mint a link, rotate it, delete it.
+ * Creates, rotates and deletes shared report links.
  *
- * Write-only. There is no page here — the links are listed by the share panel
- * on the analytics page, so every action redirects back to wherever it was
- * invoked from. The client's side is
- * {@see \App\Http\Controllers\Reports\PublicReportController}.
+ * The analytics page lists them, so every action redirects back there.
  */
 class SharedReportController extends Controller
 {
@@ -40,10 +37,8 @@ class SharedReportController extends Controller
     }
 
     /**
-     * Rotating the token is the only way to un-share a report that has already
-     * been forwarded past the person it was sent to. Disabling it works too,
-     * but takes the report down for everyone; rotating keeps it live for
-     * whoever gets the new link.
+     * Give the report a new link, so the old one stops working for everyone who
+     * has it.
      */
     public function rotate(Request $request, SharedReport $sharedReport): RedirectResponse
     {
@@ -64,12 +59,7 @@ class SharedReportController extends Controller
     }
 
     /**
-     * The current space, or a 403 when there is not one.
-     *
-     * `ResolveCurrentSpace` sets the attribute to null for a user with no
-     * accessible space — a brand-new account, or one whose only space was
-     * deleted — so the policy arguments cannot be typed against it without
-     * turning "you have no workspace" into a 500.
+     * Get the current space, or fail with a 403 when the user has none.
      */
     private function space(Request $request): Space
     {

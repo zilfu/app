@@ -62,20 +62,14 @@ class HandleInertiaRequests extends Middleware
                     }
 
                     /**
-                     * The organization comes along because this list can span
-                     * several of them: someone who owns their own and sits on
-                     * two agencies' teams gets all three organizations' spaces
-                     * here, and the switcher has to be able to tell them apart.
+                     * The spaces can span several organizations, which the
+                     * switcher has to tell apart.
                      */
                     $spaces = $user->accessibleSpaces()->with('organization:id,user_id,name,timezone')->get();
 
                     /**
-                     * The viewer's own memberships, read once. Permissions are
-                     * held per organization, so eager-loading each space's
-                     * roster asked for the same rows again per space and
-                     * hydrated every teammate to reach a single pivot. Spaces
-                     * the viewer owns need no lookup at all, so someone working
-                     * alone pays for no query here.
+                     * Permissions are held per organization, so the user's
+                     * memberships are read once for all spaces.
                      */
                     $memberOrganizationIds = $spaces
                         ->where('user_id', '!=', $user->id)
@@ -117,10 +111,9 @@ class HandleInertiaRequests extends Middleware
                     })->values();
                 },
                 /**
-                 * Suspended memberships stay visible in the space switcher as
-                 * disabled context, but never join `spaces`: that collection is
-                 * the application's access boundary and feeds cookies, routing,
-                 * permissions, and every current-space feature.
+                 * Suspended organizations are shown as disabled in the
+                 * switcher. They stay out of `spaces`, which decides what the
+                 * user can access.
                  */
                 'paused_organizations' => function () use ($request): array {
                     $user = $request->user();
@@ -182,21 +175,11 @@ class HandleInertiaRequests extends Middleware
                 return $user->accessibleSpaces()->value('id');
             },
             /**
-             * The organization the current space belongs to, for everyone in it.
+             * The current space's organization, for everyone in it.
              *
-             * Read off the space rather than off the viewer, so a member sees
-             * the agency whose workspace they are in rather than the one they
-             * happen to own themselves. Unlike the plan beside it, this is not
-             * owner-only: whose workspace this is is not billing information.
-             *
-             * The organization's own logo, not the space's effective one: a
-             * client space may override the brand, and showing that override in
-             * a header that names the agency would label the agency with its
-             * client's mark.
-             *
-             * Nothing renders this value directly — the switcher reads `.name`
-             * — but a page prop of the same name would still shadow it, so keep
-             * `organization` reserved app-wide.
+             * It always uses the organization's own logo, not the space's. A
+             * page prop with this name would replace it, so never use
+             * `organization` for anything else.
              */
             'organization' => function () use ($request): ?array {
                 $organization = $request->attributes->get('space')?->organization;
@@ -206,23 +189,9 @@ class HandleInertiaRequests extends Middleware
                 }
 
                 /**
-                 * The team and the space count belong here rather than on each
-                 * space: membership is organization-wide, so hanging the same
-                 * roster off every space repeated it as many times as the user
-                 * had spaces and still could not answer "how many spaces does
-                 * this organization have" for someone who is in two of them.
-                 *
-                 * Owner and members are read together rather than as two
-                 * queries — both are simply users of this organization. The
-                 * owner is sorted back to the front because the avatar strip
-                 * shows only the first few.
-                 *
-                 * Names, not addresses. This prop rides every response to
-                 * everyone in the organization — read-only members included,
-                 * who are kept off the team page entirely — and the strip it
-                 * feeds draws initials, so shipping each teammate's email
-                 * handed out the team's address book to render nothing.
-                 * Addresses belong to the team page, which asks for them.
+                 * The owner comes first, because the avatars only show the
+                 * first few people. Every member receives this, so it holds
+                 * names but no email addresses.
                  */
                 $people = User::query()
                     ->where('id', $organization->user_id)
@@ -244,14 +213,10 @@ class HandleInertiaRequests extends Middleware
                 ];
             },
             /**
-             * The compact account roster beside the primary navigation.
+             * The accounts listed in the sidebar.
              *
-             * This deliberately is not AccountResource: the shell needs only
-             * identity, connection state and a link out to the platform, while
-             * the resource also resolves capability gaps. Those ride
-             * `account_alerts` instead, which already computes them for the
-             * banner — the roster reads per-account gaps off that rather than
-             * paying for the same scan twice.
+             * This doesn't use AccountResource, which would check every
+             * account's scopes again.
              */
             'sidebar_accounts' => function () use ($request): array {
                 $space = $request->attributes->get('space');
@@ -307,65 +272,48 @@ class HandleInertiaRequests extends Middleware
                 'assistant' => $request->user() !== null && Feature::for($request->user())->active(AssistantChat::class),
             ],
             /**
-             * The assistants this person let in, for the logos on the sidebar's
-             * AI agents row. Names only, once each: two computers signed in to
-             * the same assistant are two connections and one logo.
+             * The connected assistants, for their logos in the sidebar. An
+             * assistant on two computers is listed once.
              */
             'connected_assistants' => fn (): array => $request->user() !== null
                 ? collect(app(ConnectedAssistants::class)->for($request->user()))->pluck('name')->unique()->values()->all()
                 : [],
-            /** No billing and no plans on such a server, so nothing should offer them. */
             'self_hosted' => (bool) config('app.self_hosted'),
             'impersonating' => $request->session()->has('impersonate_admin_id'),
             /**
-             * The free trial, for an owner EnsurePlanAccess let in so they can
-             * start it: the shell shows it as an offer they cannot dismiss.
-             * Its plan rides along so the offer lists what the trial includes
-             * off the same catalog the paywall and pricing page use.
+             * The free trial offer, for owners who can start it.
              */
             'trial_offer' => fn (): ?array => $this->trialOffer($request->user()),
             /**
-             * The plan picker, for whoever has a plan to choose: an owner with
-             * none, who cannot dismiss it, or a trialist upgrading, who opens
-             * it from an Upgrade button. Null for everyone else, and while the
-             * trial offer is showing instead.
+             * The plan picker, for owners without a plan and trialists who
+             * upgrade. Null while the trial offer shows.
              */
             'plan_picker' => fn (): ?array => $this->planPicker($request->user()),
             /**
-             * Whether the product tour still owes this user its one showing.
-             * A derived boolean: `metadata` stays hidden on the model so its
-             * flags do not ride `auth.user` on every response.
+             * Whether to show the product tour, which each user sees once.
              */
             'product_tour' => fn (): bool => (bool) $request->user()?->needsProductTour(),
             /**
-             * Local development only: turns on the dev command menu (⌘K),
-             * whose actions 404 everywhere else.
+             * Turns on the dev command menu (⌘K), whose actions only work
+             * locally.
              */
             'dev_tools' => fn (): bool => app()->environment('local'),
             /**
-             * The connect gate, straight off the server's own answer, so the
-             * connect grid offers exactly what OAuthController will accept.
-             *
-             * Shared rather than restated in the frontend registry: a
-             * hand-synced second list drifts silently in both directions — a
-             * platform enabled here but missing there is invisible to
-             * everyone, and one enabled there but not here renders a tile that
-             * 302s back with "is not available yet". It is every social whose
-             * OAuth keys are set in the environment (OAuthManager::enabled).
+             * The platforms this server has OAuth keys for, so the app offers
+             * exactly what OAuthController accepts.
              */
             'connect_socials' => fn (): array => app(OAuthManager::class)->enabled(),
             'media' => [
                 'transform' => (bool) config('media.transform.enabled'),
                 'host' => config('filesystems.disks.'.config('filesystems.media').'.url'),
-                /** What the composer flags an attachment against, off the same definition the server enforces. */
+                /**
+                 * The limits the server enforces, for the composer.
+                 */
                 'limits' => app(MediaLimits::class)->toArray(),
             ],
             /**
-             * Usage for the *space owner*, whoever is looking. A space runs on its
-             * owner's plan — both gates enforce against `$space->user` (OAuthController
-             * for accounts, PostQuota for posts) — so resolving these against the viewer
-             * would show a member their own numbers while the server judged someone
-             * else's. Both pools are cumulative across every space the owner owns.
+             * The plan and usage of the space's owner, whoever is looking,
+             * because every limit is enforced against the owner.
              */
             'quota' => function () use ($request) {
                 $user = $request->user();
@@ -392,26 +340,16 @@ class HandleInertiaRequests extends Middleware
                     'posts_used_this_month' => $postQuota->postsUsedThisMonth($owner),
                     'monthly_post_limit' => $postQuota->monthlyLimit($owner),
                     /**
-                     * Trial and dunning state ride along because both are read
-                     * far from the subscription page. The trial banner counts
-                     * down to `trial_ends_at` while `has_payment_method` is
-                     * false — a trial with a card on file converts by itself —
-                     * and `past_due` raises the payment-failed banner, which is
-                     * the only in-product symptom a lapsing card has, since
-                     * keepPastDueSubscriptionsActive() leaves `subscribed` true
-                     * for the whole of Stripe's retry window.
+                     * The banners need the trial and payment state on every
+                     * page.
                      *
-                     * `past_due` is pastDue() and nothing broader, matching
-                     * SubscriptionController::payload() — which records why
-                     * `incomplete` and `unpaid` are left out.
-                     *
-                     * Owner-scoped like everything above, so a member sees the
-                     * owner's state. Both banners' CTAs have to be
-                     * ownership-gated on top of that: /settings/subscription
-                     * bounces anyone who is not the owner.
+                     * A member sees the owner's state, so the banners must
+                     * check ownership before they link to billing.
                      */
                     'on_trial' => $subscription?->onTrial() ?? false,
-                    /** Not once cancelled: a card no longer carries a cancelled trial on. */
+                    /**
+                     * A card no longer extends a trial that was cancelled.
+                     */
                     'trial_ends_at' => $subscription?->onTrial() && ! $subscription->onGracePeriod()
                         ? $subscription->trial_ends_at?->toIso8601String()
                         : null,
@@ -463,11 +401,8 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Conversations in this space still waiting on a reply — the sidebar badge.
-     *
-     * Deliberately the same query as the inbox's own "Needs reply" tab (lead
-     * comments still Open), so the badge and the tab can never disagree. A
-     * lazy closure, so it costs nothing on the partial reloads that skip it.
+     * Count the conversations waiting for a reply, with the same query as the
+     * inbox's "Needs reply" tab.
      */
     private function unansweredComments(?Space $space, ?User $user): int
     {
@@ -483,15 +418,10 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * What is wrong with this space's connections, as ids rather than counts.
+     * Get the accounts that need attention.
      *
-     * Ids, because one account can lose several capabilities at once: the
-     * caller has to de-duplicate `degraded` by account before it can say how
-     * many accounts are affected, and a count arrives too late to do that.
-     *
-     * `degraded` is resolved in PHP because "missing" is a tri-state the JSON
-     * column cannot answer alone. The space's account count is small and the
-     * whole thing is a lazy closure, so it costs nothing until Inertia asks.
+     * Returns ids rather than counts, because one account can have several
+     * problems.
      *
      * @return array{disconnected: list<string>, degraded: list<string>}
      */

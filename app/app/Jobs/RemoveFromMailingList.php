@@ -8,9 +8,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
 /**
- * Deletes a deleted user's Resend contact, so broadcasts and running
- * automations stop reaching them. Carries the email rather than the user —
- * the row no longer exists to re-resolve — so the payload is encrypted.
+ * Deletes a deleted user's Resend contact, so they get no more emails.
+ *
+ * The row is gone, so the job carries the email and is encrypted.
  */
 class RemoveFromMailingList implements ShouldBeEncrypted, ShouldQueue
 {

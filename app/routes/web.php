@@ -78,7 +78,9 @@ Route::prefix(config('cashier.path'))
         Route::post('webhook', [CashierWebhookController::class, 'handleWebhook'])->name('webhook');
     });
 
-/** Inbound Platform Webhooks (unauthenticated, signature-verified) */
+/**
+ * Inbound Platform Webhooks (unauthenticated, signature-verified)
+ */
 Route::get('/webhooks/{social}', [CommentWebhookController::class, 'verify'])
     ->whereIn('social', ['threads', 'instagram', 'facebook'])->name('webhooks.comments.verify');
 Route::post('/webhooks/{social}', [CommentWebhookController::class, 'handle'])
@@ -102,21 +104,19 @@ Route::middleware('guest')->group(function () {
     Route::post('/forgot-password', [PasswordResetController::class, 'send'])->middleware('throttle:password-link')->name('password.email');
 });
 
-/** Open to signed-in visitors too: the emailed link may land in a browser that still has a session. */
+/**
+ * Signed-in visitors can open these too, because the link in the email may.
+ */
 Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
 Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:6,1,password-update')->name('password.update');
 
 /**
- * A note on every `throttle:<max>,<minutes>,<name>` in this file: the third
- * argument is not decoration. Without it the counter is keyed on the user (or
- * the IP, for a guest) and nothing else, so every route throttled this way
- * shares one count, and six product-tour pings lock the same person out of
- * resending their verification email. The name gives each route its own.
+ * The third argument of every `throttle:<max>,<minutes>,<name>` is required,
+ * because routes without a name share one counter.
  */
 
 /**
- * The weekly digest's unsubscribe link, for anyone holding it: it is opened
- * from an email, often signed out. The signature is the authorization.
+ * The weekly digest's unsubscribe link, which is authorized by its signature.
  */
 Route::get('/digest/unsubscribe/{organization}', [WeeklyDigestUnsubscribeController::class, 'show'])->whereNumber('organization')->middleware(['signed', 'throttle:20,1,digest-unsubscribe-show'])->name('digest.unsubscribe');
 Route::post('/digest/unsubscribe/{organization}', [WeeklyDigestUnsubscribeController::class, 'store'])->whereNumber('organization')->middleware(['signed', 'throttle:20,1,digest-unsubscribe-store'])->name('digest.unsubscribe.store');
@@ -129,7 +129,9 @@ Route::post('/invitations/{token}/accept', [InvitationController::class, 'accept
 Route::middleware('auth')->group(function () {
     Route::post('/signout', SignoutController::class)->name('signout');
     Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
-    /** No throttle: EmailVerificationCode counts the tries, and says so on the form. */
+    /**
+     * Not throttled, because EmailVerificationCode counts the tries.
+     */
     Route::post('/email/verify', [EmailVerificationController::class, 'verifyCode'])->name('verification.code');
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->middleware(['signed', 'throttle:6,1,verification-verify'])->name('verification.verify');
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])->middleware('throttle:6,1,verification-send')->name('verification.send');
@@ -143,21 +145,22 @@ Route::middleware('auth')->group(function () {
 });
 
 /**
- * The OAuth return trip and page picker, outside the auth group because a
- * client on a connect link reaches them with no Zilfu login. Both resolve
- * their actor from the state or import payload and send a signed-out member
- * flow to log in themselves.
+ * The OAuth callback and page picker, which clients use without a Zilfu login.
  */
 Route::get('/oauth/callback', [OAuthController::class, 'callback'])->middleware('throttle:oauth-callback')->name('oauth.callback');
 Route::get('/oauth/import/{token}', [AccountImportController::class, 'show'])->middleware('throttle:oauth-import')->name('oauth.import.show');
 Route::post('/oauth/import/{token}', [AccountImportController::class, 'store'])->middleware('throttle:oauth-import')->name('oauth.import.store');
 
-/** Client connect links (public; the token is the credential) */
+/**
+ * Client connect links (public; the token is the credential)
+ */
 Route::get('/connect/done', [ConnectLinkController::class, 'done'])->name('connect.done');
 Route::get('/connect/{token}', [ConnectLinkController::class, 'show'])->middleware('throttle:connect')->name('connect.show');
 Route::get('/connect/{token}/{social}', [ConnectLinkController::class, 'redirect'])->middleware('throttle:connect')->name('connect.redirect');
 
-/** Minting and revoking connect links (web-only: the raw URL is shown once, to a person) */
+/**
+ * Creating and revoking connect links (web only)
+ */
 Route::middleware(['auth', 'plan'])->group(function () {
     Route::post('/spaces/{space}/connect-links', [ConnectLinkController::class, 'store'])->whereNumber('space')->middleware('throttle:20,1,connect-links')->name('connect-links.store');
     Route::delete('/spaces/{space}/connect-links/{connectLink}', [ConnectLinkController::class, 'destroy'])->whereNumber(['space', 'connectLink'])->name('connect-links.destroy');
@@ -176,42 +179,41 @@ Route::middleware(['auth', 'plan'])->group(function () {
 });
 
 /**
- * API key reveal and rotate (web-only).
+ * Showing and rotating the API key (web only).
  *
- * Kept out of shared.php on purpose: that file is also mounted under
- * `auth:sanctum`, and since every token carries `['*']`, a reveal route there
- * would let any bearer token read back the account's key in full. A browser
- * session is the only credential that opens these.
+ * In shared.php, any API token could read the key.
  */
 Route::middleware('auth')->group(function () {
     Route::post('/api-tokens/reveal', [ApiTokenController::class, 'reveal'])->name('api-tokens.reveal');
     Route::post('/api-tokens/rotate', [ApiTokenController::class, 'rotate'])->name('api-tokens.rotate');
 
-    /** Web-only too: an assistant must not be able to disconnect the others. */
+    /**
+     * Web only, so an assistant can't disconnect the others.
+     */
     Route::delete('/connected-assistants/{client}', [ConnectedAssistantController::class, 'destroy'])->whereUuid('client')->name('connected-assistants.destroy');
 });
 
 /**
- * Stripe Checkout's return trip (web-only).
- *
- * Kept out of shared.php for the same reason as the block above: that file is
- * mounted a second time under `auth:sanctum` + `throttle:api`, and a route that
- * answers a browser redirect with another redirect has no business being
- * published on the token API. Stripe sends a customer back here mid-session,
- * carrying a cookie and nothing else.
+ * Where Stripe Checkout returns the browser (web only).
  */
 Route::middleware(['auth', 'billing'])->group(function () {
     Route::get('/subscription/complete', CheckoutCompleteController::class)->name('subscription.complete');
 });
 
-/** Composer link previews (web-only; the API has no composer to preview into) */
+/**
+ * Composer link previews (web only)
+ */
 Route::get('/link-preview', LinkPreviewController::class)
     ->middleware(['auth', 'plan', 'throttle:link-preview'])
     ->name('link-preview');
 
-/** Inbox mutations (web-only; explicit space binding; authorized per-space by editPosts) */
+/**
+ * Inbox changes (web only)
+ */
 Route::middleware(['auth', 'plan'])->group(function () {
-    /** A reply goes out to the network like a post does, so it spends the same budget. */
+    /**
+     * A reply is published too, so it shares that limit.
+     */
     Route::post('/spaces/{space}/inbox/{inboxComment}/reply', [InboxController::class, 'reply'])->whereNumber(['space', 'inboxComment'])->middleware('throttle:publish')->name('inbox.reply');
     Route::post('/spaces/{space}/inbox/replies/{reply}/retry', [InboxController::class, 'retry'])
         ->whereNumber(['space', 'reply'])
@@ -250,9 +252,7 @@ Route::middleware(['auth', 'plan'])->group(function () {
         $space = $request->attributes->get('space');
         Gate::authorize('view', $space);
 
-        // Old approval emails used a post id on /posts. Resolve those links
-        // server-side so they remain dependable after the review has left the
-        // pending tab, and so a review beyond the first page still opens.
+        // Old approval emails link to /posts with a post id.
         if ($request->query('review')) {
             $review = \App\Models\PostReview::query()
                 ->where('space_id', $space->id)
@@ -266,9 +266,8 @@ Route::middleware(['auth', 'plan'])->group(function () {
             return redirect()->route('approvals.index');
         }
 
-        // The approval queue now has its own first-class page. Keep bookmarked
-        // links to the retired Posts tab useful instead of rendering an
-        // unselected tab state, and carry its account filter across.
+        // The Approvals tab moved to its own page, so redirect the old links
+        // and keep their filter.
         if ($request->query('tab') === 'approvals') {
             $accountIds = (array) $request->query('account_ids', []);
 
@@ -300,8 +299,7 @@ Route::middleware(['auth', 'plan'])->group(function () {
             ? $accountIds->intersect($selectedAccountIds)->values()
             : $accountIds;
 
-        // One grouped query feeds every tab's badge; respects the account filter so
-        // the counts track whichever accounts are in view.
+        // Count every tab in one query, for the selected accounts.
         $byStatus = Post::query()
             ->whereIn('account_id', $filteredAccountIds)
             ->whereNull('parent_id')
@@ -314,16 +312,10 @@ Route::middleware(['auth', 'plan'])->group(function () {
             ->map(fn ($statusValues) => collect($statusValues)->sum(fn ($s) => $byStatus->get($s, 0)))
             ->all();
 
-        // Sorting is a view preference rather than a filter, so it reorders the
-        // list without touching the counts above. "Newest/oldest" follows
-        // whichever date the tab is about — published_at once a post is sent,
-        // scheduled_at everywhere else — which keeps one pair of labels honest
-        // on every tab.
+        // Sort Sent by its latest posts, and the other tabs by what publishes
+        // next.
         //
-        // The default follows the same split: every tab but Sent lists work that
-        // is still ahead and reads forwards, so it opens on what publishes next.
-        // Sent is a history and opens on the latest. Mirrored client-side in
-        // `features/posts/domain/post-sort.ts`.
+        // Mirrored in `features/posts/domain/post-sort.ts`.
         $defaultSort = $tab === 'sent' ? 'newest' : 'oldest';
         $sort = $request->query('sort', $defaultSort);
         if (! in_array($sort, ['newest', 'oldest', 'created', 'updated'], true)) {
@@ -348,20 +340,14 @@ Route::middleware(['auth', 'plan'])->group(function () {
                 'sort' => $sort,
             ],
             'counts' => $counts,
-            // Scroll prop: feed view consumes this through a manual "Load more"
-            // control. Table view deliberately pages one screen at a time so its DOM
-            // remains bounded; continuously appending rows makes a wide table reflow
-            // the page shell. Which view is active is client state and never reaches
-            // here, so the table opts out on its own — its pager and every switch
-            // between the two list views visit with reset: ['posts'], which drops the
-            // accumulated pages so the rows on screen match the `meta` beneath them.
-            // The id tiebreaker keeps feed page boundaries stable, and
-            // matchOn('data.id') de-dupes if a newly scheduled post shifts the offset
-            // window. Still deferred so the first paint streams a skeleton.
+            // The feed loads more posts on request, while the table shows one
+            // page at a time and resets this prop.
+            //
+            // The id keeps the pages stable, and matchOn('data.id') removes
+            // duplicates when a new post shifts them.
             'posts' => Inertia::scroll(function () use ($filteredAccountIds, $statuses, $sortColumn, $sortDirection) {
-                // One row per post: paginate posts directly. A multi-account post's
-                // rows may land on different pages, which is fine — each post is its
-                // own entity in the list.
+                // One row per post, so a post for several accounts can span two
+                // pages.
                 $posts = Post::query()
                     ->whereIn('account_id', $filteredAccountIds)
                     ->whereNull('parent_id')
@@ -410,9 +396,8 @@ Route::middleware(['auth', 'plan'])->group(function () {
     Route::get('/analytics/export', AnalyticsExportController::class)->middleware('space')->name('analytics.export');
 
     /**
-     * Shared reports have no page of their own — they are listed and created
-     * from the share panel on /analytics, so these are write endpoints that
-     * redirect back to it.
+     * Shared reports are listed on the analytics page, so these only redirect
+     * back.
      */
     Route::post('/reports', [SharedReportController::class, 'store'])->middleware('space')->name('reports.store');
     Route::put('/reports/{sharedReport}', [SharedReportController::class, 'update'])->whereNumber('sharedReport')->name('reports.update');
@@ -437,45 +422,28 @@ Route::middleware(['auth', 'plan'])->group(function () {
         ]);
     })->middleware('space')->name('settings.space');
 
-    /**
-     * The organization and the agency-wide brand it carries. Account-level, not
-     * space-level: both apply to every space the user owns, so they sit beside
-     * billing rather than inside one client's settings.
-     */
     Route::get('/settings/organization', [OrganizationSettingsController::class, 'show'])->middleware('space')->name('settings.organization');
-    /**
-     * The team, a section of its own beside the organization's. It belongs to
-     * the organization rather than to one space — a member reaches every space the
-     * organization holds — so it sits beside the brand that is scoped the same
-     * way rather than on a page of its own.
-     */
     Route::get('/settings/organization/team', [OrganizationSettingsController::class, 'team'])
         ->middleware(['space', 'writer'])
         ->name('settings.organization.team');
     /**
-     * The team's own URL until August 2026; the docs and old bookmarks use it.
+     * The team page's old address, which the docs still use.
      *
-     * A closure rather than `Route::redirect`, which RedirectsTest reads off the
-     * router as one of the landing's retired-URL 301s — every one of those has
-     * to be permanent and land on a page a guest can open, and this is neither.
+     * Not a Route::redirect(), because RedirectsTest expects those to be
+     * permanent and public.
      */
     Route::get('/settings/team', fn () => redirect()->route('settings.organization.team'))
         ->name('settings.team');
     /**
-     * `space` on the writes as well as the read: they resolve the organization
-     * the same way the form did, so a brand cannot be saved onto a different
-     * organization than the one it was edited on.
+     * `space` ensures that the brand is saved on the organization it was edited
+     * for.
      */
     Route::put('/settings/organization', [OrganizationSettingsController::class, 'update'])->middleware('space')->name('settings.organization.update');
     Route::post('/settings/organization/logo', [OrganizationSettingsController::class, 'uploadLogo'])->middleware('space')->name('settings.organization.logo.store');
     Route::delete('/settings/organization/logo', [OrganizationSettingsController::class, 'destroyLogo'])->middleware('space')->name('settings.organization.logo.destroy');
 
     /**
-     * Two screens off one payload: MCP and the CLI on one, the REST API and
-     * the SDK on the other, both signed with the same key.
-     *
-     * A pure read: the key is minted when the account is created, and the
-     * accounts that predate it were backfilled by migration.
+     * Two pages with the same props, because they share one API key.
      */
     Route::get('/settings/ai-agents', function (Request $request) {
         return inertia('settings/ai-agents', ApiSettingsProps::for($request->user()));
@@ -486,8 +454,7 @@ Route::middleware(['auth', 'plan'])->group(function () {
     })->middleware('space')->name('settings.api');
 
     /**
-     * Where the combined "AI & API" screen used to live, and where every doc
-     * page and MCP client walkthrough written before the split still points.
+     * The old address of both pages, which older docs still use.
      */
     Route::get('/settings/api-tokens', fn () => redirect()->route('settings.api'))
         ->name('settings.api-tokens');
@@ -496,8 +463,7 @@ Route::middleware(['auth', 'plan'])->group(function () {
         $space = $request->attributes->get('space');
 
         /**
-         * A user with no plan of their own can still open billing whatever
-         * workspace is current, to reach invoices or the billing portal.
+         * A user without a plan can always open billing, for their invoices.
          */
         if ($space && ! $space->isOwnedBy($request->user()) && app(AccountQuota::class)->hasPlanAccess($request->user())) {
             return redirect()->route('posts');
@@ -512,7 +478,9 @@ Route::middleware(['auth', 'plan'])->group(function () {
         ]);
     })->middleware(['billing', 'space'])->name('settings.subscription');
 
-    /** Webhooks had this page to themselves until December 2026. */
+    /**
+     * The old address of this page.
+     */
     Route::get('/webhooks', fn () => redirect()->route('settings.webhooks'))->name('webhooks');
 
     Route::get('/bio', function (Request $request) {
@@ -544,13 +512,9 @@ Route::middleware(['auth', 'plan'])->group(function () {
     })->middleware(['space', 'writer'])->name('bio');
 
     /**
-     * The account roster is a section of the settings. This stays as its
-     * permanent address because plenty of things outside the app point here —
-     * the customer docs, old bookmarks — and a 404 would strand all of them.
+     * The old address of the accounts, which the docs still use.
      *
-     * The flash is reflashed across the hop: an OAuth failure redirects here
-     * carrying the reason it failed, and flash data is aged out after one
-     * request, so without this the roster would open with nothing to say.
+     * The flash is kept, because it may explain a failed connection.
      */
     Route::get('/accounts', function (Request $request) {
         $space = $request->attributes->get('space');
@@ -570,14 +534,8 @@ Route::middleware(['auth', 'plan'])->group(function () {
 });
 
 Route::middleware(['auth', 'admin'])->prefix('backoffice')->group(function () {
-    /**
-     * The section's front door, so the account menu has one address to point at
-     * and the URL people type by hand lands somewhere. Organizations is the
-     * page every other one is reached through, so it is the landing rather than
-     * a dashboard nobody would have anything to put on.
-     */
     Route::get('/', fn () => redirect()->route('backoffice.users'))->name('backoffice');
-    // The organizations list merged into users (one organization per owner); old links land there.
+    // The old address of the organizations, which are now part of the users.
     Route::get('/organizations', fn () => redirect()->route('backoffice.users'))->name('backoffice.organizations');
     Route::get('/organizations/{organization}', [BackofficeOrganizationController::class, 'show'])->whereNumber('organization')->name('backoffice.organizations.show');
     Route::get('/users', [BackofficeUserController::class, 'index'])->name('backoffice.users');
@@ -600,22 +558,24 @@ Route::middleware('auth')->post('/backoffice/impersonate/stop', [BackofficeUserC
 Route::get('/u/{slug}', [BioPageController::class, 'show'])->name('bio.public');
 
 /**
- * A client's report link. Unauthenticated by design — the token is the
- * credential — and throttled because it is the one route in the app that
- * renders a space's numbers to anyone who can guess a string.
+ * A client's report. The token is the credential, so guessing it is throttled.
  */
 Route::get('/r/{token}', PublicReportController::class)
     ->middleware('throttle:60,1,report')
     ->name('reports.public');
 
-/** Uploads to this server's own disk. The signature is the authorization, as on a bucket. */
+/**
+ * Uploads to this server's own disk, authorized by their signature.
+ */
 Route::put('/media-uploads/{path}', ReceiveMediaController::class)
     ->where('path', 'uploads/[0-9]+/[A-Za-z0-9]+\.[a-z0-9]+')
     ->withoutMiddleware('web')
     ->middleware('signed:relative')
     ->name('media.receive');
 
-/** Media upload links (public; the session id is the credential) */
+/**
+ * Media upload links (public; the session id is the credential)
+ */
 Route::prefix('uploads/{session}')->name('uploads.')->middleware('throttle:uploads')->group(function () {
     Route::get('/', [MediaUploadSessionController::class, 'show'])->name('show');
     Route::post('/sign', [MediaUploadSessionController::class, 'sign'])->name('sign');

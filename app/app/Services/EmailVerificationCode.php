@@ -9,11 +9,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * The six digits mailed next to the confirmation link, for someone who reads
- * their email on another device than the one they signed up on.
+ * The six-digit code sent with the confirmation link, for people who read their
+ * email on another device.
  *
- * Only a hash is kept, for as long as the link lasts, and a new email replaces
- * the code of the one before.
+ * Only a hash is stored, and a new email replaces the previous code.
  */
 class EmailVerificationCode
 {
@@ -31,9 +30,10 @@ class EmailVerificationCode
     }
 
     /**
-     * Count a try, and say whether it may go ahead. Six digits can be guessed,
-     * so asking for a new code does not reset the count, and neither does
-     * deleting the account and signing up with the same address again.
+     * Count a try and determine if it may go ahead.
+     *
+     * A new code, or signing up again with the same address, doesn't reset the
+     * count.
      */
     public function allowsTry(User $user): bool
     {
@@ -54,7 +54,9 @@ class EmailVerificationCode
         Cache::forget($this->key($user));
     }
 
-    /** Tied to the address as the link is, so a code never confirms a different one. */
+    /**
+     * Tied to the address, so a code never confirms a different one.
+     */
     private function key(User $user): string
     {
         return "email-verification-code:{$user->getKey()}:".sha1($user->getEmailForVerification());

@@ -7,19 +7,12 @@ return [
     | Redirect Domains
     |--------------------------------------------------------------------------
     |
-    | Which hosts a dynamically registered OAuth client may send users back to
-    | after they approve the connection. The package ships "*"; an allow-list
-    | is the point of the setting, since /oauth/register is unauthenticated by
-    | design and anyone may create a client.
+    | The hosts an OAuth client may return users to. Anyone can register a
+    | client, so this list is what keeps the others out. A client is refused
+    | when any of its addresses is missing here.
     |
-    | A client that registers several addresses is refused if one of them is
-    | missing here. Cursor sends its web and app addresses together, and VS
-    | Code sends vscode.dev next to its local one, so those hosts have to stay
-    | even though most sign-ins return to localhost.
-    |
-    | Localhost is a program on the person's own computer: Claude Code, Codex,
-    | Gemini CLI and most editors. The consent screen says so, because any
-    | program there can claim any name.
+    | Localhost stands for programs on the person's own computer, such as Claude
+    | Code and most editors.
     |
     */
 
@@ -39,10 +32,9 @@ return [
     | Allowed Custom Schemes
     |--------------------------------------------------------------------------
     |
-    | Desktop apps that return through an address only they open (RFC 8252),
-    | such as cursor://anysphere.cursor-mcp/oauth/callback and
-    | warp://mcp/oauth2callback. A scheme has no host to check, so add one only
-    | for an app that needs it.
+    | The URL schemes of desktop apps that return through an address only they
+    | can open. A scheme has no host to check, so only add one for an app that
+    | needs it.
     |
     */
 
@@ -56,9 +48,8 @@ return [
     | Allowed Origins
     |--------------------------------------------------------------------------
     |
-    | Sites whose own pages may call the MCP server. Requests that name any
-    | other origin get a 403. Programs and servers send no origin and always
-    | pass, and so do this app and localhost.
+    | The websites whose pages may call the MCP server. This app, localhost and
+    | requests without an origin are always allowed.
     |
     */
 

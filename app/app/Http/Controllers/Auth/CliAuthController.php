@@ -13,14 +13,14 @@ use Illuminate\View\View;
 class CliAuthController extends Controller
 {
     /**
-     * Seconds a one-time authorization code remains exchangeable.
+     * How long a one-time code can be exchanged, in seconds.
      */
     private const CODE_TTL_SECONDS = 120;
 
     private const CACHE_PREFIX = 'cli-auth:';
 
     /**
-     * Show the consent screen for a CLI loopback authorization request.
+     * Show the consent screen for the command line tool.
      */
     public function authorize(Request $request): View
     {
@@ -35,8 +35,8 @@ class CliAuthController extends Controller
     }
 
     /**
-     * Mint a token on approval (or bounce back an error on denial) and redirect
-     * to the CLI's loopback callback with a one-time exchange code.
+     * Create a token on approval, or an error on denial, and return to the
+     * command line tool with a one-time code.
      */
     public function approve(Request $request): RedirectResponse
     {
@@ -64,8 +64,9 @@ class CliAuthController extends Controller
     }
 
     /**
-     * Exchange a one-time code + PKCE verifier for the plaintext API token.
-     * Unauthenticated by design — the code and verifier are the credentials.
+     * Exchange a one-time code for the API token.
+     *
+     * Unauthenticated, because the code and its verifier are the credentials.
      */
     public function token(Request $request): JsonResponse
     {
@@ -88,7 +89,7 @@ class CliAuthController extends Controller
     }
 
     /**
-     * Validate the shared authorization params and enforce a loopback redirect.
+     * Validate the request, which must return to the user's own computer.
      *
      * @return array{redirect_uri: string, state: string, code_challenge: string, name: string}
      */
@@ -111,8 +112,8 @@ class CliAuthController extends Controller
     }
 
     /**
-     * A redirect target is only trusted when it is plain http on a loopback host,
-     * so a minted code can never be handed to a remote origin.
+     * Only plain http on a loopback host is allowed, so a code never reaches
+     * another machine.
      */
     private function isLoopback(string $url): bool
     {
@@ -136,9 +137,6 @@ class CliAuthController extends Controller
         return $redirectUri.$separator.$query;
     }
 
-    /**
-     * Derive the S256 PKCE challenge (base64url, unpadded) from a verifier.
-     */
     private function challengeFor(string $verifier): string
     {
         return rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');

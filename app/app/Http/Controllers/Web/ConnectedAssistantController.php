@@ -10,8 +10,8 @@ use Illuminate\Http\Request;
 class ConnectedAssistantController extends Controller
 {
     /**
-     * Someone else's client, or one that is already gone, matches none of this
-     * person's tokens, so there is nothing to look up or refuse first.
+     * Another person's client matches none of this user's tokens, so there is
+     * nothing to refuse.
      */
     public function destroy(Request $request, ConnectedAssistants $assistants, string $client): RedirectResponse
     {

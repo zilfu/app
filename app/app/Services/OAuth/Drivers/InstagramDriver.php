@@ -19,16 +19,11 @@ class InstagramDriver implements InspectsGrantedScopes, OAuthDriver
     use VerifiesGrantedScopes;
 
     /**
-     * Instagram reports its grants once, in the token exchange, and offers no
-     * permissions endpoint to ask again — so an existing token can only be
-     * inspected by *using* it. This probes the comments edge, which is exactly
-     * the call the first-comment feature makes, and reads a refusal as proof
-     * the scope is absent.
+     * Instagram has no permissions endpoint, so probe the comments edge and
+     * read a refusal as a missing scope.
      *
-     * It never reports anything as granted. A successful probe proves one
-     * scope, and a partial `granted` list would be read as exhaustive and mark
-     * every other scope denied — so success deliberately records nothing and
-     * leaves the account Unknown, which is permissive.
+     * A successful probe records nothing: it proves one scope, and a partial
+     * `granted` list would mark the others as denied.
      */
     public function inspectScopes(Account $account): array
     {
@@ -53,8 +48,7 @@ class InstagramDriver implements InspectsGrantedScopes, OAuthDriver
 
         $mediaId = $media['data'][0]['id'] ?? null;
 
-        // Nothing published yet, so nothing to read comments on. Silence is the
-        // right answer — there is no evidence either way.
+        // Nothing is published yet, so there is no evidence either way.
         if (! is_string($mediaId)) {
             return $unknown;
         }

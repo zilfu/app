@@ -25,26 +25,18 @@ use Illuminate\Support\Facades\Log;
 /**
  * YouTube analytics from the Data API alone.
  *
- * The connection is granted youtube.readonly and youtube.upload and nothing
- * else, so everything here comes from `videos.list?part=statistics` and
- * `channels.list?part=statistics`. Watch time, average view duration,
- * impressions, click-through rate, retention, traffic sources and demographics
- * all live behind the separate YouTube Analytics API (yt-analytics.readonly),
- * which this integration deliberately does not request — so none of them is
- * declared, rather than declared and left empty.
+ * Watch time, impressions, retention and the like need the YouTube Analytics
+ * API scope, which Zilfu doesn't request, so none of them is declared.
  */
 class YouTubeAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver, DescribesMetrics
 {
     use ReportsAnalyticsFailures;
 
     /**
-     * YouTube's video statistics renamed to Zilfu's canonical spelling.
+     * YouTube's video statistics, mapped to Zilfu's canonical names.
      *
-     * favoriteCount and dislikeCount are absent on purpose: the first has been
-     * deprecated since 2015 and is documented as always zero, and the second
-     * has been owner-only since 2021, so neither can be reported honestly for
-     * every account. Declaring either would put a structural zero into
-     * cross-platform totals.
+     * favoriteCount is always zero and dislikeCount is owner-only, so both are
+     * left out.
      */
     private const METRIC_MAP = [
         'viewCount' => 'views',
@@ -53,10 +45,8 @@ class YouTubeAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     ];
 
     /**
-     * The channel statistics, renamed. `viewCount` is stored as
-     * `channel_views` rather than `views` because the post catalogue already
-     * owns the bare key — a shared key would make one scope's health flag
-     * speak for the other's.
+     * The channel statistics. `viewCount` becomes `channel_views` because the
+     * post catalogue already owns `views`.
      */
     private const ACCOUNT_METRIC_MAP = [
         'subscriberCount' => 'subscribers',
@@ -65,12 +55,9 @@ class YouTubeAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     ];
 
     /**
-     * Google reasons that describe a condition the next four-hourly run clears
-     * on its own — the daily quota, rate limiting and Google's own outages.
+     * Google reasons that clear on their own by the next run.
      *
-     * These arrive as HTTP 403, the same status as a withdrawn permission, so
-     * the status alone cannot tell them apart. Flagging one would tell the user
-     * to reconnect a connection that is perfectly healthy.
+     * They arrive as a 403, the same status as a withdrawn permission.
      *
      * @var list<string>
      */
@@ -83,9 +70,8 @@ class YouTubeAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     ];
 
     /**
-     * Google reasons that mean the token cannot read statistics at all. Every
-     * declared post metric comes off one call, so a refusal is never partial
-     * and never resolves without a reconnect.
+     * Google reasons that mean the token can't read statistics until the user
+     * reconnects.
      *
      * @var list<string>
      */
@@ -96,25 +82,16 @@ class YouTubeAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     ];
 
     /**
-     * The largest number of video ids sent in one `videos.list` call.
-     *
-     * A call costs one quota unit however many ids it carries, so batching is
-     * the difference between a dozen units a day and one per published video.
-     * 50 is the API-wide page ceiling and is used here as the safe assumption;
-     * the documented maximum for the `id` filter is not stated.
+     * The number of video ids sent in one `videos.list` call. A call costs one
+     * quota unit however many ids it carries.
      */
     private const ID_CHUNK = 50;
 
     public function __construct(private readonly MetricHealthRecorder $health) {}
 
     /**
-     * YouTube's statistics are lifetime counters, so every post metric is
-     * Cumulative — nothing here is a rolling window, and declaring one would
-     * make the page print the rolling-window caveat as fact.
-     *
-     * `views` is deliberately not stored as `reach`: a view is a play, not a
-     * de-duplicated person, and the unified `reach` key is contractually a
-     * count of people.
+     * `views` is not stored as `reach`, because a view is a play and reach
+     * counts people.
      */
     public function metricSet(Account $account): MetricSet
     {
@@ -188,17 +165,10 @@ class YouTubeAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * Statistics for every post whose stored `platform_id` names a video.
+     * Collect the statistics of every post whose `platform_id` names a video.
      *
-     * The ids are batched because `videos.list` costs one quota unit per call
-     * regardless of how many ids it carries, and the whole project shares
-     * 10,000 units a day with every other endpoint.
-     *
-     * Every field is written only when YouTube sent it. A video with comments
-     * disabled omits commentCount entirely and a video with likes hidden omits
-     * likeCount, and writing a zero there is a fabrication that survives
-     * forever — the collection job merges each run into the stored blob, so a
-     * false zero is never overwritten by an absence.
+     * A field is only written when YouTube sent it, since hidden likes and
+     * disabled comments are omitted and a stored zero would never be corrected.
      *
      * @return array<int, array<string, int>>
      */
@@ -211,12 +181,8 @@ class YouTubeAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
         }
 
         /**
-         * Post ids per video id, not one post id: two rows can name the same
-         * video — a retried publish, or the same clip scheduled to the channel
-         * twice — and keying one deep would leave every row but the last
-         * showing no views, likes or comments forever. Nothing flags a video
-         * this call did not answer for, so that absence reads on the page as a
-         * measured zero rather than as something uncollected.
+         * Two posts can name the same video, after a retried publish for
+         * example.
          *
          * @var array<string, array<int, int>>
          */
@@ -281,9 +247,8 @@ class YouTubeAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
                 $metrics = [];
 
                 /**
-                 * A key one video omits is a property of that video, not of the
-                 * account, so nothing is flagged here — only an outright
-                 * refusal of the call says a metric cannot be collected.
+                 * A key one video omits says nothing about the account, so
+                 * nothing is flagged here.
                  */
                 foreach (self::METRIC_MAP as $field => $key) {
                     if (isset($statistics[$field])) {
@@ -303,14 +268,11 @@ class YouTubeAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * The channel's standing figures.
+     * Collect the channel's own statistics.
      *
-     * A channel can hide its subscriber count, in which case YouTube either
-     * omits subscriberCount or reports it as 0 while setting
-     * hiddenSubscriberCount. Storing that 0 would draw a follower chart that
-     * flatlines at nothing, so the metric is omitted and recorded as
-     * NotSupported: no scope makes a channel un-hide its count, and offering a
-     * reconnect that cannot work is worse than saying so plainly.
+     * A channel can hide its subscriber count, which YouTube may report as 0.
+     * The metric is then recorded as NotSupported, because no reconnect can
+     * bring it back.
      *
      * @return array<string, int>
      */
@@ -382,13 +344,10 @@ class YouTubeAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * What a failed call means for the account.
+     * Classify what a failed call means for the account.
      *
-     * `permission` is a property of the token and aborts the run, `transient`
-     * clears itself and is only logged, and anything else is an anomaly worth a
-     * Sentry report. Google nests the machine-readable verdict at
-     * error.errors[0].reason; HTTP 401 is treated as a permission refusal on
-     * its own, since a rejected token carries no useful reason.
+     * `permission` aborts the run, `transient` is only logged, and anything
+     * else is reported.
      */
     private function classify(\Throwable $e): string
     {
@@ -410,7 +369,7 @@ class YouTubeAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * Google's own reason string for a failure, e.g. `quotaExceeded`.
+     * Get Google's own reason for a failure, such as `quotaExceeded`.
      */
     private function reasonCode(\Throwable $e): ?string
     {
@@ -424,14 +383,9 @@ class YouTubeAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver,
     }
 
     /**
-     * Record that the token cannot read this scope's statistics, and stop
-     * asking.
+     * Record that the token can't read this scope's statistics.
      *
-     * Every metric in a scope comes off that scope's one call, so the whole
-     * catalogue for it is flagged rather than the chunk that happened to fail
-     * first — without the flag the report cannot tell a refused metric from a
-     * measured zero, and the failure is reported to Sentry every four hours
-     * forever on a verdict only a reconnect can change.
+     * One call carries every metric in a scope, so all of them are flagged.
      */
     private function flagScopeRefusal(Account $account, \Throwable $e, MetricScope $scope = MetricScope::Post): void
     {

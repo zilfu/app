@@ -6,19 +6,10 @@ use App\Models\Space;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * The brand a client-facing report is presented under, resolved from a space.
+ * The brand shown on a client's report.
  *
- * One brand per organization, worn by every client space it owns. A per-space
- * override existed briefly and was dropped: the brand on a client report is the
- * agency's, an agency has one, and a second tier bought a rare case at the cost
- * of a merge rule, a second settings surface and a column on every space.
- *
- * It is not snapshotted onto the report, so re-branding updates every link
- * already sitting in a client's inbox.
- *
- * The name is the one field read from a real column rather than the blob:
- * `organizations.name` already exists and was, until this feature, a hardcoded
- * 'Acme' nobody could edit.
+ * Each organization has one for all its spaces. It isn't stored on the report,
+ * so a change also applies to links that were already sent.
  */
 final readonly class Branding
 {
@@ -33,12 +24,8 @@ final readonly class Branding
     ) {}
 
     /**
-     * The brand a space's reports are presented under — its organization's,
-     * over the defaults.
-     *
-     * Taken through the space rather than the organization directly because
-     * that is what every caller holds, and because the report is always about
-     * one client even when the brand is not.
+     * Get the brand of a space's reports, which is its organization's over the
+     * defaults.
      */
     public static function for(Space $space): self
     {
@@ -55,11 +42,7 @@ final readonly class Branding
     }
 
     /**
-     * The public URL of the logo, or null when none is set.
-     *
-     * The stored value is an S3 key rather than a URL so the bucket can move
-     * without rewriting every organization's blob — the same shape
-     * `BioPage::avatar` uses.
+     * Get the logo's public URL, if there is one. The brand stores its path.
      */
     public function logoUrl(): ?string
     {
@@ -67,8 +50,7 @@ final readonly class Branding
     }
 
     /**
-     * The public URL of a stored logo key, for the settings forms that hold a
-     * raw blob rather than a resolved brand.
+     * Get the public URL of a stored logo.
      */
     public static function urlFor(mixed $path): ?string
     {
@@ -91,10 +73,8 @@ final readonly class Branding
     }
 
     /**
-     * A blank string is not a value.
-     *
-     * Clearing a field in the settings form posts `""`, and treating that as
-     * set would print an empty brand name where the fallback belongs.
+     * A cleared form field sends an empty string, which must not replace the
+     * fallback.
      */
     private static function string(mixed $value): ?string
     {

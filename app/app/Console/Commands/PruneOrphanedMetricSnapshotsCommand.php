@@ -14,9 +14,8 @@ class PruneOrphanedMetricSnapshotsCommand extends Command
     protected $description = 'Delete metric snapshots whose subject post or account no longer exists';
 
     /**
-     * Database triggers delete snapshots with their subject; this backstop
-     * catches a job (FetchPostAnalytics) writing one for a subject deleted
-     * while it waited on the platform.
+     * Database triggers already delete these. This catches a job that wrote one
+     * after its subject was deleted.
      */
     public function handle(): int
     {

@@ -27,9 +27,6 @@ class RetryPostTool extends Tool
     use ChargesPublishBudget;
     use FindsPostInSpace;
 
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request, PostRetrier $retrier): Response
     {
         if (($retryAfter = $this->chargePublishBudget($request)) !== null) {
@@ -72,8 +69,6 @@ class RetryPostTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, JsonSchema>
      */
     public function schema(JsonSchema $schema): array

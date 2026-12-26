@@ -11,12 +11,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Ends Zilfu's access at Google once a YouTube channel has been disconnected.
+ * Revokes Zilfu's access at Google after a YouTube channel is disconnected, as
+ * YouTube's policies require.
  *
- * YouTube's developer policies (III.D.2.c) ask for this: deleting our copy of
- * the token leaves the grant standing in the user's Google account. Carries the
- * token rather than the account — the row no longer exists to re-resolve — so
- * the payload is encrypted.
+ * The row is gone, so the job carries the token and is encrypted.
  */
 class RevokeYouTubeAccess implements ShouldBeEncrypted, ShouldQueue
 {
@@ -30,9 +28,10 @@ class RevokeYouTubeAccess implements ShouldBeEncrypted, ShouldQueue
     public function __construct(public string $sid, public string $token) {}
 
     /**
-     * Queue a revocation for every YouTube channel among accounts that were
-     * just deleted. Load them before the delete: spaces and users remove their
-     * accounts through database cascades, which fire no model events.
+     * Queue a revocation for every YouTube channel among deleted accounts.
+     *
+     * Load them before deleting a space or user, because database cascades fire
+     * no model events.
      *
      * @param  Collection<int, Account>  $accounts
      */
@@ -41,8 +40,8 @@ class RevokeYouTubeAccess implements ShouldBeEncrypted, ShouldQueue
         foreach ($accounts->where('social', 'youtube') as $account) {
             $session = json_decode($account->session ?? '', true);
 
-            // Revoking the refresh token ends the whole grant. The access token
-            // does too, but it is usually expired by now and refused.
+            // The refresh token ends the whole grant, while the access token
+            // has usually expired.
             $token = $session['refresh_token'] ?? $session['access_token'] ?? null;
 
             if (is_string($token) && $token !== '') {
@@ -53,8 +52,7 @@ class RevokeYouTubeAccess implements ShouldBeEncrypted, ShouldQueue
 
     public function handle(): void
     {
-        // The grant belongs to the channel, not to a workspace: revoking it
-        // would also cut off a channel that was reconnected in the meantime.
+        // Revoking would also cut off a channel that was connected again.
         $stillConnected = Account::query()
             ->where('social', 'youtube')
             ->where('sid', $this->sid)
@@ -70,7 +68,7 @@ class RevokeYouTubeAccess implements ShouldBeEncrypted, ShouldQueue
             ->timeout(10)
             ->post('https://oauth2.googleapis.com/revoke', ['token' => $this->token]);
 
-        // The user already removed access, or the token expired.
+        // The user already removed the access, or the token expired.
         if ($response->status() === 400 && $response->json('error') === 'invalid_token') {
             return;
         }

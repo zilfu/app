@@ -14,13 +14,8 @@ class SharedReportRequest extends FormRequest
     }
 
     /**
-     * `account_ids` is validated for shape only, never for membership.
-     *
-     * Checking here that every id belongs to the space would be a second
-     * authority on which accounts a report covers, and the two would drift the
-     * moment an account is deleted. {@see \App\Models\SharedReport::selectAccounts()}
-     * filters the space's live accounts by these ids at render time, so an id
-     * that is wrong — or that stops being right later — simply selects nothing.
+     * Only the shape of `account_ids` is checked.
+     * SharedReport::selectAccounts() ignores ids that aren't in the space.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
@@ -38,10 +33,8 @@ class SharedReportRequest extends FormRequest
     }
 
     /**
-     * The two range modes are mutually exclusive, so whichever one was not
-     * chosen is nulled rather than left holding a stale value from a previous
-     * edit — a report switched from fixed to rolling and back would otherwise
-     * silently restore dates the user thought they had replaced.
+     * Clear the dates of the range mode that wasn't chosen, so they don't come
+     * back later.
      *
      * @return array<string, mixed>
      */

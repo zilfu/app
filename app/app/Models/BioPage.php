@@ -36,8 +36,8 @@ class BioPage extends Model
     }
 
     /**
-     * Stored settings merged over the theme preset, so pages saved before
-     * customization existed (or with partial settings) still resolve fully.
+     * Get the settings merged over the theme's, so older and partial ones still
+     * work.
      *
      * @return array{colors: array{bg: string, text: string, btn_bg: string, btn_text: string, btn_border: string|null}, btn_radius: string, font: string}
      */

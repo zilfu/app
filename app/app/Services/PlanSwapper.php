@@ -51,9 +51,8 @@ class PlanSwapper
         }
 
         /**
-         * Leaving Pro ends the trial and charges on the spot, which a free
-         * trial started without a card cannot pay. Said plainly here rather
-         * than left to come back from Stripe as a payment error.
+         * A free trial has no card, so it can't pay for the switch. Say so here
+         * instead of showing Stripe's payment error.
          */
         if ($subscription->onTrial() && ! $target->offersTrial() && ! $user->hasDefaultPaymentMethod()) {
             throw new InvalidArgumentException("Add a payment method in the billing portal before switching to {$target->label()}.");

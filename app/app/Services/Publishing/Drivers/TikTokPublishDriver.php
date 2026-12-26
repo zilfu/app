@@ -26,9 +26,8 @@ class TikTokPublishDriver implements PublishDriver
     private const PUBLISH_ID = 'tiktok_publish_id';
 
     /**
-     * TikTok publish IDs identify upload jobs, not videos. Store them as metadata;
-     * /v2/video/query/ requires a video ID. The status poll returns a video ID in
-     * publicaly_available_post_id only after a public post passes moderation.
+     * TikTok's publish id names an upload, not a video, so it is stored as
+     * metadata. The video id only exists once a public post passes moderation.
      */
     public function publish(Account $account, array $payload, ?string $replyToId = null): array
     {
@@ -45,11 +44,8 @@ class TikTokPublishDriver implements PublishDriver
         }
 
         /**
-         * TikTok refuses branded content on a private post. The composer drops
-         * the Private option once branded content is ticked, but it clears the
-         * already-chosen level rather than replacing it — and an empty level is
-         * stripped before it reaches the server, landing back on the SELF_ONLY
-         * default. Saying so here beats relaying TikTok's own 400.
+         * TikTok refuses branded content on a private post, and an empty
+         * privacy level falls back to private.
          */
         if (($metadata['branded_content'] ?? false) && $privacyLevel === 'SELF_ONLY') {
             throw new RuntimeException('TikTok does not allow branded content on a private post. Choose a privacy level other than Private.');
@@ -63,8 +59,8 @@ class TikTokPublishDriver implements PublishDriver
         $fingerprint = hash('sha256', json_encode($body, JSON_THROW_ON_ERROR));
 
         /**
-         * Persist the accepted publish ID before polling, since status failures must
-         * not initialize the same post again. Resume only if the request body matches.
+         * Save the publish id before polling, so a failure there never
+         * publishes the post twice.
          */
         $publishId = filled($metadata[self::PUBLISH_ID] ?? null)
             && $this->matchesCheckpoint($body, $metadata, $fingerprint)
@@ -95,9 +91,9 @@ class TikTokPublishDriver implements PublishDriver
     }
 
     /**
-     * Resume accepted photo requests that used title for captions before the
-     * mapping changed to description. Content, media, settings, or explicit photo
-     * title edits still invalidate the checkpoint.
+     * Determine if the accepted upload is still for the same content.
+     *
+     * Older photo uploads sent the caption as the title.
      *
      * @param  array<string, mixed>  $body
      * @param  array<string, mixed>  $metadata
@@ -202,8 +198,8 @@ class TikTokPublishDriver implements PublishDriver
     }
 
     /**
-     * The published video's id, or null when TikTok reports the post complete
-     * without naming one — private posts, and public posts still in moderation.
+     * Get the published video's id, or null for private posts and posts still
+     * in moderation.
      */
     private function waitUntilPublished(Account $account, string $token, string $publishId, ?Closure $checkpoint = null): ?string
     {
@@ -241,9 +237,8 @@ class TikTokPublishDriver implements PublishDriver
         ]);
 
         /**
-         * Keep polling accepted publish IDs during propagation delays and server errors
-         * rather than initializing duplicate posts. Pending propagation can appear as
-         * invalid_publish_id in error.code, or in error.message under invalid_params.
+         * A new publish id can be unknown to TikTok for a moment, so keep
+         * polling instead of uploading again.
          */
         if ($response->serverError() || $this->publishIdIsPendingPropagation($response)) {
             return [];

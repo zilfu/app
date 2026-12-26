@@ -18,10 +18,8 @@ interface OAuthDriver
     public function refresh(array $session): array;
 
     /**
-     * `username` is the handle: it identifies the account, is compared on a
-     * reconnect, and becomes the profile-url slug. `display_name` is what the
-     * product shows and is optional — a platform that has no name apart from
-     * the handle omits it and the handle is shown instead.
+     * `username` identifies the account and builds its profile URL.
+     * `display_name` is optional and is what the app shows.
      *
      * @return array{id: string, username: string, display_name?: string, avatar_url: string|null}
      */

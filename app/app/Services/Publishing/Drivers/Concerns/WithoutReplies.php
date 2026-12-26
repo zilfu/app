@@ -8,9 +8,8 @@ use App\Models\Account;
 use App\Support\ReplyTarget;
 
 /**
- * Default reply behavior for drivers that cannot post a reply or comment to one
- * of their own published posts. Capability is null and any attempt fails loudly
- * rather than silently dropping the target.
+ * For drivers that can't reply to their own published posts. Any attempt
+ * throws.
  */
 trait WithoutReplies
 {

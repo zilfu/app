@@ -34,10 +34,7 @@ class ScheduleComments extends Command
     }
 
     /**
-     * Self-heal comments left Pending because arming never completed (e.g. the
-     * publish job crashed after the post went live but before arming). Any
-     * Pending comment whose parent is already published gets armed here so it
-     * can never get stuck invisible to the scheduler.
+     * Schedule the comments whose post is live but whose own scheduling failed.
      */
     private function reconcilePendingComments(): void
     {

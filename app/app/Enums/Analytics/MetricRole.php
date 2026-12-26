@@ -3,9 +3,7 @@
 namespace App\Enums\Analytics;
 
 /**
- * What a metric tells the user, used to group the display. Prominence is a
- * separate concern carried by MetricDefinition's `headline` and `chartable`
- * flags, so a role never implies a position on the page.
+ * What a metric tells the user, used to group the display.
  */
 enum MetricRole: string
 {

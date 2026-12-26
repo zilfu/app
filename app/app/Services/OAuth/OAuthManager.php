@@ -20,8 +20,7 @@ use Illuminate\Support\Facades\Cache;
 class OAuthManager
 {
     /**
-     * The services.{social} key holding the app's public id, where it is not
-     * `client_id`. TikTok calls it a client key, on the wire and in config.
+     * The config key of the app's public id, where it isn't `client_id`.
      *
      * @var array<string, string>
      */
@@ -30,15 +29,13 @@ class OAuthManager
     ];
 
     /**
-     * The default renewal margin. Suits a token measured in days or months;
-     * a driver whose token is shorter-lived than this declares its own via
-     * DeclaresRefreshWindow.
+     * The default margin before expiry, in seconds. Drivers with short-lived
+     * tokens declare their own.
      */
     private const DEFAULT_REFRESH_WINDOW = 3600;
 
     /**
-     * Renewal margins already resolved, so a repeated expiry check does not
-     * rebuild the same driver to read the same constant.
+     * The renewal margins already resolved, by social.
      *
      * @var array<string, int>
      */
@@ -66,10 +63,7 @@ class OAuthManager
     }
 
     /**
-     * Every social with a registered driver, whether or not it is enabled.
-     *
-     * Deliberately not narrowed to enabled(): the `in:` rule on
-     * /oauth/redirect and the backoffice read this to mean "a driver exists".
+     * Get every social with a driver, whether or not it is enabled.
      *
      * @return string[]
      */
@@ -79,14 +73,10 @@ class OAuthManager
     }
 
     /**
-     * The socials this server has an OAuth app configured for, in driver
-     * order (see isEnabled).
+     * Get the socials this server has an OAuth app configured for.
      *
-     * Having the keys is what turns a platform on: it is offered on every
-     * connect grid and connect link, accepts connects and reconnects, and is
-     * polled for analytics. Leaving a platform's client id, secret or redirect
-     * URI unset in the environment switches all of that off. The frontend reads the same
-     * list off the `connect_socials` page prop.
+     * Having the keys is what turns a platform on, for connecting and for
+     * analytics.
      *
      * @return string[]
      */
@@ -96,11 +86,8 @@ class OAuthManager
     }
 
     /**
-     * Whether this social has a driver and its OAuth app fully configured:
-     * client id, client secret and redirect URI. Fails closed: an empty string
-     * counts as unset, so a blank `X_CLIENT_ID=` or `X_REDIRECT_URI=` line in
-     * the environment disables X rather than offering a connect the provider
-     * will refuse.
+     * Determine if a social has a driver, client id, client secret and redirect
+     * URI. An empty value counts as missing.
      */
     public function isEnabled(string $social): bool
     {
@@ -116,21 +103,14 @@ class OAuthManager
     }
 
     /**
-     * Refresh the account's access token in place when it is expired or
-     * about to expire within the hour. Marks the account disconnected when
-     * the refresh permanently fails (e.g. the refresh token was revoked).
+     * Refresh the account's access token when it is about to expire.
      *
-     * Refreshes are serialized per account behind a lock: providers such as
-     * X rotate the refresh token on every use, so two concurrent refreshes
-     * would spend the same refresh token and the loser would be wrongly
-     * disconnected.
+     * Disconnects the account when the refresh permanently fails. Refreshes are
+     * locked per account, because some providers rotate the refresh token and a
+     * second refresh would then fail.
      *
-     * A disabled social has no app credentials to refresh with, so it is never
-     * sent to the provider. A token inside its renewal margin still works, so
-     * it is used as is; one that has actually expired is refused without
-     * requiresReconnect. Sending blank credentials could be answered as a dead
-     * grant and disconnect the account, so switching a platform off would cost
-     * every customer a reconnect once its keys came back.
+     * A disabled social is never sent to the provider, because blank
+     * credentials could wrongly disconnect the account.
      */
     public function ensureFreshToken(Account $account): void
     {
@@ -182,13 +162,6 @@ class OAuthManager
     }
 
     /**
-     * Whether the stored token is close enough to expiry to renew.
-     *
-     * The margin is an hour for platforms whose tokens last days, and whatever
-     * a DeclaresRefreshWindow driver asks for otherwise — Google's YouTube
-     * token lives 3599 seconds, one second inside the default, so the default
-     * would renew it on literally every use.
-     *
      * @param  array<string, mixed>|null  $session
      */
     private function needsRefresh(?array $session, ?string $social = null): bool
@@ -202,14 +175,7 @@ class OAuthManager
     }
 
     /**
-     * The renewal margin for a social, in seconds.
-     *
-     * Answered off the class-string wherever it can be: this runs twice per
-     * ensureFreshToken call — once before the lock and once inside it — on
-     * every publish, comment, analytics, import and scope-sync job, and
-     * resolving a driver out of the container to read a constant is pure
-     * overhead. Only a driver that declares a window is ever built, and only
-     * once per social.
+     * Get the renewal margin for a social, in seconds.
      */
     private function refreshWindowSeconds(?string $social): int
     {

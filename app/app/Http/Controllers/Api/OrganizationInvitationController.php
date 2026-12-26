@@ -20,8 +20,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Invitations into an organization. One invitation, one email, one click, and
- * the invitee lands in every space the organization holds.
+ * Invitations into an organization, which give access to every space it holds.
  */
 class OrganizationInvitationController extends Controller
 {
@@ -49,12 +48,9 @@ class OrganizationInvitationController extends Controller
         $raw = OrganizationInvitation::generateRawToken();
 
         /**
-         * Reused rather than inserted, because one address gets one row per
-         * organization and an accepted invitation keeps its row. Someone
-         * invited, joined, and since removed would otherwise clear validation
-         * — which only looks at pending rows — and then collide with their own
-         * accepted row on the way into the table. Clearing `accepted_at` is
-         * what turns that spent row back into a live invitation.
+         * Reuse the row, because each address has one per organization, even
+         * after it was accepted. Clearing `accepted_at` makes it a live
+         * invitation again.
          */
         $invitation = DB::transaction(function () use ($request, $organization, $raw): ?OrganizationInvitation {
             if (! $this->teamQuota->canInviteMembersForUpdate($organization)) {

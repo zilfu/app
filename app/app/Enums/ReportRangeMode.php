@@ -7,7 +7,7 @@ enum ReportRangeMode: string
     /** A standing window ending today, recomputed on every view. */
     case Rolling = 'rolling';
 
-    /** Two dates that never move, so a report sent in March still reads as March. */
+    /** Two dates that never move. */
     case Fixed = 'fixed';
 
     public function label(): string

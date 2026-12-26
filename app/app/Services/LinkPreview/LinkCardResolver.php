@@ -5,22 +5,15 @@ namespace App\Services\LinkPreview;
 use Throwable;
 
 /**
- * The card a post's body would unfurl to, resolved from the body itself.
- *
- * The composer already asks {@see LinkPreviewFetcher} this question while
- * someone is typing, but it asks it over HTTP and keeps the answer on the
- * client. A scheduled post is published days later by a queue worker that
- * never saw that answer, so publishing asks again — which also means a card
- * that has since been retitled goes out current rather than stale.
+ * Builds the link card for a post's text at publish time.
  */
 class LinkCardResolver
 {
     public function __construct(private readonly LinkPreviewFetcher $fetcher) {}
 
     /**
-     * Nothing here is worth failing a publish over: a body with no link, a page
-     * that will not load, and a host the guard refuses all answer the same way,
-     * and the post goes out as plain text.
+     * Get the card, or null for any failure, so the post still goes out as
+     * plain text.
      *
      * @return array{url: string, title: ?string, description: ?string, image: ?string, site_name: ?string}|null
      */
@@ -40,10 +33,10 @@ class LinkCardResolver
     }
 
     /**
-     * The first http(s) URL in the body — the one the platforms unfurl when a
-     * post carries several. Mirrors `firstUrl()` in the composer's
-     * resources/js/features/posts/domain/link-preview.ts, so the card shown
-     * while writing is the card built at publish time.
+     * Get the first URL in the text, which is the one platforms preview.
+     *
+     * Mirrors `firstUrl()` in the composer's link-preview.ts, so both show the
+     * same card.
      */
     public function firstUrl(string $content): ?string
     {
@@ -51,7 +44,9 @@ class LinkCardResolver
             return null;
         }
 
-        /** Trailing punctuation that ends a sentence rather than the URL inside it. */
+        /**
+         * Drop the punctuation that ends the sentence rather than the URL.
+         */
         $url = (string) preg_replace('/[.,;:!?)\]}\'"]+$/', '', $matches[0]);
 
         return $url !== '' ? $url : null;

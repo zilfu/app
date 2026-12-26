@@ -7,26 +7,10 @@ use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
- * Refuses a YouTube post that cannot possibly publish, at the moment it is
- * written rather than hours later when the queue reaches it.
+ * Refuses a YouTube post that can't be published, before it reaches the queue.
  *
- * The driver carries the same refusals, but a RuntimeException thrown inside
- * PublishPost escapes the job entirely: it burns all three attempts and three
- * Sentry events on a verdict that cannot change between them — and in the case
- * of a thread it is worse than wasteful, because the retry returns at the
- * status guard and leaves the child in Processing with nothing said. YouTube is
- * no kinder — it answers a missing or malformed title with a 400, which the job
- * also retries. Catching it here costs one validation message instead.
- *
- * It hangs off `items.*.social` rather than the metadata or media keys because
- * `social` is `required` and therefore always present. A rule attached to
- * `items.*.metadata.title` never runs when the whole metadata bag is missing,
- * which is exactly the case worth refusing; and `required_if:items.*.social,
- * youtube` does not work either, since Laravel will not resolve the sibling
- * wildcard index.
- *
- * Length is not checked here. PlatformContentLength owns the 5000-character
- * description and `max:100` on `metadata.title` owns the title.
+ * This is attached to `items.*.social` because that key is always present,
+ * unlike the metadata. PlatformContentLength and `max:100` check the lengths.
  */
 class YouTubePostShape implements DataAwareRule, ValidationRule
 {
@@ -65,10 +49,8 @@ class YouTubePostShape implements DataAwareRule, ValidationRule
             $fail('A YouTube post needs a video.');
         } elseif (count($media) > 1) {
             /**
-             * The driver uploads one video and has nowhere to put the rest, so
-             * anything beyond it would be dropped without a word — an extra
-             * clip that never publishes, or an image the composer accepted
-             * because another network on the same post takes both.
+             * YouTube takes one video, and anything else would be dropped
+             * silently.
              */
             $fail('A YouTube post takes one video and nothing else. Remove the other attachments, or take the YouTube account off this post.');
         }
@@ -92,13 +74,8 @@ class YouTubePostShape implements DataAwareRule, ValidationRule
 
         if (is_array($children) && $children !== []) {
             /**
-             * A thread cannot go to YouTube, and letting one through is worse
-             * than a dropped attachment: the driver ignores $replyToId and a
-             * child carries neither a video nor a title, so PublishPost
-             * publishes the parent and then throws on the first child. The
-             * retry finds the parent already Published and returns at the
-             * status guard, so the job ends green — with the child left in
-             * Processing forever, no error on it and no mail about it.
+             * The driver would publish the first post and leave the rest in
+             * Processing.
              */
             $fail('A YouTube post cannot be a thread. Remove the extra parts, or take the YouTube account off this post.');
         }

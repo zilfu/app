@@ -1,7 +1,7 @@
 <script>
     window.__ZILFU_TELEMETRY__ = {{ Illuminate\Support\Js::from([
         'privacyUrl' => rtrim(config('app.marketing_url'), '/').'/privacy',
-        {{-- Client connect pages set clientPage (ConnectLinkController::protect): their URL is a credential. --}}
+        {{-- The URL of a client connect page is a credential, so nothing may track it. --}}
         'disabled' => session()->has('impersonate_admin_id') || ($clientPage ?? false),
         'clientPage' => $clientPage ?? false,
         'user' => ! session()->has('impersonate_admin_id') && auth()->check()

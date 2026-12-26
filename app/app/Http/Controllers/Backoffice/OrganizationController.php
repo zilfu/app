@@ -22,22 +22,9 @@ use Inertia\Response;
 /**
  * Organizations, and the plan quota each one runs on.
  *
- * The quota is the reason this page exists, and it belongs to a *user*, not to
- * the organization row. Both pools are enforced against the owner of the space
- * the work lands in — `PostQuota` attributes a post through account → space →
- * user, `AccountQuota` walks user → spaces → accounts, and the plan behind both
- * is that same user's Cashier subscription (or their gift flag).
- *
- * Reading it off the organization is nonetheless exact: an organization is
- * one-per-owner (`User::currentOrganization()` first-or-creates it, and nothing
- * creates a second), and every space made through the app is filed under its
- * own owner's organization. So an organization's spaces are precisely the
- * spaces of its owner, and its quota is precisely its owner's pool.
- *
- * That equality is an invariant of the write paths, not something the schema
- * enforces, so the spaces list flags any space owned by somebody other than the
- * organization owner: such a space draws on a different pool than the one shown
- * here, and the totals would not add up.
+ * The quota belongs to the organization's owner, and covers every space they
+ * own. The spaces list flags any space owned by someone else, because it uses
+ * another quota.
  */
 class OrganizationController extends Controller
 {
@@ -53,8 +40,8 @@ class OrganizationController extends Controller
         $spaces = $organization->spaces()
             ->with('user:id,name,email')
             ->withCount(['accounts', 'slots'])
-            // Spaces made in the same request share a timestamp, so the id
-            // breaks the tie and the list keeps a stable order.
+            // Spaces created together share a timestamp, so the id keeps the
+            // order stable.
             ->latest()
             ->latest('id')
             ->get();
@@ -68,11 +55,8 @@ class OrganizationController extends Controller
 
         return inertia('backoffice/organization', [
             /**
-             * `viewed_organization`, not `organization`: that name is reserved
-             * app-wide for the shared prop naming the organization the viewer's
-             * own current space belongs to. A page prop shadows it, and the
-             * sidebar's switcher — which renders on this page too — read this
-             * admin payload instead and crashed on the shape it does not carry.
+             * Not named `organization`, because the sidebar reads a shared prop
+             * with that name.
              */
             'viewed_organization' => [
                 'id' => $organization->id,
@@ -107,8 +91,7 @@ class OrganizationController extends Controller
                     'email' => $space->user->email,
                 ] : null,
                 /**
-                 * False means this space's usage is charged to a different pool
-                 * than the one on this page — see the class docblock.
+                 * False when this space uses another owner's quota.
                  */
                 'owned_by_organization_owner' => $space->user_id === $organization->user_id,
             ])->values(),
@@ -137,8 +120,10 @@ class OrganizationController extends Controller
     }
 
     /**
-     * Stored originals only, including downloaded imports and retained media
-     * in soft-deleted spaces. Library and post rows can share one object.
+     * Get the size of the stored originals, including imports and media kept in
+     * deleted spaces.
+     *
+     * A library row and a post's row can share one file.
      *
      * @return array{files_count: int, bytes: int, unknown_size_count: int}
      */
@@ -168,8 +153,8 @@ class OrganizationController extends Controller
     }
 
     /**
-     * The owner first, then every member — suspended ones too, flagged, since
-     * a plan downgrade suspends rather than removes them.
+     * Get the owner, then every member. Suspended ones are included and
+     * flagged.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -201,9 +186,8 @@ class OrganizationController extends Controller
     }
 
     /**
-     * Root posts authored across this organization, keyed by the user who created them.
-     * Imported posts are excluded — they belong to the organization owner by
-     * construction and say nothing about who has been posting.
+     * Get how many root posts each user created in this organization, without
+     * imports.
      *
      * @return Collection<int, int>
      */

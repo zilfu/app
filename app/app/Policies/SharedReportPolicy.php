@@ -7,16 +7,10 @@ use App\Models\Space;
 use App\Models\User;
 
 /**
- * Who may hand a space's numbers to someone outside it.
+ * Who may share a space's numbers outside it.
  *
- * Ownership-only, throughout. A shared report is an unauthenticated view of
- * everything the space measures, so the decision to publish one belongs to
- * whoever is accountable for the space rather than to anyone who can draft a
- * post — and a read-only client sitting in the space must not be able to
- * re-publish their own report to a third party. `create` also gates whether the
- * share panel appears on the analytics page at all, which is why there is no
- * separate, laxer read ability: seeing the list of live links is the same
- * disclosure as being able to make one.
+ * Only the space's owner, because the report needs no login. `create` also
+ * decides whether the share panel is shown.
  */
 class SharedReportPolicy
 {

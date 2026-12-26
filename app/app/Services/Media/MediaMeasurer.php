@@ -7,11 +7,7 @@ use App\Models\Media;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Measures a stored object where it sits.
- *
- * Both probes address the object by byte range rather than reading it, so this
- * costs a header read whatever the file weighs — cheap enough to run at ingest,
- * and cheap enough to repair a row that never got measured.
+ * Measures a stored file by reading only its header.
  */
 class MediaMeasurer
 {
@@ -30,8 +26,8 @@ class MediaMeasurer
     }
 
     /**
-     * Fill in what an existing row is missing, and say whether it now knows its
-     * own size.
+     * Fill in a row's missing measurements, and tell whether its size is now
+     * known.
      */
     public function measure(Media $media): bool
     {

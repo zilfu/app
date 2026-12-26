@@ -9,7 +9,9 @@ class TeamMemberQuota
 {
     public function __construct(private AccountQuota $accountQuota) {}
 
-    /** The total active team size, including the owner; null means unlimited. */
+    /**
+     * Get the largest team size, including the owner, or null when unlimited.
+     */
     public function memberLimit(User $owner): ?int
     {
         if ($owner->hasGiftedPlan()) {
@@ -25,26 +27,28 @@ class TeamMemberQuota
     }
 
     /**
-     * Invitations always follow the organization's owner, never the manager
-     * currently pressing the button or the person holding the invitation.
+     * Judged by the organization's owner, not by the person who sends or
+     * accepts the invitation.
      */
     public function canInviteMembers(Organization $organization): bool
     {
         return $organization->user !== null && $this->hasPaidAccess($organization->user);
     }
 
-    /** Keep the owner entitlement stable until the invitation write commits. */
+    /**
+     * Lock the owner until the invitation is saved.
+     */
     public function canInviteMembersForUpdate(Organization $organization): bool
     {
         return $this->ownerHasPaidAccessForUpdate($organization);
     }
 
     /**
-     * Perform the final entitlement check while holding the same owner-row lock
-     * used by membership activation and suspension.
+     * Check the limit while holding the lock that activation and suspension
+     * use.
      *
-     * The caller must already be inside the transaction that will create the
-     * membership so the lock remains held until that insert commits.
+     * The caller must already be inside the transaction that creates the
+     * membership.
      */
     public function canAcceptInvitationForUpdate(Organization $organization): bool
     {

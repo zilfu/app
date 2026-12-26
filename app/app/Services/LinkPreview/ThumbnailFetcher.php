@@ -7,15 +7,10 @@ use Psr\Http\Message\StreamInterface;
 use Throwable;
 
 /**
- * Downloads a link card's image so it can be handed to a network that will not
- * go and fetch one itself.
+ * Downloads a link card's image, for networks that don't fetch it themselves.
  *
- * LinkedIn is the network that needs this: its Posts API refuses to scrape a
- * URL, so a card's picture has to be uploaded as an asset before the post can
- * carry it. The image address comes off a page we do not control, which makes
- * it exactly as attacker-influenced as the page address was — so it goes
- * through the same {@see UrlGuard}, up front and on every redirect, and is
- * bounded the same way on time and size.
+ * Its address can't be trusted, so it follows the same rules as
+ * LinkPreviewFetcher.
  */
 class ThumbnailFetcher
 {
@@ -24,10 +19,8 @@ class ThumbnailFetcher
     private const MAX_REDIRECTS = 3;
 
     /**
-     * What LinkedIn's Images API documents it will decode. A card served as
-     * WebP or AVIF — which a modern site is quite likely to do — is skipped
-     * rather than uploaded and refused, because a card without a picture is
-     * worth more than a publish that fails over one.
+     * The types LinkedIn accepts. Others are skipped, and the card goes out
+     * without a picture.
      */
     private const MIMES = ['image/jpeg', 'image/png', 'image/gif'];
 
@@ -74,10 +67,7 @@ class ThumbnailFetcher
     }
 
     /**
-     * Reads the whole image or nothing. Unlike the HTML the card metadata is
-     * parsed out of, half a picture is not a smaller picture — it is a corrupt
-     * one — so going over the cap abandons the download rather than truncating
-     * it.
+     * Read the whole image or nothing, because a truncated image is corrupt.
      */
     private function readCapped(StreamInterface $body, int $maxBytes): ?string
     {

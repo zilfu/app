@@ -6,16 +6,10 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Throwable;
 
 /**
- * A {@see ByteSource} over an object on a disk, served by HTTP range requests.
+ * Reads a stored file through HTTP range requests, or through a stream on disks
+ * without an S3 client.
  *
- * Flysystem's `readStream` has no way to express a range, so reading a header
- * out of a large object means transferring everything before it. The S3 client
- * underneath does support ranges, so this addresses the object directly and
- * falls back to a seekable stream on disks that expose no client (local disks
- * and `Storage::fake` in tests).
- *
- * Reads are served out of one buffered chunk, so walking a handful of adjacent
- * header fields costs a single request rather than one per field.
+ * Reads are buffered, so nearby header fields cost one request.
  */
 class RemoteBytes implements ByteSource
 {
@@ -74,7 +68,7 @@ class RemoteBytes implements ByteSource
 
                 return (string) $result['Body'];
             } catch (Throwable) {
-                // Fall through to the stream below, which works on any disk.
+                // The stream below works on any disk.
             }
         }
 

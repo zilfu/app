@@ -6,7 +6,9 @@ use Illuminate\Http\Request;
 
 final class CookieConsent
 {
-    /** The browser and server read the same versioned consent contract. */
+    /**
+     * The browser reads the same file.
+     */
     private static function manifest(): array
     {
         static $manifest;
@@ -28,7 +30,9 @@ final class CookieConsent
         return self::manifest()['version'];
     }
 
-    /** The browser applies the same rules in packages/telemetry/src/consent.ts. */
+    /**
+     * The browser applies the same rules in packages/telemetry/src/consent.ts.
+     */
     public static function allowsMarketing(Request $request): bool
     {
         $latest = null;
@@ -51,8 +55,8 @@ final class CookieConsent
     }
 
     /**
-     * PHP keeps one cookie per name, which can hide a newer choice saved for
-     * another domain, so read them all from the header.
+     * Read every cookie from the header, because PHP only keeps one per name
+     * and could miss a newer choice.
      *
      * @return array<int, string>
      */

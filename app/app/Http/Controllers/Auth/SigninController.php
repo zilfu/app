@@ -21,14 +21,8 @@ class SigninController extends Controller
         $request->session()->regenerate();
 
         /**
-         * `intended` rather than a flat redirect, because signing in is not
-         * always the point of arriving here. A guest sent to /signin by the
-         * OAuth consent screen — someone adding the Zilfu connector to Claude
-         * on a device they were not signed in on — has to land back on
-         * /oauth/authorize to finish, and dropping them on the dashboard
-         * strands the connector with no way to say so. Nothing sets an
-         * intended URL unless a guard redirect did, so every other sign-in is
-         * unchanged.
+         * The user may have come from an OAuth consent screen, such as when
+         * adding Zilfu to Claude, and must return to it.
          */
         return redirect()->intended(route('dashboard'));
     }

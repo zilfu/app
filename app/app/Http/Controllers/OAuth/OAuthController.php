@@ -35,11 +35,8 @@ class OAuthController extends Controller
     public function redirect(Request $request, OAuthManager $manager, AccountQuota $quota): RedirectResponse
     {
         /**
-         * redirect_to is bounded because it rides inside the encrypted state,
-         * and X rejects a `state` over 500 characters with an error page of
-         * its own. A reconnect already spends part of that budget on the sid,
-         * which leaves room for a path of this length — comfortably more than
-         * the in-app routes that are ever handed to this endpoint.
+         * Limited because it is part of the state, which X caps at 500
+         * characters.
          */
         $request->validate([
             'social' => 'required|string|in:'.implode(',', $manager->supported()),
@@ -70,12 +67,8 @@ class OAuthController extends Controller
         }
 
         /**
-         * A reconnect targets one specific account, but the provider will
-         * authorize whoever is logged in over there. Carrying the expected
-         * sid through the state lets the callback catch the mismatch instead
-         * of silently connecting a different profile while the flagged
-         * account stays broken. A stale or foreign id downgrades to a plain
-         * connect rather than blocking.
+         * The provider authorizes whoever is signed in there, so remember which
+         * account to expect. An unknown id becomes a normal connection.
          */
         $reconnectSid = $request->filled('reconnect')
             ? $space->accounts()
@@ -88,11 +81,8 @@ class OAuthController extends Controller
         $isOwnerActing = $quotaUser->is($user);
 
         /**
-         * Resolved before the quota gate on purpose: a reconnect reuses the
-         * existing row, so it takes no new plan slot. Since disconnected
-         * accounts keep counting toward the limit, gating it would strand a
-         * user at capacity with a dead account they cannot repair and no way
-         * out but upgrading. Only genuinely new connections have to clear it.
+         * Resolved before the quota check, because a reconnect takes no new
+         * slot.
          */
         if ($reconnectSid === null && $quota->requiresUpgradeToConnect($quotaUser)) {
             $plan = $quota->currentPlan($quotaUser);
@@ -101,8 +91,7 @@ class OAuthController extends Controller
                 : "the free limit of {$plan->accountLimit()} connected accounts";
 
             /**
-             * Split by who is acting: the space runs on the owner's plan, so a
-             * member asking for capacity is asking the owner to spend it.
+             * Only the owner can upgrade, so a member is told to ask them.
              */
             $message = match (true) {
                 $plan === Plan::None && $isOwnerActing => 'Choose a plan to connect accounts.',
@@ -126,10 +115,8 @@ class OAuthController extends Controller
     public function callback(Request $request, OAuthManager $manager, AvatarUploader $avatarUploader, AccountQuota $quota, CaptureProductEvent $events): RedirectResponse
     {
         /**
-         * Cast rather than default: a provider that refuses the authorize
-         * request bounces back with `state` empty or absent, and
-         * ConvertEmptyStringsToNull turns the empty one into null — which
-         * used to reach decode()'s string parameter and 500 the callback.
+         * Cast, because a provider can return an empty state, which Laravel
+         * turns into null.
          */
         $rawState = (string) $request->input('state');
 
@@ -142,18 +129,16 @@ class OAuthController extends Controller
             ]);
 
             /**
-             * A state we cannot read alongside a provider error is a refused
-             * authorization, not a tampered request; saying "invalid state"
-             * there sends people hunting for a problem on our side.
+             * With a provider error, an unreadable state means the
+             * authorization was refused.
              */
             $message = $request->filled('error')
                 ? 'Connection was cancelled or not authorized.'
                 : 'Invalid OAuth state.';
 
             /**
-             * Nobody to attribute it to: a signed-in visitor is taken for a
-             * member, anyone else for a client, whose provider handoff may
-             * have landed in a browser with no session at all.
+             * Take a signed-in visitor for a member and anyone else for a
+             * client.
              */
             return $request->user() !== null
                 ? redirect()->route('settings.accounts')->with('oauth_error', $message)
@@ -173,12 +158,8 @@ class OAuthController extends Controller
         $space = $context->space;
 
         /**
-         * Same carve-out as the redirect: reconnecting an account the space
-         * already holds reuses its row, so capacity is irrelevant. The sid is
-         * only trusted when it still matches a live account here, and
-         * reconnectMismatch() below rejects the flow if the provider ends up
-         * authorizing a different profile — so this cannot smuggle in a new
-         * account over the limit.
+         * A reconnect takes no slot. The id must still match an account here,
+         * and reconnectMismatch() refuses any other profile.
          */
         $isReconnect = $stateData['reconnect_sid'] !== null && $space->accounts()
             ->where('social', $social)
@@ -186,9 +167,7 @@ class OAuthController extends Controller
             ->exists();
 
         /**
-         * Check again at callback time: the platform's keys can be removed
-         * during the provider round trip, and a state minted while it was on
-         * must not complete a connect after it was switched off.
+         * The platform may have been switched off in the meantime.
          */
         if (! $manager->isEnabled($social)) {
             $this->recordConnectFailure($social, 'callback', 'not_enabled');
@@ -199,11 +178,8 @@ class OAuthController extends Controller
         $quotaUser = $space->user;
 
         /**
-         * A client on a general link carries no reconnect target, yet is often
-         * re-sharing an account the space already holds — which takes no new
-         * slot. Their gate waits until the provider says which account it is
-         * (guestOverQuota below); a member's stays here, before the code is
-         * spent, so it remains retryable.
+         * A client may be sharing an existing account again, so their quota is
+         * checked once the provider says which one it is.
          */
         $guestOverQuota = fn (string $sid): bool => $context->isGuest()
             && ! $isReconnect
@@ -214,11 +190,8 @@ class OAuthController extends Controller
             $this->recordConnectFailure($social, 'callback', 'quota_exceeded');
 
             /**
-             * Capacity ran out while the user was away at the provider, so the
-             * redirect gate's message has to be given again on the way back,
-             * split by acting role exactly like the redirect's. The person
-             * coming back is usually the owner, and the third-person copy on
-             * its own told them to go and ask themselves.
+             * The plan filled up in the meantime. The owner can upgrade, while
+             * a member is told to ask them.
              */
             $isOwnerActing = $quotaUser->is($context->member);
 
@@ -240,19 +213,11 @@ class OAuthController extends Controller
         }
 
         /**
-         * An authorization code may be spent once. A callback URL that gets
-         * requested a second time — the back button, or a mobile browser
-         * restoring its last navigation — would otherwise replay the whole
-         * exchange, and the provider answers a code it already redeemed with
-         * invalid_grant: a red "failed to connect" painted over an account
-         * that connected perfectly well on the first pass.
+         * The provider only accepts a code once, so ignore a callback that is
+         * requested again.
          *
-         * The guard sits here and not at the top of the method so that every
-         * check above it stays retryable — an unreadable state, a session
-         * mismatch, a missing permission, a full workspace, a cancelled
-         * authorization: none of them has spent the code yet. Past this line
-         * the code is gone whatever happens next, so a retry has to start
-         * again from /oauth/redirect.
+         * Everything checked above can still be retried, because it doesn't use
+         * the code.
          */
         $spentCode = 'oauth_code:'.hash('sha256', $social.':'.$request->input('code', ''));
 
@@ -260,9 +225,8 @@ class OAuthController extends Controller
             $this->recordConnectFailure($social, 'callback', 'code_replayed');
 
             /**
-             * No flash in either direction: the first pass may have connected
-             * the account or refused it, and this request cannot tell which.
-             * The accounts list shows whichever it was.
+             * No message, because this request can't tell how the first one
+             * ended.
              */
             return $context->landing();
         }
@@ -279,12 +243,7 @@ class OAuthController extends Controller
             return $context->fail($this->scopeDenialMessage($social, $e->missingScopes));
         } catch (OAuthConnectRefusedException $e) {
             /**
-             * The driver refused for a reason the person who started the
-             * connect can act on and worded it for them, so it is shown
-             * verbatim. Without this branch the catch-all below replaces it
-             * with "Failed to connect account." — which is what a Google
-             * account with no YouTube channel, the likeliest failure on that
-             * flow, used to get.
+             * The driver wrote this message for the user.
              */
             $this->recordConnectFailure($social, 'callback', 'driver_refused');
 
@@ -325,10 +284,7 @@ class OAuthController extends Controller
 
             if ($reboundSid = $this->rebindLinkedInPersonForAppMigration($space, $social, $stateData, $tokens['pages'])) {
                 /**
-                 * The row now carries the new app-scoped person id. Treat that
-                 * id as the reconnect target for the normal mismatch guard and
-                 * for the import screen that follows when organizations were
-                 * returned alongside the member profile.
+                 * The row now has the new id, so expect that one from here on.
                  */
                 $stateData['reconnect_sid'] = $reboundSid;
             }
@@ -395,10 +351,8 @@ class OAuthController extends Controller
 
         $accountValues = [
             /**
-             * The handle is the fallback, not the source: a YouTube channel
-             * that never claimed one hands back its raw channel id as the
-             * handle, and naming the account UCxxxxxxxx… in the roster, the
-             * picker and every refusal message is no way to show it.
+             * A YouTube channel without a handle has its id as username, so
+             * show its name instead.
              */
             'display_name' => $profile['display_name'] ?? $profile['username'],
             'handler' => $profile['username'],
@@ -410,7 +364,6 @@ class OAuthController extends Controller
             ])),
             'is_active' => true,
             'disconnected_at' => null,
-            // Whoever just authorized holds the login from now on.
             'client_connected_at' => $context->isGuest() ? now() : null,
         ];
 
@@ -420,16 +373,14 @@ class OAuthController extends Controller
         );
 
         /**
-         * Every recorded metric failure was caused by the token this connect
-         * just replaced, so none of them can still be true.
+         * The recorded failures belong to the token this connection just
+         * replaced.
          */
         app(MetricHealthRecorder::class)->reset($account);
 
         /**
-         * Same reasoning for scope refusals — then record what this token was
-         * actually granted. Platforms that report nothing (Threads) leave the
-         * account Unknown, which is the honest state and reads as "let them
-         * try" everywhere downstream.
+         * The same goes for the refused scopes. Platforms that report nothing
+         * leave the account Unknown.
          */
         $scopes = app(AccountScopes::class);
         $scopes->reset($account);
@@ -458,12 +409,10 @@ class OAuthController extends Controller
     }
 
     /**
-     * Establish who this callback is for, or the response that refuses it.
+     * Get who this callback is for, or the response that refuses it.
      *
-     * A member flow needs the session that started it — the callback sits
-     * outside the auth middleware so a client with no login can reach it, so
-     * the member half sends a signed-out visitor to log in itself. A link flow
-     * needs the link to still be usable and to belong to the state's space.
+     * A member needs the session that started the connection. A client needs a
+     * link that still works and belongs to the space.
      *
      * @param  array{social: string, space_id: int, user_id: int|null, link_id: int|null}  $stateData
      */
@@ -515,15 +464,11 @@ class OAuthController extends Controller
     }
 
     /**
-     * Rebind one disconnected LinkedIn personal profile while deliberately
-     * migrating between developer applications.
+     * Give a disconnected LinkedIn profile its new id after switching to
+     * another developer app.
      *
-     * LinkedIn person ids are scoped to a developer application, so the same
-     * member cannot satisfy reconnectMismatch() after the client id changes.
-     * Organization ids do remain stable and continue through the exact-match
-     * path. The temporary migration flag, an existing disconnected row, and a
-     * matching returned display name are all required before changing the id;
-     * every ordinary reconnect therefore keeps the stricter mismatch guard.
+     * LinkedIn's person ids differ per app, so the exact match would fail. This
+     * needs the migration flag, a disconnected row and the same display name.
      *
      * @param  array{reconnect_sid: string|null}  $stateData
      * @param  array<int, array<string, mixed>>  $pages
@@ -605,13 +550,10 @@ class OAuthController extends Controller
     }
 
     /**
-     * A reconnect that authorizes a different profile must fail loudly: the
-     * provider authenticates whoever is logged in over there, so completing
-     * the connect would add a second account while the flagged one stays
-     * broken — a success flash next to an untouched "reconnect required"
-     * badge. For page-based providers the wrong login also shrinks the
-     * returned page list, which the import reconciliation would read as lost
-     * access and soft-disconnect every other page in the space.
+     * Refuse a reconnect that authorized a different profile.
+     *
+     * It would otherwise add a second account and leave the broken one as it
+     * was. For page-based platforms it could also disconnect every other page.
      *
      * @param  array{reconnect_sid: string|null}  $stateData
      * @param  list<string>  $authorizedSids
@@ -649,10 +591,8 @@ class OAuthController extends Controller
     }
 
     /**
-     * Every connect failure lands here as one structured warning (ships to
-     * Sentry Logs) tagged with the step it died at and why: a silent drop-off
-     * is otherwise indistinguishable from a happy path, and the provider
-     * round-trip leaves no other trace.
+     * Log every failed connection with the step and the reason, because it
+     * leaves no other trace.
      *
      * @param  array<string, mixed>  $context
      */
@@ -667,9 +607,8 @@ class OAuthController extends Controller
     }
 
     /**
-     * Name the declined permissions: "reconnect and approve everything" is
-     * useless when the consent screen remembers the earlier choice and the
-     * user cannot tell which toggle to flip.
+     * Name the declined permissions, because the consent screen remembers the
+     * user's earlier choice.
      *
      * @param  list<string>  $missingScopes
      * @return array{title: string, description: string}

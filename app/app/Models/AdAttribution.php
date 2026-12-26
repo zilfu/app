@@ -8,18 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * What lets Meta match a new customer's first payment to an ad, kept only for
- * sign-ups that allowed marketing cookies. The payment arrives on a Stripe
- * webhook, days after the browser that carried the consent and the cookies.
+ * What Meta needs to match a new customer's first payment to an ad.
  *
- * The row is the permission to report: it goes once the payment is reported,
- * when the user withdraws consent, or when it is too old to be of use.
+ * Only kept for sign-ups that allowed marketing cookies. It is deleted once the
+ * payment is reported, when consent is withdrawn, or when it is too old.
  */
 class AdAttribution extends Model
 {
     use MassPrunable;
 
-    /** The longest Meta credits an ad after a click, in its 28-day click window. */
+    /**
+     * The longest Meta credits an ad after a click.
+     */
     public const KEPT_FOR_DAYS = 28;
 
     protected $fillable = [

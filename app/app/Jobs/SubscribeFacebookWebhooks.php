@@ -29,13 +29,10 @@ class SubscribeFacebookWebhooks implements ShouldQueue
     }
 
     /**
-     * Facebook only delivers feed webhooks for pages that opted in via
-     * subscribed_apps (unlike Threads, where the app-level dashboard
-     * subscription is enough). This needs pages_manage_metadata (approved
-     * 2026-08-12; pages imported before the scope joined the base list lack it
-     * until they are re-imported), so failure is still expected for older
-     * tokens — the hourly reconciliation covers ingestion either way, so we
-     * log and move on instead of retrying.
+     * Facebook only sends webhooks for pages that opted in.
+     *
+     * Pages imported before the pages_manage_metadata scope fail here. The
+     * hourly sync covers them, so this isn't retried.
      */
     public function handle(): void
     {

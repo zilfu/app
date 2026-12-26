@@ -14,9 +14,9 @@ use Laravel\Cashier\Cashier;
 class DeleteUser
 {
     /**
-     * Delete the user and, through the database cascades, everything they own
-     * or wrote. Their local subscription rows go first; callers must not
-     * delete anyone Stripe may still bill.
+     * Delete the user and, through the database cascades, everything they own.
+     *
+     * Callers must not delete anyone Stripe may still bill.
      */
     public function handle(User $user): void
     {
@@ -31,12 +31,10 @@ class DeleteUser
     }
 
     /**
-     * handle() for a selection, in one statement per table rather than a
-     * delete pair per user. All or nothing, so keep it to an admin's explicit
-     * selection.
+     * Delete several users with one statement per table.
      *
-     * A query delete fires no model events, so the Resend contact removal the
-     * User::deleted hook would queue is queued here, after the commit.
+     * A query delete fires no model events, so the Resend contacts are removed
+     * here.
      *
      * @param  Collection<int, User>  $users
      */

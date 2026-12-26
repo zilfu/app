@@ -23,7 +23,7 @@ class InboxCommentFactory extends Factory
             'post_id' => null,
             'remote_comment_id' => (string) fake()->unique()->numberBetween(1_000_000, 9_999_999_999),
             'remote_parent_id' => null,
-            // Defaults derived in configure() so they track an overridden id.
+            // Set in configure(), so they follow an overridden id.
             'thread_root_remote_id' => null,
             'remote_post_id' => (string) fake()->numberBetween(1_000_000, 9_999_999_999),
             'remote_author_id' => (string) fake()->numberBetween(1_000_000, 9_999_999_999),
@@ -41,8 +41,8 @@ class InboxCommentFactory extends Factory
     }
 
     /**
-     * A standalone comment is its own conversation root, and its activity time is
-     * just its creation time — unless a state set either explicitly.
+     * A comment on its own starts its conversation, unless a state says
+     * otherwise.
      */
     public function configure(): static
     {
@@ -63,8 +63,8 @@ class InboxCommentFactory extends Factory
     }
 
     /**
-     * Place this comment inside an existing conversation, replying to $parentRemoteId
-     * (defaults to the root) and inheriting the given thread root.
+     * Place the comment in an existing conversation, as a reply to its first
+     * comment by default.
      */
     public function inThread(string $rootRemoteId, ?string $parentRemoteId = null): static
     {

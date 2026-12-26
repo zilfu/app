@@ -21,9 +21,6 @@ class DeletePostTool extends Tool
 {
     use FindsPostInSpace;
 
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request): Response
     {
         [$space, $post] = $this->findPostInSpace($request);
@@ -42,8 +39,6 @@ class DeletePostTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, JsonSchema>
      */
     public function schema(JsonSchema $schema): array

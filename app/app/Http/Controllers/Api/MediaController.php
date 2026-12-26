@@ -63,11 +63,9 @@ class MediaController extends Controller
      *
      * Posts that already use the file keep it.
      */
-    // Only library rows arrive here, and only the row is ever certain to go:
-    // `Api\PostController::attachMedia` replicates a Media per post over the
-    // same upload, so what the space sees as one asset is several rows deep by
-    // the time it is deleted. Kept out of the docblock, which ships as the
-    // endpoint's public description.
+    // Only the row is certain to go, because the posts that use this file have
+    // their own rows. Kept out of the docblock, which is published in the API
+    // docs.
     public function destroy(Space $space, Media $media): JsonResponse
     {
         Gate::authorize('editPosts', $space);
@@ -75,14 +73,8 @@ class MediaController extends Controller
         Gate::authorize('delete', $media);
 
         /**
-         * The upload and the copies resized off it go together or not at all.
-         * {@see PublishMediaPreparer} groups a derivative by the path it was
-         * made from rather than the row that asked for it, so the replicas
-         * still scheduled publish out of this very directory: emptying it
-         * throws away a resize they would have reused, and a job already
-         * holding the URL finds nothing behind it — a 404 for the networks
-         * that fetch the image, and a failed publish for LinkedIn, which reads
-         * the bytes back itself.
+         * Delete the file and its resized copies together, once no other row
+         * points at the file. Scheduled posts may still publish from them.
          */
         if (! Media::query()->where('path', $media->path)->whereKeyNot($media->id)->exists()) {
             Storage::disk($media->disk)->delete($media->path);

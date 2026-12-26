@@ -7,9 +7,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Settings used to be a sheet over whatever page was open, addressed by query
- * string: `/posts?panel=settings&settings=accounts`. Each section is a page
- * now, but the old addresses are in emails already sent and in bookmarks.
+ * Redirects the old settings links, such as
+ * `/posts?panel=settings&settings=accounts`, which are still in sent emails.
  */
 class RedirectSettingsPanelLinks
 {
@@ -29,10 +28,11 @@ class RedirectSettingsPanelLinks
 
         $section = $request->query('settings');
 
-        /** Flash is aged out after one request, and a failed connect says why in it. */
+        /**
+         * The flash may explain a failed connection.
+         */
         $request->session()->reflash();
 
-        /** The sheet opened on the accounts when it was given no section it knew. */
         return redirect()->route(self::ROUTES[is_string($section) ? $section : ''] ?? 'settings.accounts');
     }
 }

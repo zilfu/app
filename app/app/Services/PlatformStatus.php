@@ -24,8 +24,8 @@ class PlatformStatus
     ];
 
     /**
-     * Refresh every provider independently, leaving its last fresh answer in
-     * place when only that provider's status page cannot be reached.
+     * Refresh every provider on its own, keeping its last answer when its
+     * status page can't be reached.
      *
      * @return array{updated: int, failed: int}
      */
@@ -69,11 +69,10 @@ class PlatformStatus
     }
 
     /**
-     * Active upstream incidents relevant to accounts in this space.
+     * Get the active incidents that affect accounts in this space.
      *
-     * A missing cache entry says nothing about the provider, so it says
-     * nothing to the customer. Entries expire when the scheduler stops or a
-     * source stays unreachable, preventing an old outage from living forever.
+     * A missing cache entry counts as no incident. Entries expire, so an old
+     * outage never stays forever.
      *
      * @return array<int, array{platform: string, name: string, source: string, source_url: string}>
      */
@@ -108,8 +107,8 @@ class PlatformStatus
     }
 
     /**
-     * The latest provider-level answers for the public status page. Unknown is
-     * distinct from operational: it means no fresh poll is currently cached.
+     * Get every provider's latest state for the public status page. Unknown
+     * means no recent answer is cached.
      *
      * @return array<int, array{id: string, name: string, status: string, status_url: string, platforms: array<int, string>, notices: array<int, string>, checked_at: string|null}>
      */
@@ -151,8 +150,7 @@ class PlatformStatus
     }
 
     /**
-     * Every provider's cached state in one read: these back the shared Inertia
-     * props, so a lookup per provider ran on every page load.
+     * Read every provider at once, because this runs on every page load.
      *
      * @return array<string, mixed>
      */
@@ -253,9 +251,8 @@ class PlatformStatus
     }
 
     /**
-     * X's declared overall state controls customer alerts. Its finer-grained
-     * endpoint telemetry can fluctuate below the threshold X considers an
-     * incident, so retain that only as diagnostic context on /status.
+     * Only X's overall state triggers customer alerts. The state of single
+     * endpoints is shown on /status as context.
      *
      * @param  array<string, mixed>  $payload
      * @param  array<string, string>  $relevantRoutes
@@ -276,8 +273,8 @@ class PlatformStatus
     }
 
     /**
-     * X repeats endpoint health beneath each datacenter and may add more
-     * nesting, so walk the response by shape instead of binding to one region.
+     * Walk the response by shape, because X repeats the endpoints under each
+     * datacenter.
      *
      * @param  array<string|int, mixed>  $node
      * @param  array<string, string>  $relevantRoutes

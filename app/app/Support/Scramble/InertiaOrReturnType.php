@@ -10,12 +10,8 @@ use Dedoc\Scramble\Support\Type\ObjectType;
 use Dedoc\Scramble\Support\Type\Type;
 
 /**
- * Tells Scramble what inertiaOr() sends an API client.
- *
- * The helper returns `mixed`, so without this every endpoint that uses it is
- * published with an empty response body and a bare 200, whatever it really
- * answers. API clients only ever reach the third argument, so its return type
- * is the documented one.
+ * Tells Scramble what inertiaOr() returns to an API client: the type of its
+ * third argument.
  */
 class InertiaOrReturnType implements MethodReturnTypeExtension
 {
