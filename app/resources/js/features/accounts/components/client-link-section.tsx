@@ -1,16 +1,10 @@
 import { Link } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@zilfu/design/input-group";
-import { BanIcon, CheckIcon, CopyIcon, RefreshCwIcon, SendIcon } from "lucide-react";
+import { InputGroupButton } from "@zilfu/design/input-group";
+import { BanIcon, RefreshCwIcon, SendIcon } from "lucide-react";
 import { DateTime } from "luxon";
-import { useState } from "react";
+import { LinkField } from "@/components/link-field";
 import { cn } from "@/shared/lib/utils";
-import { copyLink } from "../use-cases/use-connect-links";
 
 export interface ConnectLinksState {
   /** Whether the owner's plan includes client links. */
@@ -87,49 +81,6 @@ export function ClientLinkSection({
         )}
       </div>
     </div>
-  );
-}
-
-/** A read-only link with a copy button. `children` adds more buttons. */
-function LinkField({
-  url,
-  label,
-  children,
-}: {
-  url: string;
-  label: string;
-  children?: React.ReactNode;
-}) {
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    if (await copyLink(url)) {
-      setCopied(true);
-      setTimeout(() => {
-        return setCopied(false);
-      }, 2000);
-    }
-  };
-
-  return (
-    <InputGroup className="min-w-0">
-      <InputGroupInput
-        readOnly
-        value={url}
-        aria-label={label}
-        onFocus={(e) => {
-          return e.currentTarget.select();
-        }}
-        className="truncate font-mono text-xs text-muted-foreground"
-      />
-      <InputGroupAddon align="inline-end" className="gap-0.5">
-        <InputGroupButton variant="secondary" size="xs" onClick={copy}>
-          {copied ? <CheckIcon /> : <CopyIcon />}
-          {copied ? "Copied" : "Copy"}
-        </InputGroupButton>
-        {children}
-      </InputGroupAddon>
-    </InputGroup>
   );
 }
 
