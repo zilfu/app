@@ -1,13 +1,13 @@
 ---
-title: "Social Media API 2026: 8 Compared on Price and Limits"
-excerpt: "Social media API pricing for eight tools, from free to $1,000 a month, with what each one counts, its rate limits, and which networks can schedule posts."
+title: "8 Best Social Media Scheduling APIs in 2026, Compared on Price"
+excerpt: "Eight social media scheduling APIs compared: which one fits your team or product, what 10 accounts cost, from $10 to $149 a month, and which have a free tier."
 related:
   - automate-instagram-posting
   - social-media-automation-tools
   - how-to-post-to-multiple-social-media-accounts-at-once
 category: Guide
 published_at: 2026-06-21
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 read_minutes: 23
 author:
   name: Maria
@@ -18,7 +18,7 @@ funnel:
   - landing.agents
   - landing.features.multiple-accounts
 faq:
-  - q: What is a social media API?
+  - q: What is a social media scheduling API?
     a: "It is an HTTP interface that accepts a post and a future timestamp, holds it, then publishes it for you. The holding part is the product: **six of the seven networks Zilfu publishes to have no scheduling parameter at all**. Instagram, Threads, TikTok, LinkedIn, X and Pinterest all publish immediately or not at all, so the queue lives in the scheduler. Tools reaching further, like Postiz at 32 platforms, inherit the same problem on more of them."
   - q: Can you schedule posts directly through a platform's own API?
     a: 'On Facebook Pages, yes. Its feed endpoint takes `scheduled_publish_time`, a **"UNIX timestamp indicating when post should go live. Must be date between 10 minutes and 75 days from the time of the API request"** ([Meta](https://developers.facebook.com/docs/graph-api/reference/page/feed/)). Nowhere else. X''s own OpenAPI spec has no scheduling field on post creation, and Pinterest''s has one scheduling path out of 189, on an ads endpoint.'
@@ -34,9 +34,9 @@ faq:
     a: "Five of the eight we checked publish a number: **Buffer** (tiered by plan, 100 per 15 minutes up to 15,000 per 30 days), **bundle.social** (100/second, 500/10 seconds, 2,000/minute, plus daily caps per platform), **Postiz** (90 per hour, 100 on cloud, create-post endpoint only), **Zernio** (300 per 15-minute window per connected account) and **Zilfu** (120/minute per token, 30/minute for publishing). Ayrshare points at the networks' limits instead of publishing its own."
   - q: Can the Facebook posting API schedule posts for you?
     a: 'Yes, and it is the only one of the seven that can. The Page feed endpoint takes `scheduled_publish_time`, a **"UNIX timestamp indicating when post should go live. Must be date between 10 minutes and 75 days from the time of the API request"**. Zilfu does not use it, and the reason generalises: holding every network''s queue in one place keeps edits, cancellations and approvals behaving the same everywhere.'
-  - q: Is there a free social media posting API?
+  - q: Is there a free social media scheduling API?
     a: "A few, and they are not the ones you would guess. **The Buffer API is on its free plan** with a 3,000-request 30-day ceiling. **bundle.social** has a free tier at 20 posts a month. **Zernio** charges nothing for your first two social accounts. **Zilfu** includes REST, webhooks and MCP on every plan, starting at $19/month for 10 accounts with unlimited posts. **Ayrshare has none**: its entry plan is $149 a month and only Launch offers a 28-day trial."
-  - q: How much does a social media API cost?
+  - q: How much does a social media scheduling API cost?
     a: "Between $0 and about $150 a month for one team with ten accounts. In December 2026, that team pays $10 with **Post For Me**, $19 with **Zilfu**, $39 with **Postiz**, $48 with **Zernio**, $50 with **Buffer**, $67 with **Metricool**, $100 with **bundle.social** and $149 with **Ayrshare**. If you post to X, some tools add X's own fee of $0.015 for each post, or $0.20 with a link."
   - q: How much does Ayrshare cost in 2026?
     a: 'Ayrshare bills per social profile, where one profile is one customer or brand connected to any number of networks. Billed monthly, **Premium is $149 for 1 profile, Launch $299 for up to 10 and Business $599 for 30 included**, with Enterprise custom from 300. Business drops to $499 on annual billing. Its pricing page states Premium, Business and Enterprise are **"billed at signup (no free trial)"**.'
@@ -44,11 +44,11 @@ faq:
     a: 'With Ayrshare you now do. Its docs state that **"Starting March 31, 2026, all X/Twitter operations through Ayrshare require your own OAuth 1.0a credentials"** and that requests without them **"will be rejected"**. That moves X''s per-post billing onto your account. Zernio documents the same pattern as an option; the other schedulers we checked say nothing either way, so ask before you assume.'
   - q: Does the Buffer API have webhooks?
     a: "No. The word *webhook* appears zero times across Buffer's entire published documentation index, which covers 28 guide and integration pages, 20 worked examples and the GraphQL reference. If you need to react when a post publishes or fails, you poll. Its MCP server at `mcp.buffer.com/mcp` and its GraphQL API are both on every plan, which makes the absence conspicuous rather than expected."
-  - q: What should I compare when choosing a social media API?
+  - q: What should I compare when choosing a social media scheduling API?
     a: "Five things, in this order: whether you are embedding posting for your own end users or automating a team's own publishing, because that rules half the field out first; which platforms you need and what each one gates; what the quota is counted in (requests, posts, profiles, accounts or channels); whether the vendor publishes that number at all; and where a human can check what an agent published. Feature checklists will not separate these tools. Quotas and shape will."
 ---
 
-Picking a social media API used to mean asking which schedulers had one. All eight compared below now do, and all eight ship an MCP server as well. The question that decides your build is what the API is _allowed_ to do, and the ceilings that stop you belong to Meta, TikTok, LinkedIn and X.
+Picking a social media scheduling API used to mean asking which schedulers had one. All eight compared below now do, and all eight ship an MCP server as well. The question that decides your build is what the API is _allowed_ to do, and the ceilings that stop you belong to Meta, TikTok, LinkedIn and X.
 
 > **Key takeaways**
 >
@@ -59,7 +59,24 @@ Picking a social media API used to mean asking which schedulers had one. All eig
 > - Ten accounts cost from $10 to $149 a month, depending on what the tool counts.
 > - Three of the eight have a free tier you can build against today.
 
-## What does a social media API actually do?
+## Which social media scheduling API is best?
+
+It depends on whose accounts you post to. For your own team, start with a scheduler that also has a calendar. For your customers' accounts, start with an API that charges by post or by customer.
+
+| What you need                                 | Start with              | Why                                                                 |
+| --------------------------------------------- | ----------------------- | ------------------------------------------------------------------- |
+| A team calendar, approvals and an API         | **Zilfu**               | $19 a month for 10 accounts, with unlimited posts, webhooks and MCP |
+| The lowest price, and no calendar             | **Post For Me**         | $10 a month for 1,000 posts on unlimited accounts                   |
+| A free plan for up to 3 channels              | **Buffer**              | The API is on the free plan, with 3,000 requests every 30 days      |
+| An API you can run on your own server         | **Postiz** or **Zilfu** | You can host both yourself                                          |
+| Posting for many customers who each post some | **bundle.social**       | $100 a month for 10,000 posts on unlimited accounts                 |
+| A few customers with many accounts each       | **Ayrshare**            | It charges by customer, and one covers up to 14 accounts            |
+| Only one or two accounts                      | **Zernio**              | The first two accounts are free                                     |
+| Publishing next to detailed analytics         | **Metricool**           | $67 a month for 15 brands, and its analytics go further than ours   |
+
+Zilfu is our product, so check that first row against the prices and limits below. If you have already chosen a tool and want the code, follow our guide on [how to schedule social media posts with an API](/blog/how-to-schedule-social-media-posts-with-an-api).
+
+## What does a social media scheduling API do?
 
 It holds your post. That sounds trivial until you check the platform APIs underneath, because **six of the seven networks Zilfu publishes to accept no future timestamp at all**. Tools with longer lists inherit the same problem on more networks, not fewer. You either publish now or you do not publish.
 
@@ -71,7 +88,7 @@ Instagram is the one that surprises people, because it feels like it should. Its
 
 Facebook Pages is the exception, and it is a real one. Its feed endpoint takes `scheduled_publish_time`, described as a **"UNIX timestamp indicating when post should go live. Must be date between 10 minutes and 75 days from the time of the API request"** ([Meta](https://developers.facebook.com/docs/graph-api/reference/page/feed/)). One endpoint, out of seven networks.
 
-So when you buy a social media scheduling API, the timestamp handling, the retry after a failure, the token refresh and the per-network payload translation are the things you are actually buying. The publish call itself is the easy part. Our guide on [how to schedule social media posts with an API](/blog/how-to-schedule-social-media-posts-with-an-api) shows what that looks like in code.
+So when you buy a social media scheduling API, the timestamp handling, the retry after a failure, the token refresh and the per-network payload translation are the things you are actually buying. The publish call itself is the easy part. Our guide on [how to schedule posts with an API](/blog/how-to-schedule-social-media-posts-with-an-api) shows what that looks like in code.
 
 > **Worth knowing:** Zilfu sells one of the tools compared here, so read this as an argument rather than a verdict. What we can do instead of asking for trust is quote each vendor's own documentation and show where the numbers came from, which is what the rest of this page does.
 
@@ -103,7 +120,7 @@ Converted into the same unit, posts a day on one account: Zilfu's publish limite
 
 **One vendor builds this into the product.** bundle.social exposes `GET /api/v1/organization/usage/daily-limits`, which returns `used`, `limit` and `remaining` for one connected account on a given UTC day. Its docs describe the quota as keyed to **"the platform account itself (platform + account id), not by the connection or the team"**, so the same account added to five teams still shares one quota. Of the rate-limit pages we could read, bundle.social's is the only one documenting an endpoint for the _platform's_ remaining quota. Several vendors report their own: Buffer returns `RateLimit` headers on every response and shows live usage in a dashboard. That is a different number, and it is not the one that stops you.
 
-## Is there a free social media API?
+## Is there a free social media scheduling API?
 
 Three, with different shapes of catch.
 
@@ -115,7 +132,7 @@ For a paid alternative, **Zilfu** includes REST API, webhooks and the [MCP serve
 
 Two costs that used to be someone else's. Ayrshare's entry point is now $149 a month, with a 28-day trial on Launch access only. And X meters every post creation as a credit purchase, which lands on whoever owns the developer app.
 
-## How much does a social media API cost?
+## How much does a social media scheduling API cost?
 
 For one team with ten accounts, between $10 and $149 a month. For a product with 50 customers, between $50 and $779. The gap is wide because each tool counts something different: accounts, posts, channels, brands or customers. Prices below are in US dollars, checked in December 2026 unless noted.
 
@@ -160,7 +177,7 @@ What the numbers suggest:
 - **You post for your customers.** A price per post, as at Post For Me and bundle.social, stays low when you have many customers who each post a little.
 - **You have a few customers with many accounts each.** Then compare the tools that count customers, Ayrshare and Metricool, because extra accounts do not change the price until you reach the limit for each customer.
 
-## What can each social media API publish?
+## What can each network's API publish?
 
 The gates differ enough per network that a "supported platforms" checkmark tells you almost nothing. Here is what each one costs you in practice.
 
@@ -190,7 +207,7 @@ X replaced its subscription tiers with pay-per-usage credits, and posting is a b
 
 A link in the post multiplies its cost by more than thirteen. One link post a day for a year is **$73 in X credits**; the same cadence without links is $5.48. Reads are charged too, at $0.005 per post returned, and pay-per-usage accounts are **"capped at 3 million Post reads per monthly billing cycle"**. Webhook events are billed per delivery, with `post.create` at $0.005.
 
-That reprices a whole category of automation. Polling X for analytics, or fanning a link campaign out across accounts, now carries a marginal cost per call.
+That reprices a whole category of automation. Polling X for [analytics through an API](/blog/social-media-analytics-api), or fanning a link campaign out across accounts, now carries a marginal cost per call.
 
 **It also changes who pays.** Ayrshare's documentation states that **"Starting March 31, 2026, all X/Twitter operations through Ayrshare require your own OAuth 1.0a credentials"** and that requests without them **"will be rejected"**. You create one X developer app per Ayrshare account, then pass two extra headers on every request that targets X.
 
@@ -218,7 +235,7 @@ Zilfu does not use it, and the reason generalises. Holding every network's queue
 
 Pinterest's v5 specification confirms what its help centre implies. `POST /pins` accepts eleven properties, none of which is a time. Searching the whole 5.28.0 document for `publish_at`, `scheduled_at` and `publish_date` returns zero matches. Any third-party Pinterest scheduler, ours included, has to hold that queue itself.
 
-## How do social media APIs compare on quota?
+## How do the eight social media scheduler APIs compare on limits?
 
 Eight products, five different billing units, and three of them publish no rate limit we could read. Every unmarked cell below is quoted or paraphrased from the vendor's own documentation or pricing page, checked on 1 August 2026.
 
@@ -247,13 +264,13 @@ For a category that historically gated the API behind a tier, moving the gate to
 
 ### Postiz: one global limit, and you can self-host it
 
-Postiz decouples the throttle from the plan entirely. Its docs state the limit is **"a single global value for the whole instance"** that **"doesn't tier by subscription plan. Plans tier on channel and post-per-month quotas instead"**, and self-hosters can change it with an environment variable. Its docs publish a self-hosted base URL alongside the cloud one, which none of the other seven does, though Post For Me lists an open-source page we did not open.
+Postiz decouples the throttle from the plan entirely. Its docs state the limit is **"a single global value for the whole instance"** that **"doesn't tier by subscription plan. Plans tier on channel and post-per-month quotas instead"**, and self-hosters can change it with an environment variable. Its docs publish a self-hosted base URL alongside the cloud one, and [Zilfu can run on your own server](/docs/self-hosting) too. Post For Me lists an open-source page we did not open.
 
 ### Ayrshare pricing: the unit is the customer, not the account
 
 One Ayrshare profile is one brand or location, connected to any number of networks. That is unusually good value if you are embedding social posting for many end users, and unusually poor if you are one business with several accounts on one network.
 
-There is also no free tier. Billed monthly, Premium is $149 for one profile, Launch $299 for up to ten, and Business $599 for thirty included, with Business dropping to $499 on annual billing. The pricing page states Premium, Business and Enterprise are **"billed at signup (no free trial)"**. The 28-day trial covers Launch access only, so the cheapest way to evaluate it is $149.
+There is also no free tier, and our guide to [Ayrshare alternatives](/blog/best-ayrshare-alternatives) prices eight other tools. Billed monthly, Premium is $149 for one profile, Launch $299 for up to ten, and Business $599 for thirty included, with Business dropping to $499 on annual billing. The pricing page states Premium, Business and Enterprise are **"billed at signup (no free trial)"**. The 28-day trial covers Launch access only, so the cheapest way to evaluate it is $149.
 
 ## Do you still need webhooks, or is MCP enough?
 
@@ -275,7 +292,7 @@ That matters more as the drafting gets automated. An assistant that writes ten p
 
 ## Five questions to ask before you pick one
 
-Ranking these products against each other is close to meaningless, because the constraint that stops you is usually not the one the vendor is competing on. Ask these instead.
+There is no single winner here, because the constraint that stops you is usually not the one the vendor is competing on. Ask these before you decide.
 
 1. **Which shape are you?** Embedding posting for your own end users, or automating a team's own publishing. That answer rules half this list in or out before any feature comparison starts.
 2. **Which networks do you need, and what does each one gate?** TikTok needs an audit, LinkedIn needs approval, X needs credits. Buying an audited client is a legitimate reason to pick a vendor.

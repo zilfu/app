@@ -1,8 +1,10 @@
 import { redirect } from "react-router";
+import { appUrl } from "../data/docs";
 import type { Route } from "./+types/redirect";
 
-/** The pages we removed, with the page that replaces each. */
+/** The pages we removed or moved to the app, with the page that replaces each. */
 export const redirects: Record<string, string> = {
+  "/affiliates": "/",
   "/best-buffer-alternatives": "/blog/best-buffer-alternatives",
   "/best-social-media-scheduler-with-approval-workflow": "/blog/social-media-approval-tool",
   "/blog/b2b-social-media-strategy": "/for/business",
@@ -30,6 +32,9 @@ export const redirects: Record<string, string> = {
   "/blog/social-media-scheduling-guide": "/features/scheduling",
   "/blog/social-media-scheduling-tools-for-agencies": "/for/agencies",
   "/blog/utm-tracking-social-media": "/tools/utm-builder",
+  "/creators": "/",
+  "/posts": appUrl("/posts"),
+  "/signup": appUrl("/signup"),
   "/tools/best-time-to-post": "/blog/best-time-to-post-on-social-media",
   "/tools/best-time-to-post/facebook": "/blog/best-time-to-post-on-facebook",
   "/tools/best-time-to-post/instagram": "/blog/best-time-to-post-on-instagram",

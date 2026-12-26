@@ -95,7 +95,7 @@ After the first week you rarely touch setup again, and the daily job shrinks to:
 
 ## What about two accounts on the same network?
 
-This is where pricing bites, and the models differ more than the marketing suggests. Buffer charges **per channel**, where a channel is one connected account, at $5 a month on Essentials and $10 on Team ([Buffer](https://buffer.com/pricing), 2026). A second Instagram profile is one more line on the bill. Later bundles it differently: a **Social Set** is one profile of each type it supports. Extra sets cost $11.25 a month on Growth and Scale, and the Starter plan cannot add them at all ([Later](https://later.com/pricing/), 2026). Under that model, a second Instagram means buying a whole extra set, with seven profiles you may not want.
+This is where pricing bites, and the models differ more than the marketing suggests. Buffer charges **per channel**, where a channel is one connected account, at $5 a month on Essentials and $10 on Team ([Buffer](https://buffer.com/pricing), 2026). A second Instagram profile is one more line on the bill. Later bundles it differently: a **Social Set** is one profile of each type it supports. Extra sets cost $11.25 a month on Growth and Scale, and the Starter plan cannot add them at all ([Later](https://later.com/pricing/), 2026). Under that model, a second Instagram means buying a whole extra set, with seven profiles you may not want. Our guide to [Later alternatives](/blog/best-later-alternatives) shows what a second account costs on eight other tools.
 
 Zilfu counts each connected account against one flat plan cap instead, with no per-network multiplier and no per-seat fee for the people reviewing.
 

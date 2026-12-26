@@ -53,7 +53,7 @@ Every social media approval tool here has approvals. So asking whether one suppo
 
 It holds a post in a pending state until a named person signs off, instead of publishing the moment someone hits schedule. That much is common to all five compared here. What differs is everything around it: who may approve, how many of them there are, whether the post can go back with a comment, and what any of it costs.
 
-The mechanics are worth naming because vendors describe them at very different resolutions. Planable sells approval _types_, and its Basic plan carries **"2 types of approval"** described as **"None & Optional"**, while Pro carries **"3 types"** including **"Required"** ([Planable](https://planable.io/pricing/)). An optional approval is a flag. A required one is a gate. Those are not the same product, and one is a tier upgrade away from the other.
+The mechanics are worth naming because vendors describe them at very different resolutions. Planable sells approval _types_, and its Basic plan carries **"2 types of approval"** described as **"None & Optional"**, while Pro carries **"3 types"** including **"Required"** ([Planable](https://planable.io/pricing/)). An optional approval is a flag. A required one is a gate. Those are not the same product, and one is a tier upgrade away from the other. Our [Zilfu and Planable comparison](/vs/planable) puts the two side by side.
 
 > **Worth knowing:** Zilfu sells one of the tools on this page, so read it as an argument rather than a verdict. What we can do instead of asking for trust is quote each vendor's own pricing page and name the unit it meters, which is what the rest of this page does.
 

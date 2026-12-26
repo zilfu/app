@@ -120,7 +120,7 @@ MagicPost points out that LinkedIn does not count clicks on links in comments. U
 
 It keeps the caption clean, and that is the main reason to do it. We found no large study that shows more reach either way.
 
-The question also matters less now. In December 2025, Instagram [started to limit captions to 5 hashtags](https://www.socialmediatoday.com/news/instagram-implements-new-limits-on-hashtag-use/808309/). Use a few that describe the post, in the caption or in the comment.
+The question also matters less now. In December 2025, Instagram [started to limit captions to 5 hashtags](https://www.socialmediatoday.com/news/instagram-implements-new-limits-on-hashtag-use/808309/). Use a few that describe the post, in the caption or in the comment. Our free [hashtag counter](/tools/hashtag-counter) checks your caption against the limit of each network.
 
 ## Four mistakes to avoid
 
