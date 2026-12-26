@@ -59,10 +59,18 @@ class SubscribeFacebookWebhooks implements ShouldQueue
             return;
         }
 
-        $response = Http::connectTimeout(3)->timeout(5)->post("https://graph.facebook.com/v22.0/{$account->sid}/subscribed_apps", [
-            'subscribed_fields' => 'feed',
+        $subscribe = fn (string $fields) => Http::connectTimeout(3)->timeout(5)->post("https://graph.facebook.com/v22.0/{$account->sid}/subscribed_apps", [
+            'subscribed_fields' => $fields,
             'access_token' => $token,
         ]);
+
+        $response = $subscribe(config('services.facebook.direct_messages') ? 'feed,messages,message_echoes' : 'feed');
+
+        // A token without the messaging permission is refused the whole call.
+        // Comments must not go quiet over that, so they subscribe on their own.
+        if ($response->failed() && config('services.facebook.direct_messages')) {
+            $response = $subscribe('feed');
+        }
 
         if ($response->failed()) {
             Log::info('Facebook webhook subscription failed', [

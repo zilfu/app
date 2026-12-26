@@ -56,6 +56,7 @@ return [
         'pages_read_user_content' => 'Read comments and shares',
         'pages_manage_engagement' => 'Reply to comments',
         'pages_manage_metadata' => 'Receive Page updates',
+        'pages_messaging' => 'Read and reply to Page messages',
         'business_management' => 'Access Pages owned by your business portfolio',
 
         // Instagram
@@ -63,6 +64,7 @@ return [
         'instagram_business_content_publish' => 'Publish content',
         'instagram_business_manage_insights' => 'Read insights',
         'instagram_business_manage_comments' => 'Manage comments',
+        'instagram_business_manage_messages' => 'Read and reply to messages',
 
         // Pinterest
         'pins:read' => 'Read your Pins',
@@ -129,12 +131,16 @@ return [
         'instagram' => [
             'first_comment' => ['instagram_business_manage_comments'],
             'inbox' => ['instagram_business_manage_comments'],
+            // Only while messages are on: otherwise every account would be told
+            // it lacks a scope we never asked for.
+            'direct_messages' => env('INSTAGRAM_DIRECT_MESSAGES', false) ? ['instagram_business_manage_messages'] : [],
         ],
 
         'facebook' => [
             'first_comment' => ['pages_manage_engagement'],
             'inbox' => ['pages_manage_engagement'],
             'post_import' => ['pages_read_user_content'],
+            'direct_messages' => env('FACEBOOK_DIRECT_MESSAGES', false) ? ['pages_messaging'] : [],
         ],
     ],
 

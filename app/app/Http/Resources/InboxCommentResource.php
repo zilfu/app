@@ -36,12 +36,22 @@ class InboxCommentResource extends JsonResource
         return [
             'id' => $this->id,
             'status' => $this->status,
+            'kind' => $this->kind,
+            // Messages only: after this the platform refuses replies until the
+            // person writes again. Read from the loaded turns.
+            'reply_window_ends_at' => $this->when(
+                $this->isMessage() && $this->relationLoaded('threadComments'),
+                fn () => $this->messageReplyWindowEndsAt()?->toIso8601String(),
+            ),
             'remote_comment_id' => $this->remote_comment_id,
             'remote_parent_id' => $this->remote_parent_id,
             'author_username' => $this->author_username,
             'author_name' => $this->author_name,
             'author_avatar' => $this->author_avatar,
-            'content' => $this->content,
+            // A deleted message keeps no text here: the person took it back.
+            'content' => $this->isMessage() && $this->removed_at !== null ? null : $this->content,
+            'attachments' => $this->metadata['attachments'] ?? [],
+            'removed' => $this->isMessage() && $this->removed_at !== null,
             'permalink' => $this->permalink,
             'is_verified' => (bool) ($this->metadata['is_verified'] ?? false),
             'remote_created_at' => $this->remote_created_at,
@@ -92,7 +102,9 @@ class InboxCommentResource extends JsonResource
             'key' => 'c-'.$comment->id,
             'direction' => $comment->is_owned_by_me ? 'outgoing' : 'incoming',
             'source' => 'platform',
-            'content' => $comment->content,
+            'content' => $comment->isMessage() && $comment->removed_at !== null ? null : $comment->content,
+            'attachments' => $comment->metadata['attachments'] ?? [],
+            'removed' => $comment->isMessage() && $comment->removed_at !== null,
             'at' => $comment->remote_created_at,
             'permalink' => $comment->permalink,
             'author_username' => $comment->is_owned_by_me ? null : $comment->author_username,
@@ -115,6 +127,8 @@ class InboxCommentResource extends JsonResource
                 'direction' => 'outgoing',
                 'source' => 'app',
                 'content' => $reply->content,
+                'attachments' => [],
+                'removed' => false,
                 'at' => $reply->published_at ?? $reply->created_at,
                 'permalink' => $reply->metadata['permalink'] ?? null,
                 'author_username' => null,
@@ -138,9 +152,17 @@ class InboxCommentResource extends JsonResource
     private function lastMessage(Collection $turns): array
     {
         $last = $turns->last();
+        $content = (string) ($last['content'] ?? '');
+
+        // A photo or voice note sent as a direct message has no text.
+        if ($last['removed'] ?? false) {
+            $content = 'Message deleted';
+        } elseif ($content === '' && ! empty($last['attachments'])) {
+            $content = 'Sent an attachment';
+        }
 
         return [
-            'content' => Str::limit((string) ($last['content'] ?? ''), 120),
+            'content' => Str::limit($content, 120),
             'is_owned' => ($last['direction'] ?? 'incoming') === 'outgoing',
         ];
     }

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\InboxCommentKind;
 use App\Enums\InboxCommentStatus;
 use App\Models\Account;
 use App\Models\InboxComment;
@@ -54,6 +55,23 @@ class InboxCommentFactory extends Factory
             if ($comment->latest_activity_at === null) {
                 $comment->latest_activity_at = $comment->remote_created_at;
             }
+        });
+    }
+
+    /**
+     * A direct message from $participantId, in that person's conversation with
+     * the account.
+     */
+    public function message(string $participantId = 'participant-1'): static
+    {
+        return $this->state(fn () => [
+            'kind' => InboxCommentKind::Message,
+            'remote_post_id' => null,
+            'permalink' => null,
+            'remote_author_id' => $participantId,
+            'metadata' => ['participant_id' => $participantId],
+        ])->afterMaking(function (InboxComment $comment) use ($participantId) {
+            $comment->thread_root_remote_id = "dm:{$comment->account_id}:{$participantId}";
         });
     }
 

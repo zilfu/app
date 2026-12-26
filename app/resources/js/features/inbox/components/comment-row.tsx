@@ -1,5 +1,6 @@
 import { Checkbox } from "@zilfu/design/checkbox";
 import { TableCell, TableRow } from "@zilfu/design/table";
+import { MessageCircleIcon } from "lucide-react";
 import { relativeTime } from "@/shared/lib/dates";
 import { cn } from "@/shared/lib/utils";
 import { INBOX_STATUS } from "../domain/status";
@@ -75,6 +76,13 @@ export function CommentRow({
       {/* One line, so a row is one glance. The payload is capped at 120 chars
           server-side. */}
       <TableCell className="truncate text-muted-foreground">
+        {comment.kind === "message" && (
+          <MessageCircleIcon
+            className="mr-1.5 inline size-3.5 align-[-2px]"
+            aria-label="Direct message"
+            role="img"
+          />
+        )}
         {comment.last_message?.is_owned && <span className="text-foreground/70">You: </span>}
         {comment.last_message?.content || comment.content || "—"}
       </TableCell>

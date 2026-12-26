@@ -15,6 +15,7 @@ enum AccountCapability: string
     case FirstComment = 'first_comment';
     case Inbox = 'inbox';
     case PostImport = 'post_import';
+    case DirectMessages = 'direct_messages';
 
     /** Short wording for the reconnect prompt. */
     public function label(): string
@@ -23,6 +24,7 @@ enum AccountCapability: string
             self::FirstComment => 'Follow-up comments',
             self::Inbox => 'Inbox',
             self::PostImport => 'Post import',
+            self::DirectMessages => 'Direct messages',
         };
     }
 
@@ -39,7 +41,7 @@ enum AccountCapability: string
     public function isNameable(): bool
     {
         return match ($this) {
-            self::FirstComment, self::Inbox => true,
+            self::FirstComment, self::Inbox, self::DirectMessages => true,
             self::PostImport => false,
         };
     }

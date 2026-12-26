@@ -9,6 +9,7 @@ import {
   EyeOffIcon,
   InboxIcon,
   Loader2Icon,
+  LockIcon,
   RotateCcwIcon,
   SendIcon,
 } from "lucide-react";
@@ -17,6 +18,7 @@ import { AccountAvatar } from "@/components/account-avatar";
 import { formatDate, relativeTime } from "@/shared/lib/dates";
 import { cn } from "@/shared/lib/utils";
 import { commentLimitForSocial, supportsScheduledComment } from "@/shared/platforms/capabilities";
+import { messageLimitForSocial, replyWindowOpen } from "../domain/messages";
 import { COUNT_PROPS } from "../domain/reload";
 import { INBOX_STATUS, REPLY_STATUS } from "../domain/status";
 import { conversationTurns } from "../domain/turns";
@@ -48,8 +50,15 @@ export function Conversation({
   const socialName = useSocialNetwork(comment.account?.social);
   const archived = comment.status === INBOX_STATUS.Archived;
 
+  const isMessage = comment.kind === "message";
+  const windowOpen = !isMessage || replyWindowOpen(comment.reply_window_ends_at);
+
   const canReply =
-    canEdit && !archived && !!comment.account && supportsScheduledComment(comment.account.social);
+    canEdit &&
+    !archived &&
+    windowOpen &&
+    !!comment.account &&
+    (isMessage || supportsScheduledComment(comment.account.social));
 
   const turns = conversationTurns(comment);
 
@@ -174,7 +183,7 @@ export function Conversation({
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <PostBlock post={comment.post} />
+        {isMessage ? <MessageBlock /> : <PostBlock post={comment.post} />}
         <ol className="flex flex-col gap-2.5 p-4">
           {turns.map((turn) => {
             return (
@@ -197,9 +206,17 @@ export function Conversation({
           composerRef={composerRef}
           account={comment.account}
           socialName={socialName}
+          privately={isMessage}
           onContentChange={setContent}
           onSubmit={submit}
         />
+      )}
+
+      {canEdit && !archived && !windowOpen && (
+        <p className="shrink-0 border-t bg-muted/40 p-4 text-sm text-muted-foreground">
+          {socialName ?? "The platform"} only allows replies within 24 hours of their last message.
+          You can reply again when they write back.
+        </p>
       )}
     </div>
   );
@@ -257,6 +274,19 @@ function PostBlock({ post }: { post?: InboxComment["post"] }) {
           This comment isn’t linked to a post in Zilfu.
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * Stands where the post would: a message hangs under no post, and the one
+ * thing worth saying up front is that this thread is private.
+ */
+function MessageBlock() {
+  return (
+    <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
+      <LockIcon className="size-3.5" aria-hidden="true" />
+      Direct message. Only you and this person can see it.
     </div>
   );
 }
@@ -368,7 +398,7 @@ function LogEntry({
             </span>
           )}
         </div>
-        <p className="max-w-[68ch] text-sm whitespace-pre-wrap">{turn.content ?? "—"}</p>
+        <TurnBody turn={turn} socialName={socialName} />
         {pending && <p className="text-xs text-muted-foreground">Publishing…</p>}
         {failed && (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -412,6 +442,30 @@ function LogEntry({
   );
 }
 
+function TurnBody({ turn, socialName }: { turn: ThreadTurn; socialName?: string }) {
+  if (turn.removed) {
+    return <p className="text-sm text-muted-foreground italic">This message was deleted.</p>;
+  }
+
+  const attachments = turn.attachments ?? [];
+  const where = socialName ?? "the app";
+
+  return (
+    <>
+      {(turn.content || attachments.length === 0) && (
+        <p className="max-w-[68ch] text-sm whitespace-pre-wrap">{turn.content ?? "—"}</p>
+      )}
+      {attachments.length > 0 && (
+        <p className="text-xs text-muted-foreground italic">
+          {attachments.length === 1
+            ? `Sent an attachment. Open ${where} to see it.`
+            : `Sent ${attachments.length} attachments. Open ${where} to see them.`}
+        </p>
+      )}
+    </>
+  );
+}
+
 /**
  * The composer wears the same chrome as a published outgoing entry and sits in
  * the slot the reply will land in, so the user watches themselves drafting into
@@ -423,6 +477,7 @@ function Composer({
   composerRef,
   account,
   socialName,
+  privately = false,
   onContentChange,
   onSubmit,
 }: {
@@ -430,10 +485,15 @@ function Composer({
   composerRef: React.RefObject<HTMLTextAreaElement | null>;
   account: NonNullable<InboxComment["account"]>;
   socialName?: string;
+  /** A direct message: only the person sees the reply. */
+  privately?: boolean;
   onContentChange: (content: string) => void;
   onSubmit: (e: React.FormEvent) => void;
 }) {
-  const limit = commentLimitForSocial(account.social);
+  const limit = privately
+    ? messageLimitForSocial(account.social)
+    : commentLimitForSocial(account.social);
+
   const remaining = limit - form.data.content.length;
   const platform = socialName ?? "the platform";
 
@@ -453,7 +513,8 @@ function Composer({
           >
             <span className="font-medium text-foreground">{account.display_name}</span>
             <span>
-              replying publicly as @{account.handler} on {platform}
+              {privately ? "replying privately" : "replying publicly"} as @{account.handler} on{" "}
+              {platform}
             </span>
           </label>
           <Textarea
@@ -468,7 +529,11 @@ function Composer({
                 onSubmit(e);
               }
             }}
-            placeholder={`Write a public reply — anyone on ${platform} can see it`}
+            placeholder={
+              privately
+                ? "Write a message. Only this person will see it"
+                : `Write a public reply — anyone on ${platform} can see it`
+            }
             rows={3}
             maxLength={limit}
             aria-invalid={Boolean(form.errors.content)}
@@ -505,7 +570,7 @@ function Composer({
               ) : (
                 <SendIcon className="size-4" />
               )}
-              Reply publicly
+              {privately ? "Send message" : "Reply publicly"}
             </Button>
           </div>
         </div>
