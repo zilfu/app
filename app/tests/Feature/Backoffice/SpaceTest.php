@@ -26,7 +26,7 @@ test('admin users can view a space detail page without a member list', function 
             ->component('backoffice/space')
             ->where('space.id', $space->id)
             ->missing('space.timezone')
-            ->where('space.members_count', 2) // owner + 1 invited member
+            ->where('space.members_count', 2)
             ->where('space.accounts_count', 1)
             ->has('accounts', 1)
             ->where('accounts.0.id', $account->id)
@@ -42,17 +42,15 @@ test('space detail counts created and imported posts separately, excluding threa
     $space = Space::factory()->for($owner)->create();
     $account = Account::factory()->for($space)->create();
 
-    // Two authored root posts — created.
     $root = Post::factory()->for($owner)->for($account)->create();
     Post::factory()->for($owner)->for($account)->create();
 
-    // A thread reply — not counted (rolls up under its root).
+    // Replies count as part of their root post.
     Post::factory()->for($owner)->for($account)->create([
         'parent_id' => $root->id,
         'cluster_id' => $root->cluster_id,
     ]);
 
-    // A post pulled in from the platform for analytics — imported.
     Post::factory()->for($owner)->for($account)->create([
         'metadata' => ['imported_at' => now()->toIso8601String()],
     ]);

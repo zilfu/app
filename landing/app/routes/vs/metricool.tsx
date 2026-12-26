@@ -192,8 +192,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "metricool";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Account model",
@@ -295,8 +294,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 5".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({
   zilfu,
   metricool,
@@ -438,8 +436,8 @@ function HeadToHead() {
   );
 }
 
-// Metricool's published monthly rates, as checked August 2026. A brand holds
-// one profile per network, and X is billed per connected account on top.
+// Metricool's monthly prices, as of August 2026. A brand has one profile per network, and
+// each X account costs extra.
 const metricoolPlans = [
   { name: "Starter", price: 25, brands: 5, approvals: false },
   { name: "Starter", price: 45, brands: 10, approvals: false },
@@ -448,8 +446,8 @@ const metricoolPlans = [
 
 const X_ADDON = 10;
 
-// Common setups priced on both. `brands` is one per client, plus one for each
-// extra same-network account; Free is left out because it has no X.
+// Common setups. `brands` is one per client, plus one for each extra account on the same
+// network. Free has no X.
 const scenarios = [
   {
     who: "Solo creator",

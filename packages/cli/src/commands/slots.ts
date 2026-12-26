@@ -14,7 +14,7 @@ import {
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-/** Day names `--days` accepts, matched whole rather than by prefix. */
+/** The names that `--days` accepts. */
 const DAY_NAMES = new Set([
   "mon",
   "monday",
@@ -32,18 +32,14 @@ const DAY_NAMES = new Set([
   "sunday",
 ]);
 
-/** Renders the API's ISO-8601 day number (1 = Monday) as a short name. */
+/** Get the short name of a day, where 1 is Monday. */
 function dayLabel(day: number): string {
   return DAY_LABELS[day - 1] ?? String(day);
 }
 
 /**
- * Collects every occurrence of a repeatable flag from raw argv. citty parses
- * options through node:util's `parseArgs` without `multiple: true`, so a flag
- * passed twice arrives in `args` as the *last* value only — `--days mon --days
- * wed` would silently schedule Wednesday alone. Raw argv is the only place the
- * earlier values survive, the same trick `toOptionalBool` uses. Falls back to
- * the parsed value when the flag never appears in this form.
+ * Get every value of a repeated flag from the raw arguments, because citty only keeps the
+ * last one.
  */
 function collectRepeated(name: string, rawArgs: string[], fallback: unknown): unknown {
   const flag = `--${name}`;
@@ -77,11 +73,9 @@ function collectRepeated(name: string, rawArgs: string[], fallback: unknown): un
 }
 
 /**
- * Parses `--days` into the ISO-8601 day numbers the API stores. `toDaysOfWeek`
- * resolves names from their first three characters, so a typo like `monkey`
- * would quietly become Monday and write a real slot; reject anything that is
- * not a number or a whole day name first, then let the shared helper do the
- * conversion, de-duplication and sorting.
+ * Parse `--days` into day numbers.
+ *
+ * Only whole names are accepted, because toDaysOfWeek() would read "monkey" as Monday.
  */
 function toDayNumbers(value: unknown): number[] {
   const tokens = toList(value)
@@ -109,10 +103,9 @@ function toDayNumbers(value: unknown): number[] {
 }
 
 /**
- * Normalises `--time` to the `HH:MM` the API stores. The endpoint only checks
- * the shape (`/^\d{2}:\d{2}$/`), so `9:00` 422s while nonsense like `99:99`
- * would be accepted and stored verbatim — both are worth catching here. Seconds
- * are tolerated only when zero, since a slot has minute granularity.
+ * Parse `--time` into the `HH:MM` that the API stores.
+ *
+ * The API only checks the shape, so 99:99 must be refused here.
  */
 function toTime(value: unknown): string {
   const raw = String(value ?? "").trim();
@@ -131,12 +124,9 @@ function toTime(value: unknown): string {
 }
 
 /**
- * Two different 403s reach the slot writes and they call for different
- * remedies: the workspace write check rejects a read-only member before any
- * policy runs, while the policy itself only admits owners and managers. Print
- * the matching hint to stderr — `--json` output on stdout stays pipeable — and
- * rethrow the original error so `printError` still receives the typed
- * `ZilfuApiError` with its status, body and any validation map.
+ * Explain a 403 on stderr, and throw it again.
+ *
+ * Read-only members and members without the right role get different hints.
  */
 function rethrowWithSlotHint(error: unknown): never {
   if (error instanceof ZilfuApiError && error.status === 403) {
@@ -150,7 +140,7 @@ function rethrowWithSlotHint(error: unknown): never {
   throw error;
 }
 
-/** Table rows for slots; `--json` keeps the raw numeric `day_of_week`. */
+/** Get the rows of the table. */
 function slotRows(slots: SlotResource[]): Array<Record<string, unknown>> {
   return slots.map((slot) => {
     return {
@@ -219,10 +209,8 @@ const create = defineCommand({
         .create({ path: { space }, body: { days_of_week, time } })
         .catch(rethrowWithSlotHint);
 
-      // The spec types this response as an open map because the controller
-      // returns an Inertia-or-JSON union; at runtime it is a 201 carrying one
-      // resource per requested day — existing slots included, since the
-      // endpoint upserts rather than duplicating.
+      // The API contract doesn't describe this response, which is one slot for each day,
+      // including existing ones.
       const slots = (res.data as { data?: SlotResource[] } | undefined)?.data ?? [];
 
       if (wantsJson(args)) {
@@ -252,7 +240,6 @@ const del = defineCommand({
       const slot = toId(args["slot"], "slot");
       const api = clientFor(args);
 
-      // 204, so there is no body to read — success is the absence of a throw.
       await api.slots.delete({ path: { space, slot } }).catch(rethrowWithSlotHint);
 
       if (wantsJson(args)) {

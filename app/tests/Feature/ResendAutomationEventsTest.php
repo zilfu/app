@@ -95,7 +95,7 @@ it('stays quiet for a later post made in another request', function () {
 
     Post::factory()->for($user)->for($account)->create();
 
-    // What the framework does between requests and between queued jobs.
+    // Laravel does this between requests and jobs.
     app()->forgetScopedInstances();
 
     Post::factory()->for($user)->for($account)->create();
@@ -135,7 +135,7 @@ it('checks for a first post once however many posts one submission creates', fun
     expect($created)->toHaveCount(4)
         ->and(Post::query()->where('user_id', $author->id)->count())->toBe(8);
 
-    // Eight rows went in, parents and replies. One lookup each, not one per row.
+    // One query for each table, not for each row.
     $authorLookups = $queries->filter(fn (string $query): bool => str_starts_with($query, 'select')
         && str_contains($query, 'from "users"'));
     $earlierPostChecks = $queries->filter(fn (string $query): bool => str_starts_with($query, 'select')

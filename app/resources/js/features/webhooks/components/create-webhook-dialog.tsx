@@ -29,7 +29,6 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
-/** Dialog to register a webhook URL and pick the events it receives. */
 export function CreateWebhookDialog({ spaceId, open, onOpenChange }: Props) {
   const { form, toggleEvent, submit } = useCreateWebhook(spaceId);
 

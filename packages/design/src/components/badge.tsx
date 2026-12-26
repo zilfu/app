@@ -12,7 +12,6 @@ const badgeVariants = cva(
         secondary: "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         destructive:
           "bg-destructive/10 text-destructive focus-visible:shadow-[var(--invalid-in)] dark:bg-destructive/20 [a]:hover:bg-destructive/20",
-        // Status tints: a 10% wash of the hue with the hue as text, like `destructive`.
         success:
           "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 [a]:hover:bg-emerald-500/20",
         warning:

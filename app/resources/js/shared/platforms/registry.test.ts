@@ -23,16 +23,13 @@ describe("platform registry", () => {
     }
   });
 
-  // Every platform in the registry has a driver behind it, so every one of them
-  // can be composed for as soon as its OAuth keys are set on the server.
   it("gives every platform a character limit", () => {
     for (const platform of PLATFORMS) {
       expect(CHARACTER_LIMITS[platform.id], platform.id).toBeGreaterThan(0);
     }
   });
 
-  // Recharts paints into SVG fill/stroke attributes, which cannot resolve a
-  // Tailwind class, so a chart colour has to be a literal hex.
+  // SVG attributes need a hex color, not a Tailwind class.
   it("gives every platform a chart colour a charting library can paint with", () => {
     for (const platform of PLATFORMS) {
       expect(platform.chartColor, platform.id).toMatch(/^#[0-9A-Fa-f]{6}$/);

@@ -16,8 +16,9 @@ const account = { id: 7, social: "threads", display_name: "Demo Threads" } as Ac
 let answers = 0;
 
 /**
- * Answer the next request with these stream parts, as the server would send
- * them. An answer to a confirmation continues the message that asked for it.
+ * Answer the next request with these parts.
+ *
+ * The answer to a confirmation continues the message that asked for it.
  */
 function answerWith(parts: Record<string, unknown>[], continues = false) {
   const body = [
@@ -45,7 +46,7 @@ function text(value: string): Record<string, unknown>[] {
   ];
 }
 
-/** A post the assistant wants to publish, stopped for confirmation. */
+/** A post that waits for confirmation. */
 const awaitingConfirmation = [
   {
     type: "tool-input-available",
@@ -59,7 +60,7 @@ const awaitingConfirmation = [
   { type: "tool-approval-request", toolCallId: "call_1", approvalId: "call_1" },
 ];
 
-/** The conversation the page sent with its nth request. */
+/** Get the conversation sent with the given request. */
 function sent(call: number) {
   return JSON.parse(fetchMock.mock.calls[call][1]?.body as string).messages;
 }

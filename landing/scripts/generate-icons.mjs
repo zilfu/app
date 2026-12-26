@@ -1,7 +1,6 @@
 /**
- * Generate the favicons, touch icons and manifest icons for the landing and the
- * app: the wordmark's own Z, in Outfit semibold, white on the site's near-black.
- * Run by hand when the mark changes.
+ * Generate the icons of the landing site and the app. Run this by hand when the logo
+ * changes.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { Resvg } from "@resvg/resvg-js";
@@ -12,11 +11,11 @@ const FONT = new URL("../resources/fonts/Outfit-600.woff", import.meta.url);
 const LANDING = new URL("../public/", import.meta.url);
 const APP = new URL("../../app/public/", import.meta.url);
 
-/** The site's dark tokens from @zilfu/design: --background, --foreground. */
+/** The dark colors of @zilfu/design: --background and --foreground. */
 const SURFACE = "#0a0a0a";
 const FOREGROUND = "#fafafa";
 
-/** Lifts the tile off a dark tab bar or home screen without reading as a frame. */
+/** Separates the icon from a dark background. */
 const HAIRLINE = "rgba(255, 255, 255, 0.14)";
 
 const MASTER = 512;
@@ -24,10 +23,10 @@ const MASTER = 512;
 const fonts = [{ name: "Outfit", data: await readFile(FONT), weight: 600, style: "normal" }];
 
 /**
- * One tile at master size. `bleed` fills the whole square for iOS, which masks
- * its own corners and turns transparent ones black; everything else gets the
- * rounded tile the app already draws around it. The hairline only survives at
- * large sizes: under a pixel wide it smears into a grey fringe on tab bars.
+ * Draw the icon in its largest size.
+ *
+ * `bleed` fills the square for iOS, which rounds the corners itself. The hairline only
+ * works in large sizes.
  */
 const tile = async ({ bleed, hairline }) => {
   return satori(
@@ -48,7 +47,7 @@ const tile = async ({ bleed, hairline }) => {
           fontSize: MASTER * 0.8,
           letterSpacing: 0,
           color: FOREGROUND,
-          // Outfit's line box sits low for a lone capital; this centres the Z optically.
+          // Outfit places a single capital too low.
           paddingBottom: MASTER * 0.012,
         },
         children: "Z",
@@ -62,7 +61,7 @@ const png = (svg, size) => {
   return new Resvg(svg, { fitTo: { mode: "width", value: size } }).render().asPng();
 };
 
-/** An ICO holding PNG entries, which every browser since IE Vista reads. */
+/** Build an ICO file from PNG images. */
 const ico = (images) => {
   const header = Buffer.alloc(6 + images.length * 16);
 

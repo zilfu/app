@@ -6,16 +6,10 @@ use App\Models\User;
 use App\Services\ConnectedAssistants;
 
 /**
- * The props behind the two developer screens — AI agents (MCP, CLI) and API
- * (REST, SDK, extra tokens). One payload serves both, because the key they are
- * signed with is one key.
+ * The props of the AI agents and API settings, which share one API key.
  *
- * They only read. The key is minted when the account is created and backfilled
- * for accounts that predate it, so nothing here writes: a GET that provisions a
- * credential cannot be served from a read replica and is not safe to replay.
- *
- * `apiKey` is nullable for the account those two paths somehow both missed —
- * one created without model events, say. Revealing or rotating mints it.
+ * This never creates the key, so `apiKey` can be null for an account without
+ * one.
  */
 class ApiSettingsProps
 {
@@ -33,12 +27,16 @@ class ApiSettingsProps
                 'created_at' => $key->created_at,
                 'last_used_at' => $key->last_used_at,
             ],
-            /** Everything but the key: tokens created by hand or by `zilfu login`. */
+            /**
+             * Every token except the API key.
+             */
             'tokens' => $user->tokens()
                 ->where('is_primary', false)
                 ->latest()
                 ->get(['id', 'name', 'created_at', 'last_used_at']),
-            /** What signed in through the browser rather than with a key. */
+            /**
+             * The assistants that signed in through the browser.
+             */
             'assistants' => app(ConnectedAssistants::class)->for($user),
             'mcpUrl' => url('/mcp/social-media'),
             'apiUrl' => url('/api'),

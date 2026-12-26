@@ -69,12 +69,6 @@ describe("seriesTotal", () => {
     expect(seriesTotal([], "reach")).toBeNull();
   });
 
-  /**
-   * A week where nothing was published sends `values: null` on every day, which
-   * is not the same fact as a metric that could not be collected. Reading it as
-   * one printed "—" over the chart while the KPI tile above it, and the API
-   * behind both, said 0.
-   */
   it("reads a range that published nothing as zero, not as never collected", () => {
     const points = [point("2026-07-01", null), point("2026-07-02", null)];
 
@@ -89,12 +83,6 @@ describe("seriesTotal", () => {
 });
 
 describe("chartOptions", () => {
-  /**
-   * The chart's figure used to be looked up in `report.totals`, which only
-   * covers the headline metrics, while the selector offers the wider chartable
-   * set — so Instagram Reach and Saves printed an em-dash above a fully drawn
-   * line.
-   */
   it("figures a chartable non-headline metric from its own line", () => {
     const options = chartOptions(
       report(
@@ -165,8 +153,6 @@ describe("seriesValue", () => {
   });
 
   it("keeps an uncollected metric a gap even when asked to zero-fill", () => {
-    // The day published; the platform refused the metric. Those posts may have
-    // earned anything, so zero would be a fabrication rather than a reading.
     expect(seriesValue({ values: { views: null } }, "views", true)).toBeNull();
   });
 

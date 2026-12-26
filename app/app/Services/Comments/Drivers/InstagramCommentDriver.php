@@ -17,7 +17,6 @@ class InstagramCommentDriver implements CommentDriver
 
     private const COMMENT_FIELDS = 'id,text,username,from,timestamp,parent_id';
 
-    /** Page ceiling shared by the top-level and nested-replies cursors. */
     private const MAX_PAGES = 50;
 
     public function commentIngestion(): ?CommentIngestion
@@ -26,11 +25,11 @@ class InstagramCommentDriver implements CommentDriver
     }
 
     /**
-     * All comments under one of our published media — backstops missed webhooks
-     * and detects remote deletes/hides. Instagram nests replies one level deep,
-     * so both the top-level cursor AND each comment's replies cursor must be
-     * exhausted: the reconciliation diff tombstones anything absent from this
-     * list, and a truncated page would archive live comments.
+     * Get every comment under one of our posts, for missed webhooks and removed
+     * comments.
+     *
+     * All pages of comments and of their replies must be read, because a
+     * comment missing from this list is treated as deleted.
      */
     public function listComments(Account $account, string $rootRemoteId): array
     {
@@ -43,8 +42,8 @@ class InstagramCommentDriver implements CommentDriver
         $pages = self::MAX_PAGES;
 
         for ($page = 0; $page < $pages; $page++) {
-            // Passing an (even empty) query array would strip the query string
-            // already baked into a paging next link.
+            // Even an empty query array would remove the query string of the
+            // paging link.
             $response = ($params === [] ? Http::get($url) : Http::get($url, $params))->throw()->json();
 
             foreach ($response['data'] ?? [] as $value) {
@@ -73,7 +72,7 @@ class InstagramCommentDriver implements CommentDriver
                 break;
             }
 
-            // The next link is a full URL already carrying cursor, fields and token.
+            // The next link already carries the cursor, fields and token.
             $url = $next;
             $params = [];
         }
@@ -82,9 +81,7 @@ class InstagramCommentDriver implements CommentDriver
     }
 
     /**
-     * A single comment by id, used for the ancestry walk-up. Deleted comments
-     * and media we cannot read return null so callers stop walking. The `media`
-     * field anchors the row to its post.
+     * Get one comment by id, or null when it is deleted or unreadable.
      */
     public function fetchComment(Account $account, string $remoteId): ?array
     {
@@ -110,10 +107,10 @@ class InstagramCommentDriver implements CommentDriver
     }
 
     /**
-     * Instagram uses the classic Meta shape (entry[].changes[] with
-     * field=comments), unlike the flat values[] payload Threads sends. The
-     * entry id is the IG user the notification targets, which doubles as the
-     * ownership test — IG does send webhooks for the account's own comments.
+     * Parse the comments out of Instagram's `entry[].changes[]` payload.
+     *
+     * Instagram also sends the account's own comments, recognized by the entry
+     * id.
      */
     public function parseWebhookPayload(array $payload): array
     {
@@ -216,7 +213,7 @@ class InstagramCommentDriver implements CommentDriver
     }
 
     /**
-     * Meta entry timestamps arrive as epoch seconds or milliseconds.
+     * Meta sends seconds or milliseconds.
      */
     private function timestamp(mixed $time): ?string
     {

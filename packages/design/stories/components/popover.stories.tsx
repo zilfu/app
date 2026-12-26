@@ -124,7 +124,7 @@ export const WithArrow: Story = {
             sideOffset={6}
             alignOffset={-10}
             className="w-64"
-            // A hint that appears on its own must not steal focus from the page.
+            // A hint that opens by itself must not take the focus.
             onOpenAutoFocus={(event) => {
               return event.preventDefault();
             }}

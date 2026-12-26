@@ -40,7 +40,7 @@ function runInbound(array $row): void
 }
 
 beforeEach(function () {
-    // The job must make NO Threads API calls (enrichment was dropped).
+    // The job must not call the API.
     Http::fake();
 
     $this->space = Space::factory()->create();
@@ -101,8 +101,6 @@ it('marks the parent comment replied when we reply from outside the app', functi
         'remote_created_at' => '2026-06-27T10:00:00+0000',
     ]);
 
-    // An owned reply (author handle matches the account) targeting that comment,
-    // as it arrives via the webhook after replying in the Threads app.
     runInbound(inboundRow([
         'remote_comment_id' => 'my-reply-1',
         'author_username' => 'me',
@@ -146,10 +144,8 @@ it('queues an ancestry walk when the parent is unknown', function () {
 it('does not queue an ancestry walk when the parent is resolvable', function () {
     Queue::fake([App\Jobs\ResolveCommentAncestry::class]);
 
-    // Reply directly to the post…
     runInbound(inboundRow());
 
-    // …and a nested reply whose parent is already ingested.
     runInbound(inboundRow([
         'remote_comment_id' => 'nested-1',
         'remote_parent_id' => 'reply-1',
@@ -159,8 +155,7 @@ it('does not queue an ancestry walk when the parent is resolvable', function () 
 });
 
 it('scopes owner resolution to the row social', function () {
-    // An instagram post sharing the exact platform id of the threads post: the
-    // instagram row must land on the instagram account, not the threads one.
+    // A post with the same platform id on another network.
     $igAccount = Account::factory()->for($this->space)->instagram()->create(['sid' => 'ig-user-1']);
     $igPost = Post::factory()->for($igAccount)->published()->create([
         'metadata' => ['platform_id' => 'media-1'],
@@ -214,7 +209,6 @@ it('folds the webhook echo of our own instagram reply into the existing owned ro
         'metadata' => ['platform_id' => 'ig-media-1'],
     ]);
 
-    // Their comment, then our in-app reply as PublishCommentReply echoes it.
     runInbound(inboundRow([
         'social' => 'instagram',
         'remote_comment_id' => 'ig-c-1',
@@ -237,8 +231,7 @@ it('folds the webhook echo of our own instagram reply into the existing owned ro
         'remote_created_at' => '2026-06-27T11:00:00+0000',
     ]);
 
-    // Instagram, unlike Threads, webhooks our own reply back at us — the upsert
-    // key must fold it into the echoed row instead of duplicating the turn.
+    // Instagram sends webhooks for our own replies as well.
     runInbound(inboundRow([
         'social' => 'instagram',
         'remote_comment_id' => 'ig-reply-1',
@@ -258,8 +251,6 @@ it('folds the webhook echo of our own instagram reply into the existing owned ro
 });
 
 it('retries an unmappable comment instead of dropping it', function () {
-    // Throwing is what activates tries/backoff so a webhook that beats its own
-    // post write gets reprocessed rather than silently lost.
     expect(fn () => runInbound(inboundRow([
         'remote_comment_id' => 'orphan-1',
         'target_id' => 'unmapped-media',

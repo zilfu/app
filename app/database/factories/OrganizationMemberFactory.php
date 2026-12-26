@@ -27,8 +27,6 @@ class OrganizationMemberFactory extends Factory
     }
 
     /**
-     * A member with a specific set of permissions.
-     *
      * @param  array<int, SpacePermission>  $permissions
      */
     public function permissions(array $permissions): static

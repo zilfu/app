@@ -35,20 +35,12 @@ it('frees the slots of a soft-deleted space', function () {
     expect($quota->accountsUsed($owner))->toBe(1);
 });
 
-/**
- * Parking brings a lapsed owner back inside their cap, and it must do that
- * without changing what they have used: a parked account still holds its slot,
- * exactly as a disconnected one does. Were it to free the slot, enforcement
- * would hand back a connect for every account it just switched off — the owner
- * could replace all three and the cap would mean nothing.
- */
 it('still counts parked accounts against the cap', function () {
     $quota = app(AccountQuota::class);
 
     $owner = User::factory()->create();
     Account::factory()->count(5)->for(Space::factory()->for($owner))->create();
 
-    // No subscription, so Free's cap of 2 keeps two and parks the other three.
     expect(app(AccountParker::class)->park($owner))->toBe(3);
 
     expect($quota->accountsUsed($owner))->toBe(5)

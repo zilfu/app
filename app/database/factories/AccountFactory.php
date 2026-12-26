@@ -17,7 +17,7 @@ class AccountFactory extends Factory
     {
         return [
             'sid' => fake()->uuid(),
-            // Generic fixtures must not randomly opt into platforms that require media or metadata.
+            // A platform that needs no media or metadata.
             'social' => 'threads',
             'display_name' => fake()->name(),
             'handler' => fake()->userName(),
@@ -110,14 +110,7 @@ class AccountFactory extends Factory
     }
 
     /**
-     * A Google access token lives 3599 seconds, so the state expires within the
-     * hour — a healthy connection, not one due for renewal.
-     *
-     * Deliberately outside YouTubeDriver's 900-second refresh window: this is
-     * the state every other test wants, and a factory that renewed on touch
-     * would fire an HTTP call from any test that merely owns a channel. A test
-     * about the refresh path builds its own session inside the window
-     * (tests/Feature/OAuth/RefreshWindowTest.php).
+     * A healthy connection, whose token isn't due for renewal yet.
      */
     public function youtube(): static
     {

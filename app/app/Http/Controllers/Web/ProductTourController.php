@@ -10,8 +10,8 @@ use Illuminate\Http\Request;
 class ProductTourController extends Controller
 {
     /**
-     * Close the tour for good, finished or skipped. Only the first close is
-     * recorded: replays from the user menu never reach here.
+     * Close the tour for good, whether finished or skipped. Replays from the
+     * user menu don't reach this.
      */
     public function __invoke(Request $request, CaptureProductEvent $events): RedirectResponse
     {

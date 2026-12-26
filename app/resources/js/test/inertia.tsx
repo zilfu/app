@@ -3,14 +3,9 @@ import { useRef, useState } from "react";
 import { vi } from "vitest";
 
 /**
- * Minimal @inertiajs/react mock for component tests.
+ * A small mock of @inertiajs/react for component tests. Every visit succeeds right away.
  *
- * In a test file:
- *   vi.mock("@inertiajs/react", async () => await import("@/test/inertia"));
- *
- * Then import { router, formRequests, setPageProps, resetInertia } from
- * "@/test/inertia" to seed shared page props and assert on requests made.
- * Visits succeed synchronously (onSuccess/onFinish run right away).
+ * vi.mock("@inertiajs/react", async () => await import("@/test/inertia"));
  */
 
 type VisitCallbacks = {
@@ -19,13 +14,9 @@ type VisitCallbacks = {
   onFinish?: () => void;
 };
 
-/**
- * The bag the next router visit is rejected with — the `setFormErrors` of
- * `router.post`, for the surfaces that visit without a form behind them.
- */
 let routerErrors: Record<string, string> = {};
 
-/** Reject the next router visit with these errors. Cleared by resetInertia. */
+/** Reject the next router visit with these errors. */
 export function setRouterErrors(errors: Record<string, string>) {
   routerErrors = errors;
 }
@@ -87,7 +78,7 @@ const defaultPageProps = {
   platform_incidents: [],
   failed_posts: false,
   approval_waiting: 0,
-  /** Every platform enabled, as on a server with all OAuth keys set. */
+  /** As on a server with every OAuth key set. */
   connect_socials: [
     "threads",
     "tiktok",
@@ -105,17 +96,17 @@ const defaultPageProps = {
 let pageProps: Record<string, unknown> = { ...defaultPageProps };
 let pageUrl = "/";
 
-/** Seed shared page props for the next render (merged over the defaults). */
+/** Set the shared page props, on top of the defaults. */
 export function setPageProps(overrides: Record<string, unknown>) {
   pageProps = { ...defaultPageProps, ...overrides };
 }
 
-/** Seed the current URL, for anything that reads it — active nav rows, filters. */
+/** Set the current URL. */
 export function setPageUrl(url: string) {
   pageUrl = url;
 }
 
-/** Clear page props, recorded form requests, and router call history. */
+/** Reset the page props, the requests and the router's calls. */
 export function resetInertia() {
   pageProps = { ...defaultPageProps };
   pageUrl = "/";
@@ -133,22 +124,13 @@ export function usePage() {
 
 export const usePoll = vi.fn();
 
-/** Submissions made through useForm().post/put/patch/delete, oldest first. */
+/** The forms submitted through useForm(), oldest first. */
 export const formRequests: { method: string; url: string; data: Record<string, unknown> }[] = [];
 
-/**
- * The bag the next useForm() submit is rejected with, so a test can put a
- * component into the state a real 422 leaves it in. Keyed exactly as Laravel
- * keys them, dots and all (`items.0.social`).
- *
- * Applied on submit rather than at mount, because that is when it arrives: a
- * dialog that clears its errors when it opens would wipe a bag seeded any
- * earlier, and the test would be asserting against a screen the server never
- * produced.
- */
+/** Applied when the form is submitted, because a dialog clears its errors when it opens. */
 let formErrors: Record<string, string> = {};
 
-/** Reject the next form submit with these errors. Cleared by resetInertia. */
+/** Reject the next form with these errors, keyed as Laravel does (`items.0.social`). */
 export function setFormErrors(errors: Record<string, string>) {
   formErrors = errors;
 }
@@ -158,7 +140,7 @@ export function useForm<TForm extends Record<string, unknown>>(initial: TForm) {
   const [data, setData] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  /** The last transform() callback, applied to the recorded payload like Inertia does. */
+  /** The last transform() callback, applied to the recorded data. */
   const transformRef = useRef<(data: TForm) => Record<string, unknown>>((current) => {
     return current;
   });
@@ -202,12 +184,7 @@ export function useForm<TForm extends Record<string, unknown>>(initial: TForm) {
             };
       });
     },
-    /**
-     * Inertia's own semantics: no arguments clears everything, and otherwise a
-     * field survives unless its name is listed *exactly*. Matching that here is
-     * the point — a component clearing "items" does not clear "items.0.social",
-     * and a mock that cleared by prefix would hide exactly that bug.
-     */
+    /** As in Inertia, a field is only cleared by its exact name. */
     clearErrors: (...fields: string[]) => {
       return setErrors((current) => {
         return fields.length === 0
@@ -249,15 +226,7 @@ export function InfiniteScroll({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/**
- * The props the real `Link` acts on itself and never puts on the anchor.
- *
- * The mock used to spread everything it was handed, so a `<Link only={…}
- * preserveScroll>` — which is most of the paginated tables — printed a React
- * "does not recognize the prop" warning per attribute per render. A green suite
- * that always prints warnings is a suite whose warnings nobody reads, and these
- * are the same channel a genuine prop-type mistake would arrive on.
- */
+/** The props that `Link` handles itself, and which React would warn about on an anchor. */
 const VISIT_PROPS = new Set([
   "method",
   "data",

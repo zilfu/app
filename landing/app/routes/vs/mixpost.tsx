@@ -186,8 +186,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "mixpost";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Hosted pricing",
@@ -274,8 +273,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 4".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({ zilfu, mixpost, rows }: { zilfu: number; mixpost: number; rows: number }) {
   if (zilfu === mixpost) {
     return <p className="text-xs text-muted-foreground">Even</p>;
@@ -409,7 +407,7 @@ function HeadToHead() {
   );
 }
 
-// Mixpost Cloud's published rates when billed monthly, as checked December 2026.
+// Mixpost Cloud's prices, billed monthly, as of December 2026.
 const mixpostPlans = [
   { name: "Spark", price: 29, channels: 11, users: 1 },
   { name: "Momentum", price: 49, channels: 24, users: 1 },
@@ -417,8 +415,8 @@ const mixpostPlans = [
   { name: "Agency", price: 149, channels: 180, users: Infinity },
 ];
 
-// Common setups priced on both, each on the smallest plan that holds it. The
-// 20-account one is there because Mixpost is cheaper for one person with 11 to 24.
+// Common setups, on the smallest plan that fits. Mixpost is cheaper for one user with 11
+// to 24 accounts, which the 20 accounts show.
 const scenarios = [
   { who: "One creator", setup: "1 person, 8 accounts", people: 1, accounts: 8 },
   { who: "One freelancer", setup: "1 person, 20 accounts", people: 1, accounts: 20 },

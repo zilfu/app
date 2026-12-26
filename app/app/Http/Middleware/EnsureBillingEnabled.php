@@ -7,9 +7,10 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * A self-hosted server sells nothing, so its billing routes do not exist. That
- * includes the Stripe webhook, which only checks signatures once a secret is
- * set and would otherwise take events from anyone.
+ * Hides the billing routes on a self-hosted server.
+ *
+ * This includes the Stripe webhook, which accepts events from anyone when no
+ * secret is set.
  */
 class EnsureBillingEnabled
 {

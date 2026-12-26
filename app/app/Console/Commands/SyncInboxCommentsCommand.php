@@ -16,12 +16,9 @@ class SyncInboxCommentsCommand extends Command
 
     public function handle(CommentManager $manager, OAuthManager $oauth): int
     {
-        // Every comment-capable account, now that the inbox is no longer
-        // owner-gated. Connections predating the comment scopes will 403 here:
-        // SyncAccountComments records that denial once and stops polling the
-        // account, which is what raises its "reconnect" prompt, so they are
-        // deliberately not filtered out. A social switched off by leaving its
-        // OAuth keys unset is, since its tokens cannot be renewed.
+        // Accounts without the comment scopes are included, because the denial
+        // they get is what raises their reconnect prompt. Disabled platforms
+        // are left out.
         $accounts = Account::query()
             ->whereNull('disconnected_at')
             ->whereIn('social', array_intersect($manager->supported(), $oauth->enabled()))

@@ -1,6 +1,5 @@
-// The /vs hub, ordered by search demand rather than alphabetically. Each blurb
-// is condensed from that page's own meta description; keep the two in sync
-// when a rival's pricing moves.
+// The comparisons, ordered by search demand. Each text is a short version of that page's
+// description.
 export const comparisons = [
   {
     name: "Hootsuite",

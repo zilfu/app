@@ -10,7 +10,7 @@ import { SECTION_TABLE_CLASS } from "./detail-section";
 const ERROR = 2;
 const PUBLISHED = 1;
 
-/** Posts with the error a failed one carries, under its caption. */
+/** The posts, with the error of each failed one. */
 export function PostsList({
   posts,
   showAuthor = false,

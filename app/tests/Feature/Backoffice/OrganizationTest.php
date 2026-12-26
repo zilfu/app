@@ -9,9 +9,7 @@ use App\Models\Space;
 use App\Models\User;
 
 /**
- * An organization as the app actually writes one: owned by the user, holding
- * that user's spaces. The factory would otherwise hand the organization to a
- * fresh user of its own, which no write path in the app ever does.
+ * Create an organization the way the app does, owned by the user of its spaces.
  */
 function organizationFor(User $owner): Organization
 {
@@ -83,17 +81,6 @@ test('the detail page flags a space owned by someone other than the organization
         );
 });
 
-/**
- * The page is about one organization while the shell around it names another —
- * whichever the viewer's own current space belongs to. `organization` is the
- * shared prop carrying that second one, and naming this page's payload the same
- * shadowed it: the sidebar switcher read the admin payload, found no `people`
- * on it, and took the whole page down with it.
- *
- * The assertion is shape rather than value because backoffice routes carry no
- * `space` middleware, so the shared prop is null here today. It stays true if
- * that ever changes — what must never hold is this page's payload.
- */
 test('the detail page leaves the shared organization prop name to the shell', function () {
     $admin = User::factory()->admin()->create();
     $organization = organizationFor(User::factory()->create());
@@ -117,10 +104,6 @@ test('non-admin users cannot view an organization detail page', function () {
         ->assertForbidden();
 });
 
-/**
- * The section's front door, which the account menu points at. It has no page of
- * its own — the list every other page is reached through is the landing.
- */
 test('the backoffice root lands an admin on the users list', function () {
     $admin = User::factory()->admin()->create();
 
@@ -177,7 +160,6 @@ test('the organization detail page charts authored posts by status and platform'
     Post::factory()->for($owner)->for($threads)->error()->create();
     Post::factory()->for($owner)->for($instagram)->published()->create();
 
-    // Pulled in from the platform for analytics — reported separately.
     Post::factory()->for($owner)->for($instagram)->published()->create([
         'metadata' => ['imported_at' => now()->toIso8601String()],
     ]);
@@ -200,12 +182,6 @@ test('the organization detail page charts authored posts by status and platform'
         );
 });
 
-/**
- * The stats are scoped through the organization's spaces, not through its
- * owner: a space owned by somebody else still belongs to this organization, and
- * its posts are still this organization's work. It is also the case the naive
- * `posts.user_id = owner` filter would get wrong in both directions.
- */
 test('the organization post stats count a space owned by somebody else', function () {
     $admin = User::factory()->admin()->create();
     $owner = User::factory()->create();
@@ -215,7 +191,6 @@ test('the organization post stats count a space owned by somebody else', functio
     $account = Account::factory()->for(spaceIn($organization, $outsider))->create(['social' => 'threads']);
     Post::factory()->for($outsider)->for($account)->create();
 
-    // The owner's own post somewhere else entirely must stay out of it.
     Post::factory()
         ->for($owner)
         ->for(Account::factory()->for(spaceIn(organizationFor($outsider), $owner))->create(['social' => 'threads']))
@@ -288,12 +263,10 @@ test('organization members carry their authored posts across its spaces', functi
     Post::factory()->count(2)->for($owner)->for($account)->create();
     Post::factory()->for($member)->for($account)->create();
 
-    // Imported posts land on the owner but say nothing about who posted.
     Post::factory()->for($owner)->for($account)->create([
         'metadata' => ['imported_at' => now()->toIso8601String()],
     ]);
 
-    // Posts in another space of the organization are included.
     $elsewhere = Account::factory()->for(spaceIn($organization))->create();
     Post::factory()->for($owner)->for($elsewhere)->create();
 

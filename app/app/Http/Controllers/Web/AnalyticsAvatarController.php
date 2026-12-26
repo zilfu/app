@@ -11,13 +11,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class AnalyticsAvatarController extends Controller
 {
     /**
-     * Stream the selected account's avatar through the app's own origin.
-     *
-     * The analytics share image must read the avatar bytes before Satori can
-     * embed them. A normal browser image may display the public S3 URL, but a
-     * cross-origin fetch is blocked when that bucket does not expose CORS
-     * headers. Keeping this endpoint authenticated and space-scoped gives the
-     * renderer a same-origin source without making the storage bucket broader.
+     * Stream an account's avatar from the app's own domain, because the share
+     * image can't read it from the storage bucket.
      */
     public function __invoke(Request $request, int $account): StreamedResponse
     {

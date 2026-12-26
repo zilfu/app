@@ -7,18 +7,11 @@ use App\Exceptions\OAuthScopeDeniedException;
 trait VerifiesGrantedScopes
 {
     /**
-     * Reject a connection whose token is missing scopes we asked for.
+     * Reject a connection whose token lacks scopes we asked for, and return the
+     * granted ones.
      *
-     * Consent screens (TikTok, Meta) let users deselect individual scopes and
-     * remember the choice, and the resulting token only fails much later —
-     * user/info 401s, publish errors, empty analytics — with nothing pointing
-     * at the cause. An empty granted list means the platform gave us no
-     * signal, never that everything was declined.
-     *
-     * Returns the normalized granted list so the caller can persist it — a
-     * scope withheld today is a capability missing months from now, and
-     * `AccountScopes` is what turns that into an explanation instead of a
-     * silent failure. Null means the platform gave us nothing to record.
+     * Consent screens let users deselect scopes, which would otherwise only
+     * fail much later. Null means the platform told us nothing.
      *
      * @param  string|array<int, string>|null  $granted
      * @return list<string>|null
@@ -44,8 +37,7 @@ trait VerifiesGrantedScopes
     }
 
     /**
-     * Scope lists arrive comma-separated (TikTok, Meta, Pinterest) or
-     * space-separated (X, LinkedIn), and sometimes already as an array.
+     * Scopes arrive separated by commas or spaces, or already as an array.
      *
      * @param  string|array<int, string>|null  $scopes
      * @return list<string>

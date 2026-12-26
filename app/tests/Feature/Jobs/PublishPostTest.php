@@ -249,11 +249,6 @@ it('skips token refresh when not near expiry', function () {
     Http::assertNotSent(fn ($request) => str_contains($request->url(), 'refresh_access_token'));
 });
 
-/**
- * Nothing about the stored asset changes — the network is simply handed a copy
- * cut to its spec. Resizing at upload instead would have meant one size for
- * every network, chosen before anyone knew where the post was going.
- */
 it('hands the network a resized copy of an image it will not take', function () {
     Storage::fake('s3');
     Http::fake([
@@ -315,7 +310,6 @@ it('fails an instagram post whose image is the wrong shape', function () {
     expect(PendingPostFailure::query()->exists())->toBeTrue();
 });
 
-/** The same photo, on a network that states no bounds: nothing to refuse. */
 it('publishes an image of any shape to a network without a shape rule', function () {
     Http::fake([
         'graph.threads.net/v1.0/*/threads' => Http::response(['id' => 'container-1']),
@@ -338,12 +332,6 @@ it('publishes an image of any shape to a network without a shape rule', function
     expect($post->fresh()->status)->toBe(PostStatus::Published);
 });
 
-/**
- * The composer refuses this while the post is being written and saving refuses
- * it again, so reaching the queue means something changed underneath — a limit
- * tightened after scheduling. Better a named error the owner can act on than a
- * platform rejection at 3am.
- */
 it('fails a post carrying media the platforms will not take', function () {
     Http::fake();
     Mail::fake();
@@ -366,16 +354,6 @@ it('fails a post carrying media the platforms will not take', function () {
     expect(PendingPostFailure::query()->exists())->toBeTrue();
 });
 
-/**
- * Ingest only ever probed video, so an image filed before this branch carries a
- * zero — which the limits read as a file that could not be opened. Measuring it
- * here is the difference between publishing a photo that was always fine and
- * erroring its post for good.
- *
- * The repair lands on the row the rest of the run is holding, which is why this
- * image is 2000px wide against Threads' 1440: a zero surviving into the resize
- * would read as narrow enough and send the original out at full width.
- */
 it('measures an unmeasured image before judging and fitting it', function () {
     Storage::fake('s3');
     Http::fake([
@@ -407,13 +385,6 @@ it('measures an unmeasured image before judging and fitting it', function () {
     Http::assertSent(fn ($request) => str_contains($request->data()['image_url'] ?? '', 'derivatives'));
 });
 
-/**
- * The measuring is images only. A video we could not read publishes as it is —
- * the probe is partial by design — so measuring one here could only find a
- * reason to refuse a post that would otherwise have gone out. This file is
- * 3840px wide, twice the video ceiling, so a repair reaching it would fail the
- * post rather than pass unnoticed.
- */
 it('leaves a video with no dimensions alone', function () {
     Storage::fake('s3');
     Http::fake([
@@ -573,7 +544,6 @@ it('stores no platform id when the driver names none, keeping what it did return
 
     $post->refresh();
 
-    /** A publish id is not addressable, so analytics must not be handed one. */
     expect($post->status)->toBe(PostStatus::Published)
         ->and($post->metadata)->not->toHaveKey('platform_id')
         ->and($post->metadata['tiktok_publish_id'])->toBe('v_pub_url~v2-1.760');
@@ -680,12 +650,6 @@ it('initializes a new TikTok publish when an errored post was edited', function 
         ->toBe('Edited content');
 });
 
-/**
- * X answers a post it will not accept with a flat 403, and answered nine of
- * them that way over twelve days — 27 Sentry events, because each one was
- * retried twice more on a verdict that was never going to change. The retries
- * stop, and what the owner reads is about their account rather than the wire.
- */
 it('fails a post outright when the platform refuses on permission', function () {
     Http::fake([
         'api.x.com/2/tweets' => Http::response([
@@ -709,7 +673,6 @@ it('fails a post outright when the platform refuses on permission', function () 
     Http::assertSentCount(1);
 });
 
-/** Meta answers a token killed by a password change with a 400, not a 401. */
 it('fails once and flags the account when meta revoked the token', function () {
     Http::fake([
         'graph.instagram.com/*' => Http::response(['error' => [
@@ -772,12 +735,6 @@ it('still lets the queue retry a platform that merely stumbled', function () {
         ->toThrow(Illuminate\Http\Client\RequestException::class);
 });
 
-/**
- * A driver's own refusal is a verdict on the post in hand, so the job records
- * it and stops. Left as a plain runtime failure it was retried twice more —
- * three attempts and three Sentry events on a post that could not have
- * published on any of them — and the writer read nothing until the last one.
- */
 it('fails a post its driver refuses, without spending the retries', function () {
     Http::fake();
     Mail::fake();
@@ -795,12 +752,6 @@ it('fails a post its driver refuses, without spending the retries', function () 
     expect(PendingPostFailure::query()->exists())->toBeTrue();
 });
 
-/**
- * The case the refusal exists for. The parent publishes, the driver refuses the
- * child, and a retry would find the parent already Published and return at the
- * status guard — ending green with the child stranded in Processing, no error
- * on it and no mail about it. Failing the job is what puts the reason on it.
- */
 it('records the refusal on a thread child its parent already outlived', function () {
     Http::fake([
         'https://videos.example.com/*' => Http::response('video-bytes'),
@@ -836,12 +787,6 @@ it('records the refusal on a thread child its parent already outlived', function
     expect(PendingPostFailure::query()->exists())->toBeTrue();
 });
 
-/**
- * The publish path never read account state before this: AccountQuota gates
- * connecting an account and nothing after it, so a plan that lapsed kept
- * publishing through all 300 accounts it had stopped paying for. Parking is
- * what enforcement writes; this is where it bites.
- */
 it('fails a post bound for an account parked by the plan', function () {
     Http::fake();
     Mail::fake();
@@ -860,16 +805,10 @@ it('fails a post bound for an account parked by the plan', function () {
         ->and($post->fresh()->metadata['error'])->not->toContain('econnect');
 
     Http::assertNothingSent();
-    // One lapse parks every account over the cap at once, so a loaded queue
-    // fails in bulk and the per-post mail would arrive hundreds of times over.
     Mail::assertNothingSent();
     expect(PendingPostFailure::query()->exists())->toBeFalse();
 });
 
-/**
- * An expired free trial parks everything, and the plan-cap wording would send
- * the owner looking for an account to pause when only a plan helps.
- */
 it('says the free trial ended when that is why the account was parked', function () {
     Http::fake();
     Mail::fake();
@@ -894,12 +833,6 @@ it('says the free trial ended when that is why the account was parked', function
     expect(PendingPostFailure::query()->exists())->toBeFalse();
 });
 
-/**
- * Parked means parked whoever threw the switch. The owner paused this one
- * themselves, so the copy states that and nothing about plans — but it still
- * does not publish, because an account the composer refuses to offer must not
- * keep posting out of a queue filled before it was switched off.
- */
 it('fails a post bound for an account its owner paused', function () {
     Http::fake();
     Mail::fake();
@@ -919,11 +852,6 @@ it('fails a post bound for an account its owner paused', function () {
     expect(PendingPostFailure::query()->exists())->toBeFalse();
 });
 
-/**
- * The suppression is narrow: only a paused account is quiet, because only that
- * cause fails in bulk. Every other failure still earns its mail, and this is
- * what stops a broad `instanceof` from swallowing them.
- */
 it('still records a digest when a post fails for any other reason', function () {
     Http::fake();
     Mail::fake();
@@ -938,12 +866,6 @@ it('still records a digest when a post fails for any other reason', function () 
     expect(PendingPostFailure::query()->exists())->toBeTrue();
 });
 
-/**
- * The guard is on the switch, not on the connection. A revoked account still
- * carries `is_active = true` — only `disconnected_at` marks it dead — so it
- * publishes exactly as before and keeps the token path's own error. Parking and
- * a dead connection have different fixes and must not borrow each other's copy.
- */
 it('still publishes through an account that is disconnected but active', function () {
     Http::fake([
         'graph.threads.net/v1.0/*/threads' => Http::response(['id' => 'container-1']),

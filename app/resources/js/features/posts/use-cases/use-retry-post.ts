@@ -2,7 +2,7 @@ import { router } from "@inertiajs/react";
 import { useState } from "react";
 import type { Post } from "@/shared/types";
 
-/** Re-queue a failed post, tracking in-flight retries for row spinners. */
+/** Retry a failed post. */
 export function useRetryPost(spaceId: number) {
   const [pendingRetries, setPendingRetries] = useState<Set<number>>(new Set());
 

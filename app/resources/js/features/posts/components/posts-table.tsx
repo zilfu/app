@@ -23,14 +23,10 @@ import {
 } from "../domain/post-status";
 
 /**
- * Page the table, replacing the rows rather than adding to them.
+ * Go to another page of the table.
  *
- * `posts` is a scroll prop: the feed's "Load more" leans on that, and the
- * client appends each response to what it already holds. The table shows one
- * page at a time against a `Page N of M` counter, so it has to opt out —
- * without `reset` a second page would land under the first while the counter
- * moved on, and the two would disagree about what is on screen. `Link` takes
- * no `reset`, which is why this is a visit rather than an anchor.
+ * `posts` is a scroll prop, so without `reset` the page would be added to the current
+ * one. `Link` has no `reset`.
  */
 function goToPage(url: string): void {
   router.visit(url, {
@@ -66,16 +62,10 @@ function PostsTable({
 
   return (
     <div className="min-w-0">
-      {/**
-       * The table wrapper owns horizontal overflow. Letting this fixed-width
-       * table escape into the shared page scroller makes its intrinsic width
-       * participate in the page shell's flex sizing and destabilizes the whole
-       * layout when switching to Table view.
-       */}
+      {/** Scrolls on its own, because a wide table would break the page's layout. */}
       <Table className={cn("min-w-[56rem]", DATA_TABLE_CLASS)}>
         <TableHeader className={DATA_TABLE_HEADER_CLASS}>
           <TableRow>
-            {/* Wide enough for the tracked-out label, which outruns the avatar. */}
             <TableHead className="w-20">Social</TableHead>
             <TableHead>Content</TableHead>
             <TableHead className="w-24">Type</TableHead>
@@ -102,8 +92,6 @@ function PostsTable({
             return (
               <TableRow key={post.id}>
                 <TableCell>
-                  {/* The cell holds nothing but the mark, so it is the only
-                      thing that can name the account here. */}
                   <AccountAvatar
                     social={post.account?.social}
                     src={post.account?.avatar}

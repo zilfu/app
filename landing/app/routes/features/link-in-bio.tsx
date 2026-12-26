@@ -200,8 +200,7 @@ function BlockCard({
   );
 }
 
-// The bio page is drawn in its own warm "Soft" palette, so it stands apart
-// from the editor around it.
+// In its own colors, to set it apart from the editor.
 function Preview() {
   return (
     <div className="relative h-full rounded-xl bg-[#f3ece3] px-6 pt-10 pb-6 text-center text-[#2b2620]">

@@ -100,9 +100,8 @@ class InvitationController extends Controller
         $invitation = OrganizationInvitation::findByRawToken($token);
 
         /**
-         * Checked before the account is created, not after: a signup that joins
-         * nothing leaves behind a user who owns no space and belongs to no
-         * organization, with no page in the app able to serve them.
+         * Checked before creating the account, which would otherwise be left
+         * without any space or organization.
          */
         if ($invitation === null
             || $invitation->isExpired()
@@ -153,17 +152,13 @@ class InvitationController extends Controller
         return $this->landOnSpace($result['joined'], 'Welcome to '.$result['joined']['organization_name'].'.');
     }
 
-    /** Whether the organization has a space for the invitee to land on. */
     private function holdsSpaces(OrganizationInvitation $invitation): bool
     {
         return $invitation->organization->spaces()->exists();
     }
 
     /**
-     * Add the user to the organization and burn the invitation.
-     *
-     * The membership row is organization-wide, so this is one insert however
-     * many spaces the organization holds — including any created later.
+     * Add the user to the organization and use up the invitation.
      *
      * @return array{space_id: int|null, organization_name: string}
      */
@@ -219,11 +214,8 @@ class InvitationController extends Controller
         }
 
         /**
-         * Last, because it is the one state the owner can still fix: the
-         * organization held spaces when the invitation went out and holds none
-         * now. Accepting would join a team whose access is nothing, and — for
-         * someone who signs up through the invitation and so owns no space of
-         * their own — leave them with no space to land on at all.
+         * Checked last, because it is the one the owner can still fix. Without
+         * a space, the new member would have nowhere to go.
          */
         if (! $this->holdsSpaces($invitation)) {
             return 'no_spaces';

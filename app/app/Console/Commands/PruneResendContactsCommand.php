@@ -8,17 +8,15 @@ use Illuminate\Console\Command;
 use Resend\Laravel\Facades\Resend;
 
 /**
- * Deletes Resend contacts that no longer match a user in this database, which
- * is how test signups made against a shared API key get cleaned out.
+ * Deletes Resend contacts that don't match a user in this database, such as
+ * test sign-ups.
  *
- * The keep-list is whatever database this process is connected to, so running
- * it against the wrong one deletes every legitimate contact. Hence: a dry run
- * unless --delete is passed, a refusal outside production unless --force, and a
- * printed count to confirm before anything is removed.
+ * Running it against the wrong database would delete every real contact, so it
+ * only lists them without --delete and refuses to run outside production
+ * without --force.
  *
- * Listing is scoped to the configured segment, so contacts added by any other
- * route are never candidates. Deletion itself is global — Resend has no
- * "remove from segment" — so a pruned contact is gone from the account.
+ * Only contacts in the configured segment are considered, but deleting one is
+ * global.
  */
 class PruneResendContactsCommand extends Command
 {

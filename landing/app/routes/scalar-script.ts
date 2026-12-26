@@ -1,6 +1,5 @@
 import { getApiReferenceScript } from "~/lib/api-reference.server";
 
-// Scalar's standalone bundle, which hydrates the server-rendered /docs/api.
 export function loader() {
   return new Response(getApiReferenceScript(), {
     headers: {

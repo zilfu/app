@@ -2,17 +2,16 @@ import { Slot } from "radix-ui";
 import * as React from "react";
 import { cn } from "../lib/utils";
 
-/** A vertical list of nav items, such as a sidebar section or a settings rail. */
 function NavList({ className, ...props }: React.ComponentProps<"ul">) {
   return <ul data-slot="nav-list" className={cn("flex flex-col gap-0.5", className)} {...props} />;
 }
 
-/** One entry in a NavList. Positions a NavAction against its row. */
+/** An item of a NavList. It positions a NavAction. */
 function NavListItem({ className, ...props }: React.ComponentProps<"li">) {
   return <li data-slot="nav-list-item" className={cn("relative", className)} {...props} />;
 }
 
-/** The eyebrow over a group of nav items. */
+/** The label above a group of items. */
 function NavLabel({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
@@ -24,9 +23,9 @@ function NavLabel({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 /**
- * One row of navigation, the same row as the app sidebar: 32px, 14px label, 16px icon.
- * At rest it is quiet (60% ink); hover tints it; the current page is tinted and medium.
- * Render a link through `asChild`; `active` also sets `aria-current="page"`.
+ * A row of a navigation.
+ *
+ * Use `asChild` for a link. `active` also sets `aria-current="page"`.
  */
 function NavItem({
   className,
@@ -51,9 +50,9 @@ function NavItem({
 }
 
 /**
- * A count at the end of a row, such as unread messages. Put it inside the NavItem;
- * it takes the row's ink, so it is quiet at rest and full on the current page.
- * It is aria-hidden: say the count in the item's `aria-label` instead.
+ * A count at the end of a NavItem.
+ *
+ * Screen readers skip it, so add the count to the item's `aria-label`.
  */
 function NavBadge({ className, ...props }: React.ComponentProps<"span">) {
   return (
@@ -67,8 +66,8 @@ function NavBadge({ className, ...props }: React.ComponentProps<"span">) {
 }
 
 /**
- * A second target on a row, such as a shortcut to what needs attention. It sits
- * beside the NavItem (a link can't hold another link), so place it in a NavListItem.
+ * A second link on a row. Place it next to the NavItem, in a NavListItem, because links
+ * can't be nested.
  */
 function NavAction({
   className,

@@ -10,18 +10,13 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
-            // Seen already, so it doesn't sit over every local session; the
-            // dev menu (⌘K) brings it back.
+            // Skip the product tour locally. The dev menu (⌘K) can show it
+            // again.
             'metadata' => ['tour_seen_at' => now()->toISOString()],
         ]);
     }

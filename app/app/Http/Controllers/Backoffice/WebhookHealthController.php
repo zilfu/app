@@ -82,9 +82,8 @@ class WebhookHealthController extends Controller
     }
 
     /**
-     * `sync_caught` is proof of a missed delivery, so it always wins. Silence
-     * alone is only suspicious with age — no webhook traffic ever recorded is
-     * `unknown` rather than dead (fresh table, or a platform with no activity).
+     * `sync_caught` proves a missed delivery, so it always wins. A platform
+     * that never sent anything is `unknown`.
      */
     private function status(?Carbon $lastReceivedAt, int $syncCaught7d): string
     {

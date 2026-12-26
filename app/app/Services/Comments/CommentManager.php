@@ -26,8 +26,7 @@ class CommentManager
     }
 
     /**
-     * Whether the platform can surface comments into the inbox. Gates the
-     * Inbox feature in the UI, the inbox query, and reconciliation.
+     * Determine if the platform's comments can appear in the inbox.
      */
     public function supportsComments(string $social): bool
     {
@@ -35,8 +34,7 @@ class CommentManager
     }
 
     /**
-     * The socials that can surface comments — used to scope reconciliation and
-     * the inbox query.
+     * Get the socials whose comments can appear in the inbox.
      *
      * @return list<string>
      */

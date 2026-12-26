@@ -13,10 +13,6 @@ it('responds to the ping tool when authenticated', function () {
         ->assertSee('pong');
 });
 
-/**
- * Assistants show the title to the person and decide from the hints whether to
- * ask before a call. Claude's directory also refuses tools without them.
- */
 it('labels every tool with a title and what it can do', function () {
     $tools = $this->actingAs(User::factory()->create(), 'sanctum')
         ->postJson('/mcp/social-media', [

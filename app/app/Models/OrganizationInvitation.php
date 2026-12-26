@@ -14,9 +14,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * An open seat in an organization. Accepting it grants access to every space
- * the organization holds, so there is one invitation per person rather than one
- * per person per space.
+ * An invitation into an organization, and so into every space it holds.
  */
 class OrganizationInvitation extends Model
 {
@@ -38,8 +36,8 @@ class OrganizationInvitation extends Model
     ];
 
     /**
-     * Raw (un-hashed) token, populated only during creation/resend so the
-     * Mailable can build a URL. Never persisted.
+     * The token before it is hashed, only set for the email that carries it.
+     * Never saved.
      */
     public ?string $raw_token = null;
 

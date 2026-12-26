@@ -3,11 +3,7 @@ import { CopyBlock } from "./copy-block";
 
 const INSTALL = "npm install @zilfu/sdk";
 
-/**
- * The key is read from the environment here rather than pasted in, which is
- * the opposite of the terminal snippets: this one is going into a file that
- * may well be committed.
- */
+/** Read from the environment, because this code may be committed. */
 const usage = (apiUrl: string) => {
   return `import { createZilfuClient } from "@zilfu/sdk";\n\nconst zilfu = createZilfuClient({\n  baseUrl: "${apiUrl}",\n  token: process.env.ZILFU_TOKEN!,\n});\n\nconst spaces = await zilfu.spaces.list();`;
 };

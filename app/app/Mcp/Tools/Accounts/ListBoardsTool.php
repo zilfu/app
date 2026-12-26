@@ -23,9 +23,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsOpenWorld]
 class ListBoardsTool extends Tool
 {
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request, PinterestBoards $boards): Response
     {
         $data = $request->validate(
@@ -48,8 +45,8 @@ class ListBoardsTool extends Tool
             return Response::error('Account not found in this space.');
         }
 
-        // Asking Pinterest with another network's token would only come back
-        // as an error that says nothing useful.
+        // Another network's token would only get an unhelpful error from
+        // Pinterest.
         if ($account->social !== 'pinterest') {
             return Response::error('Only Pinterest accounts have boards.');
         }
@@ -66,8 +63,6 @@ class ListBoardsTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, JsonSchema>
      */
     public function schema(JsonSchema $schema): array

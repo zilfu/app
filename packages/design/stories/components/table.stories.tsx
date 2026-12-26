@@ -89,7 +89,6 @@ const posts: Array<{
   { id: "6", title: "Year in review", channel: "LinkedIn", date: "No date yet", status: "Draft" },
 ];
 
-/** The table has no surface of its own; this is the panel it sits in. */
 const panel = "w-[44rem] overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10";
 
 export const Default: Story = {

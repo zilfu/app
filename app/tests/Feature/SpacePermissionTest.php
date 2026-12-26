@@ -50,12 +50,6 @@ it('returns no permissions for a non-member', function () {
     expect($space->canManageContentBy($stranger))->toBeFalse();
 });
 
-/**
- * Nothing enforces that a space's owner also owns the organization holding it
- * — SpaceController just happens to stamp both from the same user. These pin
- * the answers for the day that stops being true, and pin them to one answer
- * whether or not a caller eager loaded the roster on the way in.
- */
 it('treats the organization owner as owning its spaces', function () {
     $agency = User::factory()->create();
     $organization = Organization::factory()->for($agency)->create();

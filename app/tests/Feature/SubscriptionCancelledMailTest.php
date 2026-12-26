@@ -9,15 +9,6 @@ use Illuminate\Support\Facades\Mail;
 use Laravel\Cashier\Events\WebhookHandled;
 use Laravel\Cashier\Subscription;
 
-/**
- * The owner hears about a non-payment cancellation however it happened —
- * dunning exhausting its retries, or a person cancelling a past-due
- * subscription by hand — and hears nothing when they left on their own.
- *
- * Like AccountParkingLifecycleTest, nothing here talks to Stripe: the row is
- * left as Cashier's deleted handler leaves it and the event is dispatched
- * straight into the listener.
- */
 beforeEach(function () {
     config(['stripe.prices.pro' => 'price_pro_test']);
     Mail::fake();

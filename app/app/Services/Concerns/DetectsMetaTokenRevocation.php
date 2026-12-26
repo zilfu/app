@@ -7,13 +7,11 @@ use Illuminate\Http\Client\RequestException;
 trait DetectsMetaTokenRevocation
 {
     /**
-     * Meta reports revoked tokens with code 190 and either OAuthException or
-     * THApiException. Accept only 4xx responses: Threads can return a 5xx with
-     * a revocation-shaped body even when the token remains valid.
+     * Meta reports a revoked token with code 190.
      *
-     * Threads also uses code 100 with the exact message "Authentication Error".
-     * Code 100 alone is insufficient because Graph uses it for invalid fields
-     * and deprecated metrics too.
+     * Only 4xx responses count, because Threads can send the same body with a
+     * 5xx while the token still works. Threads also uses code 100 with
+     * "Authentication Error", but code 100 alone covers other failures.
      */
     protected function isTokenRevoked(\Throwable $e): bool
     {

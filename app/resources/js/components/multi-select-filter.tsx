@@ -13,19 +13,12 @@ import { cn } from "@/shared/lib/utils";
 export interface MultiSelectOption {
   value: string;
   label: string;
-  /**
-   * An account behind the option. `social` badges the network onto the face,
-   * which is how accounts are drawn everywhere else — pass it rather than
-   * `icon`, which would set the network loose at the other end of the row.
-   */
+  /** The account behind the option, shown with its avatar. */
   account?: { avatar?: string | null; name: string; social?: string | null };
   icon?: React.ComponentType<{ className?: string }>;
 }
 
-/**
- * Dropdown that toggles a set of options on/off. An empty selection means "all";
- * the leading "All" item clears the selection. Mirrors the analytics account filter.
- */
+/** A dropdown to pick several options. An empty selection means all of them. */
 export function MultiSelectFilter({
   options,
   selected,
@@ -65,23 +58,12 @@ export function MultiSelectFilter({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        {/*
-         * The outline button the rest of a toolbar is made of, so the filter
-         * reads as one of the controls beside it rather than as loose text.
-         *
-         * The label stays at full contrast in both states — it is the only
-         * thing that says which accounts are in view, so it has to be readable
-         * rather than tastefully faint. The icon carries the quieter tone.
-         */}
         <Button variant="outline" className={cn("max-w-56 gap-1.5 font-normal", className)}>
           <ListFilterIcon className="size-3.5 shrink-0 text-muted-foreground" />
           <span className="truncate">{label}</span>
           <ChevronDownIcon className="size-3.5 shrink-0 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
-      {/* Hangs from the trigger's right edge: the menu is wider than the trigger
-          and this filter lives at the right end of a header row, so opening
-          leftward keeps it on the page instead of running off it. */}
       <DropdownMenuContent className={cn("w-56", contentClassName)} align="end">
         <DropdownMenuCheckboxItem
           checked={selected.length === 0}

@@ -36,17 +36,12 @@ describe("usePostFilters", () => {
     expect(params).toEqual({ tab: "drafts", account_ids: ["4"], sort: "newest" });
   });
 
-  /** A plain /posts link should be the plain view, not a URL carrying defaults. */
   it("leaves the default sort out of the URL", () => {
     const params = apply({ tab: "queue", account_ids: [], sort: "newest" }, { sort: "oldest" });
 
     expect(params).toEqual({ tab: "queue" });
   });
 
-  /**
-   * The default differs per tab, so a sort left at the current tab's default was
-   * never chosen — the tab being switched to gets its own default instead.
-   */
   it("hands a tab switch the new tab's default rather than the old tab's", () => {
     const params = apply({ tab: "queue", account_ids: [], sort: "oldest" }, { tab: "sent" });
 

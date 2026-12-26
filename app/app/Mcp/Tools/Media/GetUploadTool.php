@@ -18,9 +18,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsOpenWorld(false)]
 class GetUploadTool extends Tool
 {
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request): Response
     {
         $data = $request->validate([

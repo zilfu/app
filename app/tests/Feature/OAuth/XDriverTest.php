@@ -49,11 +49,6 @@ it('generates the auth url with a PKCE challenge matching the verifier it later 
     expect($params['code_challenge'])->toBe($expectedChallenge);
 });
 
-/**
- * The verifier used to travel inside the state, which pushed a reconnect past
- * the 500 characters X accepts and made it answer with an error page instead
- * of a consent screen. The state must now reach X exactly as it was handed in.
- */
 it('sends the state to X untouched and keeps it under the 500 character limit', function () {
     $state = OAuthState::encode('x', 999999, 999999, null, null, '1234567890123456789');
 
@@ -91,10 +86,6 @@ it('exchanges a code for tokens using the PKCE verifier stashed at redirect time
     );
 });
 
-/**
- * A flow that was already mid-authorize when the verifier moved server-side
- * comes back with one in its state, and has to still complete.
- */
 it('falls back to a code verifier carried in the state', function () {
     Http::fake([
         'api.x.com/2/oauth2/token' => Http::response([

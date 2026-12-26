@@ -4,7 +4,7 @@ import { Input } from "@zilfu/design/input";
 import { CheckCircle2Icon } from "lucide-react";
 import { useClipboard } from "@/shared/hooks/use-clipboard";
 
-/** One-time reveal of a freshly created webhook's signing secret. */
+/** Shows a new signing secret, which is only visible once. */
 export function WebhookSecretAlert({ secret }: { secret: string }) {
   const { copied, copy } = useClipboard();
 

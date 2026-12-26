@@ -23,8 +23,7 @@ function storedAppearance(): Appearance {
   }
 }
 
-// Called once at app boot: re-applies the class the blade pre-paint script set
-// and follows OS theme changes while "system" is selected.
+// Apply the saved theme, and follow the system's when that is selected.
 export function initializeAppearance(): void {
   applyAppearance(storedAppearance());
 

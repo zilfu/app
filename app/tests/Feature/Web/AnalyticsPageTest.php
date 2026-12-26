@@ -9,10 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * The page reports one account at a time. Its props are the picker (accounts,
- * account_id), the window (from, to, timezone) and two deferred payloads
- * (report, posts) — nothing is pooled across platforms any more, so every
- * assertion below is scoped to the account the page actually opened on.
+ * Create an account the page can open on.
  */
 function pageAccount(Space $space, array $attributes = []): Account
 {
@@ -274,10 +271,7 @@ it('opens on the account that published most recently', function () {
 });
 
 /**
- * The post list shares AccountReport's envelope helpers, so a partial mock has
- * to answer the one of them that reaches for the report's own collaborators —
- * otherwise the deferred `posts` prop explodes on a half-built mock and the
- * page under test never renders, which says nothing about caching.
+ * Mock the report, except for the helper that the post list shares with it.
  */
 function stubReportFor(int $times): void
 {

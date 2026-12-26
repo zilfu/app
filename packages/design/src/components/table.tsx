@@ -11,10 +11,8 @@ function Table({
   return (
     <div
       data-slot="table-container"
-      // `containerClassName` exists so a caller can own the scrolling: a table
-      // that scrolls in its own box needs `overflow-visible` here, otherwise
-      // this wrapper becomes the nearest scroll container and a sticky header
-      // pins to it instead of the box the caller sized.
+      // `containerClassName` lets the caller handle the scrolling, which a sticky header
+      // needs.
       className={cn("relative w-full overflow-x-auto", containerClassName)}
     >
       <table

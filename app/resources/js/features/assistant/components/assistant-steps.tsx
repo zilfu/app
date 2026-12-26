@@ -2,12 +2,12 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@zilfu/desi
 import { CheckIcon, ChevronRightIcon, CircleAlertIcon } from "lucide-react";
 import { describeSteps, type ToolPart } from "../domain/activity";
 
-/** More than this many steps fold away behind a count. */
+/** More steps than this are folded. */
 const SHOWN = 2;
 
 const ROW = "flex items-center gap-2 text-xs text-muted-foreground";
 
-/** The tools one stretch of an answer ran, kept quiet because the answer is the point. */
+/** The tools that ran for a part of an answer. */
 export function AssistantSteps({ parts, settled }: { parts: ToolPart[]; settled: boolean }) {
   const { done, problems } = describeSteps(parts, settled);
 

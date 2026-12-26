@@ -23,7 +23,6 @@ class UpdateOrganizationMemberRequest extends FormRequest
         }
     }
 
-    /** The organization whose member is being assigned a role. */
     public function organization(): ?Organization
     {
         $organization = $this->route('organization');

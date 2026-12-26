@@ -6,12 +6,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 /**
- * Flashes a product-analytics event to the session so the browser forwards it
- * to PostHog on the next Inertia render (see app.tsx). Capturing client-side
- * keeps the consent model intact: PostHog runs cookieless until the visitor
- * grants analytics consent, so pre-consent events stay anonymous. Each event
- * carries a one-shot id the client uses to avoid double-capturing when cached
- * page props reappear on history navigation. No-op on stateless API requests.
+ * Flashes an analytics event to the session, so the browser sends it to PostHog
+ * under the visitor's own consent.
+ *
+ * The one-shot id prevents a double capture when the browser goes back. Does
+ * nothing on API requests.
  */
 class CaptureProductEvent
 {

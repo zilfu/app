@@ -9,8 +9,6 @@ use Illuminate\Support\Facades\Http;
 class PinterestBoards
 {
     /**
-     * The boards a Pinterest account can pin to, asked of Pinterest each time.
-     *
      * @return Collection<int, array{id: string, name: string, description: ?string, image: ?string}>
      *
      * @throws \Illuminate\Http\Client\RequestException

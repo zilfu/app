@@ -31,12 +31,9 @@ class AccountResource extends JsonResource
     }
 
     /**
-     * Named for what the user sees rather than the platform scope behind it —
-     * an API consumer has no business knowing what
-     * instagram_business_manage_comments is.
+     * Get the names of the unavailable features, never the platform's scopes.
      *
-     * Empty means both "everything works" and "we cannot tell"; AccountScopes
-     * explains why those two are deliberately treated alike.
+     * Empty also covers accounts whose scopes are unknown.
      *
      * @return list<string>
      */

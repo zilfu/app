@@ -6,10 +6,7 @@ export type User = {
   is_admin: boolean;
 };
 
-/**
- * Flash messages are plain strings, except connect outcomes that carry a
- * separate next step to show under the headline.
- */
+/** A message, with an optional next step. */
 export type FlashMessage = string | { title: string; description?: string | null };
 
 export type SpacePermission =
@@ -29,10 +26,10 @@ export type Space = {
   timezone?: string | null;
   user_id?: number;
   is_owner?: boolean;
-  /** Exact predefined role; null identifies a legacy custom permission bundle. */
+  /** Null when the permissions don't match a role. */
   role?: OrganizationRole | null;
   permissions?: SpacePermission[];
-  /** The organization holding this space; a user's spaces can span several. */
+  /** The organization this space belongs to. */
   organization_id?: number;
   organization_name?: string | null;
 };
@@ -42,27 +39,20 @@ export type Account = {
   social: string;
   display_name: string;
   handler: string;
-  /** The account's page/profile on the platform. Null when it has no public URL. */
+  /** Null when the platform gives us no public URL. */
   profile_url?: string | null;
   avatar: string | null;
   is_active: boolean;
   /**
-   * When the plan stopped covering this account and the server parked it —
-   * `is_active` false with a timestamp beside it.
+   * When the plan stopped covering this account.
    *
-   * Null while the account is active, and null when `is_active` is false
-   * because the user switched it off themselves. That is the whole job of this
-   * field: the two look identical otherwise, and they want opposite things
-   * said. Activating an account clears it, so a timestamp always means the
-   * account is parked right now, never that it once was.
+   * Null when the account is active, or when the user switched it off.
    */
   quota_parked_at: string | null;
   disconnected_at: string | null;
   /**
-   * Features this connection is known to have lost, because the token predates
-   * the permission they need or the user withheld it. Empty also means
-   * "unknown" — the platform never told us — so never read a missing entry as
-   * proof the feature works.
+   * The features this account has lost. An empty list can also mean that the platform
+   * didn't tell.
    *
    * Mirrors App\Enums\AccountCapability.
    */
@@ -118,11 +108,7 @@ export type ScheduledComment = {
 export type PostMetric = {
   key: string;
   label: string;
-  /**
-   * Null whenever `status` serves no value — a metric the platform never
-   * delivered and one it refused are the same absence here, which is why the
-   * reason travels beside it rather than being guessed from the null.
-   */
+  /** Null when the metric has no value, for the reason in `status`. */
   value: number | null;
   status: string;
   reason: string | null;
@@ -139,9 +125,8 @@ export type Post = {
   type?: "text" | "image" | "video" | "carousel";
   analytics: Record<string, number> | null;
   /**
-   * The account's declared post metrics, labelled by the server's catalogue.
-   * Present only when the post's account is loaded; a metric the platform
-   * reports but did not deliver carries a null value rather than a zero.
+   * The metrics of the account's platform. Only present when the post's account is
+   * loaded.
    */
   analytics_metrics?: PostMetric[];
   cluster_id: string;
@@ -197,11 +182,11 @@ export type Media = {
   url: string;
   name: string | null;
   mime: string;
-  /** Null on imported assets, which we never held and so never measured. */
+  /** Null on imported media, which we can't measure. */
   width: number | null;
   height: number | null;
   size: number | null;
-  /** Seconds, for video the server could measure; null for everything else. */
+  /** In seconds, for videos that the server could measure. */
   duration?: number | null;
   alt: string | null;
   order: number;
@@ -215,17 +200,16 @@ export type Slot = {
 
 export type PlanKey = "free" | "pro" | "business" | "scale";
 
-/** The plan an account is on: a catalog plan, or "none" when it has no plan at all. */
 export type CurrentPlanKey = PlanKey | "none";
 
-/** One entry of the server's plan catalog (Plan::catalog()). */
+/** A plan, from Plan::catalog(). */
 export type PlanInfo = {
   key: PlanKey;
   label: string;
   account_limit: number;
   monthly_price_cents: number;
   monthly_post_limit: number | null;
-  /** Total active organization users, including the owner; null means unlimited. */
+  /** The number of users, including the owner. Null means there is no limit. */
   team_member_limit: number | null;
   trial_available: boolean;
 };
@@ -240,11 +224,11 @@ export type Quota = {
   posts_used_this_month: number;
   monthly_post_limit: number | null;
   on_trial: boolean;
-  /** When the trial ends (ISO 8601), or null when not on one. */
+  /** In ISO 8601, or null outside of a trial. */
   trial_ends_at: string | null;
-  /** A card on file: a trial with one converts by itself when it ends. */
+  /** Whether there is a card, which a trial turns into a paid plan with. */
   has_payment_method: boolean;
-  /** A charge Stripe is still retrying. Plan caps are retained throughout, so this is the only signal. */
+  /** Whether Stripe is retrying a failed payment. The plan stays active meanwhile. */
   past_due: boolean;
 };
 

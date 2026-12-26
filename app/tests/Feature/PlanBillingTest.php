@@ -21,8 +21,8 @@ beforeEach(function () {
 });
 
 /**
- * Create N distinct (space, social) accounts. Multi-page rows on the same social
- * count as one connection, so tests must use distinct socials to grow the count.
+ * Connect accounts of distinct socials, because the pages of one social count
+ * as a single account.
  */
 function distinctAccounts(Space $space, int $count): void
 {
@@ -50,10 +50,9 @@ function fakeSubscribe(User $user, Plan $plan): void
 }
 
 /**
- * The row a converted trial checkout leaves behind, as Stripe's
- * `customer.subscription.created` writes it. The future `trial_ends_at` is the
- * load-bearing part: `Subscription::onTrial()` reads only that date, never the
- * status, so a trialing row with a past date is not on trial at all.
+ * The row Stripe's webhook creates for a trial.
+ *
+ * Subscription::onTrial() only reads the date, not the status.
  */
 function fakeTrial(User $user, Plan $plan): void
 {
@@ -131,11 +130,6 @@ it('returns null capacity for gifted users', function () {
     expect(app(AccountQuota::class)->maxConnectableAccounts($user))->toBeNull();
 });
 
-/**
- * The whole feature rests on this: a trial is a paid plan. `onPaidPlan()`
- * resolves to Cashier's `valid()`, which counts a trialing subscription, so
- * every cap downstream of it follows without a single trial-aware branch.
- */
 it('gives a trialing subscription the full plan caps', function () {
     $user = User::factory()->create();
     fakeTrial($user, Plan::Business);
@@ -151,13 +145,6 @@ it('gives a trialing subscription the full plan caps', function () {
         ->and(app(PostQuota::class)->monthlyLimit($user))->toBeNull();
 });
 
-/**
- * `Cashier::keepPastDueSubscriptionsActive()` is what buys the customer their
- * plan for the whole of Stripe's retry window, which is the only reason it is
- * safe to leave them with no in-product symptom beyond the banner. Drop that
- * call and a single failed renewal silently cuts a paying customer down to two
- * accounts and fifteen posts.
- */
 it('keeps the plan caps while a subscription is past due', function () {
     $user = User::factory()->create();
     fakeSubscribe($user, Plan::Pro);
@@ -171,12 +158,6 @@ it('keeps the plan caps while a subscription is past due', function () {
         ->and(app(PostQuota::class)->monthlyLimit($user))->toBeNull();
 });
 
-/**
- * The past `ends_at` is what ends the plan, not the status — `active()` never
- * looks at `canceled`, it asks whether the period already paid for has run out.
- * A cancelled subscription still inside that period is on grace and keeps
- * everything, which the swap tests below cover.
- */
 it('drops an ended subscription back to the Free caps', function () {
     $user = User::factory()->create();
     fakeSubscribe($user, Plan::Business);
@@ -280,7 +261,7 @@ it('swap endpoint rejects switching during grace period', function () {
 });
 
 it('ends a trial when switching to a plan without one', function (Plan $target) {
-    // A card on file: without one, PlanSwapper refuses before Stripe is asked.
+    // Without a card, PlanSwapper refuses before asking Stripe.
     $user = User::factory()->create(['pm_type' => 'visa', 'pm_last_four' => '4242']);
     fakeTrial($user, Plan::Pro);
 
@@ -389,11 +370,6 @@ it('inertia shared quota reflects the plan-based shape', function () {
         );
 });
 
-/**
- * The free week is a trialing Pro subscription with no card on file, so it
- * has Pro's caps like any subscriber, and the shared quota carries what the
- * countdown banner needs: when it ends, and that no card will carry it on.
- */
 it('gives the cardless trial Pro caps and shares what the banner needs', function () {
     $user = User::factory()->withoutPlan()->onFreeTrial()->create();
     $space = Space::factory()->for($user)->create();

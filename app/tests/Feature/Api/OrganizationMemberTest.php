@@ -5,13 +5,6 @@ use App\Models\Organization;
 use App\Models\Space;
 use App\Models\User;
 
-/**
- * Membership is organization-wide, so these act on `/organizations/{id}/members`.
- * The space-scoped routes were removed rather than aliased, and the last test
- * here holds them to it: a client calling `/spaces/{space}/members` believes it
- * is granting one space, so a 404 is the honest answer and a silent widening is
- * not.
- */
 it('lists members of the organization', function () {
     $space = Space::factory()->create();
     $alice = User::factory()->create(['name' => 'Alice']);
@@ -178,11 +171,6 @@ it('renders the team page against the organization, not the current space', func
         ->assertSuccessful()
         ->assertInertia(fn ($page) => $page
             ->component('settings/team')
-            /**
-             * `organization` is the shared prop the sidebar's switcher reads —
-             * the page must not send one of its own, which would shadow it and
-             * take the switcher down with a missing roster.
-             */
             ->where('organization.id', $first->organization_id)
             ->where('organization.space_count', 2)
             ->has('organization.people', 2)
@@ -216,7 +204,6 @@ it('shows a manager the team of the organization they were invited into', functi
             ->where('organization.id', $space->organization_id)
             ->where('is_owner', false)
             ->where('can_manage_team', true)
-            /** The acting manager's gifted plan cannot override the owner's Free plan. */
             ->where('can_invite_members', false)
             ->where('owner.email', $owner->email)
             ->etc());

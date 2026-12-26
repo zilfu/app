@@ -42,11 +42,8 @@ class XAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver, Descr
     public function __construct(private readonly MetricHealthRecorder $health) {}
 
     /**
-     * The catalogue is declared in full even while X is switched off (its
-     * OAuth keys unset): a paused platform has to be able to describe every
-     * stored number so the page can show the last values and say collection
-     * is paused, rather than show nothing at all. Whether a metric is paused
-     * is decided by the report layer, never here.
+     * Declared in full even while X is switched off, so the page can still
+     * describe the last stored values.
      */
     public function metricSet(Account $account): MetricSet
     {
@@ -137,32 +134,11 @@ class XAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver, Descr
     }
 
     /**
-     * Every metric this run failed to bring back is recorded against the
-     * account, because on disk a refused metric and a genuine zero are the same
-     * absence: without a flag, impressions X declined to serve came back as a
-     * measured 0 under an Ok status, and the engagement rate above it read "—"
-     * because the pooled denominator was that same fabricated 0.
+     * Metrics the run fails to bring back are recorded, because a refused
+     * metric and a real zero look the same once stored.
      *
-     * Three paths abandon something, and only two of them lose a declared
-     * metric:
-     *
-     * - A refused request loses every post metric for the whole run, since one
-     *   call carries all six keys for a chunk of up to 100 tweets. Whether that
-     *   is worth flagging depends on the failure, see below.
-     * - A tweet X returns for an id no post claims is discarded; that can only
-     *   happen if X echoes an id we did not ask for, and it costs no declared
-     *   metric.
-     * - A metric name outside METRIC_MAP is dropped. url_link_clicks and
-     *   user_profile_clicks arrive on every elevated response and nothing
-     *   declares them, so this is routine and flags nothing.
-     *
-     * A 403 is the one durable request failure and it aborts the run: X gates
-     * non_public_metrics and organic_metrics behind the app's access level, so
-     * the remaining chunks would be refused identically. Rate limits are the
-     * opposite — X's are aggressive, a 429 says nothing about what this token
-     * may read, and reportFailure() already keeps them out of Sentry — so a
-     * non-403 failure is skipped without a flag and without poisoning the sweep
-     * below.
+     * A 403 aborts the run, since X ties the elevated metrics to the app's
+     * access level. Rate limits and other failures are skipped without a flag.
      */
     public function fetch(Account $account, Collection $posts): array
     {
@@ -288,26 +264,11 @@ class XAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver, Descr
     }
 
     /**
-     * Record the metrics a successful run never delivered.
+     * Record the metrics that a successful run never delivered.
      *
-     * X answers 200 with the fields it is willing to serve and silently omits
-     * the rest, so a metric can be refused without a single error in sight —
-     * the tier that gates non_public_metrics and organic_metrics also decides
-     * whether impression_count reaches public_metrics, and a token without that
-     * access returns the same trimmed payload on every run. Left unrecorded,
-     * those keys were served as measured zeros.
-     *
-     * Judged across the whole run rather than per tweet, because one post
-     * missing a key it never had proves nothing about the account: only a key no
-     * tweet in the run carried was actually withheld. A run that brought nothing
-     * back at all is not evidence either — no tweets, or every requested id
-     * deleted, says nothing about field access — so it flags nothing and leaves
-     * CollectionStatus to report that nothing has been collected yet.
-     *
-     * Flags here are safe to record optimistically because they self-heal: the
-     * job clears the flag on every key that comes back, so a metric that returns
-     * once the app's access level changes stops claiming to be unavailable on
-     * that same run.
+     * X answers 200 and silently omits the fields the app's access level
+     * doesn't cover. Only a key missing from every post was withheld, and a run
+     * that returned no posts proves nothing.
      *
      * @param  list<string>  $supplied
      */
@@ -332,9 +293,7 @@ class XAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver, Descr
     }
 
     /**
-     * The declared post metrics this run did not deliver — the narrowest honest
-     * key set, so a chunk that came back before a later one was refused keeps
-     * the keys it supplied.
+     * Get the declared post metrics that this run did not deliver.
      *
      * @param  list<string>  $supplied
      * @return list<string>
@@ -345,24 +304,11 @@ class XAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver, Descr
     }
 
     /**
-     * Whether X refused the request outright rather than failing transiently.
+     * Determine if X refused the request outright rather than failing
+     * transiently.
      *
-     * 403 is the only status that carries that meaning here: X answers 429 for
-     * its rate limits, 5xx for its own outages and 401 for a token the OAuth
-     * layer has to refresh or disconnect, none of which say anything about which
-     * fields this app may read.
-     *
-     * The refusal is always recorded as NotSupported, never PermissionMissing,
-     * and the driver deliberately does not try to tell the two apart. X spells
-     * an app-tier gate and a token-scope shortfall as the same bare 403 on the
-     * same request, and the gate is the one Zilfu actually hits: the elevated
-     * fields are bound to the developer app's access level, which is identical
-     * for every connected account and cannot be changed by reconnecting one.
-     * PermissionMissing would offer exactly that — its remedy is "reconnect" —
-     * and taking it resets the account's health, republishing the refused
-     * metrics as confident zeros until the next fetch re-flags them, after which
-     * the same useless button returns. Between a flag that promises a fix and
-     * one that promises nothing, the honest answer for X is nothing.
+     * Always recorded as NotSupported: the elevated fields depend on the
+     * developer app's access level, so reconnecting the account wouldn't help.
      */
     private function isAccessDenied(\Throwable $e): bool
     {

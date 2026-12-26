@@ -5,12 +5,10 @@ import laravel from "laravel-vite-plugin";
 import { defineConfig, loadEnv } from "vite";
 
 export default defineConfig(({ mode }) => {
-  // Load Sentry settings from .env, letting shell variables take precedence.
+  // Variables of the shell override the ones in .env.
   const env = { ...loadEnv(mode, process.cwd(), "SENTRY_"), ...process.env };
 
-  // Source maps are generated and uploaded to Sentry only when the build runs
-  // with SENTRY_AUTH_TOKEN set (deploy); maps are deleted after upload so they
-  // never ship to the public.
+  // The source maps are deleted after the upload, so they are never public.
   const uploadToSentry = Boolean(env.SENTRY_AUTH_TOKEN);
 
   return {

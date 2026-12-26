@@ -24,10 +24,8 @@ class ThreadsDriver implements OAuthDriver
     }
 
     /**
-     * Unlike every other driver, granted scopes cannot be verified here: the
-     * Threads token exchange returns only access_token + user_id, and Threads
-     * exposes no /me/permissions equivalent. A partially-granted token is only
-     * detectable when a later call fails.
+     * Threads reports no scopes and has no permissions endpoint, so a missing
+     * one only shows when a later call fails.
      */
     public function exchange(string $code, array $stateData = []): array
     {

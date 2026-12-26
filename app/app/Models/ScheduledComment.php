@@ -42,9 +42,10 @@ class ScheduledComment extends Model
     }
 
     /**
-     * Arm a pending comment now that its parent post is live: snapshot the reply
-     * target and resolve the absolute fire time relative to the actual publish
-     * moment. Caller must ensure the parent is published with a platform id.
+     * Schedule the comment, now that its post is live.
+     *
+     * The post must have a platform id. The delay counts from when it was
+     * really published.
      */
     public function arm(): void
     {

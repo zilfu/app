@@ -29,7 +29,6 @@ class SpaceController extends Controller
                 'id' => $space->id,
                 'name' => $space->name,
                 'created_at' => $space->created_at->toISOString(),
-                // Include the owner alongside the organization members.
                 'members_count' => $space->members_count + ($space->user ? 1 : 0),
                 'accounts_count' => $space->accounts_count,
                 'slots_count' => $space->slots_count,
@@ -62,10 +61,8 @@ class SpaceController extends Controller
     }
 
     /**
-     * Posts in this space, split by origin: the ones authored in Zilfu versus
-     * the ones pulled in from the platforms for analytics (marked with
-     * `metadata->imported_at`). Thread roots are counted once; replies
-     * (`parent_id`) are not counted separately.
+     * Count the root posts in this space, either written in Zilfu or imported
+     * for analytics.
      */
     private function postsCount(Space $space, bool $imported): int
     {

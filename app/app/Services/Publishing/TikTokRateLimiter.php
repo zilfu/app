@@ -11,9 +11,10 @@ use Illuminate\Support\Facades\Cache;
 class TikTokRateLimiter
 {
     /**
-     * Reserve each HTTP call, including retries, across all workers. The extra
-     * second avoids rounding a request into TikTok's previous rolling window.
-     * Use the remote identity so connections in different spaces share a budget.
+     * Reserve one HTTP call across all workers.
+     *
+     * The extra second avoids landing in TikTok's previous window. Connections
+     * to the same TikTok account share a budget.
      */
     public function acquire(Account $account, string $endpoint): void
     {

@@ -14,22 +14,13 @@ use Illuminate\Validation\Validator;
 class UpdatePostRules
 {
     /**
-     * The update payload is flat — no `items`, no `social` — so
-     * App\Rules\YouTubePostShape cannot fire here and a rule written for the
-     * create path would silently no-op. The platform is derived from the post
-     * instead.
+     * Get the rules for a partial update.
      *
-     * The update payload is also partial: every base rule is `sometimes`, and
-     * the controller writes a field only when the request carried its key. So
-     * the title requirement is armed only for a request that carries a
-     * `metadata` bag — the one shape that can blank the stored title. An
-     * unconditional `required` would fire on the absent key too and take down
-     * every partial update of a YouTube post, calendar drag-to-reschedule (a
-     * bare `{at}`) first among them.
+     * The payload names no platform, so it is taken from the post. YouTube's
+     * title is only required when `metadata` is sent, or rescheduling a post
+     * would fail.
      *
-     * `$input` is the raw payload, because which keys it carries decides which
-     * rules apply. `$post` is null only when the API contract is exported, which
-     * reads the rules without a post to judge them against.
+     * `$post` is only null when the API documentation is exported.
      *
      * @param  array<string, mixed>  $input
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
@@ -41,16 +32,10 @@ class UpdatePostRules
             ? data_get($input, 'media.0.type') === 'image'
             : ($post !== null && $post->media()->orderBy('order')->first()?->type === MediaType::Image));
 
-        // The same per-network ceiling the create path applies, from the post's
-        // account rather than from a `social` in the body. A flat cap here was
-        // wrong in both directions: it let a 280-character X post be edited to
-        // 3000 and refused only by X, hours later, as a driver failure — and it
-        // refused a Facebook post at 5000 that the create path takes to 63206.
+        // The same limit per network as when creating, taken from the post's
+        // account. The `max` is a fallback for networks without one.
         //
-        // `max:63206` behind it is a backstop for a social this rule has no
-        // limit for, which no connected account can currently be. Kept as `//`
-        // rather than a docblock for the reason PostFieldRules::metadata gives:
-        // Scramble publishes what it finds next to a rule.
+        // Don't turn this into a docblock, because Scramble would publish it.
         $content = ['sometimes', 'string', 'max:63206', new PlatformContentLength($social, $isPhoto)];
 
         $rules = array_merge(
@@ -82,25 +67,16 @@ class UpdatePostRules
             $rules['content'] = [...$content, 'not_regex:/[<>]/'];
 
             /**
-             * A present-but-empty or null bag counts as carried as well, which
-             * is deliberate: the controller replaces every setting in the bag,
-             * so any of those three shapes would leave the video without a
-             * title.
-             * `required` inside the bag then catches both an omitted title key
-             * and one blanked to an empty string.
+             * An empty bag would clear the title too, so it also counts as
+             * sent.
              */
             if (array_key_exists('metadata', $input)) {
                 $rules['metadata.title'] = ['required', 'string', 'max:100', 'not_regex:/[<>]/'];
             }
 
             /**
-             * The same partial-payload reasoning applies to the attachments:
-             * an absent `media` key means "leave the media alone", so the
-             * shape is only judged for a request that carries one.
-             *
-             * Exactly one entry, and a video. The driver has one video slot
-             * and nowhere to put anything else, so a second attachment would
-             * be dropped on the way out with nothing said about it.
+             * YouTube takes exactly one video. Without a `media` key, the
+             * attachments don't change.
              */
             if (array_key_exists('media', $input)) {
                 $rules['media'] = ['required', 'array', 'size:1'];
@@ -108,15 +84,8 @@ class UpdatePostRules
             }
 
             /**
-             * A thread cannot go to YouTube. The driver ignores $replyToId and
-             * a child carries neither a video nor a title, so PublishPost would
-             * publish the parent and then throw on the first child — and the
-             * retry, finding the parent already Published, returns at the
-             * status guard, so the job ends green with the child left sitting
-             * in Processing forever.
-             *
-             * `max:0` rather than `prohibited` so that an explicit `[]` or null
-             * — "this post has no thread" — is still accepted.
+             * YouTube has no threads. `max:0` still allows an empty list,
+             * unlike `prohibited`.
              */
             $rules['children'] = ['sometimes', 'nullable', 'array', 'max:0'];
         }
@@ -125,21 +94,10 @@ class UpdatePostRules
     }
 
     /**
-     * The create path words the YouTube refusals itself, in
-     * App\Rules\YouTubePostShape. Here they come from stock rules, whose
-     * generated wording ("The metadata.title field is required.") names a
-     * payload key the writer never typed — so the same sentences are restated
-     * by hand, matching App\Http\Requests\Posts\CreatePostsRules::messages().
+     * Match the wording in CreatePostsRules::messages().
      *
-     * Every sentence that names YouTube belongs to a rule that only exists on
-     * the YouTube branch of rules() — required, not_regex, and the media pair —
-     * so it cannot reach a writer on another network.
-     *
-     * Two of them cannot be worded that way and are branched here instead.
-     * `media.*.type` exists on *both* rule sets, so a Pinterest post carrying a
-     * `gif` used to be told "YouTube publishes video only."; it now gets the
-     * neutral sentence. `metadata.title.max` shares its key with the Pinterest
-     * pin title — both cap at 100 — so it names neither platform.
+     * Only rules that exist for YouTube alone may name it, because the others
+     * also apply to other networks.
      *
      * @return array<string, string>
      */
@@ -169,9 +127,8 @@ class UpdatePostRules
     }
 
     /**
-     * Swapping a TikTok post between photo and video changes the limits the
-     * fields left out of the request are held to, so the stored ones are
-     * judged again.
+     * Switching a TikTok post between photo and video changes its limits, so
+     * check the stored fields again.
      *
      * @param  array<string, mixed>  $input
      */
@@ -200,8 +157,8 @@ class UpdatePostRules
     }
 
     /**
-     * Whether this person may change this post at all: it is theirs, and it
-     * has not gone out yet.
+     * Determine if this person may edit the post: it is theirs, and it isn't
+     * published yet.
      */
     public static function editable(Post $post, User $user): bool
     {

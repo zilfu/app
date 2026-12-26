@@ -15,8 +15,6 @@ function ingest(Account $account, array $row): void
 it('pulls a self-rooted reply into its thread once the parent arrives', function () {
     $account = Account::factory()->threads()->create();
 
-    // A fan answers a reply we only have as a pending in-app reply, so its parent
-    // (ours-1) is not an inbox comment yet and it self-roots.
     ingest($account, [
         'remote_comment_id' => 'rc-2',
         'remote_parent_id' => 'ours-1',
@@ -27,7 +25,6 @@ it('pulls a self-rooted reply into its thread once the parent arrives', function
 
     expect(InboxComment::where('remote_comment_id', 'rc-2')->sole()->thread_root_remote_id)->toBe('rc-2');
 
-    // The original comment and our (now ingested) reply arrive.
     ingest($account, [
         'remote_comment_id' => 'rc-1',
         'remote_parent_id' => 'media-1',
@@ -43,7 +40,6 @@ it('pulls a self-rooted reply into its thread once the parent arrives', function
         'remote_created_at' => '2026-06-27T09:05:00+0000',
     ]);
 
-    // rc-2 is regrouped under rc-1, so the conversation is whole again.
     expect(InboxComment::where('remote_comment_id', 'rc-2')->sole()->thread_root_remote_id)->toBe('rc-1')
         ->and(InboxComment::where('remote_comment_id', 'ours-1')->sole()->thread_root_remote_id)->toBe('rc-1')
         ->and(InboxComment::where('thread_root_remote_id', 'rc-1')->count())->toBe(3);
@@ -52,7 +48,6 @@ it('pulls a self-rooted reply into its thread once the parent arrives', function
 it('anchors a reply to an in-app reply into the original conversation', function () {
     $account = Account::factory()->threads()->create();
 
-    // The fan's opening comment on our post.
     ingest($account, [
         'remote_comment_id' => 'rc-1',
         'remote_parent_id' => 'media-1',
@@ -61,8 +56,7 @@ it('anchors a reply to an in-app reply into the original conversation', function
         'remote_created_at' => '2026-06-27T09:00:00+0000',
     ]);
 
-    // Answered from the app: only a comment_replies row exists — Threads sends
-    // no webhook for our own replies, so there is no owned inbox comment.
+    // Threads sends no webhook for our own replies.
     CommentReply::factory()->create([
         'account_id' => $account->id,
         'inbox_comment_id' => InboxComment::where('remote_comment_id', 'rc-1')->sole()->id,
@@ -71,7 +65,6 @@ it('anchors a reply to an in-app reply into the original conversation', function
         'metadata' => ['platform_id' => 'ours-1'],
     ]);
 
-    // The fan answers our reply; its parent resolves through comment_replies.
     ingest($account, [
         'remote_comment_id' => 'rc-2',
         'remote_parent_id' => 'ours-1',

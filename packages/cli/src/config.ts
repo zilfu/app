@@ -2,13 +2,13 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync }
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-/** Persisted CLI credentials. Written by `zilfu login`, read on every command. */
+/** The stored settings, written by `zilfu login`. */
 export interface CliConfig {
   token?: string;
   baseUrl?: string;
 }
 
-/** XDG (or `%APPDATA%` on Windows) directory holding the config file. */
+/** Get the config folder, following XDG, or `%APPDATA%` on Windows. */
 function configDir(): string {
   if (process.platform === "win32") {
     const appData = process.env.APPDATA ?? join(homedir(), "AppData", "Roaming");
@@ -33,13 +33,13 @@ export function readConfig(): CliConfig {
       return parsed as CliConfig;
     }
   } catch {
-    // Missing or unreadable config → fall back to defaults.
+    // Use the defaults without a readable config.
   }
 
   return {};
 }
 
-/** Writes the config file (creating its directory) with `0600` permissions. */
+/** Write the config file, readable only by its owner. */
 export function writeConfig(config: CliConfig): string {
   mkdirSync(configDir(), { recursive: true });
   const path = configPath();
@@ -50,7 +50,7 @@ export function writeConfig(config: CliConfig): string {
   return path;
 }
 
-/** Removes the config file. Returns `true` if a file was actually deleted. */
+/** Delete the config file. Returns whether there was one. */
 export function clearConfig(): boolean {
   const path = configPath();
 

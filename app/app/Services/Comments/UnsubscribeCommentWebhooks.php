@@ -9,21 +9,24 @@ use Illuminate\Support\Facades\Log;
 
 class UnsubscribeCommentWebhooks
 {
-    /** Remove the subscription after deletion, while the token is still in memory. */
+    /**
+     * Runs after the account is deleted, while its token is still in memory.
+     */
     public function handle(Account $account): void
     {
         if (! in_array($account->social, ['facebook', 'instagram'], true)) {
             return;
         }
 
-        // Cleanup is best effort. A competing subscription takes precedence;
-        // orphan notification handling covers subscriptions left behind.
+        // Best effort: notifications for an account that no longer exists are
+        // handled anyway.
         app(CommentWebhookLock::class)->run($account, fn () => $this->unsubscribe($account));
     }
 
     private function unsubscribe(Account $account): void
     {
-        // Subscriptions belong to the platform identity, not a Zilfu workspace.
+        // The subscription belongs to the platform identity, which another
+        // workspace may still use.
         if (Account::query()->where('social', $account->social)->where('sid', $account->sid)->exists()) {
             return;
         }
@@ -50,8 +53,8 @@ class UnsubscribeCommentWebhooks
             $status = null;
         }
 
-        // Revoked tokens and outages must not prevent disconnecting. Do not log
-        // the response or exception: they can contain credentials.
+        // A revoked token or an outage must not prevent disconnecting. The
+        // response isn't logged, because it can contain credentials.
         Log::info('Comment webhook unsubscribe failed', [
             'social' => $account->social,
             'account_id' => $account->id,

@@ -18,7 +18,6 @@ vi.mock("@/support", async () => {
   return { ...actual, openSupportChat };
 });
 
-// jsdom ships no matchMedia, and SidebarProvider's useIsMobile reaches for it.
 beforeEach(() => {
   vi.stubGlobal("matchMedia", (query: string) => {
     return {
@@ -39,7 +38,6 @@ function renderSupport() {
   return render(
     <TooltipProvider>
       <SidebarProvider>
-        {/* The component is a row; the footer owns the list it sits in. */}
         <NavList>
           <NavSupport />
         </NavList>

@@ -47,8 +47,7 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
     public int $maxExceptions = 3;
 
     /**
-     * Platform video processing is polled for up to 5 minutes per container,
-     * so the job needs headroom beyond the default 60 second timeout.
+     * The platforms can take minutes to process a video.
      */
     public int $timeout = 600;
 
@@ -68,9 +67,10 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Laravel stores this deadline in the queue payload at dispatch. Releases
-     * for throttling or lock contention must not consume the three exceptions
-     * allowed for real failures, nor extend the deadline on each attempt.
+     * Get when the job gives up.
+     *
+     * Laravel saves this when the job is dispatched. Waiting for a rate limit
+     * or a lock then doesn't use up the attempts meant for real failures.
      */
     public function retryUntil(): ?\DateTimeInterface
     {
@@ -137,17 +137,8 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
         $driver = $manager->driver($post->account->social);
 
         /**
-         * A platform that refuses on grounds of identity or permission will
-         * refuse the retries too, so those stop here instead of costing two
-         * more API calls and two more Sentry events for the same failure.
-         *
-         * A driver's own refusal is final for the same reason and costs even
-         * less to reach — it is a verdict on the post in hand, and the next
-         * attempt is handed the very same post. Failing rather than throwing is
-         * also the only thing that records it: a refusal thrown from a thread
-         * child, whose parent published moments earlier, would be retried into
-         * a job that returns at the status guard above and ends green, leaving
-         * the child in Processing with no error on it and no mail about it.
+         * A refusal is final, so fail instead of throwing. This also records
+         * the error on a thread's reply, which a retry would skip.
          */
         try {
             $this->publishWithChildren($post, $driver);
@@ -167,9 +158,8 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
 
             $this->fail($refusal);
 
-            // Flag it for reconnection, as comment sync does on the same signal.
-            // After fail(): the flag mails the owner, and a mail error must not
-            // undo the recorded refusal.
+            // Done after fail(), because this sends an email and an error there
+            // must not undo the refusal.
             if ($this->isTokenRevoked($e) && $post->account->disconnected_at === null) {
                 $post->account->update(['disconnected_at' => now()]);
             }
@@ -254,11 +244,7 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * The post's media, fitted to the network it is going to.
-     *
-     * An image too heavy for this platform publishes as a resized copy; the
-     * library keeps the original untouched, so the same photo can go out at
-     * full size to a network with room for it.
+     * Get the post's media, resized for its network when needed.
      *
      * @return \Illuminate\Support\Collection<int, \App\Models\Media>
      */
@@ -268,30 +254,10 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Stop a post bound for an account that is switched off, and say which kind
-     * of switched off it is.
+     * Fail a post whose account is switched off, and say why.
      *
-     * The first thing in the publish path to read account state at all.
-     * AccountQuota gates connecting an account and nothing after it, so until
-     * this guard a plan that lapsed went on publishing through every account it
-     * had stopped paying for — the enforcement wrote `is_active = false` and the
-     * queue never looked.
-     *
-     * `is_active` is the whole condition, whether enforcement parked the account
-     * or its owner paused it. The composer hides both, so a post that reached
-     * the queue against one was scheduled before the switch was thrown, and
-     * "paused" that still publishes would mean nothing either way.
-     * `quota_parked_at` only chooses the wording, and the two cases want
-     * opposite things said: one is a plan limit nobody asked for, which
-     * upgrading or freeing a slot lifts; the other is a switch the owner threw
-     * and can throw back. Neither is a dead connection, so neither suggests
-     * reconnecting — the one repair that would change nothing here.
-     *
-     * It fails rather than skipping quietly. Retrying cannot help, so this ends
-     * the job like the media guard below; but a post that simply never went out
-     * and never said so is the failure people leave a scheduler over, and the
-     * error recorded here is what turns "my posts stopped" into "my plan
-     * lapsed".
+     * Either the plan no longer covers the account, or its owner paused it.
+     * Reconnecting fixes neither, so the message never suggests it.
      */
     private function failOnParkedAccount(Post $post): bool
     {
@@ -304,9 +270,7 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
         $handle = "@{$account->handler}";
 
         /**
-         * A free trial that ran out parks everything at once, and "fewer
-         * accounts than you have connected" would send them hunting for an
-         * account to pause when the only fix is a plan.
+         * An expired trial parks every account, and only a plan can fix that.
          */
         $owner = $account->space?->user;
         $trialEnded = $account->quota_parked_at !== null
@@ -323,25 +287,12 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Stop a post whose media the platforms will not take, and say why.
+     * Fail a post whose media the network won't take, and say why.
      *
-     * The composer flags this while it is being written and saving refuses it
-     * outright, so this is the backstop for whatever reached the queue anyway
-     * — a limit tightened after scheduling, or a post created before the check
-     * existed. It fails the job rather than throwing, because retrying will
-     * not make the file any smaller.
+     * Saving already refuses these, but a limit can change after scheduling.
+     * Older images are measured first, because failing is final.
      *
-     * Which is exactly why an image is measured before it is judged: images
-     * filed before ingest measured them carry a zero, the limits read that as a
-     * file that could not be opened, and failing is final — a legacy photo that
-     * would publish fine would never get another chance. Only images: a video we
-     * cannot parse is let through anyway, so re-probing one would buy nothing.
-     *
-     * Shape is asked here and nowhere earlier. Saving cannot ask it — one set
-     * of attachments is fanned out to every selected account, so refusing an
-     * Instagram-shaped rule at save would refuse the LinkedIn post with it —
-     * but by now the post belongs to one account, and Instagram would only
-     * answer the container with a 400 the retries would earn twice more.
+     * The shape is only checked here, where the post has a single network.
      */
     private function failOnUnpublishableMedia(Post $post): bool
     {
@@ -367,14 +318,10 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Fold a driver's result into the post's metadata.
+     * Merge the driver's result into the post's metadata.
      *
-     * `platform_id` is written only when the driver named one: a platform can
-     * accept a post and still have no id to give (TikTok withholds the video id
-     * until moderation approves a public post, and withholds it for good on a
-     * private one). Writing something unaddressable under that key is worse
-     * than leaving it absent, because every consumer — analytics, comments, the
-     * inbox — reads it as an id the platform will answer to.
+     * `platform_id` is only written when the platform named one, because
+     * everything that reads it expects an id that works.
      *
      * @param  array{id: ?string, permalink: ?string, metadata?: array<string, mixed>}  $result
      * @return array<string, mixed>
@@ -393,9 +340,7 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Arm any pending follow-up comments now that the parent post is live and
-     * its remote id is known. The in-memory $post (already Published with its
-     * platform_id) is reused so arming never depends on a re-read.
+     * Schedule the waiting comments, now that the post is live.
      */
     private function armScheduledComments(Post $post): void
     {
@@ -418,7 +363,9 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
 
     public function failed(\Throwable $exception): void
     {
-        /** A terminal timeout runs inside the worker that still owns the publishing lock. */
+        /**
+         * A timeout runs in the worker that still holds the lock.
+         */
         if ($exception instanceof TimeoutExceededException
             || ! ($exception instanceof MaxAttemptsExceededException)
             || $this->post->account?->social !== 'tiktok') {
@@ -427,7 +374,10 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        /** Expired jobs fail before middleware runs; they must honor the active publisher's lock too. */
+        /**
+         * An expired job fails before its middleware runs, so check the lock
+         * here too.
+         */
         $lock = Cache::lock($this->tikTokPostLock()->getLockKey($this), $this->timeout + 30);
 
         if (! $lock->get()) {
@@ -490,11 +440,8 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
         ]);
 
         /**
-         * Every other failure enters the digest. This one does not: a lapse parks
-         * every account over the cap in one webhook, so a loaded queue fails in
-         * bulk seconds later, after the account pause was already communicated.
-         * The error is on each post either way, and the lapse has already been
-         * communicated on its own.
+         * A lapsed plan can fail many posts at once, and the user already
+         * received an email about it.
          */
         if ($exception instanceof AccountPausedException) {
             return;

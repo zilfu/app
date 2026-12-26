@@ -47,8 +47,7 @@ use Laravel\Mcp\Server\Attributes\Version;
 class SocialMediaServer extends Server
 {
     /**
-     * Every tool on the first page. Not every client asks for the next one,
-     * and the default of 15 left out uploads and analytics.
+     * Some clients only read the first page, so it holds every tool.
      */
     public int $defaultPaginationLength = 50;
 

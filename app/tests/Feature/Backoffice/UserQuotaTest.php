@@ -7,11 +7,6 @@ use App\Models\Space;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-/**
- * The users listing carries each row's plan pools — what the organizations list
- * used to, since an organization is its owner's pool (one organization per
- * owner). These hold the pool math to what the caps enforce.
- */
 function ownerSpace(User $owner): Space
 {
     return Space::factory()->for($owner)->for($owner->currentOrganization())->create();
@@ -59,23 +54,19 @@ test('the monthly pool counts posts exactly as the cap does', function () {
 
     $counted = Post::factory()->for($owner)->for($account)->create(['status' => PostStatus::Scheduled]);
 
-    // Drafts are free until they are submitted.
     Post::factory()->for($owner)->for($account)->create(['status' => PostStatus::Draft]);
 
-    // Thread replies ride on the root their parent already paid for.
     Post::factory()->for($owner)->for($account)->create([
         'status' => PostStatus::Scheduled,
         'parent_id' => $counted->id,
         'cluster_id' => $counted->cluster_id,
     ]);
 
-    // Posts pulled in from the platform for analytics were never published here.
     Post::factory()->for($owner)->for($account)->create([
         'status' => PostStatus::Published,
         'metadata' => ['imported_at' => now()->toIso8601String()],
     ]);
 
-    // Last month's pool has already reset.
     Post::factory()->for($owner)->for($account)->create([
         'status' => PostStatus::Published,
         'created_at' => now('UTC')->startOfMonth()->subDay(),
@@ -113,11 +104,10 @@ test('users listing counts the pools for the whole page without an N+1', functio
 
     $queries = collect(DB::getQueryLog())->pluck('query');
 
-    // One grouped count for the monthly pool, however many rows there are. The
-    // other one is the shell's: which assistants the admin looking connected.
+    // One count for the whole page. The other query is for the admin's own
+    // assistants.
     expect($queries->filter(fn ($query) => str_contains($query, 'group by') && ! str_contains($query, 'oauth_access_tokens'))->count())->toBe(1)
-        // The plan behind it is one eager load for the page, plus the one the
-        // sidebar's own quota prop makes for the admin looking at it.
+        // One for the page, and one for the admin's own quota.
         ->and($queries->filter(fn ($query) => str_contains($query, 'from "subscriptions"'))->count())->toBe(2);
 });
 

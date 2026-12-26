@@ -58,7 +58,6 @@ function scheduledComment(overrides: Partial<ScheduledComment> = {}): ScheduledC
   return {
     id: 99,
     content: "Read the whole thing here: https://example.com",
-    /** Scheduled — still callable back, so the save path may act on it. */
     status: 1,
     delay_minutes: 45,
     scheduled_at: null,
@@ -72,11 +71,6 @@ function scheduledComment(overrides: Partial<ScheduledComment> = {}): ScheduledC
   };
 }
 
-/**
- * Both dialogs are the same composer under different intents, so these lock the
- * handful of things that genuinely differ between them. Behaviour specific to
- * one intent lives in post-composer-create.test.tsx / post-composer-edit.test.tsx.
- */
 describe("PostComposer intents", () => {
   beforeEach(() => {
     resetInertia();
@@ -119,11 +113,6 @@ describe("PostComposer intents", () => {
     expect(screen.getByText("View Post")).toBeInTheDocument();
   });
 
-  /**
-   * The customize column gates the whole NetworkSettings render, and YouTube is
-   * why it opens for a single account: without that the one field YouTube
-   * refuses a post without would never appear.
-   */
   it("shows a lone YouTube account's title field under the editor", () => {
     render(
       <PostComposer
@@ -138,7 +127,6 @@ describe("PostComposer intents", () => {
     expect(screen.getByText("Video title")).toBeInTheDocument();
   });
 
-  /** One plain account has no versions to switch between, but still previews. */
   it("offers no main-post switch for a single account, and still previews it", () => {
     render(
       <PostComposer
@@ -154,16 +142,13 @@ describe("PostComposer intents", () => {
     expect(screen.getByRole("article", { name: /^Preview on/ })).toBeInTheDocument();
   });
 
-  /** A single post is fixed to its account: it reads, it does not pick. */
   it("shows the edited post's account as a card rather than a picker", () => {
     render(<PostComposer intent="edit" open onOpenChange={vi.fn()} space={space} post={post()} />);
 
-    // Named on the left and again in the preview beside it.
     expect(screen.getAllByText(`@${post().account.handler}`).length).toBeGreaterThan(0);
     expect(screen.queryByRole("checkbox", { name: /My Brand/ })).not.toBeInTheDocument();
   });
 
-  /** Nothing about a view-mode sheet should offer to write. */
   it("offers no save and no schedule while viewing a post", () => {
     render(
       <PostComposer
@@ -231,10 +216,6 @@ describe("PostComposer intents", () => {
     expect(screen.queryByRole("button", { name: "Delete post" })).not.toBeInTheDocument();
   });
 
-  /**
-   * A member who cannot publish still edits a scheduled post's content — they
-   * just get no say over when it goes out.
-   */
   it("hides the schedule from a non-publisher editing a scheduled post", () => {
     render(
       <PostComposer
@@ -247,17 +228,11 @@ describe("PostComposer intents", () => {
       />,
     );
 
-    // Only saving the content: no moment to pick and no action to switch to.
     expect(screen.getByRole("button", { name: "Update Draft" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^When:/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Change how this posts" })).not.toBeInTheDocument();
   });
 
-  /**
-   * X takes no follow-up comment, so the composer shows no comment section for
-   * such a post. A comment already on the post is untouched — reading the hidden section as "the writer
-   * cleared it" would delete a comment nobody looked at.
-   */
   it("leaves a follow-up comment alone when the composer never offered to edit it", async () => {
     request.mockResolvedValue({});
 
@@ -286,7 +261,6 @@ describe("PostComposer intents", () => {
     expect(commentCalls).toEqual([]);
   });
 
-  /** An editor pointed at nothing still animates open and shut. */
   it("renders an empty sheet when no post has been chosen", () => {
     render(<PostComposer intent="edit" open onOpenChange={vi.fn()} space={space} post={null} />);
 

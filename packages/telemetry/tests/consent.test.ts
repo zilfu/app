@@ -44,7 +44,7 @@ describe("consent persistence", () => {
 
     expect(document.cookie.match(/cookie_consent=/g)).toHaveLength(1);
     expect(readStoredConsent()?.ts).toBe(timestamp);
-    // A shared cookie survives expiration of the current host's cookie.
+    // The domain's cookie still exists when the host's expires.
     document.cookie = "cookie_consent=; Path=/; Max-Age=0";
     expect(readStoredConsent()?.analytics).toBe(true);
   });

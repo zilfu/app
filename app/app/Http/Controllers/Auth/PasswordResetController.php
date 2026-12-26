@@ -19,8 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 class PasswordResetController extends Controller
 {
     /**
-     * The broker's answer is dropped on purpose: saying that an address has no
-     * account, or was just sent a link, tells a stranger who uses the app.
+     * Never tell whether the address has an account.
      */
     public function send(ForgotPasswordRequest $request): RedirectResponse
     {
@@ -29,7 +28,9 @@ class PasswordResetController extends Controller
         return back()->with('success', 'If that address has an account, we sent it a link to choose a new password.');
     }
 
-    /** The URL is a credential here too, so the page gets a connect link's protection. */
+    /**
+     * The URL is a credential, so this page is protected like a connect link.
+     */
     public function edit(Request $request, string $token): Response
     {
         return ConnectLinkController::protect(inertia('auth/reset-password', [
@@ -39,18 +40,16 @@ class PasswordResetController extends Controller
     }
 
     /**
-     * Leaves by a full page load. An in-app redirect would keep the page's
-     * no-referrer policy, and a mistyped password on /signin would then be
-     * sent back here instead of to the form it came from.
+     * Leaves by a full page load, because an in-app redirect would keep this
+     * page's no-referrer policy and break the errors on /signin.
      */
     public function update(ResetPasswordRequest $request, RevokeUserAccess $revokeAccess, EndUserSessions $endSessions): Response
     {
         $status = Password::reset($request->validated(), function (User $user, string $password) use ($revokeAccess, $endSessions): void {
             /**
-             * Opening the link proves who owns the address. Signup does not, so
-             * an unverified account may be someone else's making, and what they
-             * set up goes, as it does when Google proves the same thing. On a
-             * verified account the API keys and connected assistants stay.
+             * The link proves who owns the address. An unverified account may
+             * have been made by someone else, so everything they set up is
+             * removed.
              */
             if ($user->hasVerifiedEmail()) {
                 $endSessions->handle($user);
@@ -67,7 +66,10 @@ class PasswordResetController extends Controller
                 ->with('error', 'This link has expired or was already used. Ask for a new one below.'));
         }
 
-        /** The link also opens in a browser that is signed in, where /signin would bounce. */
+        /**
+         * The link may open in a signed-in browser, where /signin would
+         * redirect away.
+         */
         if (Auth::check()) {
             Auth::logout();
             $request->session()->invalidate();

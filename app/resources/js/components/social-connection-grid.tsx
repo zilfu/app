@@ -7,7 +7,7 @@ export function SocialConnectionGrid({
   className,
   columns = 3,
 }: {
-  /** Sent along to the OAuth flow so the callback lands back on this path. */
+  /** The path to return to after connecting. */
   redirectTo?: string;
   className?: string;
   columns?: 2 | 3;

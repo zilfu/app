@@ -1,6 +1,5 @@
 import { useForm } from "@inertiajs/react";
 
-/** Create a webhook endpoint subscribed to a set of events. */
 export function useCreateWebhook(spaceId: number) {
   const form = useForm({ url: "", events: [] as string[] });
 

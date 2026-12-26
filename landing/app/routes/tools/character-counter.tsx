@@ -80,7 +80,7 @@ const platforms = [
   { name: "Facebook", limit: 63206 },
 ];
 
-// X bills every link as 23 characters and most emoji (astral-plane characters) as 2.
+// X counts a link as 23 characters, and most emoji as 2.
 function xLength(text: string) {
   let length = 0;
 

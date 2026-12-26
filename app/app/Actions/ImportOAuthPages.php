@@ -13,10 +13,10 @@ use App\Services\WebhookDispatcher;
 use Illuminate\Http\Request;
 
 /**
- * Imports the selected OAuth pages into a space as accounts and, for a
- * member's own login, soft-disconnects same-social accounts absent from the
- * returned pages. Shared by the manual selection flow and the single-page
- * auto-import.
+ * Imports the selected pages into a space as accounts.
+ *
+ * For a member's own login, accounts missing from the returned pages are
+ * disconnected.
  */
 class ImportOAuthPages
 {
@@ -72,22 +72,19 @@ class ImportOAuthPages
                     ])),
                     'is_active' => true,
                     'disconnected_at' => null,
-                    // Whoever just authorized holds the login from now on.
                     'client_connected_at' => $context->isGuest() ? now() : null,
                 ],
             );
 
             /**
-             * Every recorded metric failure was caused by the page token this
-             * import just replaced, so none of them can still be true.
+             * The recorded failures belong to the token this import just
+             * replaced.
              */
             $this->health->reset($account);
 
             /**
-             * The user-level grant, narrowed by what this Page withheld. Meta's
-             * consent screen lets someone share a Page while holding a
-             * permission back on it, so two Pages from one authorization can
-             * legitimately disagree about what they can do.
+             * Users can withhold a permission from a single Page, so the grants
+             * can differ between Pages of one login.
              */
             $this->scopes->reset($account);
             $this->scopes->recordGranted(
@@ -106,9 +103,8 @@ class ImportOAuthPages
                 'display_name' => $account->display_name,
             ]);
 
-            // A product event is about a member at the keyboard. A client on a
-            // connect link is nobody we track, even if they happen to be
-            // signed in to Zilfu in the same browser.
+            // A client on a connect link isn't tracked, even when signed in to
+            // Zilfu.
             if (! $context->isGuest()) {
                 $this->events->handle($request, 'account_connected', [
                     'social' => $account->social,
@@ -124,18 +120,15 @@ class ImportOAuthPages
         }
 
         /**
-         * A member's login is read as the complete list of pages it can reach,
-         * so anything missing lost access. A client's login returns only their
-         * own pages; reconciling against it would disconnect every other page
-         * the agency manages on the platform.
+         * A member's login returns every page it can reach, so a missing one
+         * lost access. A client's login only returns their own.
          */
         if (! $context->isGuest()) {
             $space->accounts()
                 ->where('social', $social)
                 ->whereNotIn('sid', $pageIds)
                 ->whereNull('disconnected_at')
-                // A client-held account was never reachable through the
-                // agency's login, so its absence here says nothing about it.
+                // A client's account was never reachable through this login.
                 ->whereNull('client_connected_at')
                 ->update(['disconnected_at' => now()]);
         }

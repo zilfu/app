@@ -6,13 +6,7 @@ import type { FormEvent, ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 import type { ComposerIssue } from "../domain/composer-errors";
 
-/**
- * The composer's frame: the sheet, its form, and the header that closes it.
- *
- * Everything a post composer does — writing one, editing one, reading one back
- * — happens inside this shell, so the width and the header are the only parts
- * that vary and they arrive as props.
- */
+/** The sheet around the composer: its form and its header. */
 export function ComposerSheet({
   open,
   onOpenChange,
@@ -26,15 +20,11 @@ export function ComposerSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  /** Status pill beside the title — an approval state, when the post carries one. */
+  /** A badge next to the title, for the review's status. */
   badge?: ReactNode;
   widthClassName: string;
   onSubmit: (event: FormEvent) => void;
-  /**
-   * Dialogs that belong to the sheet but not to its content — the media
-   * picker. Rendered inside the Sheet root so opening one does not fight the
-   * sheet for focus.
-   */
+  /** Dialogs on top of the sheet. Rendered inside it, so they don't compete for the focus. */
   overlays?: ReactNode;
   children: ReactNode;
 }) {
@@ -70,16 +60,10 @@ export function ComposerSheet({
 }
 
 /**
- * Every refusal the submit came back with, gathered at the top of the sheet.
+ * The errors of the last submit.
  *
- * This is the composer's only error text. It sits outside the scrolling body,
- * so it is the one surface that cannot be off-screen, behind a disclosure or
- * inside a column that is not rendered — and it needs no field to exist, so a
- * key nobody anticipated still reaches the writer instead of vanishing.
- *
- * Each line carries an id: the control a refusal is about points back here
- * with `aria-describedby` rather than repeating the sentence underneath
- * itself.
+ * This is the only place that shows their text, so none is ever out of view. The fields
+ * point here with `aria-describedby`.
  */
 export function ComposerIssues({ title, issues }: { title: string; issues: ComposerIssue[] }) {
   if (issues.length === 0) {
@@ -109,11 +93,7 @@ export function ComposerIssues({ title, issues }: { title: string; issues: Compo
   );
 }
 
-/**
- * The sheet with nothing in it — what an editor shows while the post it is
- * pointed at has not arrived. Rendering the frame keeps the open/close
- * animation continuous instead of popping a whole dialog into place.
- */
+/** An empty sheet, so it can animate before its post is known. */
 export function ComposerSheetPlaceholder({
   open,
   onOpenChange,

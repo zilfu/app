@@ -21,9 +21,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 #[IsOpenWorld(false)]
 class CreateSlotsTool extends Tool
 {
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request): Response
     {
         $data = $request->validate(
@@ -54,8 +51,6 @@ class CreateSlotsTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, \Illuminate\Contracts\JsonSchema\JsonSchema>
      */
     public function schema(JsonSchema $schema): array

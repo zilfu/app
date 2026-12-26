@@ -17,15 +17,16 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The settings of the workspace being worked in, one page per section.
+ * The current workspace's settings, one page per section.
  *
- * A section the viewer may not open sends them to the list of the ones they
- * may, rather than refusing the page: switching workspace reloads the page in
- * place, and the new workspace can be one where they hold fewer permissions.
+ * A section the user can't open redirects to the list, because they may just
+ * have switched to a workspace where they have fewer permissions.
  */
 class SettingsController extends Controller
 {
-    /** The list of sections, which is the whole page on a phone. */
+    /**
+     * Show the list of sections, which is the whole page on a phone.
+     */
     public function index(Request $request): Response
     {
         $space = $this->space($request);
@@ -38,11 +39,7 @@ class SettingsController extends Controller
     }
 
     /**
-     * The account roster, where every connect and reconnect lands.
-     *
-     * AccountResource rather than the lean `sidebar_accounts` beside it: this
-     * is the management surface, so it needs the profile URLs and capability
-     * gaps the roster acts on.
+     * Show the accounts, where every connection lands.
      */
     public function accounts(Request $request): Response|RedirectResponse
     {
@@ -62,9 +59,8 @@ class SettingsController extends Controller
             'space' => $space->only('id', 'name'),
             'accounts' => AccountResource::collection($space->accounts),
             /**
-             * Accounts whose login the client holds, so the roster can mark
-             * them: only the client can reconnect them, through the link. Kept
-             * out of AccountResource, which is the public API's shape.
+             * Marks the accounts only the client can reconnect. Kept out of
+             * AccountResource, which is the public API's shape.
              */
             'client_account_ids' => $space->accounts
                 ->whereNotNull('client_connected_at')
@@ -73,12 +69,13 @@ class SettingsController extends Controller
                 ->all(),
             'connect_links' => [
                 'available' => app(AccountQuota::class)->allowsConnectLinks($space->user),
-                /** The plan is the owner's, so only they can act on an upgrade prompt. */
+                /**
+                 * The plan belongs to the owner, so only they can upgrade.
+                 */
                 'can_upgrade' => $space->isOwnedBy($request->user()),
                 /**
-                 * Usable, not merely live: a link whose creator lost access is
-                 * dead to the client, and showing it as active would hide the
-                 * button that makes a new one.
+                 * A link whose creator lost access no longer works, so it
+                 * doesn't count as active.
                  */
                 'active' => $activeLink?->isUsable() ? [
                     'id' => $activeLink->id,
@@ -125,7 +122,9 @@ class SettingsController extends Controller
         return $request->attributes->get('space');
     }
 
-    /** Flash survives the hop: a failed connect says why in it. */
+    /**
+     * The flash may explain a failed connection.
+     */
     private function backToList(Request $request): RedirectResponse
     {
         $request->session()->reflash();

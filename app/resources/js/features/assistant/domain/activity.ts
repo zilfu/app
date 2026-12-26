@@ -5,12 +5,12 @@ export type ToolPart = Extract<ChatMessage["parts"][number], { toolCallId: strin
 
 const POST_TOOL = "create-posts-tool";
 
-/** How the server starts the result of a tool that ran and refused. */
+/** How the server's answer starts when a tool refuses. */
 const TOOL_ERROR = "MCP tool error";
 
 /**
- * Each tool in the person's words rather than its own name: while it runs, once
- * it has, and after "Couldn't" when it did not work.
+ * The label of each tool: while it runs, once it is done, and after "Couldn't" when it
+ * failed.
  */
 const TOOL_LABELS: Record<string, { doing: string; done: string; verb: string }> = {
   "list-spaces-tool": {
@@ -44,7 +44,7 @@ const TOOL_LABELS: Record<string, { doing: string; done: string; verb: string }>
     verb: "look through your posts",
   },
   "get-post-tool": { doing: "Opening a post", done: "Opened a post", verb: "open a post" },
-  // Only a draft gets here once it has run: anything that goes out has a card.
+  // Only drafts are shown here, because other posts have a card.
   [POST_TOOL]: { doing: "Writing your post", done: "Saved a draft", verb: "create the post" },
   "list-account-analytics-tool": {
     doing: "Reading your analytics",
@@ -73,7 +73,7 @@ function running(part: ToolPart): boolean {
   return part.state === "input-streaming" || part.state === "input-available";
 }
 
-/** Whether a tool ran but refused, which the server reports as a normal result. */
+/** Determine if the tool refused, which the server reports as a normal result. */
 function refused(part: ToolPart): boolean {
   return (
     part.state === "output-error" ||
@@ -81,18 +81,17 @@ function refused(part: ToolPart): boolean {
   );
 }
 
-/** Whether this is a post that goes out, so it is shown as a card to confirm. */
+/** Determine if the post will be published, and needs to be confirmed. */
 function isOutgoingPost(part: ToolPart): boolean {
   if (getToolName(part) !== POST_TOOL || running(part)) {
     return false;
   }
 
-  // Anything the person is asked to agree to is shown to them, whatever it holds.
   if (part.state === "approval-requested" || part.state === "approval-responded") {
     return true;
   }
 
-  // A call that failed before it was whole has no post to show.
+  // A call that failed early has no post.
   const input = part.input as PostToolInput | undefined;
 
   return input?.is_draft !== true && Array.isArray(input?.items);
@@ -103,7 +102,7 @@ export type Block =
   | { kind: "post"; key: string; part: ToolPart }
   | { kind: "steps"; key: string; parts: ToolPart[] };
 
-/** A message as it is drawn, with the tools run back to back held together. */
+/** Split a message into blocks, with consecutive tools grouped together. */
 export function messageBlocks(message: ChatMessage): Block[] {
   const blocks: Block[] = [];
 
@@ -142,7 +141,7 @@ function unique(labels: string[]): string[] {
   return [...new Set(labels)];
 }
 
-/** What a run of tools came to. A tool still running is in neither list. */
+/** Describe a group of tools, without the ones that still run. */
 export function describeSteps(
   parts: ToolPart[],
   settled: boolean,
@@ -169,10 +168,7 @@ export function describeSteps(
   };
 }
 
-/**
- * What the assistant is doing right now, or null while its answer is being
- * written or a post is waiting, since those already show it.
- */
+/** Get what the assistant is doing, or null when the page already shows it. */
 export function currentActivity(messages: ChatMessage[]): string | null {
   const message = messages.at(-1);
 
@@ -199,7 +195,7 @@ export function currentActivity(messages: ChatMessage[]): string | null {
   return "Thinking";
 }
 
-/** Whether the conversation stopped before the assistant had its say. */
+/** Determine if the conversation stopped without an answer. */
 export function endedEarly(messages: ChatMessage[]): boolean {
   const message = messages.at(-1);
 
@@ -217,8 +213,9 @@ export function endedEarly(messages: ChatMessage[]): boolean {
 }
 
 /**
- * Whether asking again is safe. It runs the whole answer over, so not once a
- * tool may have changed something: that could be done twice.
+ * Determine if the answer can be requested again.
+ *
+ * Not once a tool may have changed something, because it would run twice.
  */
 export function canRetry(messages: ChatMessage[]): boolean {
   const message = messages.at(-1);
@@ -244,8 +241,10 @@ export type PostStage =
   | { stage: "unknown" };
 
 /**
- * Where a post that goes out has got to. `open` is whether the person can still
- * answer it, and `settled` whether nothing more is coming back about it.
+ * Get the stage of a post.
+ *
+ * `open` is whether the user can still answer, and `settled` whether nothing more will
+ * arrive.
  */
 export function postStage(part: ToolPart, open: boolean, settled: boolean): PostStage {
   if (part.state === "approval-requested") {
@@ -261,7 +260,7 @@ export function postStage(part: ToolPart, open: boolean, settled: boolean): Post
   }
 
   if (part.state !== "output-available") {
-    // Confirmed, but the answer never came back: it may or may not exist.
+    // Without an answer, we don't know whether the post exists.
     return settled ? { stage: "unknown" } : { stage: "sending" };
   }
 
@@ -290,7 +289,7 @@ export function postStage(part: ToolPart, open: boolean, settled: boolean): Post
   };
 }
 
-/** The status of every post the tool says it made. Empty when it does not say. */
+/** Get the status of each post the tool created. */
 function createdStatuses(output: unknown): string[] {
   try {
     const { data } = JSON.parse(String(output)) as { data?: { status?: string }[] };

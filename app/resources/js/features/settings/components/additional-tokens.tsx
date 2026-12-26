@@ -15,11 +15,7 @@ import { formatDateTime } from "@/shared/lib/dates";
 import { cn } from "@/shared/lib/utils";
 import type { Token } from "../types";
 
-/**
- * Folded away, because a second token is for a machine you want to revoke on
- * its own — a CI job, a shared box, a `zilfu login` on a laptop — and most
- * accounts never need one. The key above covers the API, MCP and the CLI.
- */
+/** Folded, because most users never need a second key. */
 export function AdditionalTokens({ tokens }: { tokens: Token[] }) {
   const { flash } = usePage().props;
   const { copied, copy } = useClipboard();

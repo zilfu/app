@@ -18,31 +18,18 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The organization, at /settings/organization.
- *
- * Account-level rather than space-level, alongside billing and email
- * preferences: what it holds applies to every client space the user owns, and
- * putting that inside one client's settings page invites the mis-click where an
- * agency re-brands twenty clients while meaning to re-brand one.
- *
- * This is also the first surface that ever writes to an organization row. The
- * table has existed since June 2026 with a name hardcoded to 'Acme' at all
- * three creation sites, because nothing read it.
- *
- * The team lives here too, as its own section of the settings: a team belongs
- * to an organization, the same one this page's brand belongs to.
+ * The organization's settings: its name, timezone, brand and team, which apply
+ * to every space it holds.
  */
 class OrganizationSettingsController extends Controller
 {
-    /** The name, the timezone and the brand. */
     public function show(Request $request): Response|RedirectResponse
     {
         $organization = $this->organizationFor($request);
 
         /**
-         * Someone who does not own this organization has nothing to change
-         * about it — but they may well be on its team, so send them to the section
-         * they can use rather than refusing them the page.
+         * Someone who can't edit the organization may still be on its team, so
+         * send them to a section they can use.
          */
         if (! Gate::allows('update', $organization)) {
             return Gate::allows('manageTeam', $organization)
@@ -51,12 +38,8 @@ class OrganizationSettingsController extends Controller
         }
 
         /**
-         * No `organization` key in this payload.
-         *
-         * The sidebar's switcher reads a shared prop of that name — the
-         * organization's name as a plain string — and a page prop shadows a
-         * shared one, so returning an {id, name} object under it fed an object
-         * into a `<span>` and took the whole page down with it.
+         * Don't add an `organization` prop here, because it would replace the
+         * shared one the sidebar reads.
          */
         return Inertia::render('settings/organization', [
             'branding' => $this->payload($organization),
@@ -66,11 +49,8 @@ class OrganizationSettingsController extends Controller
     }
 
     /**
-     * The team: organization owners and managers.
-     *
-     * Read off the current space rather than off the viewer, so a member sees
-     * the team they are actually on rather than the empty one they would own
-     * themselves — {@see OrganizationSettingsController::organizationFor}.
+     * Show the team of the current space's organization, to its owner and
+     * managers.
      */
     public function team(Request $request, TeamMemberQuota $teamQuota): Response
     {
@@ -100,13 +80,8 @@ class OrganizationSettingsController extends Controller
     }
 
     /**
-     * The organization holding the space being worked in — the same one the
-     * sidebar names — not whichever one the viewer happens to own. An agency
-     * member manages the agency's team and brand, not their own empty
-     * organization's.
-     *
-     * Falls back to the viewer's own for someone with no current space, which
-     * is the only case where there is no organization to read off one.
+     * Get the current space's organization, or the user's own when they have no
+     * space.
      */
     private function organizationFor(Request $request): Organization
     {
@@ -115,12 +90,8 @@ class OrganizationSettingsController extends Controller
     }
 
     /**
-     * The organization and its brand, saved together.
-     *
-     * They land in two places — the name is a real column that predates this
-     * feature and is what the sidebar and every unbranded report fall back to,
-     * the rest is a jsonb blob — but that split is a storage detail, so it does
-     * not surface as two endpoints or two Save buttons.
+     * Save the organization and its brand, which are stored apart but edited in
+     * one form.
      */
     public function update(UpdateOrganizationRequest $request): RedirectResponse
     {
@@ -183,12 +154,8 @@ class OrganizationSettingsController extends Controller
     }
 
     /**
-     * The organization's own stored brand, not a resolved one.
-     *
-     * {@see Branding::for()} resolves a space's *effective* brand by falling
-     * back through defaults, which is right for rendering a report and wrong
-     * for an edit form: a field showing the fallback looks set, so saving would
-     * write the default in as an explicit value.
+     * Get the stored brand, without the defaults that Branding::for() adds, or
+     * saving the form would store those too.
      *
      * @return array{name: string, logo_url: string|null, accent: string|null, footer: string|null, hide_zilfu: bool}
      */

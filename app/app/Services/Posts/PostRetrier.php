@@ -11,12 +11,10 @@ use Illuminate\Support\Facades\DB;
 class PostRetrier
 {
     /**
-     * Send a failed post out again.
+     * Send a failed post out again, with its unpublished replies.
      *
-     * Resets the post (and any non-published children) from Error to
-     * Scheduled, clears the stored error and re-dispatches the publish job.
-     * The caller has already checked that the post failed and that this person
-     * may publish it.
+     * The caller has checked that the post failed and that this person may
+     * publish it.
      *
      * @throws \Symfony\Component\HttpKernel\Exception\HttpException
      */

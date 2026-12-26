@@ -10,11 +10,10 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Takes the uploads MediaSigner signs when media is kept on this server, in the
- * place an S3 bucket has otherwise: one PUT, with the file as its body.
+ * Receives the uploads signed by MediaSigner when media is kept on this server.
  *
- * Laravel's own upload route for local disks reads the whole body into memory,
- * which a video would exhaust. This one streams it.
+ * It streams the file, because Laravel's own upload route would load a whole
+ * video into memory.
  */
 class ReceiveMediaController extends Controller
 {
@@ -28,12 +27,12 @@ class ReceiveMediaController extends Controller
 
         abort_if($limits->uploadViolation((int) $size, $mime) !== null, 413);
 
-        // Threaded PHP counts the wait for a slow connection as execution time.
+        // Threaded PHP counts waiting for a slow connection as execution time.
         set_time_limit(MediaSigner::MINUTES * 60);
 
         $disk = Storage::disk(config('filesystems.media'));
 
-        // A connection that drops ends the stream early and leaves half a file.
+        // A dropped connection ends the stream early and leaves half a file.
         if (! $disk->writeStream($path, $request->getContent(true)) || $disk->size($path) !== (int) $size) {
             $disk->delete($path);
 

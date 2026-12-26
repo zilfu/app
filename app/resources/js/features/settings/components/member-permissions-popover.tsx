@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { OrganizationRoleKey, OrganizationRoleOption } from "../types";
 import { roleLabel, RolePermissionsEditor } from "./permission-controls";
 
-/** Roles are drafted here and saved once, when the popover closes. */
+/** The roles are saved together when the popover closes. */
 export function MemberPermissionsPopover({
   idPrefix,
   label,

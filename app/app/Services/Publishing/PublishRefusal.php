@@ -12,33 +12,21 @@ class PublishRefusal
     use DetectsMetaTokenRevocation;
 
     /**
-     * Statuses that mean the platform decided, not that it stumbled.
+     * The statuses that retrying can't change.
      *
-     * Deliberately narrow. 401 and 403 are answers about who we are and what
-     * we may do, and the next two attempts get the same answer three minutes
-     * later — all retrying buys is three times the API spend and three Sentry
-     * events for one failure. Everything else keeps its retries, including
-     * 400: Meta hands one back for a container it has not finished
-     * processing, which a later attempt very often does clear.
+     * 400 is left out, because Meta uses it for media it is still processing.
      */
     private const PERMANENT = [401, 403];
 
     /**
      * Meta's error subcode for an image outside Instagram's accepted aspect
-     * ratio, sent under code 36003. The subcode rather than the code, because
-     * it is the subcode that names this particular verdict.
+     * ratios.
      */
     private const META_ASPECT_RATIO = 2207009;
 
     /**
-     * Reasons that share a status with a real refusal but describe a condition
-     * the next attempt, minutes later, can clear on its own.
-     *
-     * Google answers rate limiting and its own outages with HTTP 403, the same
-     * status it uses for a withdrawn permission, so the status alone cannot
-     * tell them apart — and calling a throttle permanent would tell the user to
-     * reconnect a perfectly healthy channel. Only Google nests a reason this
-     * way, so the other platforms are unaffected.
+     * Google's reasons that share a 403 with real refusals but clear on their
+     * own.
      *
      * @var list<string>
      */
@@ -49,15 +37,8 @@ class PublishRefusal
     ];
 
     /**
-     * Reasons that mean the project's daily allowance is spent.
-     *
-     * Neither transient nor permanent, and kept apart from both for that
-     * reason. The quota resets at midnight Pacific, so every one of the job's
-     * remaining attempts — minutes apart — gets the identical 403; retrying
-     * buys three Sentry events and a generic failure message for one verdict
-     * that could not have changed. A YouTube upload costs about 1600 of the
-     * project's 10,000 daily units, so this is an expected event rather than a
-     * rare one, and it is worth saying plainly.
+     * Google's reasons for a spent daily quota, which no retry on the same day
+     * can change.
      *
      * @var list<string>
      */
@@ -67,9 +48,8 @@ class PublishRefusal
     ];
 
     /**
-     * Read a failed publish request, and say whether it is worth trying again.
-     *
-     * Returns null when it is — the caller rethrows and the queue takes over.
+     * Turn a failed publish request into a refusal, or null when it is worth
+     * retrying.
      */
     public function from(RequestException $e, Account $account): ?PublishRefusedException
     {
@@ -86,12 +66,7 @@ class PublishRefusal
         }
 
         /**
-         * Meta's aspect-ratio verdict, which the pre-publish shape check
-         * normally reaches first — this is what is left when it cannot: an
-         * image nobody could measure, or bounds Meta has moved since
-         * `media.publish_image` was written. Permanent despite being a 400,
-         * which the rule below would otherwise keep retrying: the next attempt
-         * hands the very same file to the very same rule.
+         * A 400, but permanent: the same file would fail the same rule again.
          */
         if ($this->metaSubcode($e) === self::META_ASPECT_RATIO) {
             return new PublishRefusedException(
@@ -103,8 +78,7 @@ class PublishRefusal
         }
 
         /**
-         * Meta answers a token revoked out-of-band (password change,
-         * deauthorization) with a 400, not a 401. No retry can refresh it.
+         * Meta answers a revoked token with a 400, not a 401.
          */
         if ($this->isTokenRevoked($e)) {
             return new PublishRefusedException(
@@ -119,8 +93,8 @@ class PublishRefusal
             return null;
         }
 
-        // TikTok sets this 24-hour creator allowance per app during audit.
-        // It is not a connection failure or a per-account post allowance.
+        // This is TikTok's 24-hour limit for the whole app, not a problem with
+        // the account.
         if ($account->social === 'tiktok' && $status === 403
             && $e->response->json('error.code') === 'reached_active_user_cap') {
             return new PublishRefusedException(
@@ -148,9 +122,7 @@ class PublishRefusal
     }
 
     /**
-     * A spent daily allowance, said as the thing the writer can act on:
-     * schedule it again tomorrow. It is the app's quota rather than theirs, so
-     * nothing here suggests reconnecting or upgrading — neither would help.
+     * The quota belongs to the app, so don't suggest reconnecting or upgrading.
      */
     private function quotaMessage(Account $account): string
     {
@@ -159,10 +131,6 @@ class PublishRefusal
         return "{$platform} has reached its daily upload allowance for Zilfu, so this post could not go out. Nothing is wrong with @{$account->handler} — schedule the post again tomorrow.";
     }
 
-    /**
-     * Said as the thing the writer can act on, and with the bounds the shape
-     * check itself reads, so the two cannot come to disagree about the numbers.
-     */
     private function aspectMessage(Account $account): string
     {
         $platform = $this->platformName($account->social);
@@ -188,17 +156,10 @@ class PublishRefusal
     }
 
     /**
-     * Say what happened in terms of the account, not the transport.
+     * Say what happened to the account instead of showing the raw response.
      *
-     * The raw body this replaces ("HTTP request returned status code 403:
-     * {"detail":"You are not permitted to perform this action."...}") was
-     * rendered verbatim on the failed post, which told the person who wrote
-     * it nothing they could act on.
-     *
-     * A 403 is deliberately hedged: the same status covers a permission the
-     * account withdrew — which reconnecting fixes — and a limit the platform
-     * has put on the app itself, which it does not. Promising that a
-     * reconnect will fix it would be wrong half the time.
+     * A 403 is worded carefully, because it can also be a limit on the app that
+     * reconnecting won't fix.
      */
     private function message(int $status, Account $account, ?string $problemType): string
     {
@@ -216,10 +177,8 @@ class PublishRefusal
     }
 
     /**
-     * X uses 403 after accepting the OAuth token, so reconnecting the same
-     * account cannot change this verdict. Prefer the structured problem type
-     * when X sends one; its common about:blank response leaves app access,
-     * billing, account state and post policy indistinguishable.
+     * X accepted the token before answering 403, so reconnecting can't help.
+     * The problem type, when sent, tells the causes apart.
      */
     private function xForbiddenMessage(string $handle, ?string $problemType): string
     {
@@ -231,8 +190,7 @@ class PublishRefusal
     }
 
     /**
-     * The platform's own name for what went wrong, from Google's standard
-     * error envelope. Null for every platform that does not send one.
+     * Get the reason from Google's error format, or null for other platforms.
      */
     private function reason(RequestException $e): ?string
     {
@@ -242,8 +200,8 @@ class PublishRefusal
     }
 
     /**
-     * X identifies actionable API failures with a problem URI. Keep only its
-     * final segment so both api.x.com and docs.x.com variants classify alike.
+     * Get the last segment of X's problem URI, which is the same across its
+     * domains.
      */
     private function problemType(RequestException $e): ?string
     {

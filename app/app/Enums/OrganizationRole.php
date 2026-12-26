@@ -33,9 +33,9 @@ enum OrganizationRole: string
     }
 
     /**
-     * The capabilities granted by this role. Owners are identified by
-     * organization ownership rather than by a membership row, but their
-     * effective permission set is still all permissions.
+     * Get the permissions of this role.
+     *
+     * Owners have no membership row, but still have every permission.
      *
      * @return array<int, SpacePermission>
      */
@@ -86,8 +86,7 @@ enum OrganizationRole: string
     }
 
     /**
-     * Data used by the role picker. Keeping it here means the UI never carries
-     * a second copy of the role-to-permission mapping.
+     * Get the options for the role picker.
      *
      * @return array<int, array{value: string, label: string, description: string}>
      */
@@ -101,8 +100,10 @@ enum OrganizationRole: string
     }
 
     /**
-     * Resolve an exact permission bundle. Anything else is a legacy assignment
-     * and deliberately remains unresolved until an administrator changes it.
+     * Get the role with exactly these permissions.
+     *
+     * Any other set is an older assignment, which stays without a role until an
+     * administrator changes it.
      *
      * @param  iterable<int, SpacePermission|string>  $permissions
      */

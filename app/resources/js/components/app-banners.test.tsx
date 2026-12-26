@@ -67,11 +67,6 @@ it("names who is being borrowed and offers the way back", async () => {
   expect(router.post).toHaveBeenCalledWith("/backoffice/impersonate/stop");
 });
 
-/**
- * A broken connection used to take a bar of its own here, above whatever the
- * reader was doing. It says the same thing on the account row it belongs to
- * now, which is also where the repair lives.
- */
 it("leaves a broken connection to the account it belongs to", () => {
   const banners = bannersFor({ disconnected: ["7"], degraded: ["9:inbox"] });
 
@@ -96,10 +91,6 @@ it("tells the owner a charge failed and points at the card", () => {
   );
 });
 
-/**
- * The bars are fixed, so the only thing holding the shell off them is the count:
- * a stack the count under-reports is a stack lying over the sidebar and the page.
- */
 it("reserves a row for every bar it stacks", () => {
   const banners = bannersFor({ impersonating: true, pastDue: true });
 
@@ -111,10 +102,6 @@ it("reserves a row for every bar it stacks", () => {
   expect(screen.getByText("Payment failed.")).toBeInTheDocument();
 });
 
-/**
- * The quota prop is the owner's whether or not the reader is the owner, and the
- * page it points at bounces everyone else back to the posts list.
- */
 it("keeps a failed charge from the members who cannot settle it", () => {
   const banners = bannersFor({ pastDue: true, isOwner: false });
 

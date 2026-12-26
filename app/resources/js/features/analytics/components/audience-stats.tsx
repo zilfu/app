@@ -9,21 +9,10 @@ import { ShareChartDialog } from "./share-chart-dialog";
 import { STAT_GRID, StatCard } from "./stat-card";
 
 /**
- * The account's standing figures, each with its own history beneath it.
+ * The account's own figures, such as followers, with a chart each.
  *
- * Small multiples rather than one chart with a selector, and that is not only
- * for consistency with Performance: these metrics live on wildly different
- * scales — a Pinterest profile reports 41,000 monthly views beside 200 boards —
- * so any shared axis pins the smaller series flat against the baseline. A chart
- * per metric is the only honest way to show them at once.
- *
- * Movement is an absolute delta in the metric's own unit, not a percentage:
- * these are levels, and "+66 followers" is a fact a reader can check, where
- * "+5.5%" of a follower count is a number they have to unpick.
- *
- * Gaps between snapshots are bridged rather than broken: a day the sync did not
- * run is missing evidence, not a day the account had no followers. That is the
- * opposite of the Performance grid, where an empty day is a real zero.
+ * Changes are absolute numbers. A day without a reading is bridged, because it doesn't
+ * mean zero followers.
  */
 export function AudienceStats({ report }: { report: AccountReport }) {
   const { audience } = report;

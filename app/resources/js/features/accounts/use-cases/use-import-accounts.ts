@@ -8,14 +8,13 @@ interface UseImportAccountsArgs {
   existingSids: string[];
   remainingQuota: number | null;
   /**
-   * Start with the space's existing pages ticked. Right for a member, whose
-   * reconnect has to restore them; wrong for a client, who should share only
-   * what they tick themselves.
+   * Whether the pages the space already has start out selected. A client should only
+   * share what they select.
    */
   preselectExisting?: boolean;
 }
 
-/** Select importable platform pages (quota-gated) and submit them for import. */
+/** Select the pages to import, within the plan's limit. */
 export function useImportAccounts({
   token,
   pages,
@@ -24,10 +23,7 @@ export function useImportAccounts({
   remainingQuota,
   preselectExisting = true,
 }: UseImportAccountsArgs) {
-  // Preselect every page this space already holds a row for — including
-  // soft-disconnected ones, which are exactly what a reconnect flow is here
-  // to restore. Seeding from the active-only list left the disconnected page
-  // unchecked, so reconnects silently skipped it and the badge never cleared.
+  // Include the disconnected pages, because a reconnect is meant to restore them.
   const { data, setData, post, processing } = useForm<{ selected_sids: string[] }>({
     selected_sids: (preselectExisting ? existingSids : []).filter((sid) => {
       return (

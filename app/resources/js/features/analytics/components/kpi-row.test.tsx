@@ -105,7 +105,6 @@ function renderKpis(totals: ReportTotal[], score: ReportInteractions | null = nu
   );
 }
 
-/** The provenance sentence lives in the tile's tooltip, so it needs the hover. */
 async function detailFor(label: string): Promise<string> {
   await userEvent.hover(screen.getByLabelText(`What ${label} counts`));
 
@@ -175,12 +174,6 @@ describe("KpiRow", () => {
     expect(screen.getByRole("button", { name: "Share Likes chart" })).toBeInTheDocument();
   });
 
-  /**
-   * A network whose OAuth keys are unset on the server is paused. The payload
-   * still carries the impressions and likes collected before the pause — the
-   * REST API and MCP both print them — and the page blanking all four tiles
-   * was the page alone disagreeing.
-   */
   it("still shows a paused figure, with the caveat attached", () => {
     const paused: MetricStatus = "paused";
 
@@ -210,14 +203,6 @@ describe("KpiRow", () => {
     ).toBeInTheDocument();
   });
 
-  /**
-   * Instagram omits `total_interactions` for some media types, so `source`
-   * changes with the range: one Reel in the week flips it to `mixed`. Gating the
-   * tile on it meant the Interactions card was there one week, gone the
-   * next and back the week after, with no banner and no em-dash — while the
-   * figure sat in the payload the whole time and appeared in no other tile,
-   * because Instagram's total is not a headline metric.
-   */
   it.for(["native", "summed", "mixed"] as const)(
     "keeps the platform's own figure on screen when the range was scored %s",
     (source) => {
@@ -228,12 +213,6 @@ describe("KpiRow", () => {
     },
   );
 
-  /**
-   * A platform with no native total still carries the score in the payload — it
-   * ranks posts and feeds the engagement rate — but it does not get a tile
-   * naming a metric the network never publishes, beside the components already
-   * shown as tiles of their own.
-   */
   it("shows no tile where the platform publishes no total of its own", () => {
     renderKpis([total()], interactions({ native: false, source: "summed" }));
 
@@ -260,11 +239,6 @@ describe("KpiRow", () => {
     );
   });
 
-  /**
-   * The union of keys behind a mixed range includes the platform's own total AND
-   * the parts behind it, so the sentence says what happened instead of naming
-   * addends a reader could add up to a figure that counts half the range twice.
-   */
   it("says the range was scored both ways when it was", async () => {
     renderKpis(
       [total()],

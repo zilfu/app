@@ -3,16 +3,15 @@ import { usePermissions } from "./use-permissions";
 
 const DAY_MS = 86_400_000;
 
-/** Whole days left, rounded up, so the last few hours still read as one day. */
+/** Get the days left, rounded up. */
 export function trialDaysLeft(endsAt: string, now: number = Date.now()): number {
   return Math.max(1, Math.ceil((Date.parse(endsAt) - now) / DAY_MS));
 }
 
 /**
- * Days left in a trial that will end with everything paused, for the owner,
- * who is the only one who can add the card; null otherwise. A trial with a
- * card on file converts by itself, and a cancelled one has no end left to
- * avert (the server sends no `trial_ends_at` for it).
+ * Get the days left in the trial, for an owner without a card.
+ *
+ * Null for everyone else, because a trial with a card continues by itself.
  */
 export function useTrialCountdown(): { days: number } | null {
   const { quota } = usePage().props;

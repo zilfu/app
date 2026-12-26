@@ -6,15 +6,16 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Set one json column on many rows in a single UPDATE, for loops that would
- * otherwise save each model on its own (Sentry's N+1 detector flags those).
+ * Updates one json column on many rows in a single query.
  *
- * A plain UPDATE rather than an upsert: a row deleted since the caller loaded
- * it stays deleted instead of being re-inserted. Model events do not fire.
+ * Rows deleted in the meantime stay deleted, and no model events are fired.
  */
 class BulkJsonUpdate
 {
-    /** Three bindings per row; keeps every statement well under driver limits. */
+    /**
+     * Each row binds three values, and databases limit how many a query can
+     * have.
+     */
     private const CHUNK = 500;
 
     /**
@@ -36,8 +37,8 @@ class BulkJsonUpdate
      */
     private static function update(string $table, string $column, array $values, CarbonInterface $updatedAt): int
     {
-        // Postgres will not assign a text parameter to a json column without a
-        // cast, and SQLite's CAST(... AS json) would coerce the text to a number.
+        // PostgreSQL needs this cast, while SQLite would turn the text into a
+        // number.
         $value = DB::connection()->getDriverName() === 'pgsql' ? 'cast(? as json)' : '?';
 
         $grammar = DB::connection()->getQueryGrammar();

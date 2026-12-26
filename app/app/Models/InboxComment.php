@@ -69,10 +69,7 @@ class InboxComment extends Model
     }
 
     /**
-     * Every comment in the same conversation — both sides of the back-and-forth,
-     * including replies we made directly in the platform app — matched by the
-     * shared thread root id and ordered oldest-first. Threads remote ids are
-     * globally unique, so no extra account scoping is needed.
+     * Every comment in the same conversation, oldest first.
      *
      * @return HasMany<InboxComment, $this>
      */
@@ -84,11 +81,8 @@ class InboxComment extends Model
     }
 
     /**
-     * The single comment that represents a conversation in the inbox: the
-     * earliest message from the other person in the thread. This is what carries
-     * the conversation's status and is the one row we list — deliberately the
-     * first *inbound* message, so a thread that opens with one of our own
-     * comments (e.g. a first comment) still surfaces when someone replies.
+     * Get the comment that stands for its conversation in the inbox: the first
+     * one from the other person. It carries the conversation's status.
      */
     public function conversationLead(): ?InboxComment
     {
@@ -102,8 +96,7 @@ class InboxComment extends Model
     }
 
     /**
-     * Limit to the one lead comment per conversation: an inbound comment with no
-     * earlier inbound sibling in the same thread.
+     * Limit the query to one comment per conversation.
      *
      * @param  Builder<InboxComment>  $query
      * @return Builder<InboxComment>

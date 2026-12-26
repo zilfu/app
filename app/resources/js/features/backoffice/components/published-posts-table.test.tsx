@@ -45,15 +45,12 @@ describe("PublishedPostsTable", () => {
     expect(screen.getByText("@examplecoffee · Instagram")).toBeInTheDocument();
   });
 
-  /** The rows are bucketed by UTC day, so the clock beside them has to be UTC
-   * too — a local-zone time would put an evening row under the next day. */
   it("shows the publish time in UTC", () => {
     render(<PublishedPostsTable posts={[post({ activity_at: "2026-07-01T23:30:00+00:00" })]} />);
 
     expect(screen.getByText("23:30")).toBeInTheDocument();
   });
 
-  /** One heading per run of rows, not a date repeated down a column. */
   it("heads each day once", () => {
     render(
       <PublishedPostsTable
@@ -69,8 +66,6 @@ describe("PublishedPostsTable", () => {
     expect(screen.getAllByText(/Jul 1, 2026/)).toHaveLength(1);
   });
 
-  /** A day heading is repeated when a day straddles a page boundary — the
-   * alternative is a page opening with rows under no date at all. */
   it("heads the first day even when it continues from the previous page", () => {
     render(<PublishedPostsTable posts={[post({ date: "2026-07-01" })]} />);
 
@@ -83,7 +78,6 @@ describe("PublishedPostsTable", () => {
     expect(screen.getByText("No posts match these filters.")).toBeInTheDocument();
   });
 
-  /** A deleted user or space leaves the publish itself intact. */
   it("survives a publish whose author or space is gone", () => {
     render(<PublishedPostsTable posts={[post({ user: null, space: null })]} />);
 

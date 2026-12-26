@@ -14,12 +14,9 @@ import { CopyBlock } from "./copy-block";
 import { DocsLink } from "./docs-link";
 
 /**
- * Every assistant once, whether it is connected or not: the connected ones
- * first, each opening in place on what there is to do about it.
+ * The assistants, with the connected ones first.
  *
- * It deliberately shows no key. An assistant is given the address, sends the
- * person to Zilfu's own approval screen, and gets access they can end here
- * without touching anything else they connected.
+ * It shows no key, because an assistant signs in through the browser.
  */
 export function AssistantsList({
   assistants,
@@ -28,7 +25,7 @@ export function AssistantsList({
   assistants: ConnectedAssistant[];
   mcpUrl: string;
 }) {
-  // Nothing connected means setting one up is why they came, so show how.
+  // Without a connection, open the first guide.
   const [open, setOpen] = useState<string | null>(
     assistants.length === 0 ? MCP_CLIENTS[0].id : null,
   );
@@ -50,7 +47,7 @@ export function AssistantsList({
     return connections.length === 0;
   });
 
-  /** Something we have no steps for, added by hand from the guide. */
+  /** Connected assistants that we have no guide for. */
   const others = assistants.filter((assistant) => {
     return !clientForAssistant(assistant.name);
   });
@@ -105,7 +102,6 @@ export function AssistantsList({
         );
       })}
       {available.map(clientRow)}
-      {/* Not an MCP client: it is for scripts, and for agents that run commands. */}
       <AssistantRow
         {...rowProps("zilfu-cli")}
         label="Zilfu CLI"
@@ -136,7 +132,7 @@ function AssistantRow({
   label: string;
   place?: string;
   logo: ReactNode;
-  /** Set on a connected one. */
+  /** Set when it is connected. */
   lastUsedAt?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -173,10 +169,9 @@ function AssistantRow({
 }
 
 /**
- * One line per connection: the same assistant on two computers is two of them.
+ * The connections of an assistant, one per computer.
  *
- * Where the approval screen sends people who change their mind. Removing Zilfu
- * inside an assistant does not always end its access here; this does.
+ * Removing Zilfu inside an assistant doesn't always end its access, but this does.
  */
 function Connections({ assistants }: { assistants: ConnectedAssistant[] }) {
   const { confirm } = useConfirmation();

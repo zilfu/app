@@ -13,11 +13,6 @@ use App\Models\User;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Mail;
 
-/**
- * A space belonging to an ordinary customer. The inbox carries no extra
- * gate, so the whole suite runs as one — reaching it needs nothing but `view`
- * on the space, and mutating it nothing but `editPosts`.
- */
 function inboxSpace(): Space
 {
     return Space::factory()->create();
@@ -113,7 +108,6 @@ it('ships the post permalink and thumbnail on the opened conversation, not on li
 
     $lead = InboxComment::factory()->for($account)->create(['post_id' => $post->id]);
 
-    // Opened conversation: enriched post with permalink + thumbnail.
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->get("/inbox/{$lead->id}")
@@ -124,7 +118,6 @@ it('ships the post permalink and thumbnail on the opened conversation, not on li
             ->where('selected.post.media.type', 'image')
         );
 
-    // List rows don't render the post, so they don't ship it.
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->get('/inbox')
@@ -140,7 +133,6 @@ it('paginates the list at 20 per page', function () {
     $account = Account::factory()->for($space)->threads()->create();
     InboxComment::factory()->for($account)->count(25)->create();
 
-    // Page 1: a full page, and the paginator reports a second page.
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->get('/inbox')
@@ -152,7 +144,6 @@ it('paginates the list at 20 per page', function () {
             ->where('comments.meta.total', 25)
         ));
 
-    // Page 2: the remainder.
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->get('/inbox?page=2')
@@ -215,7 +206,6 @@ it('keeps the turns off list rows so only the opened conversation ships them', f
         ->assertOk()
         ->assertInertia(fn ($page) => $page->loadDeferredProps(fn ($reload) => $reload
             ->has('comments.data', 1)
-            // The row draws a preview, so it gets the preview — not the turns.
             ->missing('comments.data.0.thread')
             ->where('comments.data.0.last_message.content', 'our answer')
             ->where('comments.data.0.last_message.is_owned', true)
@@ -242,7 +232,7 @@ it('does not duplicate an in-app reply echoed back as an owned comment', functio
         ->get("/inbox/{$comment->id}")
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            // The echoed owned comment appears once; the matching in-app reply is deduped.
+            // The echoed comment and the in-app reply are the same turn.
             ->has('selected.thread', 1)
             ->where('selected.thread.0.direction', 'outgoing')
         );
@@ -268,7 +258,6 @@ it('groups a back-and-forth into a single inbox row carrying the whole thread', 
         'remote_created_at' => '2026-06-27T09:10:00+0000',
     ]);
 
-    // The three turns collapse to one row, previewed by the newest…
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->get('/inbox')
@@ -279,7 +268,6 @@ it('groups a back-and-forth into a single inbox row carrying the whole thread', 
             ->where('comments.data.0.last_message.content', 'thanks back')
         ));
 
-    // …and the turns themselves arrive, in order, with the opened conversation.
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->get("/inbox/{$lead->id}")
@@ -296,7 +284,6 @@ it('lists the first inbound reply when a conversation opens with our own comment
     $space = inboxSpace();
     $account = Account::factory()->for($space)->threads()->create();
 
-    // Our own comment opens the thread (its structural root), so it is owned.
     InboxComment::factory()->for($account)->ownedByMe()->create([
         'remote_comment_id' => 'own-root',
         'remote_created_at' => '2026-06-27T08:00:00+0000',
@@ -415,7 +402,6 @@ it('403s for a member who cannot edit posts', function () {
     $account = Account::factory()->for($space)->threads()->create();
     $comment = InboxComment::factory()->for($account)->create();
 
-    // A read-only member: in the space, but without edit_posts.
     $member = User::factory()->create();
     $space->members()->attach($member->id, ['permissions' => [], 'joined_at' => now()]);
 
@@ -578,9 +564,8 @@ it('switches spaces via cookie redirect for accessible cross-space deep links', 
     $account = Account::factory()->for($spaceB)->threads()->create();
     $lead = InboxComment::factory()->for($account)->create();
 
-    // withUnencryptedCookie: space_id is exempt from cookie encryption, so the
-    // plain value must be sent for the middleware to read it (plain withCookie
-    // arrives encrypted and unreadable in tests).
+    // `space_id` isn't encrypted, so withCookie() would send a value the
+    // middleware can't read.
     $this->actingAs($owner)
         ->withUnencryptedCookie('space_id', (string) $spaceA->id)
         ->get("/inbox/{$lead->id}")
@@ -668,7 +653,9 @@ it('lists only unanswered conversations in the needs-reply tab', function () {
         );
 });
 
-/** A reply that failed to publish, ready to retry. */
+/**
+ * Create a reply that failed to publish.
+ */
 function failedReply(Account $account, InboxComment $inbox, array $overrides = []): CommentReply
 {
     return CommentReply::factory()->create(array_merge([

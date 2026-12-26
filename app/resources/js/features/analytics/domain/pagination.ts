@@ -1,11 +1,4 @@
-/**
- * The page numbers worth drawing, oldest first, with `null` for a gap.
- *
- * Ninety days of daily posting runs to dozens of pages, and a strip that draws
- * every one of them wraps the card and buries the current page in it. The
- * current page keeps its neighbours so a reader can step, and both ends stay
- * on screen so they can jump back to the top of the order or out to the tail.
- */
+/** Get the page numbers to show, with null for a gap. */
 export function pageWindow(current: number, last: number, span = 1): (number | null)[] {
   if (last < 1) {
     return [];

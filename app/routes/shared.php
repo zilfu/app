@@ -49,8 +49,8 @@ Route::delete('/spaces/{space}/posts/{post}', [PostController::class, 'destroy']
 Route::post('/spaces/{space}/posts/{post}/retry', [PostController::class, 'retry'])->whereNumber(['space', 'post'])->middleware('throttle:publish')->name('posts.retry');
 
 /**
- * Analytics is a read surface: read-only members can view it, so these stay
- * outside the `writer` group alongside posts.index.
+ * Read-only members can view analytics, so these stay outside the `writer`
+ * group.
  */
 Route::get('/spaces/{space}/analytics', [AnalyticsController::class, 'index'])->whereNumber('space')->name('analytics.index');
 Route::get('/spaces/{space}/accounts/{account}/analytics', [AnalyticsController::class, 'show'])->whereNumber(['space', 'account'])->name('analytics.show');
@@ -63,14 +63,8 @@ Route::delete('/spaces/{space}/comments/{scheduledComment}', [ScheduledCommentCo
 Route::post('/media/sign', [MediaController::class, 'sign'])->name('media.sign');
 
 /**
- * Minting and revoking live here; revealing and rotating deliberately do not.
- *
- * This file is mounted twice — once behind the session for Inertia, once behind
- * `auth:sanctum` for token clients — and every token is minted with `['*']`.
- * A reveal route on the token mount would therefore let any bearer token trade
- * itself for the account's key in full, and any leaked narrow token would
- * escalate to the credential `destroy()` refuses to delete. Both routes are
- * web-only, in web.php, where a browser session is the only way in.
+ * The routes that show and rotate the API key are in web.php, because any token
+ * could otherwise read the key.
  */
 Route::post('/api-tokens', [ApiTokenController::class, 'store'])->name('api-tokens.store');
 Route::delete('/api-tokens/{token}', [ApiTokenController::class, 'destroy'])->name('api-tokens.destroy');
@@ -99,14 +93,7 @@ Route::middleware('writer')->group(function () {
 });
 
 /**
- * The team is organization-wide: one membership reaches every space the
- * organization holds.
- *
- * There is deliberately no space-scoped alias. `/spaces/{space}/members` and
- * `/spaces/{space}/invitations` existed until August 2026 and were removed
- * rather than left pointing here: a client calling them believes it is granting
- * or revoking one space, and it would now be doing so for every space the
- * organization holds. A 404 says that; a silent widening does not.
+ * A membership covers the whole organization, so there are no routes per space.
  */
 Route::get('/organizations/{organization}/members', [OrganizationMemberController::class, 'index'])->whereNumber('organization')->name('organizations.members.index');
 Route::post('/organizations/{organization}/members/leave', [OrganizationMemberController::class, 'leave'])->whereNumber('organization')->name('organizations.members.leave');

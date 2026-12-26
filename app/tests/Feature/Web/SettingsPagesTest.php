@@ -34,7 +34,6 @@ it('shows the webhooks', function () {
         );
 });
 
-/** On a phone the list is a page of its own, and each row says how things stand. */
 it('counts what the list of sections shows', function () {
     $space = Space::factory()->create();
     Slot::factory()->for($space)->create(['day_of_week' => 1, 'time' => '09:00']);
@@ -67,7 +66,6 @@ it('keeps the counts from someone who cannot open those sections', function () {
         );
 });
 
-/** Settings was a sheet over any page; its addresses are in emails already sent. */
 it('sends an old settings panel link to the page of that section', function (string $path, string $target) {
     $space = Space::factory()->create();
 

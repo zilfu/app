@@ -5,13 +5,10 @@ namespace App\Services\LinkPreview;
 use InvalidArgumentException;
 
 /**
- * Guards outbound fetches of user-supplied URLs against SSRF.
+ * Guards outbound requests to user-supplied URLs against SSRF.
  *
- * Every URL the composer asks us to preview is chosen by whoever is typing, so
- * the server must refuse to connect anywhere that is not publicly routable —
- * loopback, the private ranges, and link-local (which is where cloud instance
- * metadata lives). A redirect is just as attacker-controlled as the URL
- * itself, so callers re-run this on every hop rather than only up front.
+ * Only public addresses are allowed. Redirects can't be trusted either, so
+ * callers check every hop.
  */
 class UrlGuard
 {
@@ -38,8 +35,8 @@ class UrlGuard
     }
 
     /**
-     * Every address the host answers with, so a name resolving to both a public
-     * and a private address is refused rather than raced.
+     * Get every address of the host, so one that is both public and private is
+     * refused.
      *
      * @return list<string>
      */

@@ -22,7 +22,6 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-/** Inbound webhook health summary for a single platform. */
 export function WebhookPlatformCard({ platform }: { platform: BackofficeWebhookPlatform }) {
   const badge = statusBadge[platform.status];
 

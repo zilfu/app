@@ -1,10 +1,9 @@
 import { addDays, format, isSameDay, isToday, isTomorrow, startOfHour } from "date-fns";
 import type { Account, Post } from "@/shared/types";
 
-/** How many tiles the row holds. */
 export const TILE_COUNT = 5;
 
-/** The hour a day without posting times is offered at. */
+/** The hour to suggest without posting times. */
 const DEFAULT_HOUR = 9;
 
 export type PostTile = {
@@ -12,7 +11,7 @@ export type PostTile = {
   key: string;
   at: Date;
   post: Post;
-  /** Every account it goes to at that moment, the post's own first. */
+  /** Every account the post goes to at this time, starting with its own. */
   accounts: Account[];
 };
 
@@ -20,17 +19,13 @@ export type FreeTile = {
   kind: "free";
   key: string;
   at: Date;
-  /** One of the space's own posting times, rather than a day we picked. */
+  /** Whether this is one of the space's posting times. */
   isSlot: boolean;
 };
 
 export type ScheduleTile = PostTile | FreeTile;
 
-/**
- * One tile per post as it was written. Sent to three accounts it is three
- * rows, and three copies of one photo would fill the row by themselves. An
- * account moved to a time of its own gets its own tile again.
- */
+/** Merge the posts that were written together, unless their times differ. */
 function postTiles(posts: Post[]): PostTile[] {
   const tiles = new Map<string, PostTile>();
 
@@ -58,7 +53,7 @@ function postTiles(posts: Post[]): PostTile[] {
   return [...tiles.values()];
 }
 
-/** The next days with nothing planned, for a space that has no posting times. */
+/** Get the next days without posts, for a space without posting times. */
 function emptyDays(taken: Date[], now: Date): Date[] {
   const days: Date[] = [];
 
@@ -83,7 +78,7 @@ function emptyDays(taken: Date[], now: Date): Date[] {
 
     const nextHour = addHour(now);
 
-    // Late in the evening there is no hour of today left to offer.
+    // Today has no full hour left.
     if (isSameDay(nextHour, now)) {
       days.push(nextHour);
     }
@@ -92,10 +87,7 @@ function emptyDays(taken: Date[], now: Date): Date[] {
   return days;
 }
 
-/**
- * The free times that follow the posts on show, so the row reads forwards. When
- * every one of them comes earlier, those are still better than an empty tile.
- */
+/** Get the free times after the last post, or the earlier ones when there are none. */
 function slotsAfter(shown: PostTile[], freeSlots: string[]): Date[] {
   const last = shown.at(-1)?.at;
 
@@ -119,8 +111,9 @@ function addHour(date: Date): Date {
 }
 
 /**
- * What the row shows: the next posts, then free times to fill it up. Whoever
- * can write a post always gets at least one of those.
+ * Get the tiles to show: the next posts, then free times.
+ *
+ * Whoever can write posts always gets at least one free time.
  */
 export function scheduleTiles({
   posts,
@@ -172,7 +165,7 @@ export function dayLabel(date: Date, now: Date): string {
   return format(date, date < addDays(now, 7) ? "EEE d" : "EEE d MMM");
 }
 
-/** A tile's heading. A day we picked ourselves has no time worth reading out. */
+/** Get the title of a tile. Only a real posting time shows the hour. */
 export function tileLabel(tile: ScheduleTile, now: Date): string {
   const day = dayLabel(tile.at, now);
 

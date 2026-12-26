@@ -59,35 +59,27 @@ class AccountController extends Controller
      */
     public function update(UpdateAccountRequest $request, Space $space, Account $account, AccountQuota $quota): AccountResource|RedirectResponse|JsonResponse
     {
-        // The check destroy() runs, and like it against the account's own space
-        // rather than the one in the URL: pairing your space id with a foreign
-        // account must not hand you someone else's roster.
+        // Judged by the account's own space, not the one in the URL, so nobody
+        // can reach another space's accounts.
         Gate::authorize('update', $account);
 
         $activate = $request->boolean('is_active');
 
         /**
-         * Counting free slots and then taking one are two statements, so two
-         * tabs — or a retry racing itself — can both read room and both take
-         * it, leaving the owner over cap until the next lapse re-parks them.
-         * Locking the owner row serialises every activation for that owner,
-         * which is the narrowest lock that works: the accounts themselves are
-         * the wrong subject, since each request counts a different row in and
-         * so they never contend.
+         * Lock the owner, so two requests can't both take the last free slot.
          */
         $message = DB::transaction(function () use ($account, $activate, $quota): ?string {
-            // Only a real off -> on transition needs a slot. Re-sending `true`
-            // for an already-active account must not be refused by a count that
-            // includes the account itself.
+            // Only switching an account on needs a slot, not repeating `true`
+            // for an active one.
             if ($activate && ! $account->is_active) {
                 $owner = $account->space->user;
                 User::whereKey($owner->getKey())->lockForUpdate()->first();
 
                 $max = $quota->maxConnectableAccounts($owner);
 
-                // Active accounts, not rows: AccountQuota counts every row,
-                // parked ones included, so a row count here would leave a full
-                // plan unable to bring any parked account back.
+                // Count active accounts only. AccountQuota also counts the
+                // parked ones, which would keep a full plan from switching any
+                // back on.
                 if ($max !== null && $owner->accounts()->where('accounts.is_active', true)->count() >= $max) {
                     $accounts = $max === 1 ? 'account' : 'accounts';
 
@@ -95,11 +87,8 @@ class AccountController extends Controller
                 }
             }
 
-            // `quota_parked_at` is not fillable because the system owns it, and
-            // clearing it here is the point: an account the user switches back
-            // on is no longer parked, so nothing may restore it on their behalf
-            // later. Switching one off leaves the column null, and that null is
-            // what marks the choice as the user's own rather than the plan's.
+            // Clearing `quota_parked_at` marks this as the user's own choice,
+            // so AccountParker won't undo it.
             $account->forceFill($activate
                 ? ['is_active' => true, 'quota_parked_at' => null]
                 : ['is_active' => false])->save();

@@ -7,11 +7,9 @@ const request = (apiUrl: string, key: string) => {
 };
 
 /**
- * The API itself: a base URL and one request that works as pasted, so the
- * first call is a copy rather than a read of the reference.
+ * The API's address, with a first request to copy.
  *
- * `/spaces` is the call to lead with — almost every other endpoint is scoped
- * to a space, so this is the one that hands you the id the rest of them need.
+ * It lists the spaces, because most other endpoints need a space's id.
  */
 export function RestApiCard({ apiUrl, apiKey }: { apiUrl: string; apiKey: ApiKeyState }) {
   return (

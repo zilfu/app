@@ -44,8 +44,6 @@ function makePending(Space $space, Post $post, User $requester, bool $publishNow
     return app(PostReviewService::class)->submit($space, $post, $requester, $publishNow, $scheduledAt);
 }
 
-// --- Submit ---
-
 it('submits a draft post for approval and emails approvers', function () {
     Mail::fake();
 
@@ -65,7 +63,6 @@ it('submits a draft post for approval and emails approvers', function () {
     expect($review)->not->toBeNull();
     expect($review->publish_now)->toBeTrue();
 
-    // owner + the approve_posts member
     Mail::assertQueued(ApprovalRequested::class, 2);
 });
 
@@ -149,8 +146,6 @@ it('forbids a publisher from submitting for approval', function () {
         ->assertStatus(422);
 });
 
-// --- Cron safety ---
-
 it('does not let the scheduler publish a pending-approval post', function () {
     Queue::fake();
 
@@ -166,8 +161,6 @@ it('does not let the scheduler publish a pending-approval post', function () {
     Queue::assertNotPushed(PublishPost::class);
 });
 
-// --- Permission gates ---
-
 it('lets an editor submit but forbids them from approving', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
@@ -179,8 +172,6 @@ it('lets an editor submit but forbids them from approving', function () {
         ->post("/spaces/{$space->id}/reviews/{$post->id}/approve")
         ->assertForbidden();
 });
-
-// --- Approve ---
 
 it('approves a scheduled post, recording the decider and emailing the author', function () {
     Mail::fake();
@@ -232,23 +223,19 @@ it('charges the owner when a post is submitted for review, not when it is approv
     $editor = approvalMember($space, ['create_posts', 'edit_posts']);
     $approver = approvalMember($space, ['approve_posts']);
 
-    // Limit-minus-one posts are already spent, leaving this draft the last one.
+    // Leaves one post in the monthly quota.
     Post::factory()->count(Plan::Free->monthlyPostLimit() - 1)->for($space->user)->for($account)->create();
 
     $first = draftPost($account, $editor);
     $second = draftPost($account, $editor);
 
-    // Submitting is a request to publish, so the last post is spent here.
     makePending($space, $first, $editor, publishNow: false, scheduledAt: now()->addDay());
     expect(app(PostQuota::class)->postsUsedThisMonth($space->user))->toBe(Plan::Free->monthlyPostLimit());
 
-    // The pool is gone, so the second draft cannot enter the queue at all.
     expect(fn () => makePending($space, $second, $editor, publishNow: false, scheduledAt: now()->addDay()))
         ->toThrow(HttpException::class);
     expect($second->fresh()->status)->toBe(PostStatus::Draft);
 
-    // Approving is free — the post was paid for on the way in, so a reviewer
-    // never hits the cap on a post already waiting for them.
     $this->actingAs($approver)
         ->post("/spaces/{$space->id}/reviews/{$first->id}/approve")
         ->assertRedirect();
@@ -266,7 +253,7 @@ it('keeps every account of a fan-out approvable once it clears review', function
     $editor = approvalMember($space, ['create_posts', 'edit_posts']);
     $approver = approvalMember($space, ['approve_posts']);
 
-    // Filling to limit-minus-three leaves exactly what this fan-out needs.
+    // Leaves three posts in the monthly quota.
     Post::factory()->count(Plan::Free->monthlyPostLimit() - $accounts->count())->for($space->user)->for($accounts->first())->create();
 
     $cluster = (string) Str::ulid();
@@ -276,8 +263,6 @@ it('keeps every account of a fan-out approvable once it clears review', function
         makePending($space, $post, $editor, publishNow: false, scheduledAt: now()->addDay());
     }
 
-    // All three are reserved while they wait, so nothing can eat the pool
-    // between review and approval.
     expect(app(PostQuota::class)->postsUsedThisMonth($space->user))->toBe(Plan::Free->monthlyPostLimit());
 
     foreach ($posts as $post) {
@@ -286,14 +271,10 @@ it('keeps every account of a fan-out approvable once it clears review', function
             ->assertRedirect();
     }
 
-    // Every account went live — the quota can no longer publish some and refuse
-    // the rest partway through a fan-out.
     expect($posts->map(fn (Post $post) => $post->fresh()->status)->all())
         ->each->toBe(PostStatus::Scheduled);
     expect(app(PostQuota::class)->postsUsedThisMonth($space->user))->toBe(Plan::Free->monthlyPostLimit());
 });
-
-// --- Request changes ---
 
 it('sends a post back to draft with feedback and emails the author', function () {
     Mail::fake();
@@ -340,7 +321,6 @@ it('reuses the same review row when a post is resubmitted', function () {
     expect($review->id)->toBe($first->id);
     expect($review->decision)->toBeNull();
 
-    // The superseded "changes requested" decision is preserved as history.
     $rounds = ReviewRound::where('post_review_id', $first->id)->get();
     expect($rounds)->toHaveCount(1);
     expect($rounds->first()->decision)->toBe(PostReview::DECISION_CHANGES_REQUESTED);
@@ -361,22 +341,17 @@ it('preserves every decision as immutable history across multiple review rounds'
     $service = app(PostReviewService::class);
     $scheduledAt = now()->addDay();
 
-    // Round 1: submitted, changes requested.
     $review = makePending($space, $post, $editor, publishNow: false, scheduledAt: $scheduledAt);
     $service->requestChanges($review->fresh(), $approver, 'first pass');
 
-    // Round 2: resubmitted, changes requested again.
     makePending($space, $post, $editor, publishNow: false, scheduledAt: $scheduledAt);
     $service->requestChanges($review->fresh(), $approver, 'second pass');
 
-    // Round 3: resubmitted, approved.
     makePending($space, $post, $editor, publishNow: false, scheduledAt: $scheduledAt);
     $service->approve($review->fresh(), $approver);
 
-    // Still one review row per post...
     expect(PostReview::where('post_id', $post->id)->count())->toBe(1);
 
-    // ...with both superseded decisions kept as ordered, immutable rounds.
     $rounds = ReviewRound::where('post_review_id', $review->id)->oldest()->get();
     expect($rounds)->toHaveCount(2);
     expect($rounds->pluck('decision')->all())->toBe([
@@ -385,11 +360,8 @@ it('preserves every decision as immutable history across multiple review rounds'
     ]);
     expect($rounds->every(fn ($round) => $round->decided_by_user_id === $approver->id))->toBeTrue();
 
-    // The current row holds the final decision.
     expect($review->fresh()->decision)->toBe(PostReview::DECISION_APPROVED);
 });
-
-// --- Cascade cleanup on post deletion ---
 
 it('discards the review thread when the reviewed post is deleted', function () {
     $space = Space::factory()->create();
@@ -427,8 +399,6 @@ it('keeps a post review when a sibling post is deleted', function () {
     expect(PostReview::where('post_id', $reviewed->id)->exists())->toBeFalse();
 });
 
-// --- Concurrency ---
-
 it('rejects approving a post that is no longer pending', function () {
     Queue::fake();
 
@@ -445,8 +415,6 @@ it('rejects approving a post that is no longer pending', function () {
         ->post("/spaces/{$space->id}/reviews/{$post->id}/approve")
         ->assertStatus(409);
 });
-
-// --- Shared comments ---
 
 it('stores one shared comment from a reviewer-only member', function () {
     $space = Space::factory()->create();
@@ -606,14 +574,12 @@ it('emails every participant about a new shared comment', function () {
     $post = draftPost($account, $editor);
     makePending($space, $post, $editor);
 
-    // The reviewer comments first, becoming a thread participant.
     $this->actingAs($reviewer)
         ->post("/spaces/{$space->id}/reviews/{$post->id}/comments", ['body' => 'a question'])
         ->assertRedirect();
 
     Mail::fake();
 
-    // A staff member's reply is shared with that reviewer.
     $this->actingAs($editor)
         ->post("/spaces/{$space->id}/reviews/{$post->id}/comments", ['body' => 'the answer'])
         ->assertRedirect();
@@ -639,8 +605,6 @@ it('notifies the author when a staff comment is added, excluding the author', fu
     Mail::assertQueued(NewReviewComment::class, 1);
     Mail::assertQueued(NewReviewComment::class, fn (NewReviewComment $mail) => $mail->hasTo($editor->email));
 });
-
-// --- Permission round-trip + edit lock ---
 
 it('grants approve access through an invitation permission', function () {
     $space = Space::factory()->create();
@@ -705,13 +669,10 @@ it('discards the review thread on withdraw and lets the author re-submit fresh',
     expect($fresh->comments()->count())->toBe(0);
 });
 
-// --- Quota at approval ---
-
 it('blocks submitting for approval when the workspace owner is at the monthly post limit', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
 
-    // Fill the Free plan's monthly pool with scheduled posts created this month.
     for ($i = 0; $i < Plan::Free->monthlyPostLimit(); $i++) {
         Post::factory()->for($space->user)->for($account)->create([
             'cluster_id' => (string) Str::ulid(),
@@ -723,16 +684,12 @@ it('blocks submitting for approval when the workspace owner is at the monthly po
     $editor = approvalMember($space, ['create_posts', 'edit_posts']);
     $post = draftPost($account, $editor);
 
-    // Review is the charging moment, so a full pool refuses here rather than
-    // letting the post wait in a queue it could never leave.
     expect(fn () => makePending($space, $post, $editor, publishNow: false, scheduledAt: now()->addDay()))
         ->toThrow(HttpException::class);
 
     expect($post->fresh()->status)->toBe(PostStatus::Draft);
     expect(PostReview::where('post_id', $post->id)->exists())->toBeFalse();
 });
-
-// --- Legacy comment payloads ---
 
 it('ignores a legacy visibility value and stores a shared comment', function () {
     $space = Space::factory()->create();

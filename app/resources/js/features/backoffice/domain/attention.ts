@@ -9,7 +9,7 @@ import type {
   BackofficeUserDetail,
 } from "../types";
 
-/** Something on a detail page an admin should look at, and the tab that shows it. */
+/** A problem on the page, and the tab that shows it. */
 export type AttentionItem = {
   tone: "destructive" | "warning";
   text: string;

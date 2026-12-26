@@ -38,9 +38,8 @@ class WebhookController extends Controller
      * as a sibling of `data`. It is shown once and never returned by any other
      * endpoint — store it, or use the rotate endpoint to mint a replacement.
      */
-    // Declared by hand because Scramble cannot see what `->additional()` adds.
-    // This note stays out of the docblock because that text ships as the
-    // endpoint's public description.
+    // Scramble can't see what `->additional()` adds. Kept out of the docblock,
+    // which is published in the API docs.
     #[ResponseShape(status: 201, type: 'array{data: WebhookResource, secret: string}')]
     public function store(StoreWebhookRequest $request, Space $space): JsonResponse|RedirectResponse
     {

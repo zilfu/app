@@ -1,20 +1,18 @@
 /**
- * How to add Zilfu to each assistant, in the words its own app uses.
+ * How to add Zilfu to each assistant.
  *
- * None of these carry a key: every client here signs in through the browser
- * when it is given nothing but the address. Each one was checked against that
- * client's own documentation, and the endpoint field is the part to watch:
- * `url` and `httpUrl` mean different things, and the wrong one fails silently.
+ * Check the assistant's own docs before you change one. The name of the address field
+ * differs (`url`, `httpUrl`), and a wrong one fails silently.
  */
 export type McpClient = {
   id: string;
   label: string;
-  /** Where it runs, for telling two products of one company apart. */
+  /** Tells apart the products of one company. */
   place: string;
-  /** The names it connects under, which it picks itself: "Claude Code (zilfu)". */
+  /** The names it connects with, such as "Claude Code (zilfu)". */
   names: RegExp;
   steps: string[];
-  /** What to run or paste, when there is more to it than the address. */
+  /** The command or the code to copy, when it needs more than the address. */
   snippet?: (url: string) => string;
 };
 
@@ -102,7 +100,7 @@ export const MCP_CLIENTS: McpClient[] = [
   },
 ];
 
-/** Which of these a connected assistant is, if it is one we have steps for. */
+/** Get the guide for a connected assistant, if there is one. */
 export function clientForAssistant(name: string): McpClient | undefined {
   return MCP_CLIENTS.find((client) => {
     return client.names.test(name);

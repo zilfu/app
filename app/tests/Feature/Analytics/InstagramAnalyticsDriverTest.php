@@ -272,8 +272,6 @@ it('aborts account fetch on insights permission error without reporting', functi
     Http::assertSentCount(1);
     Exceptions::assertNothingReported();
 
-    // The abort skips every remaining post, so the whole post-scope catalogue
-    // is uncollected and must say so rather than read as a run of zeroes.
     expect(collect($this->account->refresh()->analytics_metric_health)
         ->map(fn (array $entry): string => $entry['reason'])
         ->all()

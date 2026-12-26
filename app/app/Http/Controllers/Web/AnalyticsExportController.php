@@ -19,21 +19,10 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * The analytics CSV, one account at a time.
+ * The analytics CSV of one account.
  *
- * It used to default to every account in the space and build its columns from
- * the union of whatever keys turned up in the rows, which put Instagram likes
- * and Facebook's Like-reaction-only count under one "likes" heading. The
- * columns are the account's declared post metrics now, so a header means
- * exactly one thing and the file has the same shape whether or not a given
- * metric happened to be collected in the range.
- *
- * The numbers pass the same health gate as every other surface. This file is
- * the one that leaves the product: a Facebook Page whose `reach` is flagged
- * metric_deprecated reads "—" on its KPI tile and null over REST, and the
- * export beside them used to read the stale figure straight out of the stored
- * blob — so the one artefact a customer forwards as the source of truth was
- * the only one quoting numbers Meta no longer reports.
+ * The columns are the metrics the account declares, so the file always has the
+ * same shape. Metrics that can't be trusted are left empty, as on the page.
  */
 class AnalyticsExportController extends Controller
 {
@@ -75,17 +64,7 @@ class AnalyticsExportController extends Controller
     }
 
     /**
-     * Each declared post metric's health, resolved once for the whole file.
-     *
-     * Once, not per row: writeRows() streams a lazy cursor that can cover
-     * thousands of posts, and the answer is a property of the account rather
-     * than of the post — every row would get the identical verdict at the cost
-     * of a health lookup each.
-     *
-     * A Paused metric keeps serving its stored value here exactly as it does on
-     * the page: collection is switched off, but what was already collected
-     * genuinely happened. Blanking it would delete real history from the export
-     * over a config flag.
+     * Get each declared metric's health, once for the whole file.
      *
      * @param  list<MetricDefinition>  $metrics
      * @return array<string, array{serves: bool, reason: string|null}>
@@ -108,15 +87,8 @@ class AnalyticsExportController extends Controller
     }
 
     /**
-     * A gated column says so in its heading.
-     *
-     * A CSV has no room for the "—" plus reason the page puts in the cell, and
-     * a bare empty cell is the one thing this whole layer exists to avoid: a
-     * reader cannot tell "the platform never reported this" from "this was
-     * zero". Naming the reason in the header — `Reach (unavailable:
-     * metric_deprecated)` — costs nothing machine-readable, since the row stays
-     * one field per column and the column count is unchanged, and it travels
-     * with the file the way a banner on the page does not.
+     * Get the column's heading, with the reason when its values are withheld,
+     * because an empty cell can't explain itself.
      *
      * @param  array<string, array{serves: bool, reason: string|null}>  $health
      */
@@ -132,14 +104,8 @@ class AnalyticsExportController extends Controller
     }
 
     /**
-     * The account is named in the filename because a download outlives the page
-     * it came from. `analytics-2026-07-01-to-2026-07-31.csv` names no account,
-     * so a space with five of them produces five indistinguishable files and
-     * the wrong one is impossible to spot once forwarded.
-     *
-     * The display name is slugged to keep it safe on every filesystem, and
-     * falls back to the id when it slugs to nothing — a handle written entirely
-     * in a non-latin script.
+     * Name the account in the file name, or its id when the name has no usable
+     * characters.
      */
     private function filename(?Account $account, Carbon $from, Carbon $to): string
     {
@@ -188,14 +154,9 @@ class AnalyticsExportController extends Controller
     }
 
     /**
-     * One metric's cell for one post.
+     * Get one metric's cell for one post.
      *
-     * A metric whose health serves no value is written empty even when the
-     * stored blob still holds the last number the platform gave: that figure is
-     * the exact thing the page refuses to show, and a spreadsheet column full
-     * of confident stale numbers is worse than a gap, because it is quotable.
-     * A key the platform simply did not return for this post is empty too, so a
-     * genuine zero remains the only thing written as `0`.
+     * Empty means unknown, so only a real zero is written as `0`.
      *
      * @param  array<string, int|float|string>|null  $analytics
      * @param  array<string, array{serves: bool, reason: string|null}>  $health
@@ -210,14 +171,8 @@ class AnalyticsExportController extends Controller
     }
 
     /**
-     * The page moved to a single `account_id`, but this URL is an `<a href>`
-     * download: redirecting a bookmarked multi-select link the way the page
-     * does would break the download, so its first account is read directly.
-     *
-     * Whatever comes out of here is resolved strictly — an id from another
-     * space, or one deleted since the link was written, 404s instead of
-     * exporting the space's default account under a filename that would now
-     * name it correctly and still not be the account that was asked for.
+     * Old links with several accounts export the first one, because a redirect
+     * would break the download. An unknown id fails with a 404.
      */
     private function requestedAccountId(Request $request): mixed
     {
@@ -227,8 +182,7 @@ class AnalyticsExportController extends Controller
     }
 
     /**
-     * Prefix cells that spreadsheet apps would evaluate as formulas
-     * (=, +, -, @, tab, CR) so exported user content stays inert.
+     * Escape the cells that spreadsheet apps would run as formulas.
      */
     private function sanitizeCell(string $value): string
     {

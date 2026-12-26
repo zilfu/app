@@ -18,9 +18,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsOpenWorld(false)]
 class GetSessionTool extends Tool
 {
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request): Response
     {
         return Response::text(json_encode([
@@ -29,8 +26,6 @@ class GetSessionTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, \Illuminate\Contracts\JsonSchema\JsonSchema>
      */
     public function schema(JsonSchema $schema): array

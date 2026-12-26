@@ -38,8 +38,7 @@ class AccountImportController extends Controller
         $pageSids = collect($payload['pages'])->pluck('id')->all();
 
         /**
-         * Narrowed to the pages on screen: the page needs nothing else, and a
-         * client on a connect link has no business seeing which other pages
+         * Limited to the pages on screen, so a client can't see which others
          * the space holds.
          */
         $alreadyImportedSids = $space->accounts()
@@ -53,7 +52,7 @@ class AccountImportController extends Controller
         $page = Inertia::render($context->isGuest() ? 'connect/import' : 'accounts/import', [
             'social' => $payload['social'],
             'token' => $token,
-            // Internal to the agency; the client's picker has no use for it.
+            // The client doesn't need to know the space.
             'space' => $context->isGuest() ? null : $space->only('id', 'name'),
             'organization_name' => $space->organization?->name ?? $space->name,
             'pages' => collect($payload['pages'])->map(fn (array $page) => [
@@ -66,14 +65,16 @@ class AccountImportController extends Controller
             'unavailable_sids' => $unavailableSids,
             'existing_sids' => $this->existingSids($space, $payload['social'], $pageSids),
             /**
-             * The agency's plan room is none of the client's business; store()
-             * still refuses a selection that does not fit, with copy for them.
+             * The agency's quota is hidden from the client. store() still
+             * refuses a selection that doesn't fit.
              */
             'remaining_quota' => $context->isGuest() ? null : $quota->remainingConnectableAccounts($space->user),
             'connect_error' => $request->session()->get('connect_error'),
         ]);
 
-        /** The import token in this URL is a credential for the client too. */
+        /**
+         * The import token in this URL is a credential for the client.
+         */
         return $context->isGuest() ? ConnectLinkController::protect($page, $request) : $page;
     }
 
@@ -120,8 +121,7 @@ class AccountImportController extends Controller
             $slots = str('slot')->plural($remaining);
 
             /**
-             * The plan is the owner's; a member can only ask for more, so they
-             * are told to, as the callback does.
+             * The owner can upgrade, while a member can only ask them to.
              */
             $isOwnerActing = $space->isOwnedBy($context->member);
 
@@ -138,9 +138,7 @@ class AccountImportController extends Controller
         }
 
         /**
-         * Claimed atomically before the import: a double submit (a double tap
-         * on mobile) would otherwise run the import, and the agency email,
-         * twice. Checks above stay retryable; past here the token is spent.
+         * Claim the import first, so a double tap doesn't run it twice.
          */
         if (! Cache::add("oauth_import_claimed:{$token}", true, now()->addMinutes(10))) {
             return $context->landing();
@@ -149,17 +147,15 @@ class AccountImportController extends Controller
         try {
             $imported = $importer->handle($request, $context, $social, $payload['pages'], $selected);
         } catch (\Throwable $e) {
-            // Nothing was finished, so the import stays retryable.
+            // Nothing was imported, so allow another try.
             Cache::forget("oauth_import_claimed:{$token}");
 
             throw $e;
         }
 
         /**
-         * Everything selected became unavailable (connected to another
-         * workspace) between the page loading and the submit. Saying
-         * "imported" over an empty result would be a lie; the picker stays
-         * open for another choice.
+         * Every selected page was connected elsewhere in the meantime, so let
+         * the user choose again.
          */
         if ($imported === [] && $selected !== []) {
             Cache::forget("oauth_import_claimed:{$token}");
@@ -174,25 +170,23 @@ class AccountImportController extends Controller
         $response = $context->succeed('Accounts imported.', $payload['redirect_to'] ?? null, $imported);
 
         /**
-         * The claim now remembers where the import landed, so a repeat of this
-         * request — a double tap that arrives after the first finished — goes
-         * there too instead of reading as an expired page. A client's landing
-         * holds their link's raw token, so only the link id is kept and the
-         * landing is rebuilt from the link on a repeat.
+         * Remember where the import ended, so a repeated request goes there
+         * too. For a client only the link's id is kept, because its token is a
+         * credential.
          */
         Cache::put("oauth_import_claimed:{$token}", $context->isGuest()
             ? ['link_id' => $context->link->id]
             : ['url' => $response->getTargetUrl()], now()->addMinutes(10));
         Cache::forget("oauth_import:{$token}");
 
-        // After the import is settled, so a mail failure cannot undo it.
+        // Sent last, so an email failure can't undo the import.
         ConnectLinkController::notifyUse($context, $imported);
 
         return $response;
     }
 
     /**
-     * Where an already-finished import landed, for a repeat request.
+     * Get where a finished import ended, for a repeated request.
      */
     private function finishedImport(string $token): ?RedirectResponse
     {
@@ -216,9 +210,7 @@ class AccountImportController extends Controller
     }
 
     /**
-     * Same shape as the connect failures in OAuthController: the import screen
-     * is the last step of the connect flow, so a drop-off here has to be as
-     * visible in the logs as one on the provider round-trip.
+     * Logged like the connection failures in OAuthController.
      */
     private function recordImportFailure(?string $social, string $reason): void
     {
@@ -230,8 +222,8 @@ class AccountImportController extends Controller
     }
 
     /**
-     * Human wording for permissions a page did not grant, so the import
-     * screen can warn before the account is added rather than after it fails.
+     * Name the permissions a page didn't grant, so the user is warned before
+     * adding it.
      *
      * @param  array<int, string>  $scopes
      * @return list<string>
@@ -249,8 +241,8 @@ class AccountImportController extends Controller
     }
 
     /**
-     * Account rows already occupying a plan slot for these sids, whether
-     * active or soft-disconnected — re-importing them consumes no quota.
+     * Get the ids of the accounts that already take a slot, so importing them
+     * again costs nothing.
      *
      * @param  array<int, string>  $sids
      * @return array<int, string>
@@ -265,14 +257,12 @@ class AccountImportController extends Controller
     }
 
     /**
-     * Resolve the cached import against who may still finish it. Access,
-     * permissions and the link itself can all change while the person is
-     * away at the provider or on this screen, so it is checked on every hit.
+     * Determine who may finish the cached import, checked on every request
+     * because access can change in between.
      *
-     * A member's import is bound to their session. A client's is bound to
-     * the import token in the URL alone — it is unguessable and lives ten
-     * minutes — because a mobile provider handoff can land them in another
-     * browser with none of the session they started in.
+     * A member's import belongs to their session. A client's only needs the
+     * token in the URL, because the provider may return them to another
+     * browser.
      *
      * @param  mixed  $payload
      */
@@ -282,8 +272,8 @@ class AccountImportController extends Controller
             $this->recordImportFailure(null, 'session_expired');
 
             /**
-             * Nothing cached to say who this was. Same rule as the callback:
-             * signed in is a member, anyone else a client.
+             * Nothing is cached, so take a signed-in visitor for a member and
+             * anyone else for a client.
              */
             return $request->user() !== null
                 ? redirect()->route('settings.accounts')->with('oauth_error', 'Import session expired.')

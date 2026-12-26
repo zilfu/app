@@ -17,9 +17,10 @@ use Illuminate\Support\Str;
 class ImportPost
 {
     /**
-     * Create or refresh an imported post (and its media) from a driver's
-     * normalized payload. Matching on the platform id keeps re-imports
-     * idempotent, so the daily rolling import doubles as a media-URL refresh.
+     * Create or refresh an imported post and its media.
+     *
+     * Posts are matched on the platform's id, so the daily import also
+     * refreshes the media URLs.
      *
      * @param  array<string, mixed>  $post
      */
@@ -40,9 +41,10 @@ class ImportPost
     }
 
     /**
-     * Import a driver's whole page set without looking up the same post and
-     * its media once per row. Writes stay in their own transactions so one
-     * large account does not hold locks for the duration of the entire import.
+     * Import many posts without looking up each one.
+     *
+     * Each post has its own transaction, so a large account doesn't hold locks
+     * for long.
      *
      * @param  array<int, array<string, mixed>>  $posts
      * @return Collection<int, Post>
@@ -76,16 +78,13 @@ class ImportPost
                 $existing->get($platformId),
             ));
 
-            // A defensive duplicate in a driver's response must reuse the row
-            // created by its first occurrence rather than create it twice.
+            // The response may repeat a post, which must reuse the row created
+            // for the first one.
             $existing->put($platformId, $model);
 
             return $model;
         });
 
-        // Rotated URLs are a refresh, not part of a post's own write, so one
-        // UPDATE covers the whole run. Per post it still ran once per row,
-        // since most posts carry a single image.
         $this->saveRefreshedMedia($models);
 
         return $models;
@@ -120,8 +119,7 @@ class ImportPost
                 'account_id' => $account->id,
             ]);
 
-            // A new model has no related rows. Marking that fact as loaded
-            // avoids a pointless SELECT before its first media insert.
+            // A new model has no media yet, so skip the query.
             $model->setRelation('media', $model->newCollection());
         }
 
@@ -133,20 +131,21 @@ class ImportPost
     }
 
     /**
-     * Platform CDN URLs are signed and rotate on every fetch, so a re-import
-     * dirties nearly every existing media row. syncMedia() only sets them;
-     * this writes them in one UPDATE instead of a query per row.
+     * Write every refreshed media URL in one query.
+     *
+     * Platform URLs change on every fetch, so nearly every row needs an update.
      *
      * @param  Collection<int, Post>  $posts
      */
     private function saveRefreshedMedia(Collection $posts): void
     {
         $dirty = $posts
-            // Unloaded means syncMedia() never ran (no media in the payload).
+            // Not loaded means the post had no media in the payload.
             ->filter(fn (Post $post): bool => $post->relationLoaded('media'))
             ->flatMap(fn (Post $post) => $post->media)
             ->filter(fn (Media $media): bool => $media->exists && $media->isDirty('metadata'))
-            // A duplicate payload repeats the same model; one write per row.
+            // A repeated post holds the same model, and each row is written
+            // once.
             ->keyBy('id');
 
         $now = now();
@@ -204,8 +203,7 @@ class ImportPost
     }
 
     /**
-     * Download the asset to S3 as-is (Threads already serves optimized media)
-     * and return the storage attributes.
+     * Download the file to storage as it is, and return its attributes.
      *
      * @return array<string, mixed>
      */

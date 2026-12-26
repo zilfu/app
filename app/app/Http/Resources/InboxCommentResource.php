@@ -12,10 +12,8 @@ use Illuminate\Support\Str;
 class InboxCommentResource extends JsonResource
 {
     /**
-     * List rows render a one-line preview, never the thread. The turns still
-     * have to be loaded to derive `last_message`, but shipping them would send
-     * every conversation in the page to draw 20 previews — the open
-     * conversation fetches its own turns via the `selected` prop.
+     * Whether to include the conversation. The list only needs its last
+     * message.
      */
     private bool $withThread = true;
 
@@ -57,18 +55,17 @@ class InboxCommentResource extends JsonResource
             ]),
             'post' => $this->whenLoaded('post', fn () => $this->post ? [
                 'id' => $this->post->id,
-                // Fuller than the list preview: the conversation sheet has room.
+                // The conversation has more room than the list.
                 'preview' => Str::limit((string) $this->post->content, 500),
-                // Stored by PublishPost on publish; absent for drafts/unpublished.
+                // Only published posts have one.
                 'permalink' => $this->post->metadata['permalink'] ?? null,
                 'media' => $this->postThumbnail(),
             ] : null),
-            // The whole back-and-forth after the root's opening message, oldest-first.
+            // Everything after the opening message, oldest first.
             'thread' => $this->when(
                 $this->withThread && $turns instanceof Collection,
                 fn () => $turns->reject(fn ($turn) => $turn['key'] === 'c-'.$this->id)->values()
             ),
-            // Newest turn, for the list-row preview.
             'last_message' => $this->when(
                 $turns instanceof Collection,
                 fn () => $this->lastMessage($turns)
@@ -77,9 +74,10 @@ class InboxCommentResource extends JsonResource
     }
 
     /**
-     * Flatten the conversation into ordered turns. Platform comments (both sides)
-     * plus our in-app replies that have not yet been echoed back as an owned
-     * comment — deduped by platform id so a reply never shows twice.
+     * Get the conversation in order.
+     *
+     * Our own replies are left out once the platform has sent them back, so
+     * none shows twice.
      *
      * @return Collection<int, array<string, mixed>>
      */
@@ -146,8 +144,7 @@ class InboxCommentResource extends JsonResource
     }
 
     /**
-     * The post's first media, for a thumbnail. Null unless media was eager
-     * loaded — only the opened conversation loads it, never the list rows.
+     * Get the post's first image, when the media is loaded.
      *
      * @return array{url: string, type: string, alt: string|null}|null
      */

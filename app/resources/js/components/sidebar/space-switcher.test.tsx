@@ -12,7 +12,6 @@ vi.mock("@inertiajs/react", async () => {
   return await import("@/test/inertia");
 });
 
-// jsdom ships no matchMedia, and SidebarProvider's useIsMobile reaches for it.
 beforeAll(() => {
   vi.stubGlobal("matchMedia", (query: string) => {
     return {
@@ -119,7 +118,6 @@ it("shows the organization in the selector and preserves keyboard access to swit
   expect(router.reload).toHaveBeenCalled();
 });
 
-/** Settings has a row of its own in the sidebar, so a row here only switches. */
 it("offers no settings on the rows, even to an owner", async () => {
   await openSwitcher();
 
@@ -136,7 +134,6 @@ it("groups by organization, alphabetical throughout", () => {
     { id: 4, name: "Atlas Coffee", organization_id: 7, organization_name: "Atlas Coffee Roasters" },
   ]);
 
-  // Order never depends on which space is open, so the list sits still.
   expect(
     groups.map((group) => {
       return group.name;
@@ -157,7 +154,6 @@ it("groups by organization, alphabetical throughout", () => {
 it("keeps the plain Spaces heading while one organization holds them all", async () => {
   await openSwitcher();
 
-  // A per-organization heading here would only repeat the block above it.
   expect(await screen.findByText("Spaces")).toBeInTheDocument();
 });
 
@@ -178,7 +174,6 @@ it("heads the list by organization once the spaces span two", async () => {
   await user.click(screen.getByRole("button", { name: /Atlas Coffee/ }));
 
   expect(await screen.findByText("Northwind Studio")).toBeInTheDocument();
-  // Replaced by the organization headings rather than stacked above them.
   expect(screen.queryByText("Spaces")).not.toBeInTheDocument();
 });
 

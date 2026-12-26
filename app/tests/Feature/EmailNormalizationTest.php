@@ -18,7 +18,7 @@ it('normalizes existing user and invitation emails during migration', function (
 
     emailNormalizationMigration()->down();
 
-    // Query-builder writes mimic mixed-case rows saved before model normalization existed.
+    // The query builder skips the model, which would normalize the address.
     DB::table('users')->where('id', $user->id)->update(['email' => 'Existing.User@Example.com']);
     DB::table('organization_invitations')->where('id', $invitation->id)->update(['email' => 'Invited.User@Example.com']);
 

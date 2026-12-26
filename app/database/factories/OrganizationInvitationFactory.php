@@ -31,8 +31,7 @@ class OrganizationInvitationFactory extends Factory
     }
 
     /**
-     * Force a specific raw token (and matching hash). Tests building
-     * invitation URLs should use this to know the raw value upfront.
+     * Use a known token, for tests that build the invitation's URL.
      */
     public function withRawToken(string $raw): self
     {

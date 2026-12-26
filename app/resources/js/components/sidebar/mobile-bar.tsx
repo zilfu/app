@@ -4,21 +4,9 @@ import { useSidebar } from "@zilfu/design/sidebar";
 import { ChevronLeftIcon, PanelLeftIcon } from "lucide-react";
 
 /**
- * The shell's bar below `md`, where the sidebar becomes a sheet and this is the
- * only way to open it.
+ * The bar on small screens, which opens the sidebar, or leads `back` from a nested page.
  *
- * Opening the sidebar is its whole job, so the bar is a single button — the icon
- * and the page's name in one tap target — rather than a full-width band with a
- * divider between the two. It carries no background of its own: it takes the
- * colour of whatever surface sits under it (the inset switches to the card's
- * colour when a card page is showing), so it reads as the top of the page
- * rather than as a strip of chrome above it.
- *
- * Its `h-12` (3rem) is mirrored in PageShell's card variant, which subtracts
- * it from the viewport to size itself.
- *
- * A page one level down gives `back`, and the button leads there instead: the
- * page it returns to has the sidebar's button.
+ * PageShell relies on its height, which is 3rem.
  */
 export function MobileBar({
   title,

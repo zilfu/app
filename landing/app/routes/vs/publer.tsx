@@ -179,8 +179,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "publer";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Pricing & team",
@@ -273,8 +272,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 5".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({ zilfu, publer, rows }: { zilfu: number; publer: number; rows: number }) {
   if (zilfu === publer) {
     return <p className="text-xs text-muted-foreground">Even</p>;
@@ -408,16 +406,14 @@ function HeadToHead() {
   );
 }
 
-// Publer's published monthly rates, as checked June 2026: a price per social
-// account plus one per member beyond the first, with every 10th account free.
-// Analytics and the API need Business.
+// Publer's monthly prices, as of June 2026, per account and per extra user. Every 10th
+// account is free. Analytics and the API need Business.
 const publerPlans = {
   professional: { name: "Professional", account: 4, member: 2 },
   business: { name: "Business", account: 7, member: 3 },
 };
 
-// Common setups priced on both, all under 10 people so the free-member rule
-// never applies. Zilfu takes the smallest plan that holds the accounts.
+// Common setups, all with fewer than 10 users, because more get a free one.
 const scenarios = [
   {
     who: "Solo creator",

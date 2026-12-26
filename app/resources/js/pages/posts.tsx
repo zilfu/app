@@ -29,7 +29,7 @@ import { usePermissions } from "@/shared/hooks/use-permissions";
 import { cn } from "@/shared/lib/utils";
 import type { Account, Paginated, Post, Slot, Space } from "@/shared/types";
 
-/** Completes the headline after the active tab's count. */
+/** The words after the tab's count, in the title. */
 const HEADLINE: Record<StatusTab, string> = {
   errors: "failed to publish",
   queue: "in the queue",
@@ -75,8 +75,7 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
   const changeView = useChangeView(view, setView);
   const { canCreate, canEdit, canPublish, canDelete } = usePermissions();
 
-  // Resolve the viewed post from the flat list each render so the dialog (and its
-  // approval thread) stays in sync as posts reload after a comment or decision.
+  // Read the post from the list, so the dialog follows its changes.
   const viewPost = useMemo<Post | null>(() => {
     if (viewPostId === null || !posts) {
       return null;
@@ -89,7 +88,7 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
     );
   }, [viewPostId, posts]);
 
-  // Still loading counts as not empty: the skeleton holds the view's own shape.
+  // While loading, the view shows its own skeleton.
   const isEmpty = view !== "calendar" && posts?.data.length === 0;
 
   const accountOptions = useMemo<MultiSelectOption[]>(() => {
@@ -142,7 +141,6 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
     <PageShell variant="card">
       <header className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-4">
         <div className="flex min-w-0 flex-col gap-1">
-          {/* Below md the layout's bar already names the page. */}
           <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
             Posts
           </h1>
@@ -157,14 +155,9 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
             )}
           </p>
         </div>
-        {/* Wrapping, not scrolling: below `sm` the left controls and the
-            filter-and-view cluster together are wider than a phone, and a row
-            that cannot wrap pushes the view switcher past the card's edge. */}
         <div className="flex flex-wrap items-center gap-3">
           {view === "calendar" ? (
             <div className="flex items-center gap-2">
-              {/* The month itself is the headline above, so the stepper
-                  carries only the arrows. */}
               <div className="flex items-center gap-1">
                 <Button
                   variant="outline"
@@ -209,12 +202,8 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
               }}
             />
           )}
-          {/* `sm:ml-auto` keeps this cluster against the right edge even when
-              Calendar's stepper is narrower than the tabs. Below that the row
-              has wrapped and the cluster stays on the left rail. */}
           <div className="flex shrink-0 items-center gap-2 sm:ml-auto">
-            {/* The calendar lays posts out by date, so there is no order left for
-                a sort to change — only the list views get the control. */}
+            {/* The calendar is always sorted by date. */}
             {view !== "calendar" && (
               <PostsSortFilter
                 value={filters.sort}
@@ -270,20 +259,9 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
         </div>
       </header>
 
-      {/**
-       * The one scroll region on the page. Every view lives in here, which is
-       * what lets each of them pin its own furniture — the calendar's weekday
-       * strip, the feed's day pills, the table's column headers — against a
-       * top edge that is the same for all three.
-       *
-       * The table runs edge to edge like Approvals and Inbox; the calendar
-       * takes the full width inside the header's gutter; the feed keeps a
-       * reading column.
-       */}
+      {/** The only scroll area of the page, which each view sticks its headers to. */}
       <div
         className={cn(
-          // The feed centres a reading column; the table and calendar run
-          // flush-left under the header. See PAGE_SHELL_FLUSH_SCROLLER.
           view === "feed" && !isEmpty ? PAGE_SHELL_SCROLLER : PAGE_SHELL_FLUSH_SCROLLER,
           "flex flex-col",
           !isEmpty && BODY_LAYOUT[view],
@@ -292,7 +270,6 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
         <div
           className={cn(
             "flex w-full min-w-0 flex-1 flex-col gap-6 pb-6",
-            // An empty list fills the body instead of the view's column.
             isEmpty ? "px-6 pt-2" : COLUMN_LAYOUT[view],
           )}
         >
@@ -300,8 +277,7 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
             <PostsCalendar
               space={space}
               currentMonth={calendarMonth}
-              // Calendar is the complete timeline. A status tab selected in a
-              // list view must not silently carry over and hide the other posts.
+              // The calendar shows every status, whatever the tab was.
               filters={{ statuses: [], account_ids: filters.account_ids }}
               refreshKey={refreshKey}
               canCreate={canCreate}
@@ -314,7 +290,6 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
             <Deferred
               data="posts"
               fallback={
-                // The table view's column has no gutter of its own.
                 <div className={cn(view === "table" && "px-6")}>
                   <PostsSkeleton />
                 </div>

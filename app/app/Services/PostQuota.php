@@ -18,9 +18,10 @@ class PostQuota
     public function __construct(private AccountQuota $accountQuota) {}
 
     /**
-     * Published usage belongs to the original owner and creation month forever,
-     * even when its post, account or space is deleted. A unique post ID makes
-     * recording a successful publish safe to repeat on a job retry.
+     * Record a published post for its owner and creation month, for good, even
+     * when the post is deleted later.
+     *
+     * The unique post id makes this safe to repeat.
      */
     public function recordPublished(Post $post, Space $space): void
     {
@@ -41,11 +42,11 @@ class PostQuota
     }
 
     /**
-     * Each published root costs one durable usage record. Non-draft roots
-     * without a record still reserve one post, including approval requests and
-     * errors. Imports and thread replies are free. The union keeps all readers
-     * consistent and counts the reservation-to-published transition only once.
-     * Creation month remains the accounting period, with a UTC boundary.
+     * Count published posts from their usage record, and other non-draft posts
+     * directly.
+     *
+     * Imports and thread replies are free. The month is the one the post was
+     * created in, in UTC.
      */
     private function countedThisMonth(): Builder
     {
@@ -88,8 +89,8 @@ class PostQuota
     }
 
     /**
-     * Includes historical usage for deleted spaces when their IDs are supplied.
-     * An owner's total can exceed the sum for their currently visible spaces.
+     * Includes deleted spaces when their ids are given, so an owner's total can
+     * exceed the sum of their visible spaces.
      *
      * @param  array<int, int>  $spaceIds
      * @return Collection<int, int>
@@ -118,7 +119,7 @@ class PostQuota
     }
 
     /**
-     * Posts left in the owner's pool this month, or null when the plan is uncapped.
+     * Get the posts left this month, or null when the plan is unlimited.
      */
     public function remainingThisMonth(User $owner): ?int
     {
@@ -137,9 +138,8 @@ class PostQuota
     }
 
     /**
-     * Whether the owner has room for a submission that costs `$count` posts —
-     * one per account it targets. Checked as a whole because creation is
-     * all-or-nothing: a three-account post never lands partially.
+     * Determine if the owner has room for this many posts, one per targeted
+     * account.
      */
     public function canCreatePosts(User $owner, int $count): bool
     {
@@ -149,21 +149,10 @@ class PostQuota
     }
 
     /**
-     * The 422 shown when a submission costing `$needed` posts doesn't fit.
+     * Get the error shown when a submission doesn't fit.
      *
-     * Says how short the pool is when some of the month is left, so a fan-out isn't
-     * rejected with a message claiming the whole month is spent. Counts in "posts",
-     * never "slots" — slots are the recurring weekly posting times, a different
-     * feature entirely, and the accounts UI already spends the word on the account cap.
-     *
-     * Only a Free owner or one with no plan ever reads this: every paid plan is
-     * uncapped, and so is the free trial (it is Pro), so there is no monthly
-     * limit left to hit. An owner with no plan is told to choose one, since their
-     * limit is zero rather than spent. Someone returned to Free after prior paid
-     * access instead gets context that earlier posts this month still count,
-     * because otherwise the wall reads as though they simply overran a Free
-     * allowance. Partial-capacity fan-out keeps the ordinary remaining-posts
-     * explanation.
+     * Say "posts", never "slots", which are the weekly posting times. An owner
+     * back on Free is told that earlier posts this month still count.
      */
     public function limitMessage(User $owner, int $needed = 1): string
     {

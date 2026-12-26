@@ -10,7 +10,7 @@ import {
 } from "react-icons/fa6";
 import type { IconType } from "react-icons/lib";
 
-/** Canonical platform ids — must match the backend `Account.social` values. */
+/** The platform ids, as in the server's `Account.social`. */
 export type PlatformId =
   | "threads"
   | "instagram"
@@ -23,21 +23,15 @@ export type PlatformId =
 
 export interface Platform {
   id: PlatformId;
-  /** Product name shown in connect flows ("Facebook Page", not "Facebook"). */
+  /** The name when connecting, such as "Facebook Page". */
   name: string;
-  /**
-   * The network as you'd say it in a sentence ("anyone on Facebook can see
-   * it"). Only set where it differs from `name`; read it via `platformNetwork`.
-   */
+  /** The name in a sentence, such as "Facebook". Only set when it differs from `name`. */
   network?: string;
   icon: IconType;
-  /** Tailwind text color class for the icon. */
   color: string;
   /**
-   * The same brand colour as a plain hex, because charting libraries paint into
-   * SVG `fill`/`stroke` attributes and cannot resolve a Tailwind class. Brands
-   * whose colour is black use a neutral instead, so the series stays visible in
-   * both themes.
+   * The color for charts, which can't use Tailwind classes. Black brands get a gray that
+   * works in both themes.
    */
   chartColor: string;
 }
@@ -102,7 +96,7 @@ export const PLATFORMS: Platform[] = [
   },
 ];
 
-/** The chart-safe colour for a social id, falling back to a neutral. */
+/** Get a platform's chart color, or gray. */
 export function platformChartColor(social: string | undefined): string {
   return (
     PLATFORMS.find((platform) => {
@@ -111,16 +105,12 @@ export function platformChartColor(social: string | undefined): string {
   );
 }
 
-/** The network name to use in prose. Falls back to the connect-flow name. */
+/** Get the platform's name for a sentence. */
 export function platformNetwork(platform: Platform): string {
   return platform.network ?? platform.name;
 }
 
-/**
- * The network name for a social id, for prose that names an account's platform
- * ("Atlas Coffee (Facebook)"). Falls back to the raw id so an unknown social
- * still reads as something rather than vanishing.
- */
+/** Get a platform's name from its id, or the id when it is unknown. */
 export function platformNetworkName(social: string): string {
   const platform = PLATFORMS.find((p) => {
     return p.id === social;

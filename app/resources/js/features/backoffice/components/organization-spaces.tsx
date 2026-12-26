@@ -10,12 +10,9 @@ import type { BackofficeOrganizationSpace } from "../types";
 import { DetailSection, SECTION_TABLE_CLASS } from "./detail-section";
 
 /**
- * The organization's spaces and what each spent from the pool this month, so a
- * full quota can be traced to the space that filled it.
+ * The organization's spaces, with the posts each one used this month.
  *
- * A space owned by someone other than the organization owner is called out: its
- * usage bills to that person's plan, so it is counted in this column but not in
- * the plan's totals.
+ * A space with another owner is marked, because it counts toward that owner's plan.
  */
 export function OrganizationSpaces({ spaces }: { spaces: BackofficeOrganizationSpace[] }) {
   return (

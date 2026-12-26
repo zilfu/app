@@ -11,11 +11,10 @@ use InvalidArgumentException;
 class LinkPreviewController extends Controller
 {
     /**
-     * Resolve the Open Graph card for a URL typed into the composer.
+     * Get the link card for a URL typed into the composer.
      *
-     * A refused URL returns the same empty payload as one that simply has no
-     * card: telling the two apart would let a caller use this endpoint to probe
-     * which internal hosts exist.
+     * A refused URL looks the same as one without a card, so this can't be used
+     * to find internal hosts.
      */
     public function __invoke(Request $request, LinkPreviewFetcher $fetcher): JsonResponse
     {

@@ -9,8 +9,7 @@ export default defineConfig({
   },
   test: {
     include: ["resources/js/**/*.test.{ts,tsx}"],
-    // Default env stays node (domain/lib unit tests); component tests opt into
-    // jsdom per file via a `// @vitest-environment jsdom` docblock.
+    // Component tests ask for jsdom in a comment at the top of the file.
     setupFiles: ["resources/js/test/setup.ts"],
   },
 });

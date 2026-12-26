@@ -5,12 +5,8 @@ namespace App\Http\Requests\Organizations;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The organization and its brand, in one request.
- *
- * The two were separate endpoints briefly, which meant one page with two Save
- * buttons and a reader having to work out which fields belonged to which. They
- * are stored in two places — the name is a column, the rest is a jsonb blob —
- * but that is a storage detail, not something the form should expose.
+ * The organization and its brand, which are stored apart but edited in one
+ * form.
  */
 class UpdateOrganizationRequest extends FormRequest
 {
@@ -20,9 +16,7 @@ class UpdateOrganizationRequest extends FormRequest
     }
 
     /**
-     * The name is required rather than nullable: it is the fallback every
-     * unbranded report and the sidebar switcher print, so blanking it would
-     * leave both with nothing to show.
+     * The name is required, because reports and the sidebar fall back to it.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
@@ -50,12 +44,10 @@ class UpdateOrganizationRequest extends FormRequest
     }
 
     /**
-     * The brand fields only, so a form that posts a subset does not blank the
-     * rest of the blob.
+     * Get only the brand fields that were sent, so the others are kept.
      *
-     * The name is absent because it is a column of its own, and the logo
-     * because it is written by its own upload endpoint — letting a text form
-     * carry an S3 key would let one organization point at another's object.
+     * The logo has its own endpoint, because a form that accepts its path could
+     * point to another organization's file.
      *
      * @return array<string, mixed>
      */

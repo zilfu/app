@@ -13,8 +13,7 @@ use App\Services\Analytics\Metrics\MetricSet;
 use Carbon\Carbon;
 
 /**
- * Resolves how much of an account's analytics can be trusted right now, once
- * per report, so no consumer has to re-derive it from a missing key.
+ * Resolves how much of an account's analytics can be trusted right now.
  */
 class CollectionStatus
 {
@@ -48,26 +47,10 @@ class CollectionStatus
     }
 
     /**
-     * The one next step worth offering.
+     * Get the one next step worth offering.
      *
-     * A collection held up by flagged metrics takes its next step from those
-     * flags rather than from the state: no reconnect can restore a metric the
-     * platform removed, and offering the button anyway runs a health reset that
-     * republishes the dead metric as a confident zero until the next fetch
-     * re-flags it — the same useless button then returns.
-     *
-     * Which flag speaks is decided by how actionable it is, never by how many
-     * metrics carry it. A Facebook Page routinely carries both of Meta's
-     * failure modes at once — three metrics removed in June 2026 and two the
-     * token predates the scope for — and counting flags offered nothing at all,
-     * because deprecation has no remedy, while every affected row underneath
-     * said "reconnect" and reconnecting genuinely brought comments and shares
-     * back. Counting answers "what is most broken"; a button has to answer
-     * "what can the reader do", and those are different questions.
-     *
-     * An account carrying no actionable flag falls back to its state's own
-     * remedy, so a never-collected account with nothing recorded against it
-     * still has nothing to do but wait.
+     * Flagged metrics decide before the account's state does, because no
+     * reconnect can restore a metric the platform removed.
      */
     private function remedy(Account $account, CollectionState $state): ?string
     {
@@ -79,9 +62,8 @@ class CollectionStatus
     }
 
     /**
-     * The most actionable remedy any flagged metric carries, in the order a
-     * reader would rather hear them: doing something beats waiting for
-     * something.
+     * Get the most actionable remedy among the flagged metrics, however many
+     * carry it.
      */
     private function actionableRemedy(Account $account): ?string
     {
@@ -123,15 +105,8 @@ class CollectionStatus
     }
 
     /**
-     * A recorded flag outranks "nothing has come back yet" here too.
-     *
-     * An Instagram account whose token lacks instagram_manage_insights fails
-     * every post-insights call from the first run onwards, so the driver flags
-     * all seven post metrics and the job never stamps a collection. Reporting
-     * that as not_collected_yet told the reader to wait for a sync that fails
-     * identically every four hours, and offered no reconnect anywhere on the
-     * page — the account could not recover from the state the report put it in.
-     * "Never collected" is the absence of a diagnosis; a flag is one.
+     * Get why collection is held up. A recorded flag outranks "nothing has been
+     * collected yet".
      */
     private function reason(Account $account, CollectionState $state): ?string
     {
@@ -146,13 +121,8 @@ class CollectionStatus
     }
 
     /**
-     * The reason behind the most flagged metrics, so a banner can name one
-     * cause rather than listing every affected key.
-     *
-     * Deliberately still a count: this names what is wrong, and the thing most
-     * of the account's metrics are held up by is the honest answer to that.
-     * What the reader should DO about it is a separate question, answered by
-     * remedy() from the same flags — the two can legitimately disagree.
+     * Get the reason behind the most flagged metrics, so a banner can name one
+     * cause.
      */
     private function dominantReason(Account $account): ?string
     {
@@ -172,8 +142,7 @@ class CollectionStatus
     }
 
     /**
-     * Every reason currently recorded against this account, one entry per
-     * flagged metric, at whatever scope it was flagged at.
+     * Get every recorded reason, one per flagged metric.
      *
      * @return list<MetricUnavailableReason>
      */
@@ -199,12 +168,9 @@ class CollectionStatus
     }
 
     /**
-     * When collection last succeeded at either scope.
+     * Get when collection last succeeded at either scope.
      *
-     * Either, not both: an account whose posts have all aged out of the 90-day
-     * window keeps snapshotting its follower count every four hours and is
-     * plainly still collecting, and an account on a driver with no account
-     * metrics at all only ever stamps the post scope.
+     * An account may only ever collect one of the two.
      */
     private function lastCollectedAt(Account $account): ?Carbon
     {
@@ -219,14 +185,9 @@ class CollectionStatus
     }
 
     /**
-     * When collection last succeeded for one scope alone, which is the only
-     * question a single metric's status may be answered from.
+     * Get when collection last succeeded for one scope.
      *
-     * The job records a collection twice per run, and the two are independent:
-     * the account snapshot came back while every per-post insights call failed
-     * is an ordinary Monday, and the shared stamp it used to write let that run
-     * publish views, likes and replies as measured zeros under "Synced just
-     * now".
+     * The account snapshot and the post metrics succeed or fail independently.
      */
     private function collectedAt(Account $account, MetricScope $scope): ?Carbon
     {
@@ -236,9 +197,8 @@ class CollectionStatus
     }
 
     /**
-     * Every declared metric is checked at its own scope rather than by bare
-     * key: Facebook declares `likes` twice, and a deduplicated key list asks
-     * about the post reaction while the flag sits on the Page fan count.
+     * Each metric is checked at its own scope, because Facebook declares
+     * `likes` at both.
      *
      * @return list<string>
      */
@@ -256,36 +216,11 @@ class CollectionStatus
     }
 
     /**
-     * The status one metric should be served with, and why.
+     * Get the status one metric should be served with, and why.
      *
-     * A metric that cannot be trusted is served with a null value rather than
-     * a zero: on disk the two are identical, and quoting an uncollected metric
-     * as zero is how a Facebook Page with a stale token reported a confident
-     * engagement rate built from reactions alone.
-     *
-     * "Nothing has been collected" is read off the account rather than off the
-     * account state, because the state answers a different question: a
-     * disconnected account reports Disconnected whether or not it ever
-     * collected — reconnecting is the actionable remedy either way — and
-     * matching on the state alone let a disconnected account that had never
-     * collected serve a zero for every metric, on the one account type this
-     * layer exists to protect.
-     *
-     * A recorded flag outranks everything else here, including a paused social
-     * and an account that has never collected. Pausing freezes stored values,
-     * but a flagged metric has no stored value to freeze, so serving it as
-     * paused would quote a fabricated zero as history; and a flag is a specific,
-     * actionable diagnosis where "never collected" is the absence of one.
-     * Checking the stamp first is how an Instagram account whose token lacks
-     * instagram_manage_insights — flagged on all seven post metrics from its
-     * very first run, and therefore never stamped — came to be told to wait for
-     * a sync that fails identically every four hours, with no reconnect offered
-     * anywhere on the page.
-     *
-     * The stamp is read at the metric's own scope. The job stamps the account
-     * snapshot and the post fetch separately because they succeed separately,
-     * and a run whose follower count came back while every insights call failed
-     * must not lend its freshness to a post metric.
+     * A metric that can't be trusted is served as null, because a stored zero
+     * may mean it was never collected. A recorded flag outranks every other
+     * state, and the collection time is read at the metric's own scope.
      *
      * @return array{status: MetricStatus, reason: string|null, remedy: string|null}
      */

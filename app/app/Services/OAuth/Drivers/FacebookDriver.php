@@ -15,10 +15,8 @@ class FacebookDriver implements InspectsGrantedScopes, OAuthDriver
     use VerifiesGrantedScopes;
 
     /**
-     * Page tokens can be inspected directly: debug_token reports both the
-     * scopes on the token and the granular per-Page grants, which is exactly
-     * the pair needed to tell "this Page was never shared this permission"
-     * from "this token never had it at all".
+     * Page tokens can be inspected with debug_token, which reports the scopes
+     * and the grants per Page.
      */
     public function inspectScopes(Account $account): array
     {
@@ -120,10 +118,8 @@ class FacebookDriver implements InspectsGrantedScopes, OAuthDriver
                 'access_token' => $page['access_token'],
                 'picture' => $page['picture']['data']['url'] ?? null,
                 'missing_scopes' => $this->missingPageScopes($granularScopes, $page),
-                // Carried per page rather than alongside them: the import flow
-                // parks this array in the cache and hands it to ImportOAuthPages
-                // page by page, so anything the account needs has to travel
-                // with the page it belongs to.
+                // Stored on each page, because the import job only receives the
+                // page itself.
                 'granted_scopes' => $granted,
             ])->all(),
         ];
@@ -152,9 +148,7 @@ class FacebookDriver implements InspectsGrantedScopes, OAuthDriver
     }
 
     /**
-     * Facebook returns no scope in the token response, so the granted set has
-     * to be read back — a declined permission is otherwise invisible until a
-     * Graph call 400s weeks later.
+     * Facebook's token response has no scopes, so read them back.
      *
      * @return list<string>|null null when the check itself could not run
      */
@@ -183,9 +177,10 @@ class FacebookDriver implements InspectsGrantedScopes, OAuthDriver
     }
 
     /**
-     * Page-level grants: the consent screen lets users share a Page while
-     * withholding a permission for it, so a Page can be importable but unable
-     * to publish. Maps scope => granted page ids (null = every page).
+     * Get the grants per Page, as scope => page ids, where null means every
+     * page.
+     *
+     * Users can share a Page and still withhold a permission for it.
      *
      * @return array<string, list<string>|null>|null null when unavailable
      */

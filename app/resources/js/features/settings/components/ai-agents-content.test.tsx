@@ -31,7 +31,7 @@ function renderContent(assistants: ConnectedAssistant[] = []) {
 
   const user = userEvent.setup();
 
-  /** user-event installs its own clipboard on setup; ours has to land after it. */
+  /** user-event installs its own clipboard, so replace it afterwards. */
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
 
   return user;
@@ -103,7 +103,6 @@ function rows() {
     });
 }
 
-/** Setting one up is what a person with nothing connected came for. */
 it("opens on the first setup until something is connected", () => {
   const { unmount } = render(<AiAgentsContent assistants={[]} mcpUrl={URL} />);
 

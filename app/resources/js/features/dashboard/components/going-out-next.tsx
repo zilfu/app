@@ -9,7 +9,6 @@ import { cn } from "@/shared/lib/utils";
 import type { Post } from "@/shared/types";
 import { scheduleTiles, tileLabel, type PostTile } from "../domain/schedule-tiles";
 
-/** More than this and the avatars cover the picture. */
 const MAX_AVATARS = 3;
 
 const TILE =
@@ -17,7 +16,7 @@ const TILE =
 
 const SQUARE = "relative mb-2.5 flex aspect-square w-full overflow-hidden rounded-lg";
 
-/** What the post looks like: its first picture, or its words when it has none. */
+/** The post's first image, or its text. */
 function PostPicture({ post }: { post: Post }) {
   const img = useMediaImage();
   const media = post.media[0];
@@ -94,7 +93,7 @@ function PostCard({
       </span>
       <span className="block font-medium tabular-nums">{label}</span>
       <span className="block truncate text-[0.8125rem] text-muted-foreground">
-        {/* Without a picture the words are already in the square. */}
+        {/* The text is already shown in place of the image. */}
         {hasMedia && post.content
           ? post.content
           : accounts
@@ -107,7 +106,7 @@ function PostCard({
   );
 }
 
-/** The next posts to go out, with room to write another. */
+/** The next posts, and free times for new ones. */
 export function GoingOutNext({
   posts,
   freeSlots,
@@ -115,7 +114,7 @@ export function GoingOutNext({
   onWrite,
 }: {
   posts: Post[];
-  /** The space's next free posting times, empty when it has none set up. */
+  /** The space's next free posting times. */
   freeSlots: string[];
   onOpen: (post: Post) => void;
   onWrite: (at: Date) => void;
@@ -140,7 +139,7 @@ export function GoingOutNext({
       {tiles.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nothing is scheduled yet.</p>
       ) : (
-        // The padding, taken back by the margin, keeps focus rings from being clipped.
+        // The padding keeps the focus rings visible.
         <div className="-mx-6 -my-1 flex gap-3 overflow-x-auto px-6 py-1 lg:grid lg:grid-cols-5">
           {tiles.map((tile) => {
             const label = tileLabel(tile, now);

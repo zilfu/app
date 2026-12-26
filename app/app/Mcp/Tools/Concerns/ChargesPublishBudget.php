@@ -8,18 +8,16 @@ use Laravel\Mcp\Request;
 trait ChargesPublishBudget
 {
     /**
-     * Counts this call against the `publish` limit, and returns the seconds to
+     * Count this call against the `publish` limit, and return the seconds to
      * wait when it is spent.
      *
-     * REST creates, updates and retries posts behind `throttle:publish`. Every
-     * MCP tool shares one route, so that middleware cannot single these out. The call is counted
-     * here instead, under the key the middleware builds, so a person has one
-     * allowance across both surfaces rather than one for each.
+     * Every MCP tool shares one route, so middleware can't tell them apart. The
+     * key is the API's, so both share one allowance.
      */
     private function chargePublishBudget(Request $request): ?int
     {
-        // The limiter keys on the HTTP request's user, and that request has
-        // none when a tool runs outside the HTTP kernel, as the tests do.
+        // The limiter reads the request's user, which isn't set when a tool
+        // runs outside the HTTP kernel, as in the tests.
         $http = request()->duplicate();
         $http->setUserResolver(fn () => $request->user());
 

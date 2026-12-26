@@ -18,56 +18,23 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Every post an account published in a range, one row each, sorted by whichever
- * metric the reader cares about.
+ * Every post an account published in a range, sorted by the reader's choice of
+ * metric.
  *
- * This replaced a five-row "top posts" table sitting above a grid of the same
- * posts in a different order: the table answered one question — which posts win
- * on interactions — and the grid answered none. A reader whose platform reports
- * views, saves or shares had no way to reach their own best post by that
- * measure, and the fifth-best post simply did not exist on the page.
- *
- * Like AccountReport it is per-account and reads the account's own catalogue, so
- * the page, REST and MCP sort by the same keys and cannot disagree about a row.
- *
- * Publish order — the order the list opens in — is ordered and paged in SQL, so
- * it costs a COUNT and a LIMIT regardless of how long the range is. The metric
- * and interaction orderings cannot be expressed in SQL at all (the score picks
- * native-or-fallback keys per stored blob, and a metric lives inside a JSON
- * column neither SQLite nor PostgreSQL gives a portable numeric ordering for),
- * so they are derived in PHP and the result is cached.
- *
- * That reverses an earlier decision not to cache anything here, which argued the
- * key space would multiply by every header the reader clicks. It does not: the
- * key space is the account's sortable keys times two directions, page number and
- * page size stay out of it because the whole ordering is cached once and sliced
- * per request, and what is cached is the ordered id list — a few hundred
- * integers, not the rows. Without it, a year-long range rescanned every eligible
- * post WITH its JSON blob and re-sorted all of it in PHP on every header click
- * and every page click. The key carries the same ReportCache generation token as
- * every cached report, so one sync invalidates these orderings alongside the
- * reports they sit beside — which matters because metric health feeds the
- * ordering (a metric that serves no value sorts as null on every row) and a
- * health change busts that same token.
+ * Publish order is sorted and paged in SQL. The other orders depend on the
+ * stored JSON of each post, so they are sorted in PHP and only the resulting
+ * ids are cached.
  */
 class PostList
 {
     /** The derived interaction score, sortable like any declared metric. */
     public const SORT_INTERACTIONS = 'interactions';
 
-    /** Publish time, the one sort key every account has regardless of catalogue. */
     public const SORT_PUBLISHED_AT = 'published_at';
 
     /**
-     * The list opens in publish order, newest first.
-     *
-     * Ranking by the interaction score would be this table picking the reader's
-     * question for them, which is the habit it was built to end: the old fixed
-     * "top posts" block chose one metric and left "which post got the most
-     * saves" unanswerable. Publish order is the one ordering that asserts
-     * nothing about performance, is meaningful on every account including one
-     * whose metrics have not been collected, and is what a reader already knows
-     * their feed by. Every metric is one header click away.
+     * Publish order suits every account, including one without collected
+     * metrics.
      */
     public const DEFAULT_SORT = self::SORT_PUBLISHED_AT;
 
@@ -77,7 +44,6 @@ class PostList
 
     public const MAX_PER_PAGE = 100;
 
-    /** Enough of the post to recognise it in a list where every row shares an account. */
     private const EXCERPT_CHARS = 140;
 
     public function __construct(
@@ -87,9 +53,7 @@ class PostList
     ) {}
 
     /**
-     * The sort keys this account accepts, for a caller that wants to validate
-     * before calling — the MCP tool, which has to answer with a message rather
-     * than a 422.
+     * Get the sort keys this account accepts.
      *
      * @return list<string>
      */
@@ -154,10 +118,8 @@ class PostList
     }
 
     /**
-     * A caller who guesses `sort=engagement` is told what this account actually
-     * offers. Quietly falling back to the default would hand back a correct
-     * payload sorted by something the caller never asked for, which reads as
-     * data rather than as a mistake.
+     * An unknown key fails instead of falling back, so the caller isn't handed
+     * data sorted by something else.
      */
     private function sortKey(string $sort, ?MetricSet $set): string
     {
@@ -174,9 +136,7 @@ class PostList
 
     /**
      * A declared metric stays sortable even when its health says it serves no
-     * value: the column exists, the header is clickable in principle, and the
-     * answer — every row null, ordered by publish time — is honest. Rejecting
-     * it would make a header 422 depending on a token's scopes.
+     * value.
      *
      * @return list<string>
      */
@@ -190,8 +150,7 @@ class PostList
     }
 
     /**
-     * Each declared post metric's own health, resolved once for the whole page
-     * rather than per row.
+     * Get each declared metric's health, resolved once for the whole page.
      *
      * @return array<string, array{status: MetricStatus, reason: string|null, remedy: string|null}>
      */
@@ -207,16 +166,8 @@ class PostList
     }
 
     /**
-     * The interaction score is only as trustworthy as its least trustworthy
-     * component, which is the same gate the Interactions KPI passes through — a
-     * Facebook Page missing pages_read_user_content must not read "—" on the
-     * card and then quote a confident total on every row below it.
-     *
-     * Literally the same gate: `interactionsHealthKeys()`, not the declared
-     * components. The two differ on the one platform that publishes its own
-     * total, and asking the narrower question is how this table came to print a
-     * score part-built from a metric Meta had refused, under a KPI card that
-     * had already blanked itself over that same metric.
+     * Get the health of the interaction score, by the same rule as the
+     * Interactions KPI.
      *
      * @return array{status: MetricStatus, reason: string|null, remedy: string|null}
      */
@@ -230,8 +181,8 @@ class PostList
     }
 
     /**
-     * The account's declared post metrics in catalogue order, each carrying its
-     * own health so a column can be headed and greyed without a second lookup.
+     * Get the declared post metrics in catalogue order, each with its own
+     * health.
      *
      * @param  array<string, array{status: MetricStatus, reason: string|null, remedy: string|null}>  $health
      * @return list<array{key: string, label: string, definition: string, unit: string, headline: bool, status: string, reason: string|null}>
@@ -284,13 +235,7 @@ class PostList
     }
 
     /**
-     * The ids on the requested page, and how many eligible posts the range holds.
-     *
-     * Two paths, because the sort keys are not the same kind of thing. Publish
-     * order is a column, so SQL orders it and returns only the page — a COUNT
-     * plus a LIMIT, a cost that does not grow with the length of the range. Every
-     * other key is derived per stored blob and has to be ordered in PHP, so that
-     * ordering is cached rather than repeated on every click.
+     * Get the ids on the requested page, and how many posts the range holds.
      *
      * @param  array<string, array{status: MetricStatus, reason: string|null, remedy: string|null}>  $health
      * @param  array{status: MetricStatus, reason: string|null, remedy: string|null}  $interactions
@@ -331,20 +276,8 @@ class PostList
     }
 
     /**
-     * A cached ordering narrowed to the posts that are still listable.
-     *
-     * Deleting a post busts nothing — only the fetch job and a health write
-     * rotate the generation this key is built on — so a cached ordering can name
-     * a row that no longer exists. Slicing it blind returned a short page with a
-     * visible gap under a footer that still counted the deleted post, and the
-     * publish-order view of the same data disagreed in the same breath because
-     * pagedInSql() re-queries every time. Both numbers now come from the same
-     * live id set.
-     *
-     * The intersection is what makes the cache affordable rather than what
-     * undoes it: the expensive half was loading every blob in the range and
-     * sorting it in PHP, and that is still cached. This is one indexed
-     * id-only query.
+     * Narrow a cached order to the posts that still exist, because deleting a
+     * post doesn't invalidate the cache.
      *
      * @param  list<int>  $ordered
      * @return list<int>
@@ -364,20 +297,10 @@ class PostList
     }
 
     /**
-     * Publish order, ordered and paged by the database.
+     * Sort and page by publish time in the database.
      *
-     * `ORDER BY published_at <dir>, id DESC` is the exact SQL equivalent of the
-     * PHP path for this key: sortValue() returns the timestamp itself, so two
-     * rows tie only when their publish times are equal, at which point
-     * tiebreak()'s newest-first comparison is also zero and the descending id
-     * decides. The tiebreak guarantee therefore survives the move — equal
-     * publish times still order identically on every request, so paging cannot
-     * show or skip a post — and it is the reason the id is in the ORDER BY at
-     * all rather than left to whatever order the rows come back in.
-     *
-     * The equivalence rests on stored publish times having no fractional
-     * seconds, which is what Eloquent's `Y-m-d H:i:s` date format guarantees;
-     * getTimestamp() truncates them and SQL would not.
+     * The descending id breaks ties the same way tiebreak() does, so paging
+     * never repeats or skips a post.
      *
      * @return array{ids: list<int>, total: int}
      */
@@ -398,23 +321,10 @@ class PostList
     }
 
     /**
-     * A derived ordering, computed once per (generation, account, range,
-     * timezone, sort, direction) and then sliced per page.
+     * Get a derived order, cached whole and sliced per page.
      *
-     * The ordering is what is cached, not the rows: the id list is small enough
-     * to keep whole, and the page that is actually returned is still loaded
-     * fresh with its relations, so a cache hit never serves a stale excerpt,
-     * thumbnail or metric value. Nor can it omit a post that has since become
-     * listable: a post is only eligible once its analytics are stored, and the
-     * job that stores them busts the generation this key is built on. The
-     * opposite direction has no such guarantee — deleting a post busts nothing —
-     * so listable() intersects whatever comes back here with the live ids.
-     *
-     * The timezone is in the key for the same reason AccountReport::reportKey()
-     * carries it — the range is keyed by its dates, and two zones can resolve the
-     * same pair of dates to different instants. The contract is in it for the
-     * reason given on AccountReport::CONTRACT: these entries outlive a deploy,
-     * and a row payload that changed shape must not be served from before it.
+     * Only the ids are cached: the returned page is always loaded fresh. The
+     * key follows the same rules as AccountReport::reportKey().
      *
      * @param  array<string, array{status: MetricStatus, reason: string|null, remedy: string|null}>  $health
      * @param  array{status: MetricStatus, reason: string|null, remedy: string|null}  $interactions
@@ -451,20 +361,9 @@ class PostList
     }
 
     /**
-     * The range's eligible posts in the requested order, as ids.
+     * Get the ids of the range's eligible posts in the requested order.
      *
-     * This is the derived ordering, and it is derived in PHP because neither
-     * remaining key is a column: the interaction score picks its own native or
-     * fallback keys per stored blob, and a metric lives inside a JSON column that
-     * SQLite and PostgreSQL give no portable numeric ordering for. Publish order
-     * does not come through here — it is a column, so pagedInSql() answers it
-     * without loading the range — but sortValue() still knows how to compute it,
-     * because this method stays the reference implementation that the SQL
-     * ordering is pinned against in the tests.
-     *
-     * The candidate query stays slim — three columns — and only the page that is
-     * actually returned is reloaded with its relations. It reads the whole range,
-     * which is why the caller caches the result.
+     * This reads the whole range, so the caller caches the result.
      *
      * @param  array<string, array{status: MetricStatus, reason: string|null, remedy: string|null}>  $health
      * @param  array{status: MetricStatus, reason: string|null, remedy: string|null}  $interactions
@@ -507,9 +406,7 @@ class PostList
     }
 
     /**
-     * The one query both paths page: this account's posts that are published,
-     * carry analytics and fall inside the range. Shared so the SQL ordering and
-     * the derived one can never disagree about which posts exist.
+     * The query both paths share, so they always agree on which posts exist.
      *
      * @return Builder<Post>
      */
@@ -522,14 +419,11 @@ class PostList
     }
 
     /**
-     * A metric that cannot be trusted sorts as null on every row rather than as
-     * a fabricated zero, so the tiebreak alone decides the order and the reader
-     * is not shown a ranking built from nothing.
+     * Get the value a post is sorted by. A metric that can't be trusted is null
+     * on every row.
      *
-     * The publish-time branch is no longer reached in production — pagedInSql()
-     * answers that key without loading the range — and is kept because it, with
-     * tiebreak(), is the definition the SQL ordering has to match, and the tests
-     * hold the two against each other.
+     * Production sorts by publish time in SQL. That branch stays because the
+     * tests compare the two.
      *
      * @param  array<string, array{status: MetricStatus, reason: string|null, remedy: string|null}>  $health
      * @param  array{status: MetricStatus, reason: string|null, remedy: string|null}  $interactions
@@ -548,9 +442,8 @@ class PostList
     }
 
     /**
-     * Ties are broken the same way every time — newest first, then id — so
-     * paging through equal values never shows or skips a post because the
-     * database happened to return the rows in a different order.
+     * Break ties by newest first, then by id, so paging never repeats or skips
+     * a post.
      */
     private function tiebreak(Post $a, Post $b): int
     {
@@ -560,18 +453,7 @@ class PostList
     }
 
     /**
-     * The page's posts as rows, in the order the ids arrived in.
-     *
-     * Each row's interaction `source` is read out of that row's own blob through
-     * MetricSet::scoredSource(), not out of the platform's declaration. The two
-     * differ exactly where the fallback exists to be used: Instagram omits
-     * total_interactions for some media types while still returning likes,
-     * comments, saves and shares, and the declaration would have called that row
-     * `native` beside a `components` map naming the four parts Zilfu added up —
-     * contradicting the row's own components, and contradicting the Interactions
-     * KPI one level up in the same response, which resolves the same score for
-     * the same range through the same helper. A single blob is never `mixed`; it
-     * either carried the platform's total or it did not.
+     * Get the page's posts as rows, in the order of the given ids.
      *
      * @param  list<int>  $ids
      * @param  list<array{key: string, label: string, definition: string, unit: string, headline: bool, status: string, reason: string|null}>  $columns
@@ -623,9 +505,8 @@ class PostList
     }
 
     /**
-     * One entry per column, always — a row whose metric map skipped the keys it
-     * had no number for would leave the table to guess whether a blank cell is
-     * a zero, a gap in collection or a column that does not apply here.
+     * Get one entry per column, even without a value, so the table never has to
+     * guess why a cell is blank.
      *
      * @param  list<array{key: string, label: string, definition: string, unit: string, headline: bool, status: string, reason: string|null}>  $columns
      * @param  array<string, array{status: MetricStatus, reason: string|null, remedy: string|null}>  $health

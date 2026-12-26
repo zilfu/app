@@ -1,11 +1,7 @@
 import { Button } from "@zilfu/design/button";
 import { cn } from "@/shared/lib/utils";
 
-/**
- * Shown when an error boundary catches a render-phase crash. The root boundary
- * takes the full viewport; the page-level one inside the app layout passes a
- * shorter height so the sidebar and banners stay visible around it.
- */
+/** The message shown when a render fails. */
 export function ErrorFallback({ className }: { className?: string }) {
   return (
     <div

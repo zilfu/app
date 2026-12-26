@@ -1,6 +1,8 @@
 <?php
 
-/** Evaluates config/telemetry.php as a server with only these variables would. */
+/**
+ * Evaluate config/telemetry.php with only the given variables.
+ */
 function telemetryConfigWith(array $variables): array
 {
     $names = ['POSTHOG_KEY', 'POSTHOG_HOST', 'META_PIXEL_ID', 'SENTRY_BROWSER_DSN', 'CRISP_WEBSITE_ID', 'TELEMETRY_COOKIE_DOMAIN'];

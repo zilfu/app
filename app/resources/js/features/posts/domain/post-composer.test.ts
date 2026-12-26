@@ -34,8 +34,7 @@ describe("metadataForAccount", () => {
       title: "Winter menu",
       privacy_status: "unlisted",
       category_id: "26",
-      // false survives the empty-value filter, which is what lets the driver
-      // tell an explicit "no" from an absent key.
+      // False must be kept, because it differs from a missing answer.
       made_for_kids: false,
     });
   });
@@ -51,11 +50,6 @@ describe("metadataForAccount", () => {
 });
 
 describe("ownsMetadata", () => {
-  /**
-   * What the update path asks before deciding to send an *empty* bag: a
-   * platform with settings has to send one either way or its last setting can
-   * never be cleared, and a platform with none must not send one at all.
-   */
   it("separates the platforms with a settings surface from those without", () => {
     expect(
       ["threads", "tiktok", "pinterest", "youtube"].map((s) => {
@@ -88,7 +82,6 @@ const editable = (overrides: Partial<ScheduledComment> = {}): ScheduledComment =
   return {
     id: 99,
     content: "more here",
-    /** Scheduled — still callable back. */
     status: 1,
     delay_minutes: 45,
     scheduled_at: null,
@@ -127,17 +120,12 @@ describe("scheduledCommentAction", () => {
     );
   });
 
-  /** Saving a post whose comment nobody touched must not touch the comment. */
   it("leaves an unchanged comment alone", () => {
     expect(scheduledCommentAction(editable(), { content: "more here", delay_minutes: 45 })).toBe(
       "none",
     );
   });
 
-  /**
-   * Once it has started publishing it is out of our hands — including the
-   * blanked case, which must not be read as a cancellation.
-   */
   it("never touches a comment that has passed the point of editing", () => {
     for (const status of [2, 3, 4, 5, 6]) {
       expect(scheduledCommentAction(editable({ status }), null)).toBe("none");

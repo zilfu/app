@@ -7,9 +7,9 @@ use App\Models\Account;
 interface AccountAnalyticsDriver
 {
     /**
-     * Fetch account-level metrics (followers, etc.) as a flat metric map.
-     * Implementations must handle their own API failures and return an
-     * empty array when metrics are unavailable.
+     * Get account-level metrics, such as followers.
+     *
+     * Implementations handle their own API failures and return an empty array.
      *
      * @return array<string, int>
      */

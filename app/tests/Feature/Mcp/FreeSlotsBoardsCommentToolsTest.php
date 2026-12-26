@@ -32,7 +32,7 @@ function mcpGuest(Space $space, array $permissions): User
 }
 
 /**
- * A Threads post its space owner wrote.
+ * Create a Threads post by the owner of a space.
  *
  * @param  array<string, mixed>  $attributes
  * @return array{0: Space, 1: Post}
@@ -58,7 +58,7 @@ function mcpComment(Post $post, array $attributes = []): ScheduledComment
 
 describe('list-free-slots-tool', function () {
     it('lists the next free posting times and skips a taken one', function () {
-        // A Monday, so the Tuesday and Wednesday slots are still ahead this week.
+        // A Monday, so the slots on Tuesday and Wednesday are still ahead.
         Carbon::setTestNow('2031-06-02 08:00:00');
 
         $space = Space::factory()->create(['timezone' => 'UTC']);

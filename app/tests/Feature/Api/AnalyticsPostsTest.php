@@ -10,15 +10,6 @@ use App\Models\User;
 use App\Services\Analytics\Metrics\MetricHealthRecorder;
 use App\Services\Analytics\Reporting\AccountReport;
 
-/**
- * The post list: every post in the range, sortable by any metric the account
- * declares.
- *
- * What it has to get right is that the order is the reader's — a Threads
- * account sorting by views must get views, not the interaction score dressed up
- * — that ties never reshuffle between pages, and that a metric nobody collected
- * serves null on every row instead of a zero that ranks.
- */
 beforeEach(function () {
     $this->space = Space::factory()->for(\App\Models\Organization::factory()->state(['timezone' => 'Europe/Rome']))->create();
     $this->account = Account::factory()->threads()->for($this->space)->create([
@@ -68,11 +59,6 @@ it('lists every post in the range, newest first, with a column per declared metr
         ->toBe(['current_page' => 1, 'last_page' => 1, 'per_page' => 20, 'total' => 2]);
 });
 
-/**
- * The list opens in publish order precisely so it does not answer the reader's
- * question for them, but the ranking the old fixed top-posts block hard-coded
- * still has to be one parameter away — that is the whole trade.
- */
 it('ranks by the interaction score when asked for it', function () {
     $recentButQuiet = listedPost($this->account, ['likes' => 1], now()->subDay()->toDateTimeString());
     $olderButStrong = listedPost($this->account, ['likes' => 50], now()->subDays(3)->toDateTimeString());
@@ -182,14 +168,6 @@ it('nulls the interaction total when a component cannot be trusted', function ()
         ->toBeFalse();
 });
 
-/**
- * Instagram is the one platform where the declared component list and the keys
- * the score can actually be built from differ: it publishes `total_interactions`
- * but falls back to likes + comments + saved + shares whenever a media type
- * comes back without it. Gating this table on the narrower list let it print a
- * score part-built from a metric Meta had refused, on the same screen as an
- * Interactions KPI that had already blanked itself over that metric.
- */
 it('gates a row on every key its score can be built from, not just the declared ones', function () {
     $account = Account::factory()->instagram()->for($this->space)->create([
         'analytics_fetched_at' => now(),

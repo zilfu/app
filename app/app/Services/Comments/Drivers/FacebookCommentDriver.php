@@ -17,7 +17,6 @@ class FacebookCommentDriver implements CommentDriver
 
     private const COMMENT_FIELDS = 'id,message,from,created_time,parent,permalink_url';
 
-    /** Page ceiling for the stream cursor. */
     private const MAX_PAGES = 50;
 
     public function commentIngestion(): ?CommentIngestion
@@ -26,12 +25,11 @@ class FacebookCommentDriver implements CommentDriver
     }
 
     /**
-     * All comments under one of our page posts — backstops missed webhooks and
-     * detects remote deletes/hides. filter=stream flattens nested replies into
-     * the one chronological cursor (each reply carries `parent`), so unlike
-     * Instagram no per-comment replies drain is needed — but the cursor must
-     * still be exhausted: the reconciliation diff tombstones anything absent
-     * from this list, and a truncated page would archive live comments.
+     * Get every comment under one of our posts, for missed webhooks and removed
+     * comments.
+     *
+     * All pages must be read, because a comment missing from this list is
+     * treated as deleted. `filter=stream` includes the nested replies.
      */
     public function listComments(Account $account, string $rootRemoteId): array
     {
@@ -44,8 +42,8 @@ class FacebookCommentDriver implements CommentDriver
         $rows = [];
 
         for ($page = 0; $page < self::MAX_PAGES; $page++) {
-            // Passing an (even empty) query array would strip the query string
-            // already baked into a paging next link.
+            // Even an empty query array would remove the query string of the
+            // paging link.
             $response = ($params === [] ? Http::get($url) : Http::get($url, $params))->throw()->json();
 
             foreach ($response['data'] ?? [] as $value) {
@@ -60,7 +58,7 @@ class FacebookCommentDriver implements CommentDriver
                 break;
             }
 
-            // The next link is a full URL already carrying cursor, fields and token.
+            // The next link already carries the cursor, fields and token.
             $url = $next;
             $params = [];
         }
@@ -69,11 +67,10 @@ class FacebookCommentDriver implements CommentDriver
     }
 
     /**
-     * A single comment by id, used for the ancestry walk-up. Deleted comments
-     * and objects we cannot read return null so callers stop walking. Facebook
-     * comment nodes do not expose their containing post, so remote_post_id
-     * stays null — the webhook row (which always carries post_id) anchors the
-     * conversation instead.
+     * Get one comment by id, or null when it is deleted or unreadable.
+     *
+     * Facebook doesn't say which post a comment belongs to, so remote_post_id
+     * stays null.
      */
     public function fetchComment(Account $account, string $remoteId): ?array
     {
@@ -97,13 +94,11 @@ class FacebookCommentDriver implements CommentDriver
     }
 
     /**
-     * Facebook pages use the classic Meta shape (entry[].changes[] with
-     * field=feed), where comments are one item type among many feed events —
-     * only item=comment rows are ingested. The entry id is the page the
-     * notification targets, which doubles as the ownership test: Facebook does
-     * send webhooks for the page's own comments. Removals/hides are skipped;
-     * reconciliation tombstones them. Top-level comments carry the post itself
-     * as parent_id, which normalizes to null.
+     * Parse the comments out of a Page's feed events.
+     *
+     * Facebook also sends the Page's own comments, recognized by the entry id.
+     * Removed comments are left to reconciliation, and a top-level comment
+     * names the post as its parent.
      */
     public function parseWebhookPayload(array $payload): array
     {
@@ -188,7 +183,7 @@ class FacebookCommentDriver implements CommentDriver
     }
 
     /**
-     * Feed webhook timestamps arrive as epoch seconds or milliseconds.
+     * Meta sends seconds or milliseconds.
      */
     private function timestamp(mixed $time): ?string
     {

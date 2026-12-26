@@ -6,8 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Connect an assistant the way one really does, and return its client id with
- * the tokens it got.
+ * Connect an assistant, and get its client id and tokens.
  *
  * @return array{client_id: string, access_token: string, refresh_token: string}
  */
@@ -43,7 +42,9 @@ function connectAssistant(User $user, string $redirectUri = 'https://claude.ai/a
     return ['client_id' => $clientId, ...$tokens];
 }
 
-/** A call from the assistant's own servers, which carry no session. */
+/**
+ * Call the server as an assistant does, without a session.
+ */
 function callAsAssistant(string $accessToken): Illuminate\Testing\TestResponse
 {
     auth()->forgetGuards();
@@ -133,10 +134,6 @@ it('cannot be reached with a token', function () {
     ])->assertUnauthorized();
 });
 
-/**
- * An assistant nobody used for a while holds an expired access token and a
- * refresh token that still works. Purging the first must not end the second.
- */
 it('keeps an idle assistant connected through the daily purge', function () {
     $user = User::factory()->create();
     $claude = connectAssistant($user);

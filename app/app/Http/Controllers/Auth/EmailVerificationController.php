@@ -16,12 +16,9 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
- * Confirming an email address, which is what unlocks the free trial.
+ * Confirms an email address, which is only required for the free trial.
  *
- * Verification gates the trial and nothing else: the app is not behind the
- * `verified` middleware, so customers from before this existed keep working
- * unverified. Every way out of here goes back through the paywall, which is
- * the one place that decides what a verified account gets next.
+ * Every action returns to the paywall, which decides what comes next.
  */
 class EmailVerificationController extends Controller
 {
@@ -41,8 +38,8 @@ class EmailVerificationController extends Controller
     }
 
     /**
-     * EmailVerificationRequest checks the signed link belongs to whoever is
-     * signed in, so a link opened in someone else's session is refused.
+     * EmailVerificationRequest checks that the signed link belongs to the
+     * signed-in user.
      */
     public function verify(EmailVerificationRequest $request): RedirectResponse
     {
@@ -52,9 +49,10 @@ class EmailVerificationController extends Controller
     }
 
     /**
-     * The code from the same email, for when it is read on another device. It
-     * leaves by a full page load, as the link arrives by one: the paywall can
-     * send the browser on to a page outside the app, such as a consent screen.
+     * Verify the code from the email, for people who read it on another device.
+     *
+     * Leaves by a full page load, because the paywall can send the browser
+     * outside the app.
      */
     public function verifyCode(VerifyEmailCodeRequest $request, EmailVerificationCode $codes): SymfonyResponse
     {
@@ -83,9 +81,10 @@ class EmailVerificationController extends Controller
     }
 
     /**
-     * Another copy of the email, a few per account per window. The address is
-     * unproven until confirmed, which is the point of this flow, so without a
-     * per-account cap anyone could sign up as someone else and flood them.
+     * Send the email again.
+     *
+     * Limited per account, because the address isn't proven yet and could
+     * belong to someone else.
      */
     public function send(Request $request): RedirectResponse
     {

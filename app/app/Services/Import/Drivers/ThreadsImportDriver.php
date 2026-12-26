@@ -44,10 +44,8 @@ class ThreadsImportDriver implements ImportDriver
                 'access_token' => $token,
             ])->throw()->json();
         } catch (\Throwable $e) {
-            // FIELDS asks for `replied_to`, which threads_read_replies makes
-            // visible. A token predating that scope is refused here, and this
-            // is the only place Threads ever tells us — it reports nothing at
-            // connect and has no permissions endpoint to ask.
+            // Older tokens lack threads_read_replies. This refusal is the only
+            // way Threads tells us.
             $this->recordScopeDenial($account, AccountCapability::PostImport, $e);
 
             throw $e;

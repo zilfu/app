@@ -6,10 +6,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * One row of the backoffice users listing. Expects `subscriptions` loaded,
- * the `accounts_count` / `created_posts_count` aggregates selected, and the
- * plan `quota` and `organization_access` stamped on by the controller, so the
- * page costs no query per row.
+ * One row of the backoffice users list.
+ *
+ * The controller loads everything it needs, so the page runs no query per row.
  */
 class BackofficeUserResource extends JsonResource
 {

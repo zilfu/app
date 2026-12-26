@@ -17,7 +17,7 @@ use Illuminate\Support\Number;
 class WeeklyDigestMail extends Mailable
 {
     /**
-     * Private: a public property would replace the escaped view data below.
+     * Private, because a public property would replace the escaped data below.
      *
      * @param  array{organization: string, published: int, published_change_pct: float|null, failed: int, spaces: list<array{name: string, accounts: list<array<string, mixed>>}>}  $digest
      */
@@ -31,8 +31,7 @@ class WeeklyDigestMail extends Mailable
     }
 
     /**
-     * Lets Gmail and Apple Mail show their own unsubscribe button, which
-     * posts to the same signed link the footer carries.
+     * Lets email apps show their own unsubscribe button.
      */
     public function headers(): Headers
     {
@@ -72,9 +71,8 @@ class WeeklyDigestMail extends Mailable
     }
 
     /**
-     * Organization, space and account names are typed by people or come from
-     * a platform profile, so they are escaped as Markdown: Blade's escaping
-     * stops HTML, not a name like `[Sign in](https://…)` turning into a link.
+     * These names come from users and platforms, and Blade's escaping doesn't
+     * stop Markdown links.
      */
     private static function escapeMarkdown(string $value): string
     {
@@ -86,7 +84,6 @@ class WeeklyDigestMail extends Mailable
         return Number::format($value).' '.($value === 1 ? $noun : $noun.'s');
     }
 
-    /** Empty when there is no earlier week to compare with. */
     private static function percent(?float $change): string
     {
         return match (true) {

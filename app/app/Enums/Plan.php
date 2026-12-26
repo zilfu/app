@@ -4,16 +4,16 @@ namespace App\Enums;
 
 enum Plan: string
 {
-    /**
-     * Retired: only accounts that had no subscription when it was withdrawn
-     * still hold it. See User::hasLegacyFreePlan().
-     */
+    /** Retired. Only accounts that had no subscription back then still hold it. */
     case Free = 'free';
     case Pro = 'pro';
     case Business = 'business';
     case Scale = 'scale';
 
-    /** No subscription and no legacy Free plan: nothing can be connected or published. */
+    /**
+     * No subscription and no legacy Free plan, so nothing can be connected or
+     * published.
+     */
     case None = 'none';
 
     public function accountLimit(): int
@@ -46,7 +46,9 @@ enum Plan: string
         };
     }
 
-    /** The total active organization size, including its owner. */
+    /**
+     * Get the largest team size, including the owner.
+     */
     public function teamMemberLimit(): ?int
     {
         return match ($this) {
@@ -105,8 +107,8 @@ enum Plan: string
     }
 
     /**
-     * Every plan an account can hold. None is left out: it is the absence of
-     * a plan, not a tier to compare or pick.
+     * Get every plan an account can hold. None is left out, because it isn't a
+     * plan.
      *
      * @return array<int, array{key: string, label: string, account_limit: int, monthly_price_cents: int, monthly_post_limit: ?int, team_member_limit: ?int, trial_available: bool}>
      */

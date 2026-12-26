@@ -30,20 +30,10 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     ];
 
     /**
-     * The metrics only /insights can answer, and therefore the only ones that
-     * need read_insights.
+     * The metrics that need read_insights.
      *
-     * post_impressions_unique used to sit here as the pair to its successor
-     * post_total_media_view_unique. It was removed for all versions in June
-     * 2026 and production confirms it: the probe rejects it, and nothing else,
-     * on every four-hourly run for every Page. Keeping it cost one
-     * guaranteed-failing combined call plus a full probe round — one request
-     * per metric — per account per run, so it is gone.
-     *
-     * Reactions are NOT here on purpose. post_reactions_like_total and
-     * post_reactions_love_total need read_insights; the /reactions edge answers
-     * the same two numbers under pages_read_engagement, which every account
-     * already carries. See fetch().
+     * Reactions are left out on purpose: the /reactions edge serves them under
+     * pages_read_engagement, which every account has.
      */
     private const METRIC_MAP = [
         'post_total_media_view_unique' => 'reach',
@@ -51,7 +41,7 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     ];
 
     /**
-     * The reaction types we count, as the field alias each is requested under.
+     * The counted reaction types, by the field alias each is requested under.
      */
     private const REACTION_METRIC_MAP = [
         'like_reactions' => 'likes',
@@ -62,13 +52,8 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     private array $insightsMetrics;
 
     /**
-     * Stored keys already flagged as deprecated during this run.
-     *
-     * A metric Meta has retired is also, trivially, a metric it never reports,
-     * so the end-of-run sweep in fetch() would flag it a second time under a
-     * vaguer reason and overwrite the accurate one. Deprecation has no remedy
-     * and a missing permission has; the page says different things about them,
-     * so the first, better answer wins.
+     * The stored keys flagged as deprecated during this run, so the final sweep
+     * doesn't overwrite them with a vaguer reason.
      *
      * @var list<string>
      */
@@ -81,12 +66,8 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * `likes` is declared twice on purpose, and only the scope tells the two
-     * apart: at post scope it is the Like reaction on one post, at account
-     * scope it is the Page's lifetime fan count. They are unrelated numbers
-     * that Meta happens to spell the same, which is the reason MetricScope
-     * exists at all — so the labels differ too, and nothing downstream can
-     * chart one as a continuation of the other.
+     * `likes` is declared twice on purpose: at post scope it counts Like
+     * reactions, at account scope it is the Page's lifetime fan count.
      */
     public function metricSet(Account $account): MetricSet
     {
@@ -171,32 +152,12 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * Three calls per post, deliberately separate.
+     * Three calls per post, because each needs a different scope: one missing
+     * scope must not take down the metrics the others pay for.
      *
-     * /insights needs read_insights, /reactions and shares need only
-     * pages_read_engagement, and comments need pages_read_user_content. They
-     * used to be two calls with reactions riding on the insights one and shares
-     * on the comments one, which meant one missing scope took down metrics that
-     * a different scope already paid for: a Page whose token predates
-     * pages_read_user_content lost its share count too, and every Page alive
-     * lost its reaction counts to a permission none of them have.
-     *
-     * `$reported` accumulates the insight keys Meta actually answered with,
-     * across every post, so the flag at the end can tell "this Page reports no
-     * reach at all" from "this one post has none". Flagging per post would mark
-     * the whole account unavailable the first time Meta declined to describe a
-     * single post — which it does routinely.
-     *
-     * `$answered` is the other half of that: the sweep only runs when Meta
-     * actually answered an insights call. A run where every call 500s reports
-     * nothing either, but that is an outage, not a hole in what the Page
-     * publishes, and calling it one would blank the page on a bad afternoon.
-     *
-     * `$refused` is the third state, and it runs the sweep too. A Page that is
-     * refused every insights call is not having a bad afternoon — Meta has
-     * answered, definitively, that these numbers are not ours to read — and
-     * leaving that unflagged is how reach and clicks came back as measured
-     * zeroes with a fresh sync stamp over them.
+     * Missing insight keys are only flagged once every post has been asked,
+     * since Meta routinely declines to describe a single one. An outage flags
+     * nothing, a refusal does.
      */
     public function fetch(Account $account, Collection $posts): array
     {
@@ -234,14 +195,13 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
                     }
 
                     if ($this->isInvalidMetric($e)) {
-                        // Meta rejects the whole call when ANY listed metric has
-                        // been deprecated. Probe one by one, keep the survivors
-                        // for the rest of the run, and continue with those.
+                        // Meta rejects the whole call when any listed metric is
+                        // deprecated, so probe one by one and keep the
+                        // survivors for the rest of the run.
                         $metrics = $this->probeInsightsMetrics($account, $platformId, $token, $metrics, $answered);
                     } elseif ($this->isPermissionRefusal($e)) {
-                        // read_insights was never granted. That is an account-wide
-                        // answer, so stop asking for the rest of the run rather
-                        // than paying the same refusal once per post.
+                        // The refusal is account-wide, so stop asking for the
+                        // rest of the run.
                         $this->flagInsightsUnavailable($account, array_values(self::METRIC_MAP));
                         $this->insightsMetrics = [];
                     } elseif ($this->isObjectRefusal($e)) {
@@ -254,13 +214,11 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
 
                         $refused = true;
                     } else {
-                        // Insights unavailable; fall through and try the rest.
                         $this->reportFailure($e);
                     }
                 }
 
-                // $metrics held nothing before the insights call, so its keys
-                // now are exactly what /insights answered for this post.
+                // Only the insights call has written to $metrics so far.
                 $reported = [...$reported, ...array_keys($metrics)];
             }
 
@@ -315,10 +273,9 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
                     return $results;
                 }
 
-                // Page tokens minted before pages_read_user_content joined the
-                // OAuth scopes lack it and 400 with code 10 until the page is
-                // re-imported. Expected, so not worth a Sentry report — but it
-                // silently drops comments, so it must stay visible in the logs.
+                // Page tokens older than the pages_read_user_content scope lack
+                // it until the page is imported again. Expected, so logged
+                // rather than reported.
                 if ($this->isMissingPermission($e)) {
                     Log::warning('Facebook analytics: missing pages_read_user_content, comments not collected', [
                         'account_id' => $account->id,
@@ -386,11 +343,8 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * A row Meta describes but puts no value on is skipped rather than stored
-     * as zero. The caller reads the keys this wrote to decide what was really
-     * reported, and a manufactured zero would testify that a metric came back
-     * when it did not — which is the whole failure this driver is guarding
-     * against.
+     * A row without a value is skipped rather than stored as zero, because the
+     * caller reads the written keys to know what Meta really reported.
      *
      * @param  array<string, int>  $metrics
      * @return array<string, int>
@@ -418,16 +372,9 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     /**
      * Record that /insights answered for none of these keys.
      *
-     * Meta does not error when a token lacks read_insights — it returns 200
-     * with an empty `data` array. Nothing downstream can tell that apart from a
-     * measured zero, because `MetricSet::value()` coalesces a missing key to 0
-     * and `CollectionStatus` serves it as `ok` the moment any other metric
-     * stamps the account as collected. That is how a Page with 17.8k followers
-     * came to publish a screen of confident zeroes. So the absence is written
-     * down here, at the only point that knows about it.
-     *
-     * The reason is never a reconnect: no connect asks for read_insights, so
-     * reconnecting cannot grant it and there is nothing to click.
+     * Without read_insights, Meta returns a 200 with an empty `data` array,
+     * which would otherwise read as a measured zero. The reason is never a
+     * reconnect, because no connect asks for read_insights.
      *
      * @param  list<string>  $keys
      */
@@ -441,10 +388,9 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * Whether Meta refused the call for want of a permission.
+     * Determine if Meta refused the call for want of a permission.
      *
-     * Code 10 is the app-level refusal, code 200 the object-level one; Graph
-     * uses both for a missing read_insights depending on how the Page is owned.
+     * Code 10 is the app-level refusal and code 200 the object-level one.
      */
     private function isPermissionRefusal(\Throwable $e): bool
     {
@@ -453,26 +399,11 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * Whether Meta declined to load the object at all.
+     * Determine if Meta declined to load the object at all.
      *
-     * Graph's third dialect for the same refusal the two codes above cover:
-     * code 100 with subcode 33, under one message — "does not exist, cannot be
-     * loaded due to missing permissions, or does not support this operation" —
-     * that never says which of the three it means. It was falling through to
-     * Sentry, once per post and once per four-hourly run, for a Page whose
-     * token is simply refused post data: production shows the same posts
-     * answering the reactions and comments calls with codes 200 and 10, which
-     * this driver has always classified.
-     *
-     * Unlike the Instagram and Threads drivers, this does not stamp
-     * `platform_unavailable_at`. There the ambiguity is affordable because a
-     * post is one call; here the same error arrives for every post of a live
-     * Page, and that stamp is permanent, unset by nothing, and would take the
-     * post out of comment sync as well as analytics.
-     *
-     * Insights are not switched off for the rest of the run either. A single
-     * deleted post answers this way too, and one of those must not blank the
-     * reach of every post behind it.
+     * Code 100 with subcode 33 covers deleted objects and missing permissions
+     * alike. It arrives for every post of a refused Page, so it neither marks
+     * the post unavailable nor stops insights for the run.
      */
     private function isObjectRefusal(\Throwable $e): bool
     {
@@ -534,11 +465,8 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
 
         $this->deprecated = array_values(array_unique([...$this->deprecated, ...$lost]));
 
-        // Only narrow on a probe that proved something. A probe where every
-        // metric failed is far more likely to be one odd post — a video node
-        // that answers no post_* metric at all — than Meta retiring the entire
-        // catalogue mid-run, and taking it at its word disabled insights for
-        // every remaining post on the account.
+        // When every metric fails, the post is the likelier cause (a video node
+        // answers none), so only narrow on a probe that proved something.
         if ($valid !== []) {
             $this->insightsMetrics = $valid;
         }
@@ -547,12 +475,9 @@ class FacebookAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDriver
     }
 
     /**
-     * The stored keys a set of rejected Graph metrics actually costs.
+     * Get the stored keys that a set of rejected Graph metrics actually costs.
      *
-     * Not simply the rejected names mapped through METRIC_MAP: `reach` is fed
-     * by both post_impressions_unique and its successor
-     * post_total_media_view_unique, so losing one of the pair costs nothing and
-     * must not flag the key the survivor still fills.
+     * A key fed by two metrics is only lost when both are rejected.
      *
      * @param  list<string>  $rejected
      * @param  list<string>  $valid

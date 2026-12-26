@@ -23,8 +23,7 @@ function fakeResendSegmentContacts(array $contacts): Mockery\MockInterface
 beforeEach(function () {
     config(['services.resend.segment_id' => 'seg_123']);
 
-    // A configured segment makes User::created subscribe to the mailing list,
-    // which is not what these tests exercise -- and would reach the real client.
+    // A segment makes every new user subscribe through the real client.
     Queue::fake();
 });
 

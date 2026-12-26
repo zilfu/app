@@ -9,14 +9,13 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Stamp authenticated usage while excluding passive Inertia refreshes and
- * admin impersonation. The timestamp changes at most once per 24 hours.
+ * Records when a user was last active, at most once per 24 hours.
+ *
+ * Background refreshes and impersonation don't count.
  */
 class RecordUserActivity
 {
     /**
-     * Handle an incoming request.
-     *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
     public function handle(Request $request, Closure $next): Response

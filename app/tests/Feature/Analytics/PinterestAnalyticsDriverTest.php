@@ -18,8 +18,7 @@ beforeEach(function () {
 });
 
 /**
- * The recorded reason per flagged metric, dropping the `since` timestamp so an
- * expectation reads as the claim being made.
+ * Get the recorded reason of each metric.
  *
  * @return array<string, string>
  */
@@ -151,10 +150,6 @@ it('reports failed api calls to the exception handler', function () {
     Exceptions::assertReported(RequestException::class);
 });
 
-/**
- * A pin deleted on Pinterest answers 404 forever, so it is flagged once and
- * left out of later runs instead of being reported every four hours.
- */
 it('flags a pin that no longer exists on pinterest and keeps going', function () {
     Exceptions::fake();
 
@@ -263,13 +258,6 @@ it('returns no account metrics and reports when the api call fails', function ()
     Exceptions::assertReported(RequestException::class);
 });
 
-/**
- * Everything below is about the difference between a metric Pinterest refused
- * and a metric that was genuinely zero. On disk the two are identical, so a
- * refusal the driver failed to record is served as a measured zero — and these
- * are 90-day rolling counters, where a small or falling number is ordinary and
- * nothing about the value itself gives the fabrication away.
- */
 it('flags every post metric and aborts the run when pinterest refuses the token', function () {
     Exceptions::fake();
 
@@ -301,8 +289,6 @@ it('flags every post metric and aborts the run when pinterest refuses the token'
     Http::assertSentCount(1);
     Exceptions::assertNothingReported();
 
-    // The abort skips every remaining pin, so the whole post-scope catalogue is
-    // uncollected and must say so rather than read as a run of zeroes.
     expect(pinterestMetricReasons($this->account))->toBe([
         'post:impressions' => 'permission_missing',
         'post:saves' => 'permission_missing',
@@ -368,16 +354,11 @@ it('flags the requested metrics as deprecated when pinterest rejects the metric 
             'post:outbound_clicks' => 'metric_deprecated',
         ]);
 
-    // Every pin asks for the same metric_types, so there is nothing left to try.
+    // Every pin asks for the same metrics, so there is nothing left to try.
     Http::assertSentCount(1);
     Exceptions::assertNothingReported();
 });
 
-/**
- * A rate limit or a Pinterest outage comes back on the next four-hourly cycle,
- * so a flag raised for one would outlive the problem it described and tell the
- * reader to reconnect a connection that was never broken.
- */
 it('does not flag anything when the failure is transient', function () {
     Exceptions::fake();
 
@@ -401,17 +382,10 @@ it('does not flag anything when the failure is transient', function () {
     expect($this->driver->fetch($this->account, collect([$post1, $post2])))->toBeEmpty()
         ->and($this->account->refresh()->analytics_metric_health)->toBeNull();
 
-    // Neither pin aborted the run, and neither is worth a Sentry report.
     Http::assertSentCount(2);
     Exceptions::assertNothingReported();
 });
 
-/**
- * These are 90-day rolling counters, so a key Pinterest omits from a summary it
- * did answer is not a refusal: a pin with no destination link has no outbound
- * clicks to report, and a fresh pin has nothing yet. Flagging on absence would
- * mark healthy metrics broken on ordinary pins.
- */
 it('does not flag a metric pinterest simply left out of a summary it answered', function () {
     $post = Post::factory()->published()->create([
         'account_id' => $this->account->id,
@@ -431,11 +405,6 @@ it('does not flag a metric pinterest simply left out of a summary it answered', 
         ->and($this->account->refresh()->analytics_metric_health)->toBeNull();
 });
 
-/**
- * The whole point of recording the refusal: the report layer has a stamp from an
- * earlier successful run, so without a flag it serves impressions as a measured
- * zero under an "Ok" status and offers the reader nothing to do about it.
- */
 it('serves a refused metric as unavailable rather than as a measured zero', function () {
     $this->account->forceFill(['analytics_fetched_at' => now()->subHours(4)])->save();
 

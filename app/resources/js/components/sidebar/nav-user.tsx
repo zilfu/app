@@ -50,11 +50,7 @@ export function NavUser() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        {/* A flat row like the workspace switcher at the top, so the
-                sidebar opens and closes on the same shape. */}
         <SidebarSwitcher>
-          {/* No rounded-lg: Avatar's ring is a hardcoded `after:rounded-full`,
-                  so overriding the root radius leaves a square in a circle. */}
           <Avatar>
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
@@ -82,17 +78,10 @@ export function NavUser() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {/**
-         * Theme inline rather than behind a submenu: three choices fit on
-         * one row, and seeing which is on is the point. Menu items, not
-         * plain buttons, so arrow keys reach them like every other row;
-         * `preventDefault` keeps the menu open to compare.
-         */}
+        {/** Menu items, so the arrow keys reach them. preventDefault() keeps the menu open. */}
         <div className="flex items-center justify-between gap-2 px-2 py-1.5">
           <span className="text-sm text-muted-foreground">Theme</span>
-          {/* Styled as the design system's joined outline ToggleGroup, but kept
-                  as menu items: a real ToggleGroup's roving focus would fight the
-                  menu's own arrow-key navigation. */}
+          {/* A real ToggleGroup would interfere with the menu's arrow keys. */}
           <div
             role="group"
             aria-label="Theme"
@@ -114,7 +103,7 @@ export function NavUser() {
                   className={cn(
                     toggleVariants({ variant: "outline" }),
                     "rounded-none px-2 py-0 shadow-none! not-first:border-l-0 first:rounded-l-[7px] last:rounded-r-[7px]",
-                    // Menu focus follows the pointer; show it as the toggle's hover, not the menu's accent row.
+                    // Menu items take focus on hover, so style that as a hover.
                     "focus:bg-[color-mix(in_oklch,var(--card),var(--foreground)_4%)] focus:text-foreground data-[state=on]:focus:bg-[color-mix(in_oklch,var(--card),var(--foreground)_9%)]",
                   )}
                 >
@@ -124,8 +113,6 @@ export function NavUser() {
             })}
           </div>
         </div>
-        {/* Settings are not repeated here: the sidebar's own Settings row, a few
-                rows above this menu's trigger, opens all of them. */}
         {user.is_admin && (
           <>
             <DropdownMenuSeparator />
@@ -138,10 +125,8 @@ export function NavUser() {
             </DropdownMenuItem>
           </>
         )}
-        {/* Feedback & Roadmap is gone from here: the sidebar footer already
-                carries it, one row above this menu's trigger. */}
         <DropdownMenuSeparator />
-        {/* The tour points at the desktop sidebar, which a phone does not show. */}
+        {/* The tour points at the sidebar, which phones don't show. */}
         {!isMobile && (
           <DropdownMenuItem
             className="text-muted-foreground"

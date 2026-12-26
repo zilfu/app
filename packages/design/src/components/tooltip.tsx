@@ -23,17 +23,7 @@ function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimiti
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
 }
 
-/**
- * A label and an explanation want opposite things from this box. The default
- * shape — one centred line in a tight pill — is right for "Open" or "Delete",
- * and wrong for a paragraph: centred text with no leading and 6px of vertical
- * padding reads as a wall.
- *
- * `rich` switches to the prose shape: left-aligned column, roomier padding,
- * relaxed leading, and body text dropped to 75% so headings inside it have
- * something to be brighter than. Pair it with `TooltipItem` for term/definition
- * blocks — that pairing is where the hierarchy actually comes from.
- */
+/** A tooltip. Use `rich` with `TooltipItem` for longer texts. */
 function TooltipContent({
   className,
   sideOffset = 0,
@@ -68,11 +58,7 @@ function TooltipContent({
   );
 }
 
-/**
- * A term and what it means, inside a `rich` tooltip. The term is brighter and
- * heavier and sits tight against its own text (gap-0.5) so it groups with it
- * rather than floating between blocks, which the content's gap-2.5 keeps apart.
- */
+/** A term with its explanation, for a `rich` tooltip. */
 function TooltipItem({
   term,
   className,

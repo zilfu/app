@@ -1,6 +1,6 @@
 import type { ConsentCategory } from "./types";
 
-/** Ignore the production cookie domain on localhost, previews, and unrelated hosts. */
+/** Get the cookie domain, unless the page is on another host, such as localhost. */
 export function resolveCookieDomain(domain?: string): string | undefined {
   const normalized = domain?.replace(/^\./, "");
   const host = window.location.hostname;
@@ -51,6 +51,6 @@ export function purgeVendorStorage(categories: ConsentCategory[], cookieDomain?:
       }
     }
   } catch {
-    // Analytics must remain optional when browser storage is unavailable.
+    // Analytics must not break the page when storage is blocked.
   }
 }

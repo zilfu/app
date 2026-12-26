@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
-      # npm trusted publishing: GitHub's OIDC token replaces NPM_TOKEN.
+      # Publishes to npm without a stored token.
       id-token: write
     env:
       HUSKY: "0"

@@ -24,12 +24,11 @@ class InstagramPublishDriver implements PublishDriver
     }
 
     /**
-     * Posts a text comment under the account's own published media (a media
-     * target hits /{media-id}/comments) or replies to an existing comment (a
-     * comment target hits /{comment-id}/replies — the inbox path). Requires
-     * instagram_business_manage_comments (approved 2026-07-28; connections made
-     * before then lack it until they reconnect). IG comments expose no
-     * permalink, so it is always null.
+     * Post a comment under the account's own media, or reply to an existing
+     * comment.
+     *
+     * Requires instagram_business_manage_comments, which older connections lack
+     * until they reconnect. Instagram has no permalink for comments.
      *
      * @param  array{content: string, media: \Illuminate\Support\Collection, topic_tag: ?string}  $payload
      * @return array{id: string, permalink: ?string}

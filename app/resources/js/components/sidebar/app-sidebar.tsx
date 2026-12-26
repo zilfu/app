@@ -41,19 +41,14 @@ export function AppSidebar({ className, ...props }: React.ComponentProps<typeof 
     });
   }, [setOpenMobile]);
 
-  // The calendar wants every post, not just the queue: link straight to the All
-  // tab so the page loads there instead of remounting from Queue after the fact.
+  // Link straight to the tab the calendar needs, so that it doesn't load twice.
   const [postsView] = useStorage<string>("posts:view", "calendar");
-  // A reviewer can only approve, so the approvals page is their whole job — send
-  // them there rather than to a queue they cannot act on.
+  // A reviewer can only approve, so send them to the approvals.
   const isReviewer = canApprove && !canManageContent;
   const postsUrl = postsView === "calendar" ? "/posts?tab=all" : "/posts";
 
   const groups = useMemo<NavGroup[]>(() => {
-    // A failed post is the one thing in this sidebar worth interrupting for, and
-    // the row itself cannot say so — it goes to the calendar, where an error is
-    // just another tile. Hence a button of its own, pointed at the Errors tab of
-    // the table view: the one place the failures are listed and retryable.
+    // The calendar doesn't make failed posts stand out, so link to the list of them.
     const postsAction: NavItem["action"] = failed_posts
       ? {
           url: "/posts?tab=errors&view=table",
@@ -86,7 +81,6 @@ export function AppSidebar({ className, ...props }: React.ComponentProps<typeof 
       ];
     }
 
-    // Ordered as the week runs: what you do daily first, what you set up once last.
     const loopItems: NavItem[] = [
       dashboard,
       ...(!isReviewer
@@ -118,9 +112,6 @@ export function AppSidebar({ className, ...props }: React.ComponentProps<typeof 
               title: "Inbox",
               url: "/inbox",
               icon: MessagesSquareIcon,
-              // The badge counts what needs a reply, not what is in the inbox: the
-              // number is there to be driven to zero, and total conversations never
-              // would be. It links to the default tab, which is that same set.
               count: inbox_unanswered,
               countNoun: "waiting on a reply",
               tour: "nav-inbox",
@@ -129,19 +120,13 @@ export function AppSidebar({ className, ...props }: React.ComponentProps<typeof 
         : []),
       { title: "Analytics", url: "/analytics", icon: BarChart3Icon, tour: "nav-analytics" },
       ...(canEdit ? [{ title: "Link in Bio", url: "/bio", icon: LinkIcon }] : []),
-      // Behind a feature flag while it is tried out. Once the flag is on it is
-      // listed even where the server has no AI key: the page then says what
-      // turns it on.
+      // Listed even when the server has no AI key, because the page explains how to add
+      // one.
       ...(features?.assistant
         ? [{ title: "Assistant", url: "/assistant", icon: SparklesIcon }]
         : []),
     ];
 
-    // Accounts and the developer tools live together in the settings rather than
-    // competing with the daily workspace loop in this primary navigation. The
-    // roster is already in the column below, so a nav item pointing at a second
-    // copy of it was the duplicate worth cutting.
-    // Backoffice is owner-only and reached by URL — it never earned a group here.
     return [{ items: loopItems }];
   }, [
     approval_waiting,

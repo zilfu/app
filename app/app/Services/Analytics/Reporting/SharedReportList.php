@@ -7,12 +7,6 @@ use App\Models\Space;
 
 /**
  * A space's report links, shaped for the share panel on the analytics page.
- *
- * A class rather than a controller method because the panel that lists them and
- * the endpoints that mutate them live apart: the list is rendered by
- * {@see \App\Http\Controllers\Web\AnalyticsPageController} and written by
- * {@see \App\Http\Controllers\Web\SharedReportController}, which redirects back
- * to it.
  */
 class SharedReportList
 {

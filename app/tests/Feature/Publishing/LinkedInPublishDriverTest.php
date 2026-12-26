@@ -8,10 +8,7 @@ use App\Services\Publishing\Drivers\LinkedInPublishDriver;
 use Illuminate\Support\Facades\Http;
 
 /**
- * A text-only post now resolves the link card for whatever URL its body names,
- * so the URLs here are IP literals for the same reason the ones in
- * tests/Feature/LinkPreviewTest.php are: {@see App\Services\LinkPreview\UrlGuard}
- * short-circuits host resolution for them, and the suite must not depend on DNS.
+ * An IP address, so the URL guard needs no DNS.
  */
 const CARD_URL = 'https://93.184.216.34/post';
 

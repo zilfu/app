@@ -4,8 +4,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Http;
 
 /**
- * The URLs here are IP literals so {@see App\Services\LinkPreview\UrlGuard}
- * short-circuits its host resolution: the suite must not depend on DNS.
+ * An IP address, so the URL guard needs no DNS.
  */
 const PUBLIC_URL = 'https://93.184.216.34/article';
 

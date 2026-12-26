@@ -12,9 +12,8 @@ class TeamMembershipManager
     public function __construct(private TeamMemberQuota $quota) {}
 
     /**
-     * A real paid activation permanently consumes rollout grandfathering and
-     * restores every membership enforcement suspended. Rows for people who
-     * left or were removed no longer exist, so they cannot be resurrected.
+     * Restore every suspended membership, and end the exemption for teams from
+     * before the limit.
      */
     public function activate(User $owner): int
     {
@@ -29,7 +28,9 @@ class TeamMembershipManager
         });
     }
 
-    /** Suspend access only inside organizations whose paid entitlement ended. */
+    /**
+     * Suspend access inside organizations whose paid plan ended.
+     */
     public function suspend(User $owner): int
     {
         return DB::transaction(function () use ($owner): int {
@@ -43,7 +44,9 @@ class TeamMembershipManager
         });
     }
 
-    /** Repair membership state when a subscription webhook was delayed or missed. */
+    /**
+     * Repair the memberships when a subscription webhook was late or missed.
+     */
     public function reconcile(User $owner): int
     {
         return DB::transaction(function () use ($owner): int {
@@ -55,7 +58,6 @@ class TeamMembershipManager
         });
     }
 
-    /** Reconcile every entitlement owner that currently has team memberships. */
     public function reconcileAll(): int
     {
         $updated = 0;
@@ -72,7 +74,6 @@ class TeamMembershipManager
         return $updated;
     }
 
-    /** Lock and reload the entitlement owner shared with invitation acceptance. */
     private function lockOwner(User $owner): User
     {
         return User::query()->lockForUpdate()->findOrFail($owner->id);

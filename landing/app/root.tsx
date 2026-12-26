@@ -17,7 +17,7 @@ export function loader() {
   return { telemetry: telemetrySettings() };
 }
 
-// The settings only change with the server's environment, never between pages.
+// The settings are the same on every page.
 export function shouldRevalidate() {
   return false;
 }

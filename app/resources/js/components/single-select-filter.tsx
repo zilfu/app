@@ -14,11 +14,7 @@ export interface SingleSelectOption<T extends string> {
   label: string;
 }
 
-/**
- * Dropdown that picks exactly one option. The trigger is deliberately the same
- * outline button as {@link MultiSelectFilter}'s so the two can sit side by side in
- * a header row and read as one set of controls rather than two unrelated ones.
- */
+/** A dropdown to pick one option. */
 export function SingleSelectFilter<T extends string>({
   options,
   value,
@@ -32,7 +28,7 @@ export function SingleSelectFilter<T extends string>({
   value: T;
   onChange: (next: T) => void;
   icon: React.ComponentType<{ className?: string }>;
-  /** Accessible name — the trigger only shows the selected option. */
+  /** The accessible name, because the trigger only shows the selected option. */
   label: string;
   className?: string;
   contentClassName?: string;
@@ -54,8 +50,6 @@ export function SingleSelectFilter<T extends string>({
           <ChevronDownIcon className="size-3.5 shrink-0 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
-      {/* Opens leftward for the same reason the account filter does: these live at
-          the right end of a header row and the menu is wider than its trigger. */}
       <DropdownMenuContent className={cn("w-48", contentClassName)} align="end">
         <DropdownMenuRadioGroup
           value={value}

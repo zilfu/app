@@ -74,12 +74,10 @@ it('publishes multi-image post', function () {
     expect($result['id'])->toBe('fb-multi-1')
         ->and($result['permalink'])->toBe('https://facebook.com/multi/1');
 
-    // Verify unpublished photo uploads
     Http::assertSent(fn ($request) => str_contains($request->url(), '/photos')
         && ($request->data()['published'] ?? null) === 'false'
     );
 
-    // Verify feed post with attached_media
     Http::assertSent(fn ($request) => str_contains($request->url(), '/feed')
         && isset($request->data()['attached_media[0]'])
     );
@@ -102,9 +100,6 @@ it('publishes video post and stores the post id, not the video id', function () 
         'media' => collect([$media]),
     ]);
 
-    // The /videos edge answers with a video node. Analytics addresses whatever
-    // is stored here as a post — /{video}/insights answers no post_* metric and
-    // `shares` is not a field on it — so the video id must not survive.
     expect($result['id'])->toBe('page-1_post-9')
         ->and($result['permalink'])->toBe('https://facebook.com/video/1');
 
@@ -134,9 +129,6 @@ it('restores the page prefix when the video node answers a bare post id', functi
         'media' => collect([$media]),
     ]);
 
-    // Graph will not read the bare half of a post id — it answers "(#12)
-    // singular statuses API is deprecated" — so storing it silently breaks the
-    // first comment, comment sync and analytics for the post.
     expect($result['id'])->toBe('702546486271301_122188635182903739');
 });
 
@@ -157,8 +149,6 @@ it('absolutizes the site-relative permalink a video node answers', function () {
         'media' => collect([$media]),
     ]);
 
-    // Stored verbatim and rendered straight into an href, so a relative one
-    // opens zilfu.app/reel/{id}/ instead of the post.
     expect($result['permalink'])->toBe('https://www.facebook.com/reel/1052878411006366/');
 });
 
@@ -176,7 +166,6 @@ it('keeps the video id when a still-transcoding video reports no post id', funct
         'media' => collect([$media]),
     ]);
 
-    // An addressable id beats none; posts:repair-facebook-ids sweeps these up.
     expect($result['id'])->toBe('fb-video-2')
         ->and($result['permalink'])->toBe('https://facebook.com/video/2');
 });

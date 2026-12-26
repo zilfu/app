@@ -23,8 +23,7 @@ class ThreadsPublishDriver implements PublishDriver
     }
 
     /**
-     * Threads replies are the same primitive as a top-level post carrying a
-     * `reply_to_id`, so we reuse the publish path with the parent's remote id.
+     * A Threads reply is a normal post with a `reply_to_id`.
      *
      * @param  array{content: string, media: \Illuminate\Support\Collection, topic_tag: ?string}  $payload
      * @return array{id: string, permalink: ?string}
@@ -130,8 +129,8 @@ class ThreadsPublishDriver implements PublishDriver
     }
 
     /**
-     * Threads can report FINISHED before the publish endpoint resolves a container.
-     * Retry only the pending-propagation error; other rejections use queue retries.
+     * Threads can report FINISHED before the container can be published. Only
+     * that error is retried here.
      */
     private function containerIsPendingPropagation(RequestException $e): bool
     {

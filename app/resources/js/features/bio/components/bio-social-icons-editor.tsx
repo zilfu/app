@@ -9,10 +9,10 @@ import { useSaveSocialLinks } from "../use-cases/use-save-social-links";
 import type { SocialLink } from "../use-cases/use-save-social-links";
 import { arrayMove, SortableList, SortableRow } from "./sortable-list";
 
-/** A link paired with a stable client-side id so drag-and-drop tracks it across reorders. */
+/** A link with a stable id, for dragging. */
 type LinkItem = SocialLink & { id: number };
 
-/** Email links open the visitor's mail client; everything else is a web URL. */
+/** Get the URL of a link. Email addresses open the mail app. */
 function buildHref(platform: string, raw: string): string {
   const value = raw.trim();
 
@@ -155,7 +155,6 @@ export function BioSocialIconsEditor({ blocks }: Props) {
           aria-label="Platform"
           className="w-fit shrink-0 gap-1.5"
           searchPlaceholder="Search platforms…"
-          // The trigger shows the platform's mark alone; the list names it.
           renderValue={() => {
             return <NewPlatformIcon className="size-4" />;
           }}

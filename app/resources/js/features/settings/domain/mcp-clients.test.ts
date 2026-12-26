@@ -20,10 +20,6 @@ it("carries the endpoint and no credential in every snippet", () => {
   }
 });
 
-/**
- * Each client names the endpoint differently and a wrong key fails silently at
- * startup, so the field names are pinned here against their own docs.
- */
 it("uses the config shape each editor actually reads", () => {
   expect(JSON.parse(snippet("cursor"))).toEqual({ mcpServers: { zilfu: { url: URL } } });
   expect(JSON.parse(snippet("vs-code"))).toEqual({

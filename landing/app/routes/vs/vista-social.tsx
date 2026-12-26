@@ -180,8 +180,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "vista";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Pricing & team",
@@ -272,8 +271,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 4".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({ zilfu, vista, rows }: { zilfu: number; vista: number; rows: number }) {
   if (zilfu === vista) {
     return <p className="text-xs text-muted-foreground">Even</p>;
@@ -403,9 +401,9 @@ function HeadToHead() {
   );
 }
 
-// Vista Social's published monthly rates, as checked June 2026. Profiles and
-// seats are capped per tier with no add-on, so outgrowing either means the
-// next tier. X is $29 a month per connected X profile on top.
+// Vista Social's monthly prices, as of June 2026.
+//
+// Profiles and users can't be added to a plan. Each X profile costs $29 more.
 const vistaPlans = [
   { name: "Professional", price: 79, users: 3, profiles: 15 },
   { name: "Advanced", price: 149, users: 6, profiles: 30 },
@@ -414,8 +412,7 @@ const vistaPlans = [
 
 const X_ADDON = 29;
 
-// Common setups priced on both. Zilfu takes the smallest plan that holds
-// the accounts.
+// Common setups, on the smallest plan that fits.
 const scenarios = [
   { who: "Solo marketer", setup: "1 person, 8 accounts, 1 on X", people: 1, accounts: 8, x: 1 },
   {

@@ -82,7 +82,6 @@ export function meta() {
   ];
 }
 
-// Presets come from the same data the cheat sheet renders, so the two cannot drift.
 const platforms = imageSizes
   .map((platform) => {
     return {
@@ -658,7 +657,7 @@ function Resizer() {
             onClick={async () => {
               for (const preset of chosen) {
                 download(preset);
-                // Browsers drop rapid-fire downloads; space them out.
+                // Browsers block downloads that follow each other too quickly.
                 await new Promise((resolve) => {
                   return setTimeout(resolve, 450);
                 });

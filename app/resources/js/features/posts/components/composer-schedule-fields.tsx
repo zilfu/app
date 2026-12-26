@@ -26,21 +26,19 @@ import { cn } from "@/shared/lib/utils";
 import type { PostMode } from "../domain/post-composer";
 import type { AvailableSlot } from "../types";
 
-/** "Today, 18:00", "Tomorrow, 09:00", "Fri 24, 12:30". */
+/** Format a date, such as "Today, 18:00" or "Fri 24, 12:30". */
 function shortMoment(date: Date): string {
   const day = isToday(date) ? "Today" : isTomorrow(date) ? "Tomorrow" : format(date, "EEE d");
 
   return `${day}, ${format(date, "HH:mm")}`;
 }
 
-/** Whether a suggested moment is still ahead (a minute's grace for "now"). */
+/** Determine if a date is still ahead, with a minute of tolerance. */
 function future(date: Date): boolean {
   return date.getTime() > Date.now() - 60_000;
 }
 
-/**
- * Moments to offer before anything is typed: the usual "later"s, one click.
- */
+/** Get the dates to suggest before anything is typed. */
 function defaultSuggestions(): Date[] {
   const tomorrow = addDays(startOfToday(), 1);
   const monday = nextMonday(startOfToday());
@@ -54,9 +52,8 @@ function defaultSuggestions(): Date[] {
 }
 
 /**
- * What the writer typed, read as dates: "tomorrow 9am", "next fri 18:00",
- * "in 2 hours". A day with no time lands at 09:00 — "friday" means friday
- * morning far more often than friday at this very minute.
+ * Read dates from what the user typed, such as "tomorrow 9am". A day without a time means
+ * 09:00.
  */
 function parseSuggestions(text: string): Date[] {
   const seen = new Set<number>();
@@ -86,11 +83,7 @@ function parseSuggestions(text: string): Date[] {
     .slice(0, 3);
 }
 
-/**
- * Pick a moment by saying it. Type "tomorrow 9am" or "next friday 18:00" and
- * the readings appear underneath as ready-made choices — Enter takes the
- * first. Before anything is typed the usual "later"s are offered instead.
- */
+/** Picks a date from what the user types. Enter takes the first suggestion. */
 function SchedulePicker({
   value,
   onChange,
@@ -98,7 +91,6 @@ function SchedulePicker({
 }: {
   value: Date | undefined;
   onChange: (date: Date) => void;
-  /** The moment is chosen: close the list. */
   onDone: () => void;
 }) {
   const [text, setText] = useState("");
@@ -109,8 +101,6 @@ function SchedulePicker({
     onDone();
   };
 
-  // Laid out exactly like the slot list — same rows, same indent — so the two
-  // ways of picking a moment read as one.
   return (
     <div className="mx-1.5 mb-1.5 flex flex-col gap-0.5">
       <InputGroup className="mb-1.5">
@@ -132,7 +122,7 @@ function SchedulePicker({
               return;
             }
 
-            // Enter here picks a moment; it must never submit the post.
+            // Enter picks a date here, and must not submit the post.
             event.preventDefault();
 
             const first = suggestions.find(future);
@@ -184,7 +174,6 @@ function SchedulePicker({
   );
 }
 
-/** One choice in the list: an icon, what it is, and when that lands. */
 function Choice({
   icon: Icon,
   label,
@@ -198,7 +187,7 @@ function Choice({
   detail: string;
   active: boolean;
   onSelect: () => void;
-  /** Shown under the row while it is the active choice — its picker. */
+  /** Shown below the choice while it is active. */
   children?: ReactNode;
 }) {
   return (
@@ -228,17 +217,7 @@ function Choice({
   );
 }
 
-/**
- * The composer's send control: one button that says what will happen and
- * when — "Schedule · Thu 23, 09:00", "Publish Now" — and an arrow beside it
- * for changing either.
- *
- * Timing used to be a mode switch, a separate picker and the button, which
- * left the writer assembling a sentence out of three controls. Now the
- * sentence is the button, and the arrow opens one short list: publish now,
- * the next posting slot (with the rest under it), a date of your own — whose
- * calendar opens in place — and, set apart, saving as a draft.
- */
+/** The button that sends the post, with a menu to choose when. */
 export function ComposerSendButton({
   label,
   mode,
@@ -253,7 +232,7 @@ export function ComposerSendButton({
   atMark,
   onOpen,
 }: {
-  /** What the button does, as `composerSubmitLabel` words it. */
+  /** The button's text, from `composerSubmitLabel`. */
   label: string;
   mode: PostMode;
   onModeChange: (mode: string) => void;
@@ -262,18 +241,18 @@ export function ComposerSendButton({
   availableSlots: AvailableSlot[];
   selectedSlotMs: string;
   onSlotChange: (value: string) => void;
-  /** False for a member who may only save drafts: no arrow, no moment. */
+  /** False when the user may only save drafts. */
   canChoose: boolean;
   disabled: boolean;
-  /** The banner line refusing the schedule, when one does — marks the arrow. */
+  /** The id of the error about the date. */
   atMark?: string;
-  /** Runs as the list opens — to fetch the slots it names. */
+  /** Called when the menu opens, to load the slots. */
   onOpen?: () => void;
 }) {
   const [open, setOpen] = useState(false);
 
-  // The list portals here, inside the composer sheet: portalled to the body
-  // it sat outside the sheet's scroll lock, and the slot list could not scroll.
+  // Rendered inside the sheet, because its scroll lock would stop the list from
+  // scrolling.
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
 
   const slot = availableSlots.find((candidate) => {
@@ -298,8 +277,7 @@ export function ComposerSendButton({
         className={cn(canChoose && "rounded-r-none")}
       >
         {label}
-        {/* Part of what the button says, but not its name: the name stays the
-            action, and the moment is announced with the arrow's state. */}
+        {/* Not part of the button's name. */}
         {canChoose && moment && (
           <span aria-hidden className="font-normal text-primary-foreground/75 tabular-nums">
             {moment}
@@ -325,7 +303,6 @@ export function ComposerSendButton({
               aria-invalid={atMark !== undefined}
               aria-describedby={atMark}
               disabled={disabled}
-              // Joined to the send button: one control, split by a hairline.
               className="rounded-l-none border-l-primary-foreground/25"
             >
               <ChevronDownIcon />
@@ -369,9 +346,6 @@ export function ComposerSendButton({
                   }
                 }}
               >
-                {/* Every upcoming slot, one per line with how far off it is;
-                    a long queue scrolls inside the row instead of growing the
-                    list past the screen. */}
                 {availableSlots.length > 1 && (
                   <div
                     role="radiogroup"
@@ -391,7 +365,6 @@ export function ComposerSendButton({
                           aria-checked={picked}
                           title={candidate.label}
                           onClick={() => {
-                            // Picking the slot is the whole decision.
                             onSlotChange(value);
                             setOpen(false);
                           }}

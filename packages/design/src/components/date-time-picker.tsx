@@ -11,16 +11,15 @@ interface DateTimePickerProps {
   value: Date | undefined;
   onChange: (date: Date | undefined) => void;
   placeholder?: string;
-  /** Marks the trigger itself: ARIA validity is ignored on a wrapping div. */
   invalid?: boolean;
-  /** Id of the line explaining the refusal, read out with the trigger. */
+  /** The id of the text that explains the error. */
   describedBy?: string;
-  /** Gap between the minutes on offer. 5 suits scheduling; 1 offers every minute. */
+  /** The minutes between two options. */
   minuteStep?: number;
-  /** Lets days before today be picked, for back-dating a post. */
+  /** Whether days before today can be selected. */
   allowPast?: boolean;
   disabled?: boolean;
-  /** Trigger height, following Button: sm 24px, default 28px, lg 32px. */
+  /** The height of the trigger, as for Button. */
   size?: "sm" | "default" | "lg";
   defaultOpen?: boolean;
   className?: string;
@@ -30,10 +29,7 @@ const hours = Array.from({ length: 24 }, (_, i) => {
   return i;
 });
 
-/**
- * Focus the panel, not its first button: a ring on a preset or the
- * previous-month arrow reads as a selection. Tab still walks into it.
- */
+/** Focus the panel, because a focus ring on its first button looks like a selection. */
 function focusPanel(event: Event) {
   event.preventDefault();
 
@@ -63,8 +59,7 @@ export function DateTimePicker({
     return i * minuteStep;
   });
 
-  // Opening on a set value brings the chosen hour and minute into view,
-  // instead of leaving both columns parked at midnight.
+  // Scroll to the selected time.
   useEffect(() => {
     if (!open) {
       return;
@@ -197,7 +192,6 @@ export function DateTimePicker({
                   }
             }
           />
-          {/* The columns take the calendar's height rather than setting their own. */}
           <div className="w-32 relative border-l">
             <div ref={timeRef} className="inset-0 absolute grid grid-cols-2 divide-x">
               {column("Hour", hours, value?.getHours(), "hour")}

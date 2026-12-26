@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
-/** Media kept on this server, as with MEDIA_DISK=public. */
+/**
+ * Keep media on this server, as with MEDIA_DISK=public.
+ */
 beforeEach(function () {
     config(['filesystems.media' => 'public']);
     Storage::fake('public', ['url' => 'http://localhost/storage']);

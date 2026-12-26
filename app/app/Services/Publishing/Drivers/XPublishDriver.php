@@ -99,8 +99,7 @@ class XPublishDriver implements PublishDriver
             $segmentIndex++;
         }
 
-        // X rejects the request unless the body is a JSON *object*; a bodyless
-        // post encodes the default empty array as [] and 400s.
+        // X requires a JSON object, and an empty array would be encoded as [].
         $finalizeResponse = Http::withToken($token)
             ->post("https://api.x.com/2/media/upload/{$mediaId}/finalize", (object) [])
             ->throw()

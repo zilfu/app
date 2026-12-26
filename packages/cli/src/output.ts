@@ -1,9 +1,8 @@
 import { ZilfuApiError } from "@zilfu/sdk";
 
 export interface PrintOptions {
-  /** Print pretty JSON instead of a human-readable table/record. */
   json?: boolean;
-  /** Column order for array output. Inferred from the first row when omitted. */
+  /** The order of the columns. Defaults to that of the first row. */
   columns?: string[];
 }
 
@@ -95,7 +94,7 @@ function printRecord(record: Record<string, unknown>): void {
   }
 }
 
-/** Renders command output as JSON (`--json`) or a human-readable view. */
+/** Print a result, as JSON or for people. */
 export function print(data: unknown, opts: PrintOptions = {}): void {
   if (opts.json) {
     process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
@@ -118,7 +117,7 @@ export function print(data: unknown, opts: PrintOptions = {}): void {
   process.stdout.write(`${formatCell(data)}\n`);
 }
 
-/** Prints an error to stderr (with Laravel validation details) and exits 1. */
+/** Print an error with its validation messages, and exit with 1. */
 export function printError(error: unknown): never {
   if (error instanceof ZilfuApiError) {
     process.stderr.write(`Error ${error.status}: ${error.message}\n`);

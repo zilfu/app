@@ -74,10 +74,7 @@ const FUTURE_PRESETS: Array<{
   },
 ];
 
-/**
- * Focus the panel, not its first button: a ring on a preset or the
- * previous-month arrow reads as a selection. Tab still walks into it.
- */
+/** Focus the panel, because a focus ring on its first button looks like a selection. */
 function focusPanel(event: Event) {
   event.preventDefault();
 

@@ -8,9 +8,10 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Who may create an account without an invitation. Anyone, except on a
- * self-hosted server: there the first account becomes the administrator and
- * closes sign-up behind it. Invitations have their own way in and stay open.
+ * Who may create an account without an invitation.
+ *
+ * On a self-hosted server, the first account becomes the administrator and
+ * closes sign-up.
  */
 class Registration
 {
@@ -22,11 +23,9 @@ class Registration
     }
 
     /**
-     * Create an account in one transaction, or return null when sign-up is
-     * closed.
+     * Create an account, or return null when sign-up is closed.
      *
-     * The lock is what makes "first" mean one person: without it, two sign-ups
-     * at the same moment both find an empty server and both become admin.
+     * The lock ensures that only one person can be the first.
      *
      * @param  Closure(): User  $create
      */

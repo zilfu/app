@@ -185,8 +185,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "postiz";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Hosted pricing",
@@ -276,8 +275,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 4".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({ zilfu, postiz, rows }: { zilfu: number; postiz: number; rows: number }) {
   if (zilfu === postiz) {
     return <p className="text-xs text-muted-foreground">Even</p>;
@@ -411,7 +409,7 @@ function HeadToHead() {
   );
 }
 
-// Postiz's published rates when billed monthly, as checked December 2026.
+// Postiz's prices, billed monthly, as of December 2026.
 const postizPlans = [
   { name: "Standard", price: 29, channels: 5, users: 1 },
   { name: "Team", price: 39, channels: 10, users: Infinity },
@@ -419,8 +417,8 @@ const postizPlans = [
   { name: "Ultimate", price: 99, channels: 100, users: Infinity },
 ];
 
-// Common setups priced on both, each on the smallest plan that holds it. The
-// 25-account one is there because Postiz is cheaper between 11 and 30.
+// Common setups, on the smallest plan that fits. Postiz is cheaper from 11 to 30
+// accounts, which the 25 accounts show.
 const scenarios = [
   { who: "One creator", setup: "1 person, 5 accounts", people: 1, accounts: 5 },
   { who: "Small team", setup: "4 people, 10 accounts", people: 4, accounts: 10 },

@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useCreatePostDialog } from "@/shared/hooks/use-create-post-dialog";
 import { usePermissions } from "@/shared/hooks/use-permissions";
 
-/** Typing into a field must never be read as the shortcut. */
+/** Determine if the user is typing in a field. */
 function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
     return false;
@@ -14,14 +14,7 @@ function isTyping(target: EventTarget | null): boolean {
   return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
 }
 
-/**
- * The app's main action, as the sidebar's one filled button.
- *
- * It used to be an icon squeezed beside the workspace switcher, where it read
- * as a setting of the space rather than the thing most visits come to do. Its
- * own full-width row under the switcher gives it the weight it has, and the
- * `C` hint is backed by a real shortcut so the label is not decoration.
- */
+/** The button that creates a post, also on the `C` key. */
 export function NavCreatePost() {
   const { setOpenMobile } = useSidebar();
   const { canCreate } = usePermissions();
@@ -45,8 +38,7 @@ export function NavCreatePost() {
         event.altKey ||
         event.repeat ||
         isTyping(event.target) ||
-        // An open dialog or menu owns the keyboard. The tour's card doesn't:
-        // it is the one telling them to press C.
+        // An open dialog gets the keys, except for the tour, which asks to press C.
         document.querySelector('[role="dialog"]:not([data-tour-card]), [role="menu"]')
       ) {
         return;

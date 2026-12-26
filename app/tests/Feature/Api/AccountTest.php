@@ -14,7 +14,7 @@ it('lists accounts for a space', function () {
     $records = Account::factory()->count(3)->for($space)->create();
     $otherSpace = Space::factory()->for($space->user)->create();
     Account::factory()->for($otherSpace)->create();
-    Account::factory()->count(2)->create(); // other space
+    Account::factory()->count(2)->create();
 
     $response = $this->actingAs($space->user)
         ->getJson("/api/spaces/{$space->id}/accounts")

@@ -15,15 +15,7 @@ import {
   Video,
 } from "lucide-react";
 
-/**
- * Presentation helpers for a metric that has already been named by the server.
- *
- * What a platform reports, what each metric means and how the numbers combine
- * is declared once in `App\Services\Analytics\Metrics\MetricSet` and travels in
- * the payload. Nothing here may re-derive any of that: the per-platform maps
- * and cross-platform pooling helpers that used to live in this file were a
- * second, hand-synced copy of the catalogue and drifted from it.
- */
+/** Get the label of a metric that the server didn't name. */
 export function formatMetricLabel(metric: string): string {
   return metric.replace(/_/g, " ").replace(/\b\w/g, (c) => {
     return c.toUpperCase();

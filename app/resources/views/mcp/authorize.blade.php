@@ -1,15 +1,6 @@
 {{--
-    The OAuth consent screen, shown when someone connects an MCP client, such
-    as Claude, ChatGPT or Claude Code, to their account.
-
-    Published from laravel/mcp and then rewritten: the packaged version pulled
-    Instrument Sans off fonts.bunny.net, which no other page in this app does,
-    and read a $appearance variable nothing passes, so a dark-mode user got a
-    white screen. Both now follow the app shell (resources/views/app.blade.php)
-    instead. Passport ships no view of its own, so this is the only thing
-    standing between a person and granting access — it says what is being
-    granted, to whom, as whom. $assistant is the name we stand behind, and
-    $site where the answer goes, or null for a program on their computer.
+    The consent screen shown when an assistant connects to an account. The $site
+    variable is where the answer goes, or null for a program on their computer.
 --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -24,8 +15,7 @@
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
 
-    {{-- The same bootstrap the app shell runs, so the consent screen does not
-         flash white at a user who chose dark. --}}
+    {{-- Apply the dark theme before the first paint, as the app shell does. --}}
     <script>
         (function() {
             try {
@@ -75,8 +65,7 @@
                     </div>
                 @endif
 
-                {{-- A program on the computer can call itself anything, so the
-                     person who started it is the only one who can vouch. --}}
+                {{-- A program on the computer can use any name, so only the person can vouch for it. --}}
                 <p class="text-sm text-muted-foreground">
                     @if ($site)
                         You will return to <span class="font-medium text-foreground">{{ $site }}</span>.
@@ -88,8 +77,6 @@
             </div>
 
             <div class="flex items-center gap-3 border-t p-6">
-                {{-- Deny first in the markup as well as on screen: the safe
-                     choice should be the one a hurried reader reaches. --}}
                 <form method="POST" action="{{ route('passport.authorizations.deny') }}" class="flex-1">
                     @csrf
                     @method('DELETE')
@@ -119,13 +106,7 @@
         </div>
     </div>
 
-    {{--
-        Approving leaves for the client's redirect URI, which on a slow
-        connection is long enough to press the button twice and spend the
-        one-time code. Disabling it is the whole job; the packaged version also
-        polled for the navigation and called window.close() on a timer, which
-        can only fire when something has already gone wrong.
-    --}}
+    {{-- The code works only once, so the button cannot be pressed twice. --}}
     <script>
         document.getElementById('authorize-form').addEventListener('submit', function() {
             var button = document.getElementById('authorize-button');

@@ -21,9 +21,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsOpenWorld(false)]
 class ListAccountsTool extends Tool
 {
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request): Response
     {
         $data = $request->validate(
@@ -45,8 +42,6 @@ class ListAccountsTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, \Illuminate\Contracts\JsonSchema\JsonSchema>
      */
     public function schema(JsonSchema $schema): array

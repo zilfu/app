@@ -26,7 +26,7 @@ class ImportManager
     }
 
     /**
-     * The platforms earlier posts can be imported from.
+     * Get the platforms that earlier posts can be imported from.
      *
      * @return array<int, string>
      */

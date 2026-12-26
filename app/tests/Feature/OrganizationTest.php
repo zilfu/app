@@ -63,11 +63,6 @@ it('does not give an invited member who signs up their own organization', functi
     expect($space->fresh()->members->contains($invited))->toBeTrue();
 });
 
-/**
- * The switcher's space list carries each space's permissions for the viewer.
- * They are read from the viewer's own membership rows rather than from every
- * space's roster, so these cover the cases that lookup has to get right.
- */
 it('carries organization-wide permissions onto every space in the switcher', function () {
     $owner = User::factory()->create();
     $first = Space::factory()->for($owner)->create(['name' => 'Client A']);
@@ -128,7 +123,6 @@ it('keeps teammate email addresses out of the shared organization prop', functio
         'joined_at' => now(),
     ]);
 
-    /** The read-only member is the sharpest case: they cannot open the team page at all. */
     $readOnly = User::factory()->create();
     $space->organization->members()->attach($readOnly->id, ['permissions' => [], 'joined_at' => now()]);
 
@@ -146,7 +140,6 @@ it('keeps teammate email addresses out of the shared organization prop', functio
 });
 
 it('lists the organization owner first among its people', function () {
-    /** Created before the owner, so id order alone would not put the owner first. */
     $member = User::factory()->create(['name' => 'Member']);
     $owner = User::factory()->create(['name' => 'Owner']);
     $space = Space::factory()->for($owner)->create();
@@ -165,14 +158,6 @@ it('lists the organization owner first among its people', function () {
             ->etc());
 });
 
-/**
- * Nothing makes a space's owner the owner of the organization holding it, and
- * the policies answer through the organization — so the switcher's list and the
- * `space_id` cookie have to as well. When they did not, an organization owner
- * was let into such a space by every policy while it never appeared in their
- * switcher and the cookie naming it was thrown away: one user, two answers,
- * decided by whether the check came from a policy or from a list.
- */
 it('shows an organization owner a space they do not personally own', function () {
     $agency = User::factory()->create();
     $organization = Organization::factory()->for($agency)->create();
@@ -183,15 +168,13 @@ it('shows an organization owner a space they do not personally own', function ()
     expect($agency->accessibleSpaces()->pluck('id')->all())->toBe([$space->id]);
 
     /**
-     * Unencrypted on purpose: `space_id` is excluded from cookie encryption, so
-     * `withCookie` would hand the middleware a value it cannot read and the
-     * fallback would answer instead — passing without ever testing the cookie.
+     * `space_id` isn't encrypted, so withCookie() would send a value the
+     * middleware can't read.
      */
     $this->actingAs($agency)
         ->withUnencryptedCookie('space_id', (string) $space->id)
         ->get('/posts')
         ->assertSuccessful()
-        /** No cookie on the way out: the middleware honoured the one it was handed. */
         ->assertCookieMissing('space_id')
         ->assertInertia(fn ($page) => $page
             ->has('auth.spaces', 1)

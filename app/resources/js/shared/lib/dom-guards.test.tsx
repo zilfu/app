@@ -16,7 +16,7 @@ vi.mock("@sentry/react", () => {
 const nativeRemoveChild = Node.prototype.removeChild;
 const nativeInsertBefore = Node.prototype.insertBefore;
 
-/** Fresh module state (installed/reported flags) and unpatched prototypes per test. */
+/** A new module and a clean DOM for each test. */
 async function install() {
   vi.resetModules();
   const { installDomGuards } = await import("./dom-guards");
@@ -131,12 +131,7 @@ describe("installDomGuards", () => {
   });
 });
 
-/**
- * A text node React will later remove on its own, beside a sibling so React
- * removes the text itself rather than its parent — the shape the translator
- * breaks. (The original reproduction used the Radix select's portalled value
- * text; that component is gone, the browser behaviour is not.)
- */
+/** React removes this text node by itself, because it has a sibling. */
 let hide: () => void = () => {};
 
 function Translatable() {
@@ -159,7 +154,7 @@ function renderTranslatable() {
 }
 
 describe("the translator crash the guards exist for", () => {
-  /** What Chrome's translator does: swap the text node for its own wrapper. */
+  /** Replace a text node, as Chrome's translator does. */
   function translate(container: HTMLElement) {
     const value = container.querySelector("[data-testid=translatable]");
     const text = value?.firstChild ?? null;

@@ -9,15 +9,6 @@ use App\Models\User;
 use App\Services\Analytics\Reporting\AccountReport;
 use Laravel\Mcp\Server\Testing\TestResponse;
 
-/**
- * The MCP surface over PostList.
- *
- * The list itself is tested against the service; what is guarded here is the
- * MCP-specific half — the argument contract, the space and account checks MCP
- * has to make by hand because it has no route-model binding, and the fact that
- * an agent can reach a ranking at all now that the report no longer carries a
- * top-posts block.
- */
 beforeEach(function () {
     $this->space = Space::factory()->for(\App\Models\Organization::factory()->state(['timezone' => 'Europe/Rome']))->create();
     $this->account = Account::factory()->threads()->for($this->space)->create([
@@ -39,9 +30,7 @@ function publishForPostsTool(Account $account, array $analytics, int $daysAgo = 
 }
 
 /**
- * The tool answers with a JSON document in a text block, which is what an agent
- * reads. Decoding it back is the only way to assert on order and on page
- * boundaries, neither of which a substring match can see.
+ * Decode the JSON that a tool answers with.
  *
  * @return array<string, mixed>
  */

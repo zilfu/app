@@ -9,8 +9,7 @@ const { WEEKLY: weekly, MONTHLY: monthly } = EnumChangefreq;
 
 type Page = [url: string, lastmod: string, priority: number, changefreq: EnumChangefreq];
 
-// Hand-maintained pages. Markdown-backed
-// pages are added below from their front matter, which knows when each changed.
+// The pages without front matter. The others are added below.
 const pages: Page[] = [
   ["/", "2026-08-23", 1.0, weekly],
   ["/pricing", "2026-08-12", 0.9, weekly],
@@ -83,7 +82,6 @@ function links(): SitemapItemLoose[] {
         changefreq: monthly,
       };
     }),
-    // Listed once there is a release to show, dated by the newest one.
     ...(changelogUpdatedAt
       ? [{ url: "/changelog", lastmod: changelogUpdatedAt, priority: 0.6, changefreq: weekly }]
       : []),

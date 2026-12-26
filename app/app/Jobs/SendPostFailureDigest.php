@@ -20,15 +20,15 @@ class SendPostFailureDigest implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 120;
 
-    // Recover at the next digest interval if queue dispatch loses its lock owner.
+    // A lost lock clears before the next digest.
     public int $uniqueFor = 900;
 
     public function __construct(public int $userId) {}
 
     public function middleware(): array
     {
-        // A queued job can outlive the dispatch lock during a backlog.
-        // Skip concurrent copies; pending rows remain for the next digest.
+        // A job can stay queued longer than its lock lasts, so skip copies that
+        // run at the same time.
         return [(new WithoutOverlapping((string) $this->userId))->dontRelease()->expireAfter(180)];
     }
 
@@ -37,9 +37,6 @@ class SendPostFailureDigest implements ShouldBeUnique, ShouldQueue
         return (string) $this->userId;
     }
 
-    /**
-     * Execute the job.
-     */
     public function handle(): void
     {
         $user = User::find($this->userId);
@@ -61,8 +58,7 @@ class SendPostFailureDigest implements ShouldBeUnique, ShouldQueue
             Mail::to($user)->send(new PostFailureDigest($posts));
         }
 
-        // Only acknowledge the versions read above, and only after delivery.
-        // Mail failures leave the rows for the next scheduled run.
+        // Only clear the failures read above, and only once the email is sent.
         foreach ($pending->pluck('version')->chunk(500) as $versions) {
             PendingPostFailure::query()->where('user_id', $user->id)
                 ->whereIn('version', $versions)->delete();

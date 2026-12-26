@@ -12,8 +12,6 @@ function runResettleMigration(): void
 it('regroups fragmented threads and re-derives their status', function () {
     $account = Account::factory()->threads()->create();
 
-    // Simulate post-first-migration state: a conversation split across roots and
-    // stuck on a stale Replied even though the fan's follow-up is the last word.
     InboxComment::factory()->for($account)->create([
         'remote_comment_id' => 'rc-1',
         'remote_parent_id' => 'media-1',
@@ -43,7 +41,6 @@ it('regroups fragmented threads and re-derives their status', function () {
     expect(InboxComment::where('remote_comment_id', 'ours-1')->sole()->thread_root_remote_id)->toBe('rc-1')
         ->and(InboxComment::where('remote_comment_id', 'rc-2')->sole()->thread_root_remote_id)->toBe('rc-1')
         ->and(InboxComment::where('thread_root_remote_id', 'rc-1')->count())->toBe(3)
-        // rc-1 leads and is Open again because the fan's reply is the latest turn.
         ->and(InboxComment::where('remote_comment_id', 'rc-1')->sole()->status)->toBe(InboxCommentStatus::Open);
 });
 

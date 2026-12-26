@@ -7,10 +7,8 @@ return [
     | Assistant Provider
     |--------------------------------------------------------------------------
     |
-    | The provider the in-app assistant talks to. The assistant is switched on
-    | by that provider's API key, the same way a social platform is switched
-    | on by its OAuth keys: leave the key unset and the page explains that the
-    | assistant is not set up instead of offering a chat that cannot answer.
+    | The AI provider behind the in-app assistant. Without an API key for it,
+    | the page says that the assistant is not set up.
     |
     */
 
@@ -32,8 +30,8 @@ return [
     | Providers
     |--------------------------------------------------------------------------
     |
-    | Only the providers the assistant is offered on. This replaces the SDK's
-    | longer list, so a key for anything else does not switch the assistant on.
+    | The providers the assistant supports. This replaces the longer list of the
+    | SDK.
     |
     */
 
@@ -48,9 +46,7 @@ return [
             'driver' => 'openai',
             'key' => env('OPENAI_API_KEY'),
             'url' => env('OPENAI_URL', 'https://api.openai.com/v1'),
-            // OpenAI keeps every response for 30 days unless told not to. The
-            // assistant sends the whole conversation each time, so it has no
-            // use for a stored copy.
+            // OpenAI would otherwise keep every response for 30 days.
             'store' => false,
         ],
 

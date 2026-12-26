@@ -413,9 +413,7 @@ it('writes a daily account snapshot even when all posts left the 90-day window',
 });
 
 /**
- * A run whose UTC day and space-local day disagree. 20:00 UTC on 2026-07-20 is
- * 08:00 on 2026-07-21 in Auckland, which is the last four-hourly run of the UTC
- * day and the morning of the local one.
+ * 20:00 UTC on July 20 is 08:00 on July 21 in Auckland.
  */
 function aucklandMorningRun(): Account
 {
@@ -444,8 +442,6 @@ it('files both snapshot writes under the space local day, not the UTC day', func
 
     (new FetchPostAnalytics($account))->handle($manager, app(OAuthManager::class));
 
-    // The premise: the app timezone still calls this the 20th, and every other
-    // day-bucketed figure on the page calls it the 21st.
     expect(now()->toDateString())->toBe('2026-07-20')
         ->and($account->snapshots()->first()->date->toDateString())->toBe('2026-07-21')
         ->and($post->snapshots()->first()->date->toDateString())->toBe('2026-07-21');
@@ -473,8 +469,7 @@ it('keeps one row per space-local day when the job runs again the same local day
     $job = new FetchPostAnalytics($account);
     $job->handle($manager, app(OAuthManager::class));
 
-    // Four hours later: still 2026-07-21 in Auckland, so the same row is the
-    // one to overwrite — the local date has to match what the first run wrote.
+    // Four hours later, it is still July 21 in Auckland.
     $this->travelTo(Carbon\Carbon::parse('2026-07-21 00:00:00', 'UTC'));
 
     $job->handle($manager, app(OAuthManager::class));
@@ -512,8 +507,6 @@ it('serves the snapshot inside a range expressed in the space timezone', functio
         $to,
     );
 
-    // The reader asked for the local day the follower count was measured on, so
-    // it has to be in the answer — a UTC stamp fell a day outside this window.
     expect($series['points'])->toBe([
         ['date' => '2026-07-21', 'values' => ['followers' => 1200]],
     ]);
@@ -607,8 +600,6 @@ it('stamps the account as collected after a successful fetch', function () {
 
     $account = $this->account->fresh();
 
-    // A driver with no account metrics collects at one scope, and stamps at
-    // that one alone — the two columns are two different facts.
     expect($account->analytics_fetched_at)->not->toBeNull()
         ->and($account->analytics_account_fetched_at)->toBeNull();
 });
@@ -638,9 +629,6 @@ it('clears the health flag on metrics that came back and keeps the rest', functi
     $job = new FetchPostAnalytics($this->account);
     $job->handle($manager, app(OAuthManager::class));
 
-    // Health is filed per scope, so the post fetch clears "post:views" and
-    // leaves the post-likes flag alone — a bare key would have let a same-named
-    // account metric clear it.
     expect(array_keys($this->account->fresh()->analytics_metric_health))->toBe(['post:likes']);
 });
 
@@ -670,9 +658,6 @@ it('stamps collection and clears account-metric health when all posts left the w
 
     $account = $this->account->fresh();
 
-    // The stamp is per scope, and this run only collected the account snapshot:
-    // it is a real collection, so it stamps — but it says nothing about post
-    // metrics and must not stamp for them.
     expect($account->analytics_account_fetched_at)->not->toBeNull()
         ->and($account->analytics_fetched_at)->toBeNull()
         ->and($account->analytics_metric_health)->toBeNull();

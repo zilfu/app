@@ -79,11 +79,7 @@ const GROUPS: SettingsGroup[] = [
   },
 ];
 
-/**
- * The settings sections this person can open in the current workspace, grouped.
- * Never empty: AI agents and the REST API are about the person, so everyone
- * has them.
- */
+/** Get the sections this user can open. There is always at least one. */
 export function useSettingsSections(): SettingsGroup[] {
   const { self_hosted: selfHosted } = usePage().props;
   const { isOwner, canManageAccounts, canManageSettings, canManageTeam } = usePermissions();
@@ -113,8 +109,8 @@ export function useSettingsSections(): SettingsGroup[] {
 }
 
 /**
- * Where there is room for the list of sections beside a section. The same width
- * as the `min-[1100px]:` classes in SettingsPage, which show and hide it.
+ * The width from which the list fits next to a section. Mirrors the `min-[1100px]:`
+ * classes of SettingsPage.
  */
 const RAIL_QUERY = "(min-width: 1100px)";
 
@@ -128,7 +124,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** Whether the list of sections stands beside the section, rather than on a page of its own. */
+/** Determine if the list is shown next to the section. */
 export function useSettingsRail(): boolean {
   return useSyncExternalStore(subscribe, () => {
     return window.matchMedia?.(RAIL_QUERY).matches ?? false;

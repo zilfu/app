@@ -180,8 +180,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "sprout";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Pricing & team",
@@ -272,8 +271,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "3 of 5".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({ zilfu, sprout, rows }: { zilfu: number; sprout: number; rows: number }) {
   if (zilfu === sprout) {
     return <p className="text-xs text-muted-foreground">Even</p>;
@@ -407,14 +405,13 @@ function HeadToHead() {
   );
 }
 
-// Sprout's published per-seat rates, billed annually, as checked June 2026.
+// Sprout's prices per user, billed annually, as of June 2026.
 const STANDARD = 199;
 const PROFESSIONAL = 299;
 const ADVANCED = 399;
 
-// Common setups priced on both. Approvals or more than 5 profiles force
-// Professional, client approvers force Advanced; Zilfu takes the smallest plan
-// that holds the accounts.
+// Common setups. Approvals or more than 5 profiles need Professional, and approvals by
+// clients need Advanced.
 const scenarios = [
   { who: "Solo marketer", setup: "1 person, 5 accounts", people: 1, accounts: 5, approvals: false },
   { who: "Small team", setup: "3 people, 5 accounts", people: 3, accounts: 5, approvals: false },

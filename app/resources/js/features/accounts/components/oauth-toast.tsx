@@ -3,24 +3,14 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
 /**
- * A finished connect, announced wherever the reader ended up.
+ * Announces a new connection on whatever page the user returned to.
  *
- * Success is the one OAuth outcome with nothing left to do, so it does not
- * need a surface to land on — it says so and gets out of the way, which lets
- * the connect flow return people to the page they started from instead of
- * dumping them in a settings panel. Failure keeps its place in the Accounts
- * panel: those messages name a step to retry, and a bar that dismisses itself
- * is the wrong place for an instruction.
- *
- * Mounted in AppLayout because the flash rides whatever page the callback
- * redirects to, which is deliberately not a fixed one.
+ * Failures are shown on the accounts page instead, because they need an action.
  */
 export function OAuthToast() {
   const { flash } = usePage().props;
   const message = flash.oauth_success;
-  // Inertia keeps the same props object across a `preserveState` visit, so
-  // without this a filter change on the page underneath would re-announce a
-  // connect that already happened.
+  // Inertia keeps the props when only a filter changes, so don't announce it again.
   const announced = useRef<string | null>(null);
 
   useEffect(() => {

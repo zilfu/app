@@ -55,8 +55,8 @@ class PostCreator
 
                 User::query()->whereKey($owner->getKey())->lockForUpdate()->first();
 
-                // One post per targeted account, checked up front: the whole
-                // submission has to fit or none of it is created.
+                // Each targeted account costs one post, and either all of them
+                // fit or none is created.
                 $needed = count($validated['items']);
 
                 if (! $this->quota->canCreatePosts($owner, $needed)) {
@@ -71,7 +71,9 @@ class PostCreator
                 $metadata = array_filter($item['metadata'] ?? [], fn ($v) => $v !== null && $v !== '');
 
                 $parentPost = Post::create([
-                    /** Absent only on YouTube, where the description is optional; see CreatePostsRules. */
+                    /**
+                     * Only YouTube allows a post without text.
+                     */
                     'content' => $item['main']['content'] ?? '',
                     'status' => $status,
                     'scheduled_at' => $isDraft ? null : $scheduledAt,

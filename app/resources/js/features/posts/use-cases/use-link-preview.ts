@@ -13,24 +13,15 @@ export type LinkPreview = {
 const DEBOUNCE_MS = 800;
 
 /**
- * Resolves the first URL in the composer body into an Open Graph card, the way
- * the platforms unfurl it.
+ * Get the preview of the first link in the text.
  *
- * Editing a URL that is already on screen is the case worth designing for: it
- * walks through a string of intermediate addresses, and answering each one
- * would both flash the card and burn the endpoint's per-minute budget. Three
- * things keep that quiet — incomplete hostnames never leave the client, every
- * answer is remembered for the life of the composer, and the card already
- * showing stays put until its replacement arrives.
+ * Every answer is remembered, and the current preview stays until the next one is there.
  */
 export function useLinkPreview(content: string) {
   const url = firstUrl(content);
   const target = url !== null && isPreviewable(url) ? url : null;
 
-  /**
-   * URL to card for this composing session, `null` included: a page with no
-   * card is an answer worth keeping, or backspacing over it asks again.
-   */
+  /** The previews by URL. Null means that the page has none. */
   const answered = useRef(new Map<string, LinkPreview | null>());
   const [preview, setPreview] = useState<LinkPreview | null>(null);
   const [loading, setLoading] = useState(false);
@@ -83,7 +74,7 @@ export function useLinkPreview(content: string) {
 
   return {
     preview,
-    /** Only ever a first impression — a card on screen is never swapped for a skeleton. */
+    /** A preview is never replaced by the loading state. */
     loading: loading && preview === null,
   };
 }

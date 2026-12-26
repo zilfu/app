@@ -11,10 +11,6 @@ use App\Services\Analytics\Metrics\MetricHealthRecorder;
 use Dedoc\Scramble\Generator;
 use Dedoc\Scramble\Scramble;
 
-/**
- * Check the schema the SDK actually consumes against live healthy, degraded and
- * unsupported responses. Source regexes cannot verify nesting or nullability.
- */
 beforeEach(function () {
     $this->space = Space::factory()->for(\App\Models\Organization::factory()->state(['timezone' => 'Europe/Rome']))->create();
     $this->account = Account::factory()->threads()->for($this->space)->create([
@@ -23,9 +19,7 @@ beforeEach(function () {
 });
 
 /**
- * A post rich enough to exercise every declared key: content for the excerpt,
- * media for the thumbnail and a permalink, none of which are guaranteed by the
- * factory alone.
+ * Create a post that has every declared key.
  */
 function reportedPost(Account $account, array $analytics): Post
 {
@@ -54,9 +48,7 @@ function fullReport(Space $space, Account $account): array
 }
 
 /**
- * The post list is served unwrapped: the resource array already has a `data`
- * key, so Laravel skips the envelope and Scramble's schema builder makes the
- * same check — asserting at the root is asserting what the SDK will see.
+ * Get the post list as the SDK receives it, without an envelope.
  */
 function fullPosts(Space $space, Account $account, string $query = ''): array
 {
@@ -66,7 +58,9 @@ function fullPosts(Space $space, Account $account, string $query = ''): array
         ->json();
 }
 
-/** Assert the keys, required fields and types emitted by Scramble for these resources. */
+/**
+ * Assert the keys and types that the exported API contract declares.
+ */
 function assertAnalyticsShape(mixed $value, array $schema, string $path = 'data'): void
 {
     $types = (array) $schema['type'];

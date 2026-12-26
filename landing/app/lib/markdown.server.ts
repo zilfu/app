@@ -3,7 +3,7 @@ import anchor from "markdown-it-anchor";
 import { appOrigin, appUrl } from "~/data/docs";
 import { siteOrigin } from "~/lib/meta";
 
-// Pages of the product itself; every other root-relative link is on this site.
+// The paths that the app serves.
 const appPaths = [
   "/accounts",
   "/analytics",
@@ -21,12 +21,12 @@ function isAppPath(pathname: string) {
   });
 }
 
-/** A root-relative link as a full URL, for text that is read outside the site. */
+/** Get the full URL of a path. */
 export function absoluteUrl(href: string) {
   return isAppPath(href.split(/[?#]/, 1)[0]) ? appUrl(href) : `${siteOrigin}${href}`;
 }
 
-// Lucide's arrow-up-right, inlined because the markdown renders to a string.
+// Lucide's arrow-up-right icon.
 const externalArrow =
   '<svg class="ml-0.5 inline-block size-3 align-[-0.05em] opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>';
 
@@ -36,7 +36,7 @@ export function renderMarkdown(content: string, { outboundLinks = false, stripHt
   const toc: Heading[] = [];
   const markdown = new MarkdownIt({ html: stripHtml });
 
-  // Match CommonMark's html_input=strip for articles, including editorial comments.
+  // Strip HTML from articles, as CommonMark's `html_input=strip` does.
   if (stripHtml) {
     markdown.renderer.rules.html_inline = () => {
       return "";
@@ -49,8 +49,8 @@ export function renderMarkdown(content: string, { outboundLinks = false, stripHt
 
   const anchorOptions: anchor.AnchorOptions = {
     level: [2, 3],
-    // League CommonMark's slug rules, so deep links made against the old docs keep
-    // landing: punctuation dropped rather than kept ("what-isnt", not "what-isn't").
+    // Create slugs as the old docs did, without punctuation ("what-isnt"), to keep their
+    // links working.
     slugify: (text) => {
       return text
         .trim()
@@ -73,7 +73,7 @@ export function renderMarkdown(content: string, { outboundLinks = false, stripHt
 
   markdown.use(anchor, anchorOptions);
 
-  // Whether each open link is external, so its closing tag can carry the arrow.
+  // Whether each open link is external, which decides if its end gets an arrow.
   const externalLinks: boolean[] = [];
 
   markdown.renderer.rules.link_open = (tokens, index, options, _env, renderer) => {

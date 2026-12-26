@@ -18,11 +18,6 @@ use App\Services\Analytics\Reporting\AccountReport;
 use App\Services\Analytics\Reporting\SeriesBuilder;
 use Illuminate\Support\Facades\Cache;
 
-/**
- * The report is the single source every analytics surface reads, so the rules
- * pinned here are the ones that were previously either absent or contradicted
- * between the page, the CSV export and the weekly digest.
- */
 beforeEach(function () {
     $this->space = Space::factory()->for(\App\Models\Organization::factory()->state(['timezone' => 'Europe/Rome']))->create();
     $this->account = Account::factory()->threads()->for($this->space)->create([
@@ -80,12 +75,6 @@ it('labels the series as a publish-date cohort rather than a trend', function ()
         ->and($report['basis']['note'])->toContain('keeps growing');
 });
 
-/**
- * Pinterest's post metrics are rolling 90-day counters, so a day's bar shrinks
- * as its pins age out of the window — the opposite of the lifetime wording the
- * payload used to assert for every platform and the page prints verbatim under
- * its Performance heading.
- */
 it('declares a rolling window rather than growth on a windowed platform', function () {
     $pinterest = Account::factory()->pinterest()->for($this->space)->create(['analytics_fetched_at' => now()]);
 
@@ -102,14 +91,6 @@ it('declares a rolling window rather than growth on a windowed platform', functi
         ->and($report['series']['note'])->toBe($report['basis']['note']);
 });
 
-/**
- * A rolling counter cannot be differenced across two adjacent ranges: last
- * week's pins are still inside their own 90-day window and still shedding
- * impressions, so "down 12%" would be measuring the window sliding rather than
- * the audience shrinking. Both the comparison and the movement are withheld —
- * for the headline totals and for the interaction score, whose only component on
- * Pinterest is a windowed metric too.
- */
 it('refuses a period comparison a rolling counter cannot support', function () {
     $pinterest = Account::factory()->pinterest()->for($this->space)->create(['analytics_fetched_at' => now()]);
 
@@ -127,11 +108,6 @@ it('refuses a period comparison a rolling counter cannot support', function () {
         ->and($report['interactions']['change_pct'])->toBeNull();
 });
 
-/**
- * The same range on a platform whose counters are lifetime totals keeps its
- * comparison: the rule is the metric's accumulation, not a blanket retreat from
- * ever quoting movement.
- */
 it('keeps the period comparison for a lifetime counter', function () {
     publish(['views' => 100, 'likes' => 10, 'replies' => 0, 'reposts' => 0, 'quotes' => 0, 'shares' => 0]);
     publish(['views' => 50, 'likes' => 5, 'replies' => 0, 'reposts' => 0, 'quotes' => 0, 'shares' => 0], now()->subDays(8));
@@ -145,11 +121,6 @@ it('keeps the period comparison for a lifetime counter', function () {
         ->and($report['interactions']['previous'])->toBe(5);
 });
 
-/**
- * The window quoted in the note is the one the chartable metrics agree on. An
- * account mixing accumulations — or mixing window lengths — gets a claim that
- * says so instead of one of its metrics' behaviour standing in for all of them.
- */
 it('will not pick a side when the chartable metrics disagree', function () {
     $mixed = new MetricSet(
         social: 'mixture',
@@ -304,12 +275,6 @@ it('prefers the platform own interaction total where one exists', function () {
         ->and($report['interactions']['components'])->toBe(['total_interactions']);
 });
 
-/**
- * The KPI names what it added up so a reader can check the working, so it has
- * to name the keys this range's posts were really scored from: quoting
- * `total_interactions` beside a total summed from likes, comments, saves and
- * shares contradicts the per-post rows of the very same posts.
- */
 it('names the keys the score was really built from rather than the declared one', function () {
     $instagram = Account::factory()->instagram()->for($this->space)->create(['analytics_fetched_at' => now()]);
 
@@ -324,14 +289,8 @@ it('names the keys the score was really built from rather than the declared one'
 });
 
 /**
- * A range where one Reel omitted Instagram's own total and the others carried it
- * is neither reported nor summed, and both of the old answers lied: `native`
- * named a key some posts do not hold, `summed` described an addition nobody
- * performed over a list that includes the very total it is meant to replace. It
- * says `mixed`, and the components stay the union so the KPI and the per-post
- * rows still name the same keys — which is why the contract has to say out loud
- * that under `mixed` they do not add up to the total: the score here is 16, the
- * parts alone come to 13 and every listed key together comes to 25.
+ * The score is 16: one post has Instagram's own total, and the others are
+ * summed from their parts.
  */
 it('admits a range that scored some posts natively and summed the rest', function () {
     $instagram = Account::factory()->instagram()->for($this->space)->create(['analytics_fetched_at' => now()]);
@@ -360,12 +319,6 @@ it('describes what the score could be built from when the range published nothin
         ->toBe(['total_interactions', 'likes', 'comments', 'saved', 'shares']);
 });
 
-/**
- * The fallback that lets a post without Instagram's own total be scored from
- * its parts must not outrun the health layer: `saved` was refused, so the sum
- * it feeds is a total over a metric the platform never delivered, and every
- * figure derived from that total says so rather than quoting a coalesced zero.
- */
 it('will not sum an interaction total over a component the platform refused', function () {
     $instagram = Account::factory()->instagram()->for($this->space)->create(['analytics_fetched_at' => now()]);
 
@@ -529,13 +482,6 @@ it('returns every declared account metric, not followers alone', function () {
         ->and($audience['labels']['monthly_views'])->toBe('Monthly views');
 });
 
-/**
- * YouTube's three post metrics are lifetime counters on the video, and its
- * engagement rate divides interactions by views rather than by people — views
- * count plays, so the figure reads lower than the by-follower benchmarks
- * published elsewhere. Pinned here so a later edit cannot quietly repoint the
- * denominator.
- */
 it('totals a youtube channel and rates its interactions against views', function () {
     $youtube = Account::factory()->youtube()->for($this->space)->create(['analytics_fetched_at' => now()]);
 
@@ -557,11 +503,6 @@ it('says a platform exposes no audience history rather than drawing an empty cha
     expect(accountReport($tiktok)['audience']['supported'])->toBeFalse();
 });
 
-/**
- * The report no longer carries a per-post block at all: every post in the range
- * is served by PostList, sortable by any metric, and the ranking assertions that
- * used to live here are in tests/Feature/Api/AnalyticsPostsTest.php.
- */
 it('carries no per-post rows, because the post list owns them now', function () {
     publish(['views' => 900, 'likes' => 1]);
 

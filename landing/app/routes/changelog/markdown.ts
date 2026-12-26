@@ -1,6 +1,5 @@
 import { getChangelogMarkdown } from "~/lib/changelog.server";
 
-// The changelog as Markdown, for agents: the page's own address plus ".md".
 export function loader() {
   return new Response(getChangelogMarkdown(), {
     headers: {

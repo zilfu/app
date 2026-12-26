@@ -32,28 +32,16 @@ it('names the file it is complaining about', function () {
     );
 });
 
-/**
- * Every network scales an oversized image rather than refusing it — Meta says
- * so outright, and LinkedIn's own pixel ceiling is met by a resize in
- * `media.publish` — so a big export only becomes a problem once it passes what
- * we can decode to do the resizing with.
- */
 it('passes an image far wider than any network displays', function () {
     expect(app(MediaLimits::class)->violation(limitedMedia(['width' => 4283, 'height' => 6425])))
         ->toBeNull();
 });
 
-/**
- * The photo this ceiling used to refuse. 36.2 MP was LinkedIn's number rather
- * than ours, and it turned one network's rule into a refusal at upload for the
- * most ordinary file a phone produces.
- */
 it('passes the picture an iPhone takes', function () {
     expect(app(MediaLimits::class)->violation(limitedMedia(['width' => 6048, 'height' => 8064])))
         ->toBeNull();
 });
 
-/** Video gets no such courtesy: Threads documents a hard 1920 width. */
 it('rejects a video wider than the limit', function () {
     $media = limitedMedia([
         'type' => MediaType::Video,
@@ -67,10 +55,6 @@ it('rejects a video wider than the limit', function () {
     );
 });
 
-/**
- * The ordinary vertical video: 1920 tall, and no network minds. Capping height
- * would have refused the single most common thing anyone uploads.
- */
 it('passes a vertical video taller than the width limit', function () {
     $media = limitedMedia([
         'type' => MediaType::Video,
@@ -94,11 +78,6 @@ it('rejects an image it could not measure', function () {
         ->toContain('could not be read as an image');
 });
 
-/**
- * Containers vary far more than image headers do and the probe is deliberately
- * partial, so an unmeasured video is let through rather than blocking one that
- * would have published fine.
- */
 it('lets an unmeasured video through', function () {
     $media = limitedMedia(['type' => MediaType::Video, 'mime' => 'video/mp4', 'width' => 0, 'height' => 0]);
 
@@ -126,28 +105,17 @@ it('rejects a file type the platforms do not take', function () {
         ->toContain('application/pdf');
 });
 
-/**
- * Imported analytics media arrives with no type at all, which is not the same
- * thing as a type we refuse — and refusing it would have named nothing.
- */
 it('ignores an asset whose type was never recorded', function () {
     expect(app(MediaLimits::class)->violation(limitedMedia(['mime' => null])))->toBeNull();
     expect(app(MediaLimits::class)->violation(limitedMedia(['mime' => ''])))->toBeNull();
 });
 
-/** Imported analytics media was never ours to measure, so it is never judged. */
 it('ignores an asset that was never measured', function () {
     $media = limitedMedia(['width' => null, 'height' => null, 'size' => null]);
 
     expect(app(MediaLimits::class)->violation($media))->toBeNull();
 });
 
-/**
- * The judgement is read from the config every time it is made, so it moves when
- * the config moves and not when the payload the composer is handed changes
- * shape. One instance is asked twice on purpose: nothing is cached from the
- * first answer either.
- */
 it('judges against the configured numbers rather than a shared payload', function () {
     $limits = app(MediaLimits::class);
     $image = limitedMedia(['width' => 2000, 'height' => 2000]);
@@ -171,12 +139,6 @@ it('judges against the configured numbers rather than a shared payload', functio
     );
 });
 
-/**
- * What the client is handed is a contract of its own: the same keys in the same
- * order, the mimes a plain list, and every number the type its rule is stated
- * in — whole for the ceilings, fractional for the shape bounds, which 4:5 and
- * 1.91:1 cannot survive being cast to.
- */
 it('shares the configured limits with the client', function () {
     expect(app(MediaLimits::class)->toArray())->toBe([
         'mimes' => array_values((array) config('media.limits.mimes')),
@@ -198,10 +160,6 @@ it('shares the configured limits with the client', function () {
     ]);
 });
 
-/**
- * The globals are the strictest common denominator, so a network that takes
- * more has to be asked by name or its users are refused on X's behalf.
- */
 it('raises the video ceiling for a network that documents a longer one', function () {
     $short = limitedMedia([
         'type' => MediaType::Video,
@@ -254,7 +212,6 @@ it('refuses an image wider than the network takes', function () {
         ->toContain('pano.jpg is 3000×1000px (3:1)');
 });
 
-/** Both bounds are inclusive, and 4:5 is the shape the guidance itself names. */
 it('passes an image sitting exactly on a bound', function () {
     $limits = app(MediaLimits::class);
 
@@ -264,11 +221,6 @@ it('passes an image sitting exactly on a bound', function () {
         ->toBeNull();
 });
 
-/**
- * The point of keeping this off {@see MediaLimits::violation()}: the same file
- * is fanned out to every selected account, so a portrait photo refused by
- * Instagram must still save, and still publish everywhere else.
- */
 it('leaves the shape alone for a network that states no bounds', function () {
     $portrait = limitedMedia(['name' => 'portrait.jpg', 'width' => 1080, 'height' => 1620]);
     $limits = app(MediaLimits::class);
@@ -278,10 +230,6 @@ it('leaves the shape alone for a network that states no bounds', function () {
         ->and($limits->violation($portrait, 'instagram'))->toBeNull();
 });
 
-/**
- * Meta documents the rejection for images alone, and a 9:16 reel — 0.5625, far
- * under the floor — is the most ordinary thing Instagram takes.
- */
 it('leaves a vertical video alone', function () {
     $reel = limitedMedia([
         'type' => MediaType::Video,
@@ -295,7 +243,6 @@ it('leaves a vertical video alone', function () {
     expect(app(MediaLimits::class)->shapeViolation($reel, 'instagram'))->toBeNull();
 });
 
-/** Judging an unmeasured asset on a ratio of nothing would refuse it on a guess. */
 it('leaves an unmeasured image alone', function () {
     $limits = app(MediaLimits::class);
 

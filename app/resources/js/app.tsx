@@ -25,20 +25,14 @@ function AppToaster() {
 
 initializeAppearance();
 
-// Must run before the first render: it patches the DOM calls React makes
-// during commit, so a translated page degrades instead of crashing.
+// Keeps the app from crashing when the browser translates the page. Must run before the
+// first render.
 installDomGuards();
 
-// Error monitoring only — no tracing, no replay, and nothing personal beyond
-// the account id syncSentryIdentity attaches — so it runs without a consent
-// gate, mirroring the backend sentry-laravel setup.
+// Reports errors only, with nothing personal but the account id, so it needs no consent.
 const { sentryDsn, clientPage } = telemetryConfig();
 
-/**
- * Connect-link, client-picker and password reset URLs carry a live credential
- * in the path (and the reset link an email in the query), so it is cut out of everything Sentry sends: the event URL and the navigation
- * breadcrumbs that repeat it.
- */
+/** Remove the tokens that connect links and password resets carry in their URL. */
 function redactTokens(url: string): string {
   return url
     .replace(/\/(connect|oauth\/import)\/[^/?#]+/g, "/$1/[token]")
@@ -73,17 +67,14 @@ if (sentryDsn) {
 
 const appName = import.meta.env.VITE_APP_NAME || "Laravel";
 
-// The support chat is always available (not consent-gated), but it runs without
-// its floating launcher — see support.ts for why, and nav-support.tsx for the
-// way in. Not on client connect pages: the visitor is an agency's client, and
-// the URL is a credential a third-party widget has no business seeing.
+// A client's connect page has no support chat, because its URL must stay private.
 if (!clientPage) {
   void bootSupportChat();
 }
 
-// Controllers flash product events (see CaptureProductEvent) that the browser
-// forwards to PostHog, and a sign-up to Meta as well. Consumed ids are remembered so cached page props
-// reappearing on history navigation don't double-capture.
+// Events the server flashed for the browser to record.
+//
+// Their ids are remembered, because going back in the history shows the same props again.
 type PhEvent = { id: string; name: string; properties?: Record<string, unknown> };
 
 const capturedPhEventIds = new Set<string>();
@@ -130,7 +121,7 @@ createInertiaApp({
     return title ? `${title} - ${appName}` : appName;
   },
   resolve: (name) => {
-    // Exclude colocated component tests (pages/*.test.tsx) from the bundle.
+    // Without the tests, which are stored next to the pages.
     return resolvePageComponent(
       `./pages/${name}.tsx`,
       import.meta.glob<ResolvedComponent>(["./pages/**/*.tsx", "!./pages/**/*.test.tsx"], {
@@ -143,9 +134,7 @@ createInertiaApp({
     syncIdentity(props.initialPage.props);
     captureFlashedEvents(props.initialPage.props);
     telemetry.pageview(window.location.href);
-    // Render-phase crashes (e.g. a misbehaving third-party component) show a
-    // reload prompt instead of unmounting the root into a white page; the
-    // boundary also reports the error to Sentry when a DSN is configured.
+    // Show a reload prompt instead of a white page when a render fails.
     createRoot(el).render(
       <Sentry.ErrorBoundary fallback={<ErrorFallback />}>
         <TooltipProvider>

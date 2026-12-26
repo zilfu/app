@@ -4,9 +4,6 @@ namespace App\Features;
 
 use App\Features\Concerns\OpensToEveryone;
 
-/**
- * Who gets the in-app assistant while it is being tried out.
- */
 class AssistantChat
 {
     use OpensToEveryone;

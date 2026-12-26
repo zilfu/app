@@ -2,7 +2,7 @@ import type { Account, AccountCapability } from "@/shared/types";
 import { platformNetworkName, type PlatformId } from "./registry";
 import { xCharacterCount } from "./x-character-count";
 
-/** Platforms that can post a delayed follow-up comment to their own published post. */
+/** The platforms where we can publish a comment after a post. */
 export const REPLY_CAPABLE_SOCIALS = [
   "threads",
   "instagram",
@@ -15,20 +15,9 @@ export function supportsScheduledComment(social: string): boolean {
 }
 
 /**
- * Whether this specific connection can post a follow-up comment right now.
+ * Determine if the account can publish a comment after a post.
  *
- * The platform supporting it is not enough: a token authorized before the
- * comment permission existed will be refused.
- *
- * Only a *known* loss returns false. An account we know nothing about — every
- * Threads account, since Threads reports no grants — reads as usable, because
- * treating uncertainty as failure would break the feature for the people it
- * already works for.
- *
- * Not currently consumed by the composer: a missing permission is transient
- * (it disappears on reconnect, and never applies to a new signup), so the
- * signal is carried by the Accounts panel and the sidebar rather than repeated
- * on every surface that touches comments.
+ * Only a known loss counts, because Threads never reports its permissions.
  */
 export function accountSupportsScheduledComment(
   account: Pick<Account, "social" | "unavailable_capabilities">,
@@ -40,7 +29,7 @@ export function accountSupportsScheduledComment(
   return !(account.unavailable_capabilities ?? []).includes("first_comment");
 }
 
-/** Short wording for a lost capability. Mirrors App\Enums\AccountCapability::label(). */
+/** Mirrors App\Enums\AccountCapability::label(). */
 export const CAPABILITY_LABELS: Record<AccountCapability, string> = {
   first_comment: "Follow-up comments",
   inbox: "Inbox",
@@ -51,18 +40,14 @@ export function capabilityLabel(capability: AccountCapability): string {
   return CAPABILITY_LABELS[capability] ?? capability;
 }
 
-/**
- * The networks that accept a follow-up comment, as a sentence fragment
- * ("Threads, Instagram, Facebook, and LinkedIn") — derived so the composer copy
- * can never drift from the capability list above.
- */
+/** Get the names of the platforms that support comments, as a list for a sentence. */
 export function replyCapableSocialsSentence(): string {
   const names = REPLY_CAPABLE_SOCIALS.map(platformNetworkName);
 
   return new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(names);
 }
 
-/** Platforms that surface comments into the Inbox (read axis). */
+/** The platforms whose comments show in the inbox. */
 export const INBOX_CAPABLE_SOCIALS = [
   "threads",
   "instagram",
@@ -73,10 +58,7 @@ export function supportsInbox(social: string): boolean {
   return (INBOX_CAPABLE_SOCIALS as readonly string[]).includes(social);
 }
 
-/**
- * Maximum content length per platform.
- * Mirrors App\Rules\PlatformContentLength::LIMITS — keep in sync.
- */
+/** The most characters of a post. Mirrors App\Rules\PlatformContentLength::LIMITS. */
 export const CHARACTER_LIMITS: Partial<Record<PlatformId, number>> = {
   threads: 500,
   x: 280,
@@ -103,11 +85,7 @@ export function characterCountForSocial(value: string, social?: string): number 
   return social === "x" ? xCharacterCount(value) : value.length;
 }
 
-/**
- * Maximum comment length per platform — distinct from the post limits above
- * (a Facebook post allows 63206 characters, a Facebook comment 8000).
- * Mirrors App\Rules\CommentContentLength::LIMITS — keep in sync.
- */
+/** The most characters of a comment. Mirrors App\Rules\CommentContentLength::LIMITS. */
 export const COMMENT_LIMITS: Partial<Record<PlatformId, number>> = {
   threads: 500,
   instagram: 2200,
@@ -115,19 +93,14 @@ export const COMMENT_LIMITS: Partial<Record<PlatformId, number>> = {
   linkedin: 1250,
 };
 
-/** Threads, the first platform to ship the capability, has the tightest limit. */
+/** The lowest limit. */
 export const COMMENT_LIMIT_FALLBACK = 500;
 
 export function commentLimitForSocial(social: string): number {
   return COMMENT_LIMITS[social as PlatformId] ?? COMMENT_LIMIT_FALLBACK;
 }
 
-/**
- * The strictest limit across a set of socials. The composer sends one follow-up
- * body that fans out to every selected account, so it has to fit the tightest
- * of them. Socials with no comment capability are ignored — they never get a
- * scheduled comment attached.
- */
+/** Get the lowest comment limit of several platforms. */
 export function commentLimitAcrossSocials(socials: Iterable<string>): number {
   const limits = [...socials]
     .map((social) => {

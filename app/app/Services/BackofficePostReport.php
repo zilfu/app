@@ -110,7 +110,7 @@ class BackofficePostReport
     }
 
     /**
-     * The people behind the matching posts: how many, and the busiest ones.
+     * Get how many people wrote the matching posts, and the busiest ones.
      *
      * @param  Builder<Post>  $query
      */

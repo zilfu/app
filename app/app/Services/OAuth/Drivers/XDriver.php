@@ -16,13 +16,8 @@ class XDriver implements OAuthDriver
     use VerifiesGrantedScopes;
 
     /**
-     * X caps the authorize endpoint's `state` at 500 characters and answers
-     * an over-long one with its own "Something went wrong" page, before the
-     * user ever sees a consent screen. An encrypted state carrying the
-     * 86-character PKCE verifier lands at 456 characters on a bare connect,
-     * so anything extra — a reconnect sid, a redirect_to — pushed it to 512
-     * and broke the flow. The verifier is therefore parked server-side under
-     * the state it belongs to, and the state itself goes out untouched.
+     * X limits `state` to 500 characters, so the PKCE verifier is cached on the
+     * server instead of being sent along.
      */
     public function getAuthUrl(string $state): string
     {
@@ -117,9 +112,8 @@ class XDriver implements OAuthDriver
     }
 
     /**
-     * `code_verifier` in the state is the pre-cache format: a flow that was
-     * already mid-authorize when this shipped still comes back carrying one,
-     * and honouring it keeps those from dying at the callback.
+     * The state itself carried the verifier before it was cached, so
+     * connections started back then still work.
      *
      * @param  array<string, mixed>  $stateData
      */

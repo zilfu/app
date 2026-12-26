@@ -36,7 +36,7 @@ function outgoing(state: string, rest: object = {}): ToolPart {
   return tool("create-posts-tool", state, { input: post, approval: { id: "p" }, ...rest });
 }
 
-/** What the post tool returns for a post it made. */
+/** The tool's answer for a post it created. */
 function created(status: string) {
   return { output: JSON.stringify({ data: [{ id: 1, status }] }) };
 }
@@ -71,7 +71,6 @@ it("shows a post that goes out as a card, and a draft as a step", () => {
   expect(kinds(outgoing("output-available", { input: { ...post, is_draft: true } }))).toEqual([
     "steps",
   ]);
-  // Nothing to put on a card when the call failed before it was whole.
   expect(kinds(outgoing("output-error", { input: undefined }))).toEqual(["steps"]);
 });
 
@@ -141,7 +140,6 @@ it("follows a post from the question to what became of it", () => {
   expect(
     postStage(outgoing("output-available", { output: "MCP tool error: Too many." }), true, true),
   ).toEqual({ stage: "failed", text: "Too many." });
-  // The server's note that it had already run this one says nothing of the result.
   expect(
     postStage(outgoing("output-available", { output: "Already carried out." }), true, true).stage,
   ).toBe("unknown");

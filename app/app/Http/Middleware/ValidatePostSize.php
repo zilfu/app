@@ -6,9 +6,9 @@ use Closure;
 use Illuminate\Http\Middleware\ValidatePostSize as Middleware;
 
 /**
- * Lets media uploads past PHP's `post_max_size`, which videos exceed. PHP never
- * parses their body: ReceiveMediaController streams it to the disk, and holds
- * it to the media limits instead.
+ * Lets media uploads exceed PHP's `post_max_size`.
+ *
+ * ReceiveMediaController streams them and applies the media limits.
  */
 class ValidatePostSize extends Middleware
 {

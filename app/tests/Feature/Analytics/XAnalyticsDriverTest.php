@@ -15,8 +15,7 @@ beforeEach(function () {
 });
 
 /**
- * The recorded reason per metric key, dropping the `since` timestamp so an
- * expectation reads as the claim being made.
+ * Get the recorded reason of each metric.
  *
  * @return array<string, string>
  */
@@ -28,9 +27,7 @@ function xReasonsFor(Account $account): array
 }
 
 /**
- * Enough published posts to force the driver over its 100-id chunk boundary,
- * which is the only way a run can hold both a chunk that answered and one that
- * did not.
+ * Create enough posts to exceed the driver's chunks of 100 ids.
  *
  * @return Illuminate\Support\Collection<int, Post>
  */
@@ -82,7 +79,6 @@ it('fetches metrics for a tweet', function () {
         'impressions' => 500,
     ]);
 
-    // A run that delivered the whole catalogue has nothing to flag.
     expect(xReasonsFor($this->account))->toBe([]);
 });
 
@@ -166,8 +162,6 @@ it('skips failed api calls', function () {
 
     expect($results)->toBeEmpty();
 
-    // A 400 is our own malformed request, not a statement about what this token
-    // may read, so nothing is recorded against the account.
     expect(xReasonsFor($this->account))->toBe([]);
 });
 
@@ -235,8 +229,6 @@ it('records every post metric as unavailable when X refuses the requested fields
 
     expect($results)->toBeEmpty();
 
-    // The access level is the same on every run, so this is a diagnosis rather
-    // than an incident: Sentry learns nothing from repeating it every four hours.
     Exceptions::assertNothingReported();
 
     Log::shouldHaveReceived('warning')
@@ -245,9 +237,8 @@ it('records every post metric as unavailable when X refuses the requested fields
             && $context['status'] === 403)
         ->once();
 
-    // One call carries all six keys, so a refusal costs the whole post
-    // catalogue — and it is recorded as not_supported rather than
-    // permission_missing because no reconnect can raise the app's access level.
+    // Reconnecting can't raise the app's access level, so this isn't a missing
+    // permission.
     expect(xReasonsFor($this->account))->toBe([
         'post:impressions' => 'not_supported',
         'post:likes' => 'not_supported',
@@ -290,8 +281,6 @@ it('records the metrics X omitted from every tweet as unavailable', function () 
             && $context['metrics'] === ['impressions', 'reposts', 'quotes', 'bookmarks'])
         ->once();
 
-    // X answers 200 with the fields it is willing to serve, so a refusal can
-    // arrive without an error. Only the keys it withheld are flagged.
     expect(xReasonsFor($this->account))->toBe([
         'post:impressions' => 'not_supported',
         'post:reposts' => 'not_supported',
@@ -316,9 +305,6 @@ it('flags nothing when a chunk is lost to a rate limit', function () {
     expect($results)->toHaveCount(1);
     Http::assertSentCount(2);
 
-    // X's rate limits are aggressive and say nothing about which fields this
-    // token may read, so the five keys the surviving chunk never mentioned are
-    // still unknown rather than unsupported.
     Exceptions::assertNothingReported();
     expect($this->account->refresh()->analytics_metric_health)->toBeNull();
 });
@@ -339,8 +325,6 @@ it('keeps the metrics an earlier chunk supplied when a later one is refused', fu
 
     expect($results)->toHaveCount(1);
 
-    // Two keys demonstrably collect on this account, so the refusal only costs
-    // the four it never delivered.
     expect(xReasonsFor($this->account))->toBe([
         'post:replies' => 'not_supported',
         'post:reposts' => 'not_supported',
@@ -382,9 +366,6 @@ it('serves a refused metric as unavailable rather than as a measured zero', func
     $likes = collect($report['totals'])->firstWhere('key', 'likes');
     $rate = collect($report['rates'])->firstWhere('key', 'engagement_rate');
 
-    // Impressions were never collected, and a coalesced zero would both quote a
-    // number nobody measured and make the engagement rate above it read as if
-    // the post had been shown to nobody.
     expect($impressions['value'])->toBeNull()
         ->and($impressions['status'])->toBe('unavailable')
         ->and($impressions['reason'])->toBe('not_supported')

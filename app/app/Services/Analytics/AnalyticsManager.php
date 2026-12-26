@@ -45,11 +45,8 @@ class AnalyticsManager
     }
 
     /**
-     * Whether a social has a driver at all, regardless of whether polling is
-     * switched on for it. Distinct from supported(): a social whose OAuth keys
-     * are unset keeps its driver, its stored metrics and its catalogue, and
-     * must still be able to describe itself so the analytics page can report
-     * that collection is paused.
+     * Determine if a social has a driver, even when its polling is switched
+     * off.
      */
     public function hasDriver(string $social): bool
     {
@@ -57,24 +54,12 @@ class AnalyticsManager
     }
 
     /**
-     * The metric catalogue for an account, or null when its social has no
-     * driver or the driver has not been taught to describe itself.
+     * Get the metric catalogue for an account, or null when its driver has
+     * none.
      *
-     * Memoised per account id. The manager is a `scoped` binding, so one memo
-     * serves exactly one request or one queued job and then dies with it — long
-     * enough to spare the loops below, short enough that a worker process cannot
-     * accumulate every account it has ever polled or answer for one whose row
-     * has since changed. That is safe because a catalogue is a pure
-     * declaration read off the account's own attributes — nothing inside a
-     * request can make an already-built set wrong. It is worth doing because
-     * the callers are loops: PostResource asks once per post, so one page of
-     * posts resolved a driver object and rebuilt an identical catalogue per row.
-     *
-     * Keyed by account and never by social, because LinkedIn organizations and
-     * member profiles declare genuinely different metrics. An unsaved model has
-     * no id to key by and so bypasses the memo entirely, rather than sharing one
-     * null bucket with every other unsaved account — the catalogue drift tests
-     * describe both LinkedIn shapes from `->make()` models.
+     * Memoized per account rather than per social, because LinkedIn
+     * organizations and member profiles declare different metrics. Unsaved
+     * models bypass the memo.
      */
     public function metricSet(Account $account): ?MetricSet
     {
@@ -91,9 +76,6 @@ class AnalyticsManager
         return $this->metricSets[$id];
     }
 
-    /**
-     * Ask the account's driver to describe itself.
-     */
     private function describe(Account $account): ?MetricSet
     {
         if (! $this->hasDriver($account->social)) {
@@ -108,10 +90,7 @@ class AnalyticsManager
     }
 
     /**
-     * Socials with a driver that are enabled (OAuthManager::isEnabled, i.e.
-     * their OAuth keys are set) — the list every dispatch site filters on, so
-     * a disabled social is never polled. Without the keys its tokens cannot
-     * be refreshed anyway.
+     * Get the socials that have a driver and are enabled.
      *
      * @return array<int, string>
      */

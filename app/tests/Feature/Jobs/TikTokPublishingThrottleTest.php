@@ -289,7 +289,10 @@ it('does not let an expired duplicate mark a post failed while another worker ow
 });
 
 it('records terminal timeouts while the worker still owns its post lock', function (bool $parentPublished) {
-    /** Keep Laravel's timeout rollback from removing the RefreshDatabase fixtures. */
+    /**
+     * Keep Laravel's timeout rollback from removing the RefreshDatabase
+     * fixtures.
+     */
     config(['queue.failed.driver' => null]);
 
     $this->post->update([

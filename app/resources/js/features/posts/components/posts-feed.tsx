@@ -191,10 +191,7 @@ function FeedPostCard({
   const media = post.media ?? [];
   const hasActions = viewable || editable || canRetry || deletable || Boolean(permalink);
 
-  // Analytics only exist for published posts that have been synced, so this row
-  // is naturally hidden for drafts/scheduled posts (their `analytics` is null).
-  // The metric names come from the account's server-side catalogue rather than
-  // a second copy of it in the browser.
+  // Only published posts have analytics.
   const analytics = (post.analytics_metrics ?? []).filter((m) => {
     return m.value !== null;
   });
@@ -326,9 +323,7 @@ function FeedPostCard({
 }
 
 function PostsFeed({ posts, ...actions }: FeedProps) {
-  // Bucket the flat (merged) list into contiguous day groups. Rendering each day
-  // as its own <section> bounds that day's sticky pill to its group, so the next
-  // day's pill pushes it out on scroll instead of every pill piling up at the top.
+  // Group the posts by day, so each day's label stays within its own section.
   const groups: { key: string; iso: string | null; posts: Post[] }[] = [];
 
   for (const post of posts.data) {
@@ -363,8 +358,6 @@ function PostsFeed({ posts, ...actions }: FeedProps) {
       {groups.map((group) => {
         return (
           <section key={group.key} className="flex flex-col gap-3">
-            {/* `top-0` is the top of the page's scroll region — the header above
-              it does not move, so there is nothing left to offset against. */}
             <div className="sticky top-0 z-10 flex justify-center py-2">
               <span className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-xs font-medium shadow-sm">
                 <span>{dayLabel(group.iso)}</span>

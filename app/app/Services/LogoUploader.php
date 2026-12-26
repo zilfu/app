@@ -8,21 +8,10 @@ use Illuminate\Support\Str;
 use Intervention\Image\Laravel\Facades\Image;
 
 /**
- * Stores a brand logo, transparency intact.
+ * Stores a brand logo as PNG, because ImageOptimizer's JPEG would lose the
+ * transparency.
  *
- * Deliberately not {@see ImageOptimizer}, which every other upload path uses:
- * that encodes to JPEG, and JPEG has no alpha channel. Running a logo through
- * it composites the transparent background onto black or white and the result
- * is a rectangle in the corner of every client report. Logos are PNG here for
- * the same reason they are PNG everywhere else.
- *
- * Stored at its own aspect ratio, bounded on the long edge. Every surface that
- * shows a logo reserves a square box and fills it with `object-fit: cover`, so
- * the crop is the box's job — cropping here as well would throw away pixels
- * twice and leave nothing for a future surface that wants the whole mark.
- *
- * `scaleDown` rather than `scale`: a 128px mark stays 128px and crisp instead
- * of being blown up to 512 and soft.
+ * The logo keeps its aspect ratio and is never scaled up.
  */
 class LogoUploader
 {
@@ -40,9 +29,8 @@ class LogoUploader
     }
 
     /**
-     * Removing the old file is best-effort on purpose: a brand whose logo was
-     * replaced must point at the new key even if the delete fails, and an
-     * orphaned object costs a fraction of a cent.
+     * Best effort: the brand must use its new logo even when the old file can't
+     * be deleted.
      */
     public function delete(?string $path): void
     {

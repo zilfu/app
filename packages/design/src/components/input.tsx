@@ -1,8 +1,7 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
 
-// Heights follow Button (sm 24px, default 28px, lg 32px), so a field lines up with
-// the buttons beside it. This replaces the native numeric `size` attribute.
+// The same heights as Button. `size` replaces the native attribute.
 function Input({
   className,
   type,

@@ -245,14 +245,6 @@ it('names the organization, not the space, on the landing page', function () {
             ->where('invitation.space_count', 1));
 });
 
-/**
- * An organization holding no spaces has nothing to grant. Membership is
- * organization-wide, so the invitation offers "every space this organization
- * holds" — and someone who signs up through one gets no space of their own, so
- * joining an empty organization left them with no space at all and every page
- * in the app refusing them. The invitation is refused rather than burned: the
- * owner can create a space and the same link still works.
- */
 it('shows no_spaces for an invitation into an organization that holds none', function () {
     $raw = OrganizationInvitation::generateRawToken();
     OrganizationInvitation::factory()->withRawToken($raw)->create();
@@ -289,7 +281,6 @@ it('refuses an invitation signup into an organization that holds no spaces', fun
         'password_confirmation' => 'secret-pass',
     ])->assertRedirect("/invitations/{$raw}");
 
-    /** No account left behind: it would own nothing and belong to nothing. */
     expect(User::query()->where('email', 'invited@example.com')->exists())->toBeFalse();
 });
 

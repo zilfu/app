@@ -72,8 +72,6 @@ export function CommentRow({
         </div>
       </TableCell>
 
-      {/* One line, so a row is one glance. The payload is capped at 120 chars
-          server-side. */}
       <TableCell className="truncate text-muted-foreground">
         {comment.last_message?.is_owned && <span className="text-foreground/70">You: </span>}
         {comment.last_message?.content || comment.content || "—"}

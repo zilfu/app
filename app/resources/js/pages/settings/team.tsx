@@ -47,29 +47,20 @@ interface Props {
   invitations: { data: OrganizationInvitation[] };
 }
 
-/**
- * Both tables here read as the posts table does — fixed columns so widths do not
- * shift with the rows, twelve-unit rows, and a tracked-out uppercase header —
- * because a table of people and a table of posts are the same kind of thing to
- * whoever is scanning one.
- */
+/** The same look as the table of posts. */
 const TABLE_CLASSES =
   "table-fixed [&_tbody_tr]:h-12 [&_td]:px-3 [&_th]:px-3 @max-xl:[&_td:first-child]:pl-0 @max-xl:[&_td:last-child]:pr-0 @max-xl:[&_th:first-child]:pl-0 @max-xl:[&_th:last-child]:pr-0";
 
-/** A column a narrow panel drops, so the actions stay on screen instead of scrolling out of it. */
+/** Hidden in a narrow panel, so the actions stay visible. */
 const WIDE_ONLY = "@max-xl:hidden";
 
 const TABLE_HEADER_CLASSES = "eyebrow text-muted-foreground [&_tr]:hover:bg-transparent";
 
 /**
- * The organization comes off the shared prop rather than a page prop of its
- * own: `organization` is reserved app-wide, and a page prop of that name
- * shadows the one the sidebar's switcher reads — which is how this page took
- * the switcher down the first time it carried its own.
+ * The organization comes from the shared props.
  *
- * Narrowed here rather than inside, so the page below can take the
- * organization as a plain value. Every route reaching this page resolves an
- * organization, so the null branch is unreachable in practice.
+ * Don't add a page prop with that name, because it would replace the one the sidebar
+ * uses.
  */
 function TeamSettings(props: Props) {
   const { organization } = usePage().props;
@@ -100,9 +91,7 @@ function TeamSettingsPage({
     resendInvitation: onResend,
   } = useTeamActions(organization, spaces.length);
 
-  /* Said wherever someone decides who to let in: membership is
-     organization-wide, so an invitation is not scoped to the space they happen
-     to be looking at. */
+  /* Shown wherever someone gets access, because it covers every space. */
   const workspaceReach =
     spaces.length === 1
       ? `They reach ${spaces[0]?.name ?? "the workspace"}.`
@@ -317,7 +306,6 @@ function TeamSettingsPage({
   );
 }
 
-/** Name over address, in one cell: a column each left neither enough room beside the settings list. */
 function Person({
   name,
   email,
@@ -338,11 +326,6 @@ function Person({
   );
 }
 
-/**
- * Inviting is an action, not a setting: it happens once per teammate and then
- * the form is in the way of the roster it sits beside. It opens from the page's
- * own header and closes itself on a successful send.
- */
 function InviteSheet({
   organizationId,
   workspaceReach,

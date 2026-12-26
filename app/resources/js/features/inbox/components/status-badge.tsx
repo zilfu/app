@@ -2,11 +2,7 @@ import { Badge } from "@zilfu/design/badge";
 import { CheckIcon, CornerUpLeftIcon, EyeOffIcon } from "lucide-react";
 import { INBOX_STATUS } from "../domain/status";
 
-/**
- * Amber, not rose: an unanswered comment is waiting, not broken — rose is the
- * destructive token. The label carries the status for screen readers, which a
- * bare (aria-hidden) lucide glyph could not.
- */
+/** The status of a conversation. */
 export function StatusBadge({ status }: { status: number }) {
   if (status === INBOX_STATUS.Archived) {
     return (

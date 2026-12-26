@@ -54,7 +54,7 @@ interface Props {
 
 const DEFAULT_SORT = { key: "joined", direction: "desc" } as const;
 
-/** Completes the headline after the active tab's count: [one, many]. */
+/** The words after the tab's count, in the title: [one, many]. */
 const HEADLINE: Record<BackofficeUserRole, [string, string]> = {
   all: ["user", "users"],
   solo: ["solo user", "solo users"],
@@ -62,8 +62,8 @@ const HEADLINE: Record<BackofficeUserRole, [string, string]> = {
   member: ["organization member", "organization members"],
 };
 
-// Server-side User::scopeWithAccessFrom(): a member gets in through the
-// organization owner's plan, which the plan filter cannot see.
+// Mirrors User::scopeWithAccessFrom(). The plan filter misses users who get in through an
+// organization.
 const ACCESS_OPTIONS = [
   { value: "all", label: "Any access" },
   { value: "own", label: "Own plan" },
@@ -79,14 +79,13 @@ const ACCOUNT_OPTIONS = [
 
 const ACTIVITY_OPTIONS = [
   { value: "all", label: "Any activity" },
-  // Server-side User::scopeInactive(): solo, unpaid, 90 days without use,
-  // posting or a queue.
+  // Mirrors User::scopeInactive().
   { value: "inactive", label: "Inactive" },
 ];
 
 /**
- * `used / limit` against the plan, red once a capped pool is full. `∞` where uncapped.
- * A dash when the user has no pool of their own and works in an organization's.
+ * The usage of a plan, red once it is full. A dash means that the user has no plan of
+ * their own.
  */
 function Usage({
   used,
@@ -135,7 +134,7 @@ function Users({ users, counts, filters, sort, plans }: Props) {
   const total = counts[role];
   const rows = users.data;
 
-  // Yourself and payers are skipped server-side, so they are never offered.
+  // The server never deletes paying users, or yourself.
   const selectable = rows.filter((user) => {
     return !user.subscribed && user.id !== viewerId;
   });
@@ -146,7 +145,7 @@ function Users({ users, counts, filters, sort, plans }: Props) {
       return checked.has(user.id);
     });
 
-  /** Every change but paging starts back at page 1; defaults stay out of the URL. */
+  /** Every change but the page number goes back to page 1. */
   function visit(changes: Partial<BackofficeUserFilters & { sort: typeof sort; page: number }>) {
     const next = { ...filters, search: query, sort, page: 1, ...changes };
 
@@ -171,7 +170,7 @@ function Users({ users, counts, filters, sort, plans }: Props) {
   }
 
   function sortBy(key: BackofficeUserSortKey) {
-    // Names read A→Z first; dates and counts lead with the largest.
+    // Names start at A, and dates and numbers at the largest.
     const direction: Direction =
       key === sort.key
         ? sort.direction === "asc"
@@ -227,10 +226,8 @@ function Users({ users, counts, filters, sort, plans }: Props) {
   return (
     <PageShell variant="card">
       <header className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-4">
-        {/* Search sits up here so the tabs and filters below fit on one row. */}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
-            {/* Below md the layout's bar already names the page. */}
             <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
               Users
             </h1>
@@ -394,8 +391,7 @@ function Users({ users, counts, filters, sort, plans }: Props) {
                 {rows.map((user) => {
                   const locked = user.subscribed || user.id === viewerId;
 
-                  // Without a plan of their own, a member's work draws on the
-                  // organization owner's pools, so their own would read 0 / 0.
+                  // Without a plan of their own, a member uses the organization owner's.
                   const pooledWith =
                     user.plan === "none"
                       ? user.organization_access.find((entry) => {

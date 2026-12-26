@@ -30,7 +30,6 @@ it('serves the same key to the agents page', function () {
         );
 });
 
-/** Every doc page written before the split still points at the old path. */
 it('sends the old combined path to the api page', function () {
     $user = User::factory()->create();
 
@@ -50,11 +49,6 @@ it('provisions the api key when the account is created', function () {
         ->assertInertia(fn ($page) => $page->has('apiKey.masked'));
 });
 
-/**
- * The screen used to mint the key, which made this GET write — it cannot be
- * served from a read replica and is not safe to replay. Signup and a backfill
- * migration now put the key there first, so the page has nothing left to create.
- */
 it('does not mint a key when the settings page is viewed', function () {
     $user = User::factory()->createQuietly();
 

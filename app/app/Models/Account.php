@@ -31,14 +31,10 @@ class Account extends Model
     }
 
     /**
-     * Tell Resend the owner has connected an account, but only for their first
-     * one ever. The automation waiting on it asks whether they ever got past an
-     * empty workspace, so later connections are events Resend would discard.
+     * Report the owner's first connected account to Resend.
      *
-     * The space is fetched through the relation query rather than the `space`
-     * accessor so the freshly created model is handed back with no relations
-     * warmed: the caller that connects an account and then edits its space
-     * would otherwise read this hook's stale copy.
+     * This uses a query instead of the `space` relation, so the new model isn't
+     * left with a stale copy.
      */
     private function reportFirstConnection(): void
     {
@@ -52,13 +48,10 @@ class Account extends Model
     }
 
     /**
-     * Email the space owner the first time an account flips into a disconnected
-     * state (token revoked out-of-band, refresh failed). Only the null -> set
-     * transition notifies, so reconnects and repeated failures stay quiet.
+     * Email the owner when an account becomes disconnected, but not again while
+     * it stays so.
      *
-     * Manual disconnects delete the row rather than set the flag, and the
-     * import-reconciliation bulk update writes via the query builder, which
-     * bypasses model events by design — neither reaches this path.
+     * Disconnecting by hand deletes the row, so it sends nothing.
      */
     private function notifyOwnerOnDisconnect(): void
     {
@@ -102,9 +95,8 @@ class Account extends Model
             'is_active' => 'boolean',
             'session' => 'encrypted',
             'disconnected_at' => 'datetime',
-            // Set only when enforcement switches an account off, never when the
-            // owner does — see App\Services\AccountParker. Deliberately absent
-            // from $fillable: privileged code writes it, like is_gifted.
+            // Set by AccountParker, never when the owner switches an account
+            // off. Not fillable, because only the system writes it.
             'quota_parked_at' => 'datetime',
             'client_connected_at' => 'datetime',
             'analytics_metric_health' => 'array',
@@ -123,13 +115,11 @@ class Account extends Model
     }
 
     /**
-     * The public URL of this account's profile or page on its platform, or
-     * null when the platform hands us nothing that resolves to one.
+     * Get the account's public profile URL, or null when the platform provides
+     * nothing to build it from.
      *
-     * Most platforms return a real username, which slots straight into their
-     * profile URL. Facebook and LinkedIn do not — their APIs give a display
-     * name, so `handler` holds something like "Acme Studio" and the
-     * platform id in `sid` is the only addressable handle.
+     * Facebook and LinkedIn only provide a display name, so their id is used
+     * instead.
      *
      * @return Attribute<string|null, never>
      */
@@ -143,9 +133,8 @@ class Account extends Model
     }
 
     /**
-     * LinkedIn organization pages are reachable by their numeric id. Personal
-     * profiles are not — the member id in the URN is not the vanity slug the
-     * public URL needs — so those resolve to null.
+     * Organization pages can be reached by their id, but personal profiles
+     * can't.
      */
     private function linkedinCompanyUrl(): ?string
     {
@@ -162,9 +151,10 @@ class Account extends Model
     }
 
     /**
-     * Build the profile URL from the stored username. TikTok falls back to a
-     * display name when it withholds the username, so anything that isn't a
-     * plausible handle is rejected rather than baked into a broken link.
+     * Build the URL from the username.
+     *
+     * TikTok may give a display name instead, so anything that can't be a
+     * username is refused.
      */
     private function handleProfileUrl(): ?string
     {
@@ -180,11 +170,7 @@ class Account extends Model
             'tiktok' => "https://www.tiktok.com/@{$handle}",
             'pinterest' => "https://www.pinterest.com/{$handle}/",
             /**
-             * A channel that never claimed a handle has no customUrl, so
-             * YouTubeDriver::getUserProfile stores the channel id under both
-             * `sid` and `handler` — which is the one reliable way to tell the
-             * two apart here. Judging by shape instead sent a real 24-character
-             * handle beginning "UC" to a /channel/ URL that 404s.
+             * A channel without a handle stores its id in both fields.
              */
             'youtube' => $handle === (string) $this->sid
                 ? "https://www.youtube.com/channel/{$handle}"
@@ -195,9 +181,8 @@ class Account extends Model
     }
 
     /**
-     * Determine whether the given social account is actively connected to a
-     * space other than the one provided. A social account may only be
-     * connected to a single space at a time.
+     * Determine if a social account is connected to another space. It can only
+     * be in one at a time.
      */
     public static function isConnectedElsewhere(string $sid, string $social, int $exceptSpaceId): bool
     {
@@ -210,8 +195,8 @@ class Account extends Model
     }
 
     /**
-     * Filter the given social account ids down to those already actively
-     * connected to a space other than the one provided.
+     * Get the given social accounts that are already connected to another
+     * space.
      *
      * @param  array<int, string>  $sids
      * @return array<int, string>

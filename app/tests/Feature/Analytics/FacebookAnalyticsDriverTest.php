@@ -14,8 +14,7 @@ beforeEach(function () {
 });
 
 /**
- * The recorded reason per metric key, dropping the `since` timestamp so an
- * expectation reads as the claim being made.
+ * Get the recorded reason of each metric.
  *
  * @return array<string, string>
  */
@@ -27,9 +26,7 @@ function reasonsFor(Account $account): array
 }
 
 /**
- * A body both non-insights calls can read: the reactions call takes `shares`
- * and the two aliases, the comments call takes `comments`, and neither is
- * confused by the other's keys.
+ * A body that both the reactions and the comments call can read.
  *
  * @return array<string, mixed>
  */
@@ -92,9 +89,8 @@ it('reads reactions from the reactions edge, not from insights', function () {
 
     $results = $this->driver->fetch($this->account, collect([$post]));
 
-    // post_reactions_*_total need read_insights; the reactions edge needs only
-    // pages_read_engagement, so likes and loves must survive an empty insights
-    // response entirely.
+    // Reactions don't need read_insights, so they survive an empty insights
+    // response.
     expect($results[$post->id]['likes'])->toBe(11)
         ->and($results[$post->id]['loves'])->toBe(4);
 
@@ -149,9 +145,8 @@ it('records the metrics Meta answers 200 with nothing for, instead of storing th
     $post = fbPost($this->account, 'fb-empty');
 
     Http::fake([
-        // Graph does not error when the token lacks read_insights. It answers
-        // 200 with an empty data array, which is the whole reason this driver
-        // has to write the absence down.
+        // Without read_insights, Graph answers 200 with no data instead of an
+        // error.
         'graph.facebook.com/v22.0/fb-empty/insights*' => Http::response(['data' => []]),
         'graph.facebook.com/v22.0/fb-empty?fields=*' => Http::response(fbEngagement(shares: 1, likes: 9, comments: 2)),
     ]);
@@ -214,8 +209,7 @@ it('stops asking for insights once Meta refuses the permission outright', functi
     expect($results[$post1->id]['likes'])->toBe(3)
         ->and($results[$post2->id]['likes'])->toBe(3);
 
-    // A permission is an account-wide answer: one refusal, then two calls per
-    // post for the metrics that need no permission at all.
+    // One refused insights call, then two calls for each post.
     Http::assertSentCount(5);
 
     expect(reasonsFor($this->account))->toBe([
@@ -223,7 +217,6 @@ it('stops asking for insights once Meta refuses the permission outright', functi
         'post:clicks' => 'not_supported',
     ]);
 
-    // Expected and already recorded on the account, so not Sentry's problem.
     Exceptions::assertNothingReported();
 });
 
@@ -254,8 +247,6 @@ it('keeps insights and reactions when comments are gated by a missing permission
 
     $results = $this->driver->fetch($this->account, collect([$post]));
 
-    // Shares used to ride on the comments call and died with it. They need only
-    // pages_read_engagement, so they must survive.
     expect($results[$post->id])->toBe([
         'reach' => 555,
         'clicks' => 25,
@@ -272,8 +263,6 @@ it('keeps insights and reactions when comments are gated by a missing permission
             && $context['post_id'] === $post->id)
         ->once();
 
-    // A log line is not readable by the report; the reason has to be on the
-    // account so comments are served as unavailable, not as zero.
     expect(reasonsFor($this->account))->toBe(['post:comments' => 'permission_missing']);
 });
 
@@ -334,9 +323,6 @@ it('flags insights instead of reporting when Meta refuses to load the post', fun
 
     $results = $this->driver->fetch($this->account, collect([$post]));
 
-    // The refusal is Meta's third dialect for a permission it has always
-    // answered with codes 10 and 200 elsewhere on the same post, so it belongs
-    // in the log with them, not in Sentry once per post every four hours.
     expect($results[$post->id])->toBe([
         'shares' => 2,
         'likes' => 9,
@@ -350,8 +336,6 @@ it('flags insights instead of reporting when Meta refuses to load the post', fun
             && $context['platform_id'] === 'fb-refused')
         ->once();
 
-    // Meta answered definitively, so the absence is a hole and not an outage:
-    // the page has to say so rather than serve it as a measured zero.
     expect(reasonsFor($this->account))->toBe([
         'post:reach' => 'not_supported',
         'post:clicks' => 'not_supported',
@@ -390,11 +374,8 @@ it('keeps asking for insights after a refused post', function () {
 
     $results = $this->driver->fetch($this->account, collect([$gone, $alive]));
 
-    // One deleted post reads exactly like a refused Page, so unlike codes 10
-    // and 200 this must not switch insights off for the posts behind it.
     expect($results[$alive->id]['reach'])->toBe(42);
 
-    // And the sweep still flags only what nothing reported all run.
     expect(reasonsFor($this->account))->toBe(['post:clicks' => 'not_supported']);
 
     Exceptions::assertNothingReported();
@@ -432,7 +413,8 @@ it('probes metrics individually when Meta rejects one and keeps the survivors', 
     expect($results[$post1->id]['clicks'])->toBe(5)
         ->and($results[$post2->id]['clicks'])->toBe(5);
 
-    // post1: combined + 2 probes + 2 engagement, post2: trimmed combined + 2.
+    // The first post takes a combined call, 2 probes and 2 engagement calls.
+    // The second takes a trimmed one and 2.
     Http::assertSentCount(8);
 
     Log::shouldHaveReceived('warning')->once()->with('Facebook insights metrics rejected by Meta, continuing without them', [
@@ -442,8 +424,6 @@ it('probes metrics individually when Meta rejects one and keeps the survivors', 
         'valid' => $alive,
     ]);
 
-    // Deprecation has no remedy and the end-of-run sweep's reason does; the
-    // more specific answer must not be overwritten by the vaguer one.
     expect(reasonsFor($this->account))->toBe(['post:reach' => 'metric_deprecated']);
 
     Exceptions::assertNothingReported();
@@ -474,8 +454,6 @@ it('keeps probing later posts when one post answers no metric at all', function 
 
     $results = $this->driver->fetch($this->account, collect([$video, $normal]));
 
-    // A node that answers no post_* metric is one odd post, not Meta retiring
-    // the catalogue mid-run — the next post must still be asked.
     expect($results[$normal->id]['reach'])->toBe(77);
 });
 
@@ -498,8 +476,6 @@ it('keeps engagement when the insights call fails, without inventing a reason', 
         'comments' => 8,
     ]);
 
-    // An outage is not a hole in what the Page publishes. Blanking reach on a
-    // bad afternoon would be its own lie.
     expect(reasonsFor($this->account))->toBe([]);
 });
 
@@ -535,7 +511,7 @@ it('reports failed calls to the exception handler', function () {
 
     $this->driver->fetch($this->account, collect([$post]));
 
-    // Insights, reactions and comments are three calls now, so three reports.
+    // Insights, reactions and comments are three calls.
     Exceptions::assertReportedCount(3);
     Exceptions::assertReported(RequestException::class);
 });

@@ -12,7 +12,9 @@ use Sentry\State\Scope;
 
 use function Sentry\configureScope;
 
-/** The id error reports would currently carry, or null when they would name nobody. */
+/**
+ * Get the id that error reports carry.
+ */
 function reportedUserId(): ?string
 {
     $id = null;
@@ -31,7 +33,9 @@ function forgetReportedUser(): void
     });
 }
 
-/** Runs a job through its own middleware, the way the queue worker does. */
+/**
+ * Run a job through its own middleware, as the queue does.
+ */
 function throughJobMiddleware(object $job): void
 {
     foreach ($job->middleware() as $middleware) {

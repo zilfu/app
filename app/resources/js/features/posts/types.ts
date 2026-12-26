@@ -9,7 +9,7 @@ export type ViewMode = "table" | "calendar" | "feed";
 export type StatusTab = "errors" | "queue" | "drafts" | "sent";
 
 /**
- * `newest`/`oldest` sort the tab's own date (published_at on the sent tab,
- * scheduled_at elsewhere); `created`/`updated` sort the row's timestamps.
+ * "newest" and "oldest" sort by the date of the tab. "created" and "updated" sort by when
+ * the post was written or changed.
  */
 export type SortOption = "newest" | "oldest" | "created" | "updated";

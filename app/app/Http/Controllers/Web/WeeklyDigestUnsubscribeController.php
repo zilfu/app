@@ -8,13 +8,10 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 /**
- * The "Turn off the weekly digest" link in the digest email.
+ * Turns off the weekly digest from the link in its email.
  *
- * Reached without signing in, so the signed URL is the only proof of who is
- * asking. Opening the link shows a button rather than switching the digest
- * off: mail scanners follow every link in a message, and one of them must not
- * be able to unsubscribe an organization. The mail client's own unsubscribe
- * button posts straight to the same address.
+ * The signed URL is the only proof of who is asking. Opening it only shows a
+ * button, because mail scanners follow every link.
  */
 class WeeklyDigestUnsubscribeController extends Controller
 {

@@ -2,7 +2,7 @@ import { router } from "@inertiajs/react";
 import { useConfirmation } from "@/shared/hooks/use-confirmation";
 import type { Webhook } from "../types";
 
-/** Delete a webhook endpoint after confirmation. */
+/** Delete a webhook, after a confirmation. */
 export function useDeleteWebhook(spaceId: number) {
   const { confirm } = useConfirmation();
 

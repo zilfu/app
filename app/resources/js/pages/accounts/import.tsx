@@ -51,7 +51,7 @@ function AccountsImport({
   );
 
   return (
-    // The product tour holds still here: this is the middle of connecting.
+    // The product tour waits on this page.
     <form
       onSubmit={submit}
       className="mx-auto flex max-w-xl flex-col gap-6 pt-4 pb-12 md:pt-12"

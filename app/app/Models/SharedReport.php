@@ -12,13 +12,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * A client-facing analytics report reachable by an unguessable link.
+ * An analytics report that clients open with a secret link, without an account.
  *
- * The link is the product: an agency sends one URL per client and the client
- * opens it without an account, a login, or a seat. What it renders is the same
- * report the app serves — the same numbers under the same health gate — so a
- * figure a client quotes back can always be reconciled with the page it came
- * from.
+ * It shows the same numbers as the app.
  */
 class SharedReport extends Model
 {
@@ -26,12 +22,10 @@ class SharedReport extends Model
     use HasFactory;
 
     /**
-     * Long enough that guessing is hopeless, short enough to paste in an email.
+     * The length of the link's token.
      *
-     * 26 base32 characters carry ~130 bits. The link is the only credential a
-     * report has, so it is generated from the CSPRNG rather than from anything
-     * derivable — a sequential id or a hash of the space would let one client's
-     * link predict another's.
+     * The link is the only credential, so it is random rather than derived from
+     * anything.
      */
     private const TOKEN_LENGTH = 26;
 
@@ -75,13 +69,9 @@ class SharedReport extends Model
     }
 
     /**
-     * The dates this report covers, resolved in the organization's timezone.
+     * Get the dates this report covers, in the organization's timezone.
      *
-     * A rolling report is recomputed on every view, which is the whole point of
-     * the mode: the client bookmarks one link and it is current every month. A
-     * fixed one is parsed through the same {@see AnalyticsRange} the page and
-     * the API use, so a report cannot cover a range those would refuse — an end
-     * date past the space's today included.
+     * A rolling report moves along with today.
      *
      * @return array{0: Carbon, 1: Carbon}
      */
@@ -108,13 +98,10 @@ class SharedReport extends Model
     }
 
     /**
-     * The accounts this report covers, in the order the space lists them.
+     * Get the accounts this report covers, in the space's order.
      *
-     * `account_ids` is a filter, never a source: the accounts are read from the
-     * space and then narrowed. An account moved, deleted, or disconnected since
-     * the link was written simply drops out, rather than being resurrected from
-     * a stale id — and an id that was never in this space cannot be smuggled in
-     * by editing the row.
+     * `account_ids` only filters the space's own accounts, so ids that are gone
+     * or foreign are ignored.
      *
      * @param  Collection<int, Account>  $reportable
      * @return Collection<int, Account>
@@ -136,9 +123,8 @@ class SharedReport extends Model
     }
 
     /**
-     * Counted with a bare update rather than a save so opening a report never
-     * touches `updated_at` — the agency's list orders by when the report was
-     * last edited, and a client refreshing the page is not an edit.
+     * Count a view without changing `updated_at`, which orders the agency's
+     * list.
      */
     public function recordView(): void
     {

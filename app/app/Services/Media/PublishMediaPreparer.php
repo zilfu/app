@@ -11,21 +11,10 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Fits a post's images to the network it is about to go to.
+ * Fits a post's images to the network they are about to go to.
  *
- * This is the only place that knows one network from another, and it can
- * afford to: by publish time the account is decided, so an image too heavy for
- * X can be resized for X — and for LinkedIn, which asks for the same 5 MB and
- * therefore gets the very same copy — while Pinterest still takes it at full
- * size. Resizing at upload instead would mean picking one size for all seven.
- *
- * Format is the same kind of per-network fact and is handled the same way: a
- * PNG Instagram will not take at all is converted for Instagram alone, and
- * stays a PNG everywhere it is welcome.
- *
- * The library keeps the original. What goes out is a derivative, cached on the
- * same disk under the upload it was made from, so the second account
- * publishing that photo reuses it.
+ * The library keeps the original. The copies are cached and shared by every
+ * post that uses the same upload.
  */
 class PublishMediaPreparer
 {
@@ -57,14 +46,10 @@ class PublishMediaPreparer
     }
 
     /**
-     * A copy pointing at the derivative publishes without any driver knowing
-     * this happened — but only if the copy describes the derivative rather than
-     * the upload it came from. Drivers read more than the URL: LinkedIn PUTs
-     * the bytes under the mime the Media reports, so a PNG resized to JPEG
-     * would arrive announcing itself as a PNG. Weight and dimensions describe
-     * the same bytes and go the same way.
+     * Point an unsaved copy of the media at the resized file.
      *
-     * The copy is never saved. The library row goes on describing the upload.
+     * The drivers also read the type, weight and dimensions, so those must
+     * describe the new file.
      *
      * @param  list<string>|null  $mimes
      */
@@ -93,29 +78,13 @@ class PublishMediaPreparer
         }
 
         /**
-         * A decoder fails on more than a header read can predict: GD refuses a
-         * CMYK JPEG, an animated WebP, a 16-bit PNG — files whose headers the
-         * probe reads perfectly, so `MediaLimits` and the job's own media check
-         * pass them straight through to here. Letting that throw would burn
-         * three retries and leave the post in Error over a copy nobody asked
-         * for, when the upload the library holds would very likely have gone
-         * out: the network, not GD, is the judge of what it accepts.
-         *
-         * Only the resize is covered, and deliberately. The disk on either side
-         * of it is not one rule but two. Failing to read the original above has
-         * taken nothing away — the upload is still where the networks look for
-         * it — so the copy is skipped and the post goes out as uploaded. Failing
-         * to write the derivative below cannot be survived that way, because the
-         * only thing left to hand back would address an object nobody wrote.
-         * Describing a cached derivative sits outside as well: that path parses
-         * a header rather than decoding pixels, and reports what it cannot read
-         * as absent, so anything it throws came from the disk too.
+         * GD can refuse files that the probe reads fine, such as CMYK JPEGs, so
+         * publish the original instead. Disk failures below still throw,
+         * because then there is nothing to publish.
          */
         /**
-         * The resizer can see for itself whether the weight and the width need
-         * work. Whether the format does is knowledge only this class has, so an
-         * image that fits and is simply the wrong kind of file has to be asked
-         * for outright, or it would be handed back as needing nothing.
+         * The resizer can't tell that only the format is wrong, so ask for a
+         * copy outright.
          */
         try {
             $fitted = $this->resizer->fit($original, $maxBytes, $maxWidth, $maxPixels, force: $this->wrongFormat($item, $mimes), maxHeight: $maxHeight);
@@ -139,13 +108,8 @@ class PublishMediaPreparer
         }
 
         /**
-         * The disks are configured not to throw, so a write that fails says so
-         * by returning `false`. Reading that as a write is how a copy comes to
-         * address an object nobody put there: a 404 for every network that
-         * fetches the URL, and nothing at all for LinkedIn, which reads the
-         * bytes back itself. Raising it instead buys the retry the job already
-         * has room for, and a second pass costs one decode against an original
-         * still sitting on the disk.
+         * The disks return false instead of throwing. Throw here so the job
+         * retries, rather than publishing a file that doesn't exist.
          */
         if (! $disk->put($path, $fitted['contents'])) {
             throw new RuntimeException("Could not write the resized image to the [{$diskName}] disk.");
@@ -159,14 +123,8 @@ class PublishMediaPreparer
     }
 
     /**
-     * What a derivative made by an earlier publish is, without pulling it back
-     * down: the disk already knows its weight, and the probe reads dimensions
-     * out of a range request over the header. Reusing the cache would be a poor
-     * trade if describing it cost the download it exists to save.
-     *
-     * A derivative that will not probe is reported as absent, so the caller
-     * makes it again over the top rather than publishing a description of it
-     * that it cannot stand behind.
+     * Describe an existing copy without downloading it, or return null when it
+     * can't be read.
      *
      * @return array{size: int, width: int, height: int}|null
      */
@@ -186,9 +144,7 @@ class PublishMediaPreparer
     }
 
     /**
-     * The mime is not read off the derivative because it is not in question:
-     * the resizer encodes JPEG and nothing else, which is why the path this
-     * points at ends in `.jpg`.
+     * The resizer only ever encodes JPEG.
      *
      * @param  array{size: int, width: int, height: int}  $derivative
      */
@@ -223,15 +179,9 @@ class PublishMediaPreparer
     }
 
     /**
-     * Whether the network refuses this file for what it is rather than for how
-     * big it is — the case large images hid, since anything over a network's
-     * spec was already leaving here as JPEG. A small PNG was not, and a small
-     * PNG is what an image generator produces.
+     * Determine if the network refuses this file format.
      *
-     * A network we listed no formats for takes what we accept on upload, and a
-     * row carrying no mime is let through the same way an unmeasured one is:
-     * imported analytics media never passed through us, so there is nothing
-     * here to judge.
+     * Imported media without a type is let through.
      *
      * @param  list<string>|null  $mimes
      */
@@ -243,20 +193,10 @@ class PublishMediaPreparer
     }
 
     /**
-     * Keyed by the spec rather than by the network, so two networks asking for
-     * the same thing share one derivative — X and LinkedIn read the same file.
+     * Keyed by the limits rather than the network, so networks with the same
+     * limits share a copy.
      *
-     * The format rule is deliberately not in the key. It decides whether a copy
-     * is made, never what is in one: for a given upload and a given spec the
-     * resizer has a single output, whether it was called because the image was
-     * too heavy or because the network would not take a PNG. So Instagram and
-     * Threads go on sharing a file even now that they disagree about formats.
-     *
-     * A pixel cap enters the key only where it binds, for that same reason from
-     * the other direction: below it, it changes nothing about the output, and
-     * keying on it regardless would part X and LinkedIn over every ordinary
-     * photo — two decodes and two copies of a file identical twice over. Above
-     * it the two genuinely differ, and there the key says so.
+     * The pixel limit only enters the key when it changes the result.
      */
     private function derivativePath(Media $item, int $maxBytes, ?int $maxWidth, ?int $maxPixels, ?int $maxHeight): string
     {
@@ -270,23 +210,10 @@ class PublishMediaPreparer
     }
 
     /**
-     * Grouped by the object the copies are made from, not by the row that
-     * points at it. `Api\PostController::attachMedia` replicates a Media per
-     * post, so one photo going out to several accounts arrives here as several
-     * rows with several ids over a single upload; keyed by the row, each would
-     * decode and resize the same bytes into a directory of its own. Keyed this
-     * way, the first row to want a given size pays for it and every other row
-     * wanting that size finds it — across networks as much as within one, since
-     * the table asks for far fewer sizes than it lists networks: Instagram and
-     * Threads take the same copy, and X and LinkedIn take the same copy up to
-     * the frame LinkedIn caps, separate copies above it. Facebook, Pinterest
-     * and TikTok cap neither width nor frame, so they ask for a copy only when
-     * the photo is over their byte limit — and share that one with each other
-     * wherever the limit happens to match.
+     * Keyed by the uploaded file rather than the row, because each post has its
+     * own row for the same file.
      *
-     * Which makes a derivative shared exactly as the upload underneath it is,
-     * and it has to be deleted on the same terms — only once no Media row is
-     * left pointing at that path.
+     * Delete the folder only once no row points at that upload.
      */
     public static function derivativeDirectory(Media $item): string
     {

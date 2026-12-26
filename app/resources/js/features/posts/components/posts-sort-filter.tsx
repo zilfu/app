@@ -3,15 +3,11 @@ import { SingleSelectFilter } from "@/components/single-select-filter";
 import type { SortOption, StatusTab } from "../types";
 
 /**
- * "Newest/oldest" is deliberately vague about which date it means: the server
- * sorts the Published tab on published_at and every other tab on scheduled_at,
- * so one wording stays true throughout. The created/updated pair is the escape
- * hatch for "what did we touch last", which neither date answers.
+ * Get the options. "Newest" and "oldest" use the date of the tab, which is the publish
+ * date for Sent and the scheduled one elsewhere.
  */
 function sortOptions(tab: StatusTab): { value: SortOption; label: string }[] {
-  // Sent is the one tab read backwards. Everywhere else the list is work still
-  // ahead, and someone checking it wants what publishes next — "oldest first"
-  // is a poor name for that, and it is also the default on those tabs.
+  // Only Sent looks back, and the others list what publishes next.
   const upcoming = tab !== "sent";
 
   return [

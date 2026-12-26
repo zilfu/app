@@ -157,8 +157,6 @@ function Ctas() {
   );
 }
 
-// A drawn diagram, not a screenshot: one agency fanning out to client
-// workspaces, each holding however many accounts per network it really has.
 const roster: { name: string; color: string; accounts: [IconType, number][] }[] = [
   {
     name: "Kiln & Co",
@@ -282,8 +280,7 @@ const plans = [
   { name: "Scale", limit: 300, price: 179 },
 ];
 
-// A native range input restyled: the input's own background is the track,
-// painted up to the thumb so the fill follows the value.
+// A range input whose background is the track, colored up to the thumb.
 function Slider({
   icon: Icon,
   label,
@@ -329,8 +326,7 @@ function Slider({
   );
 }
 
-// Three equal segments, one per plan, so Pro's ten accounts aren't a sliver
-// beside Scale's three hundred. The active segment fills by how far in you are.
+// Three segments of the same size, because Pro would barely be visible next to Scale.
 function TierMeter({ accounts }: { accounts: number }) {
   return (
     <div>

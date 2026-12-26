@@ -51,15 +51,6 @@ function roleMember(Space $space, OrganizationRole $role): User
     return $member;
 }
 
-/**
- * Read-only members can no longer be created — an invitation and a permission
- * update both demand at least one permission since August 2026. These guards
- * stay because a row emptied by hand or left over from before must still be
- * denied rather than waved through.
- */
-
-// --- Read access: read-only members keep posts + analytics ---
-
 it('lets a read-only member open the posts page', function () {
     [$space, $member] = spaceWithReadOnlyMember();
 
@@ -90,8 +81,6 @@ it('lets a read-only member read posts over the api', function () {
         ->assertSuccessful()
         ->assertJsonCount(1, 'data');
 });
-
-// --- Read access: read-only members are blocked from management screens ---
 
 it('redirects a read-only member away from management pages', function (string $path) {
     [$space, $member] = spaceWithReadOnlyMember();
@@ -164,8 +153,6 @@ it('limits management pages and settings sections to managers and owners', funct
     'manager' => [OrganizationRole::Manager, true],
 ]);
 
-// --- Write access: read-only members cannot mutate content ---
-
 it('forbids a read-only member from creating a post', function () {
     [$space, $member] = spaceWithReadOnlyMember();
     $account = Account::factory()->for($space)->create();
@@ -208,8 +195,6 @@ it('lets a read-only member leave the space', function () {
 
     expect($space->fresh()->isMemberedBy($member))->toBeFalse();
 });
-
-// --- Per-action post permissions ---
 
 it('lets a create-only member save a draft, and sends a non-draft post into approval', function () {
     $space = Space::factory()->create();
@@ -328,8 +313,6 @@ it('lets a delete-only member delete a post but not create one', function () {
         ->assertForbidden();
 });
 
-// --- Invitations carry roles backed by permission bundles ---
-
 it('stores the invited role permissions', function () {
     Mail::fake();
     $space = Space::factory()->for(User::factory()->gifted())->create();
@@ -415,8 +398,8 @@ it('joins an accepting user with the invited permissions', function () {
 });
 
 /**
- * The app no longer mints permission-less members, but a legacy row could still
- * carry an empty set, and every read-only guard below has to keep holding for it.
+ * Members without permissions can't be created anymore, but older rows may
+ * exist.
  */
 it('signs up an invited member carrying a legacy empty permission set', function () {
     $space = Space::factory()->for(User::factory()->gifted())->create();
@@ -432,8 +415,6 @@ it('signs up an invited member carrying a legacy empty permission set', function
     $user = User::query()->where('email', 'newclient@example.com')->firstOrFail();
     expect($space->fresh()->permissionsFor($user))->toBe([]);
 });
-
-// --- Role editing ---
 
 it('lets the owner change a member\'s role', function () {
     $space = Space::factory()->create();
@@ -516,8 +497,6 @@ it('rejects an invalid role assignment', function () {
         ->assertJsonValidationErrors('role');
 });
 
-// --- Connecting accounts requires manage_accounts ---
-
 it('redirects a member without manage_accounts away from the oauth connect redirect', function () {
     $space = Space::factory()->create();
     $member = User::factory()->create();
@@ -556,8 +535,6 @@ it('forbids a member without manage_accounts from the oauth callback', function 
 
     $this->assertDatabaseMissing('accounts', ['sid' => '424242', 'space_id' => $space->id]);
 });
-
-// --- api tokens are personal, not gated by the current space permissions ---
 
 it('lets a read-only member open their personal api tokens page', function () {
     [$space, $member] = spaceWithReadOnlyMember();

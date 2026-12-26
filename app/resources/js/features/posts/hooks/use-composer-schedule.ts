@@ -3,26 +3,16 @@ import { $fetch } from "@/shared/lib/api";
 import type { PostMode } from "../domain/post-composer";
 import type { AvailableSlot } from "../types";
 
-/** What a composer needs to seed its schedule when the sheet opens. */
+/** The initial state, for when the sheet opens. */
 export type ScheduleSeed = {
   mode: PostMode;
   at: Date | undefined;
 };
 
-/**
- * The "when does this go out" half of the composer: the mode radio, the date
- * picker behind `schedule`, and the queue slot behind `slot`.
- *
- * The queue is fetched on demand rather than up front — most posts never touch
- * slot mode, and the list is only meaningful once it is being looked at.
- */
+/** When the post goes out. The free slots are only loaded when they are needed. */
 export function useComposerSchedule(
   spaceId: number | string,
-  /**
-   * The schedule to paint on the very first frame. The open-effect seeds it
-   * again, but a composer mounted already open would otherwise show an empty
-   * date picker for one frame before that effect runs.
-   */
+  /** Also used for the first render, which comes before the effect. */
   initialSeed: () => ScheduleSeed,
 ) {
   const [initial] = useState(initialSeed);
@@ -32,12 +22,10 @@ export function useComposerSchedule(
   const [selectedSlotMs, setSelectedSlotMs] = useState<string>("");
 
   /**
-   * The last moment this composer was actually aimed at.
+   * The last chosen date.
    *
-   * Leaving schedule mode clears the picker, and coming back used to leave it
-   * cleared — an empty picker under a button still reading "Schedule". That
-   * submits `at: undefined`, which PostCreator reads as publish-now and sends
-   * the post to every selected account on the spot.
+   * An empty date would publish the post right away, so it is restored when the user
+   * comes back to scheduling.
    */
   const lastMoment = useRef<Date | undefined>(initial.at);
 
@@ -67,13 +55,11 @@ export function useComposerSchedule(
         setScheduledAt(undefined);
       }
 
-      // Back to where it was pointed, so the picker is never empty on arrival.
       if (next === "schedule") {
         setScheduledAt(lastMoment.current ?? new Date());
       }
 
-      // The fetched list stays: the When list shows the next slot whichever
-      // mode is on. Only the pick goes with the mode.
+      // Keep the list, because the menu always shows the next slot.
       if (next !== "slot") {
         setSelectedSlotMs("");
 
@@ -92,10 +78,7 @@ export function useComposerSchedule(
     [spaceId],
   );
 
-  /**
-   * Fetch the queue without switching to it — so the When list can name the
-   * next slot before the writer has chosen slot mode.
-   */
+  /** Load the slots without selecting one, for the menu. */
   const loadSlots = useCallback(() => {
     $fetch<{ data: AvailableSlot[] }>(`/spaces/${spaceId}/queue`)
       .then((json) => {
@@ -106,7 +89,7 @@ export function useComposerSchedule(
       });
   }, [spaceId]);
 
-  /** The timestamp the post is aimed at, or undefined for draft and publish-now. */
+  /** Get the timestamp, or undefined for a draft or to publish right away. */
   const computeAt = useCallback((): number | undefined => {
     if (mode === "schedule" && scheduledAt) {
       return scheduledAt.getTime();
@@ -120,13 +103,9 @@ export function useComposerSchedule(
   }, [mode, scheduledAt, selectedSlotMs]);
 
   /**
-   * Why this schedule cannot be submitted as it stands, if it cannot.
+   * Why the post can't be scheduled yet.
    *
-   * `computeAt` answers `undefined` for four different situations — draft,
-   * publish-now, and the two ways of choosing a moment without choosing one —
-   * and the server cannot tell them apart: a missing `at` on a non-draft is
-   * publish-now by definition. So the refusal has to be made here, before the
-   * payload is built, or an unanswered "when" silently becomes "right now".
+   * The server would publish a post without a date right away.
    */
   const issue = useMemo((): string | null => {
     if (mode === "schedule" && !scheduledAt) {

@@ -17,7 +17,9 @@ use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse
 
 class GoogleAuthController extends Controller
 {
-    /** Whether this server has a Google sign-in app to send people to. */
+    /**
+     * Determine if this server has a Google sign-in app.
+     */
     public static function isConfigured(): bool
     {
         return filled(config('services.google.client_id'))
@@ -41,9 +43,8 @@ class GoogleAuthController extends Controller
         }
 
         /**
-         * Google can return addresses it has not verified (non-Gmail accounts).
-         * Such an address proves nothing, so it may neither claim an existing
-         * account nor mint a verified one.
+         * An address Google hasn't verified proves nothing, so it can neither
+         * claim an account nor create a verified one.
          */
         $emailVerified = data_get($googleUser->getRaw(), 'email_verified');
 
@@ -61,10 +62,9 @@ class GoogleAuthController extends Controller
 
             if ($user) {
                 /**
-                 * Signup does not verify the address, so an unverified account
-                 * may have been made by someone who does not own it. Google has
-                 * now proven who does: the account is theirs, and every
-                 * credential the creator set up goes.
+                 * The unverified account may have been made by someone else.
+                 * Google proved who owns the address, so remove every
+                 * credential its creator set up.
                  */
                 if (! $user->hasVerifiedEmail()) {
                     $revokeAccess->handle($user);
@@ -110,10 +110,8 @@ class GoogleAuthController extends Controller
         session()->regenerate();
 
         /**
-         * Same reason as SigninController: a returning user who arrived from
-         * the OAuth consent screen has to be handed back to it immediately. A
-         * new account picks a plan first; the paywall resumes the intended
-         * authorization request once the subscription is live.
+         * A returning user may have come from an OAuth consent screen, so send
+         * them back to it.
          */
         return redirect()->intended('/dashboard');
     }

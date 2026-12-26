@@ -11,7 +11,9 @@ beforeEach(function () {
     Mail::fake();
 });
 
-/** Ask for the email and read the code in it. */
+/**
+ * Request the email and read its code.
+ */
 function mailedVerificationCode(User $user): string
 {
     $user->sendEmailVerificationNotification();
@@ -19,7 +21,9 @@ function mailedVerificationCode(User $user): string
     return Mail::queued(VerifyEmailAddress::class, fn (VerifyEmailAddress $mail) => $mail->user->is($user))->last()->code;
 }
 
-/** A well-formed code that is not the one given. */
+/**
+ * Get a valid code other than the given one.
+ */
 function wrongVerificationCode(string $code): string
 {
     return $code === '000000' ? '000001' : '000000';
@@ -107,7 +111,6 @@ it('only takes the code from the newest email', function () {
     $user = User::factory()->unverified()->create();
     $first = mailedVerificationCode($user);
 
-    // Two random codes can be the same, once in a million.
     do {
         $second = mailedVerificationCode($user);
     } while ($second === $first);

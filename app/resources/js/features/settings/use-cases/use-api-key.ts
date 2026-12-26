@@ -5,27 +5,17 @@ import { useConfirmation } from "@/shared/hooks/use-confirmation";
 import { $fetch } from "@/shared/lib/api";
 import type { ApiKey } from "../types";
 
-/** What `/api-tokens/reveal` and `/api-tokens/rotate` both answer with. */
+/** The answer of `/api-tokens/reveal` and `/api-tokens/rotate`. */
 type KeyPayload = ApiKey & { value: string };
 
-/**
- * Stands in wherever a key is expected but none can be shown: an account that
- * somehow has none, or one whose stored plaintext will not decrypt. Reads as an
- * instruction in the setup snippets, which is the only place it can be copied.
- */
+/** Shown where a key belongs when there is none. */
 const PLACEHOLDER = "<your-api-key>";
 
 /**
- * The account's API key, as the screen needs it: masked until asked, fetched
- * once, then held for the life of the page so every later copy is instant.
+ * The user's API key, which is hidden until it is needed and then kept.
  *
- * The key is deliberately absent from the page props — it arrives only when
- * someone reveals or copies it, so a settings visit does not put a live
- * credential in the page's HTML.
- *
- * `initial` is null for an account that has no key on record. Signup mints one
- * and a migration backfilled the rest, so this is the case neither reached —
- * reading the key mints it, which is what makes the null recoverable.
+ * It isn't one of the page's props, so it never ends up in the HTML. `initial` is null
+ * without a key, and reading it creates one.
  */
 export function useApiKey(initial: ApiKey | null) {
   const { confirm } = useConfirmation();
@@ -34,7 +24,7 @@ export function useApiKey(initial: ApiKey | null) {
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  /** The plaintext, fetching it the first time anything asks. */
+  /** Get the key, and load it the first time. */
   const resolve = async (): Promise<string> => {
     if (value) {
       return value;
@@ -45,7 +35,7 @@ export function useApiKey(initial: ApiKey | null) {
       const payload = await $fetch<KeyPayload>("/api-tokens/reveal", { method: "POST" });
 
       setValue(payload.value);
-      /** Carries the record too, so an account that had none now shows one. */
+      /** The user may not have had a key before. */
       setKey({
         id: payload.id,
         masked: payload.masked,
@@ -75,10 +65,9 @@ export function useApiKey(initial: ApiKey | null) {
   };
 
   /**
-   * Copy fetches first when the key is still masked, so the clipboard write
-   * trails the click by a round trip. Revealing on the way through means a
-   * browser that refuses the late write still leaves the key on screen to
-   * select by hand, rather than failing silently.
+   * Loading the key first can be too slow for the browser to allow the copy.
+   *
+   * The key is revealed as well, so that it can be selected by hand.
    */
   const copy = async (
     build: (key: string) => string = (plainKey) => {
@@ -124,7 +113,7 @@ export function useApiKey(initial: ApiKey | null) {
       });
       setValue(payload.value);
       setRevealed(true);
-      /** The list of other tokens is untouched, but its `apiKey` prop is now stale. */
+      /** The other keys haven't changed. */
       router.reload({ only: ["apiKey", "settings_panel"] });
       toast.success("New API key. Copy it into anything that was using the old one.");
     } catch {
@@ -135,7 +124,6 @@ export function useApiKey(initial: ApiKey | null) {
   };
 
   return {
-    /** Masked or plaintext, whichever the reader has asked for. */
     display: (revealed && value ? value : key?.masked) ?? PLACEHOLDER,
     key,
     revealed,

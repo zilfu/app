@@ -8,12 +8,10 @@ use App\Enums\Analytics\MetricScope;
 use App\Enums\Analytics\MetricUnit;
 
 /**
- * One metric a platform reports, described well enough that every consumer —
- * the analytics page, the REST API and an MCP client — can render or reason
- * about it without a second lookup table.
+ * One metric a platform reports, described so that every consumer can render it
+ * without a second lookup table.
  *
- * `key` is the key as stored in posts.analytics or a metric snapshot, so a
- * definition and its number can never be matched to the wrong platform.
+ * `key` is the key as stored in posts.analytics or a metric snapshot.
  */
 class MetricDefinition
 {
@@ -31,7 +29,7 @@ class MetricDefinition
     ) {}
 
     /**
-     * A post metric: a lifetime counter attached to one published post.
+     * A lifetime counter attached to one published post.
      */
     public static function post(
         string $key,
@@ -59,7 +57,7 @@ class MetricDefinition
     }
 
     /**
-     * An account metric: a standing level snapshotted once a day.
+     * A standing level, recorded once a day.
      */
     public static function account(
         string $key,

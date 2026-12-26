@@ -27,7 +27,7 @@ import { useSession } from "@/shared/hooks/use-session";
 import { cn } from "@/shared/lib/utils";
 import type { Account, Paginated, Post, PostReview, Space } from "@/shared/types";
 
-/** Completes the headline after the active tab's count. */
+/** The words after the tab's count, in the title. */
 const HEADLINE: Record<ApprovalTab, string> = {
   waiting: "waiting for a decision",
   changes_requested: "sent back for changes",
@@ -149,7 +149,6 @@ function Approvals({ space, accounts, filters, counts, reviews, selected }: Prop
     <PageShell variant="card">
       <header className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-4">
         <div className="flex min-w-0 flex-col gap-1">
-          {/* Below md the layout's bar already names the page. */}
           <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
             Approvals
           </h1>

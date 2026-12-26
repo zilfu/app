@@ -3,23 +3,22 @@
 namespace App\Services\Media;
 
 /**
- * Read an image's pixel dimensions from its header.
- *
- * Every format we accept declares its size within the first few bytes, so this
- * never decodes the image and never reads more than a chunk of the front of it
- * — a 40MP photo costs the same as a thumbnail.
+ * Reads an image's dimensions from its header, without decoding it.
  */
 class ImageProbe
 {
     private const HEAD_BYTES = 65536;
 
     /**
-     * A JPEG's SOF segment sits behind whatever APP segments precede it, and an
-     * embedded EXIF thumbnail can push it well past the first read.
+     * An embedded EXIF thumbnail can push a JPEG's frame header well past the
+     * first read.
      */
     private const MAX_HEAD_BYTES = 262144;
 
-    /** SOF markers, less the ones in the same range that carry no frame header. */
+    /**
+     * The start-of-frame markers, without the ones in that range that carry no
+     * frame header.
+     */
     private const SOF_MARKERS = [0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF];
 
     /**
@@ -99,7 +98,7 @@ class ImageProbe
     }
 
     /**
-     * Lossless WebP packs both axes, less one, into 28 bits.
+     * Lossless WebP packs both dimensions, minus one, into 28 bits.
      *
      * @return array{width: int, height: int}|null
      */
@@ -109,8 +108,8 @@ class ImageProbe
     }
 
     /**
-     * Walk the marker chain to the frame header, noting the EXIF orientation on
-     * the way past it.
+     * Walk the markers to the frame header, noting the EXIF orientation on the
+     * way.
      *
      * @return array{width: int, height: int}|null
      */
@@ -158,13 +157,18 @@ class ImageProbe
                 $height = $this->integer($bytes, $offset + 5, 2);
                 $width = $this->integer($bytes, $offset + 7, 2);
 
-                /** 5 through 8 are the quarter turns, which transpose the frame. */
+                /**
+                 * Orientations 5 to 8 are quarter turns, which swap width and
+                 * height.
+                 */
                 return $orientation >= 5 && $orientation <= 8
                     ? $this->dimensions($height, $width)
                     : $this->dimensions($width, $height);
             }
 
-            /** Scan data is not length-prefixed, so there is nothing left to walk. */
+            /**
+             * Scan data has no length prefix, so there is nothing left to walk.
+             */
             if ($marker === 0xDA) {
                 return null;
             }
@@ -176,7 +180,7 @@ class ImageProbe
     }
 
     /**
-     * Read the orientation tag out of an APP1 payload's first IFD.
+     * Read the orientation tag from an EXIF payload.
      */
     private function orientation(string $exif): ?int
     {
@@ -216,8 +220,7 @@ class ImageProbe
     }
 
     /**
-     * Last resort for a format we do not parse ourselves. Still header-only:
-     * GD reads the dimensions without decoding the pixels.
+     * Let GD read the header of a format we don't parse ourselves.
      *
      * @return array{width: int, height: int}|null
      */

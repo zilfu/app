@@ -29,8 +29,7 @@ class ResolveCommentAncestry implements ShouldQueue
     {
         $comment = $this->comment->fresh();
 
-        // Deleted meanwhile, already healed (reconciliation or a sibling job got
-        // there first), or actually a legitimate conversation opener.
+        // Deleted, already repaired, or really the start of a conversation.
         if (
             $comment === null
             || $comment->thread_root_remote_id !== $comment->remote_comment_id

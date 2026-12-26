@@ -1,28 +1,24 @@
 /**
- * Where the tour got to, kept for the tab: connecting an account leaves for
- * the platform's OAuth screen, and the tour should pick up where it was on the
- * way back rather than start over. `acted` is whether the user opened what
- * that step pointed at, which makes the next step the one to show.
+ * The tour's progress, kept while the user connects an account on another site.
  *
- * The tab outlives a sign-out, so progress is tagged with whose it is: the
- * next person to sign in starts their own tour, not the rest of someone else's.
+ * `acted` is whether the user has done the step. The progress is stored with the user's
+ * id, because the tab may outlive a sign-out.
  */
 const PROGRESS_KEY = "zilfu.product-tour";
 
 type Progress = { user: number; step: string; acted: boolean };
 
-// Storage can throw (site data blocked) and the value can be anything: either
-// way the tour just starts over, rather than taking the shell down with it.
+// Storage can be blocked, and then the tour starts over.
 
 export function saveTourProgress(progress: Progress) {
   try {
     sessionStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
   } catch {
-    // Not kept: a round trip starts the tour over.
+    // A connection to another site then starts the tour over.
   }
 }
 
-/** This user's progress, or null when there is none or it belongs to someone else. */
+/** Get the user's progress, or null when there is none. */
 export function loadTourProgress(user: number): Progress | null {
   try {
     const raw = sessionStorage.getItem(PROGRESS_KEY);
@@ -36,11 +32,10 @@ export function loadTourProgress(user: number): Progress | null {
   }
 }
 
-/** Forget it, so the next run starts at the first step. */
 export function clearTourProgress() {
   try {
     sessionStorage.removeItem(PROGRESS_KEY);
   } catch {
-    // Nothing kept to forget.
+    // There may be nothing to clear.
   }
 }

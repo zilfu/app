@@ -4,11 +4,7 @@ use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
 
-/*
- * The CSRF middleware skips itself entirely under runningUnitTests(), so a
- * plain feature POST cannot catch a missing exclusion. Disable only that test
- * bypass and exercise the public middleware handler with tokenless requests.
- */
+// The CSRF middleware skips itself in tests, so turn only that check off.
 beforeEach(function () {
     $this->csrf = new class(app(), app('encrypter')) extends ValidateCsrfToken
     {

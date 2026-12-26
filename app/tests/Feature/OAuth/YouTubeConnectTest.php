@@ -6,13 +6,6 @@ use App\Services\OAuth\OAuthManager;
 use App\Services\OAuth\OAuthState;
 use Illuminate\Support\Facades\Http;
 
-/**
- * YouTube is enabled the way every platform is: by having its OAuth keys set
- * (OAuthManager::isEnabled).
- *
- * Hiding the tile on the connect grid is presentation. These are the tests for
- * the gate itself.
- */
 beforeEach(function () {
     config([
         'services.youtube.client_id' => 'youtube-client',
@@ -58,11 +51,6 @@ it('sends anyone to google with an offline, re-consenting authorize url once its
         ->and($params['scope'])->toBe('https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload');
 });
 
-/**
- * /oauth/callback carries neither the space nor the writer middleware and reads
- * a state minted minutes earlier, so a state issued while the social was on
- * would otherwise still complete a connect after it was switched off.
- */
 it('refuses a youtube callback replayed after its keys were unset', function () {
     $space = Space::factory()->create();
 
@@ -78,12 +66,6 @@ it('refuses a youtube callback replayed after its keys were unset', function () 
     expect($space->accounts()->where('social', 'youtube')->exists())->toBeFalse();
 });
 
-/**
- * The driver's own refusals are worded for the person who started the connect,
- * so they have to survive the callback. The catch-all below them replaced both
- * with "Failed to connect account." — including the likeliest failure on this
- * flow, a Google account that simply has no channel.
- */
 it('shows why the connect was refused rather than a generic failure', function () {
     $space = Space::factory()->create();
     $owner = $space->user;

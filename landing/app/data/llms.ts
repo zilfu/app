@@ -1,9 +1,8 @@
 export type LlmsPage = { path: string; label: string; blurb: string };
 
 /**
- * The hand-written index behind /llms.txt and /llms-full.txt, one entry per
- * marketing page. Docs pages and blog articles are appended from their front
- * matter, so only the hubs for those sections are listed here.
+ * The pages listed in /llms.txt and /llms-full.txt. The docs and the articles are added
+ * from their front matter.
  */
 export const llmsSections = {
   Pages: [

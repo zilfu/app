@@ -5,16 +5,9 @@ namespace App\Http\Requests\Analytics;
 use App\Services\Analytics\Reporting\PostList;
 
 /**
- * The post list's window, ordering and page.
+ * The window, order and page of the post list.
  *
- * It extends the report request because the window is the same window and must
- * stay the same window — the list and the report are read side by side, and a
- * `from` that parsed differently between them would put a post in one and not
- * the other.
- *
- * `sort` is only checked to be a string here. Which keys exist depends on the
- * account's metric catalogue, which this request cannot see, so PostList raises
- * the 422 that names them.
+ * `sort` depends on the account's metrics, so PostList checks it.
  */
 class AnalyticsPostsRequest extends AnalyticsReportRequest
 {

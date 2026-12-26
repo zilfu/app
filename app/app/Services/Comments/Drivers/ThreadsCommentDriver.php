@@ -18,10 +18,14 @@ class ThreadsCommentDriver implements BatchCommentDriver
 
     private const REPLY_FIELDS = 'id,text,username,permalink,timestamp,replied_to,root_post,is_reply_owned_by_me,is_verified,profile_picture_url';
 
-    /** Page ceiling so a runaway thread can't loop forever; ample for real posts. */
+    /**
+     * Stops a runaway thread, and is ample for real posts.
+     */
     private const MAX_PAGES = 50;
 
-    /** Keep the account sweep fast without bursting the Threads API. */
+    /**
+     * Limits how many calls the account sweep makes to Threads at once.
+     */
     private const RECONCILIATION_CONCURRENCY = 5;
 
     public function commentIngestion(): ?CommentIngestion
@@ -30,9 +34,8 @@ class ThreadsCommentDriver implements BatchCommentDriver
     }
 
     /**
-     * The flattened conversation under a published post — backstops missed
-     * webhooks. Pages through the whole conversation (capped at MAX_PAGES) so the
-     * reconciliation diff that tombstones removed comments sees the full set.
+     * Get the whole conversation under a post, for missed webhooks and removed
+     * comments.
      */
     public function listComments(Account $account, string $rootRemoteId): array
     {
@@ -42,9 +45,8 @@ class ThreadsCommentDriver implements BatchCommentDriver
     }
 
     /**
-     * Fetch the first page for several posts concurrently. Each conversation's
-     * cursor is still drained sequentially because the next URL is supplied by
-     * the preceding page.
+     * Fetch the first page of several posts at once. The other pages of each
+     * post follow one by one.
      *
      * @param  array<int|string, string>  $rootRemoteIds
      * @return array<int|string, array<int, array<string, mixed>>|\Throwable>
@@ -110,7 +112,7 @@ class ThreadsCommentDriver implements BatchCommentDriver
                 break;
             }
 
-            // The next link is a full URL already carrying cursor, fields and token.
+            // The next link already carries the cursor, fields and token.
             $response = Http::get($next);
         }
 
@@ -129,10 +131,11 @@ class ThreadsCommentDriver implements BatchCommentDriver
     }
 
     /**
-     * A single media object by id. Readable for our own replies (the case that
-     * matters when healing a missed own-reply webhook); another user's media may
-     * 403, and a root post has no replied_to — both return null so callers stop
-     * walking.
+     * Get one post or reply by id, or null for root posts and anything
+     * unreadable.
+     *
+     * Our own replies are always readable, which is what repairing a missed
+     * webhook needs.
      */
     public function fetchComment(Account $account, string $remoteId): ?array
     {

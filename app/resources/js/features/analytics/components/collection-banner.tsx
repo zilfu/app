@@ -14,19 +14,7 @@ import type { ReportCollection } from "../types";
 
 type Variant = "default" | "destructive" | "info";
 
-/**
- * Why the numbers look the way they do.
- *
- * An analytics page that is empty for five different reasons and says so for
- * none of them reads as broken in all five cases. `report.collection` names the
- * cause and the next step; this states them.
- *
- * The state alone is not enough to write the sentence with. Two of these states
- * describe how collection is configured rather than what came back, so the copy
- * reads the rest of the payload before promising anything about the figures
- * underneath it: `last_collected_at` says whether there is any history at all,
- * and `reason` says whether something specific is blocking the first one.
- */
+/** Get the message that explains why numbers are missing. */
 function copy(collection: ReportCollection): {
   icon: ComponentType<{ className?: string }>;
   variant: Variant;
@@ -48,13 +36,7 @@ function copy(collection: ReportCollection): {
         body: "Everything collected before the connection lapsed is still shown, but nothing new is coming in.",
       };
 
-    /**
-     * `reason` names what most of the missing metrics are held up by, while
-     * `remedy` answers the different question of what the reader can do — and
-     * on a Facebook Page carrying both of Meta's failure modes at once they
-     * legitimately disagree. Saying only the first would put a Reconnect button
-     * under a sentence that says nothing can be done about it.
-     */
+    /** The reason and the remedy can differ, so mention both. */
     case "partial":
       return {
         icon: AlertTriangleIcon,
@@ -71,13 +53,7 @@ function copy(collection: ReportCollection): {
           .join(" "),
       };
 
-    /**
-     * A pause only freezes what was already there. A network is paused when
-     * its OAuth keys are unset on the server, so an account on it that never
-     * had a chance to collect keeps a null stamp until they are set again —
-     * and the frozen figures this used to promise it were a row of em-dashes
-     * reading "Nothing has been collected yet" directly underneath.
-     */
+    /** An account that never collected anything has no numbers to keep. */
     case "paused":
       return {
         icon: PauseCircleIcon,
@@ -88,12 +64,7 @@ function copy(collection: ReportCollection): {
           : "Nothing new is coming in, and nothing was collected before the pause either — so there is nothing frozen underneath, and every metric reads as unavailable rather than as zero.",
       };
 
-    /**
-     * A recorded reason outranks the cadence. An account can have collected
-     * nothing precisely because every metric it declares is blocked, and
-     * telling it the first numbers land after the next sync is a promise the
-     * next sync cannot keep — it fails the same way every four hours.
-     */
+    /** With a known reason, the next sync would fail as well. */
     case "never_collected": {
       const blocked = reason !== null && collection.reason !== "not_collected_yet";
 

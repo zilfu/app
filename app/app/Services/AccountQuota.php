@@ -11,8 +11,8 @@ use App\Models\User;
 class AccountQuota
 {
     /**
-     * Every account row counts, including soft-disconnected ones — a
-     * disconnected account still occupies a plan slot by design.
+     * Count every connected account, including disconnected ones, which still
+     * take a slot.
      */
     public function accountsUsed(User $user): int
     {
@@ -29,8 +29,7 @@ class AccountQuota
     }
 
     /**
-     * Whether the user may use the app as an owner: a paid plan, a gift, or the
-     * legacy Free plan. Everyone else is sent to billing by EnsurePlanAccess.
+     * Determine if the user has a paid plan, a gift, or the legacy Free plan.
      */
     public function hasPlanAccess(User $user): bool
     {
@@ -38,8 +37,8 @@ class AccountQuota
     }
 
     /**
-     * Whether the user gets past the paywall: a plan of their own, or an active
-     * membership in a workspace whose owner has one. Members never pay.
+     * Determine if the user has plan access of their own, or through a
+     * workspace they are an active member of.
      */
     public function mayUseApp(User $user): bool
     {
@@ -62,9 +61,8 @@ class AccountQuota
     }
 
     /**
-     * Client connect links are a paid feature: any subscription or a gift.
-     * The legacy Free plan does not qualify. Judged against the space owner,
-     * whose plan the space runs on.
+     * Determine if the owner may use client connect links, which need a
+     * subscription or a gift.
      */
     public function allowsConnectLinks(User $owner): bool
     {
@@ -81,7 +79,7 @@ class AccountQuota
     }
 
     /**
-     * Plan slots still free, or null when the plan is unlimited.
+     * Get the free account slots, or null when the plan is unlimited.
      */
     public function remainingConnectableAccounts(User $user): ?int
     {

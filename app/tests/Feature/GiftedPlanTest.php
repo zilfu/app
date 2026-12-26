@@ -68,14 +68,6 @@ it('offers a gifted user no free trial', function () {
     expect(app(FreeTrial::class)->eligible($user))->toBeFalse();
 });
 
-/**
- * The plan grid is hidden for gifted users, so this is reachable only by calling
- * the API directly — which is exactly why it needs a guard: without one they can
- * buy a plan they already hold for nothing.
- *
- * Aborting here also keeps the test off Stripe. Nothing in the suite may reach
- * `newSubscription()->checkout()`, which makes a live call.
- */
 it('refuses checkout for a gifted user', function () {
     $user = User::factory()->gifted()->create();
 

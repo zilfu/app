@@ -11,10 +11,7 @@ export interface ApiContentProps {
   apiUrl: string;
 }
 
-/**
- * The API surface: the key, then the two ways to call the API with it, and the
- * extra tokens for the machines you want to revoke one at a time.
- */
+/** The API key, how to use it, and any extra keys. */
 export function ApiContent({ apiKey, tokens, apiUrl }: ApiContentProps) {
   const key = useApiKey(apiKey);
 

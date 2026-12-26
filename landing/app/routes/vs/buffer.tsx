@@ -194,8 +194,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "buffer";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Pricing & limits",
@@ -285,8 +284,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 4".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({ zilfu, buffer, rows }: { zilfu: number; buffer: number; rows: number }) {
   if (zilfu === buffer) {
     return <p className="text-xs text-muted-foreground">Even</p>;
@@ -420,14 +418,13 @@ function HeadToHead() {
   );
 }
 
-// Buffer's published per-channel rates at annual billing, as checked October
-// 2026. Monthly billing costs more, so the savings below are the floor.
+// Buffer's prices per channel, billed annually, as of October 2026. Monthly billing costs
+// more.
 const ESSENTIALS = 5;
 const TEAM = 10;
 
-// Common setups priced on both. A second person or approvals force Buffer's
-// Team plan. Buffer charges less for channels above ten, so every setup stays at
-// ten or fewer.
+// Common setups. A second user or approvals need Team. Channels above ten cost less, so
+// every setup stays within ten.
 const scenarios = [
   { who: "Solo creator", setup: "1 person, 6 channels", people: 1, channels: 6, approvals: false },
   {

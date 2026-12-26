@@ -223,7 +223,6 @@ function Composer() {
   );
 }
 
-// An Instagram-style post, drawn as it looks once both pieces are live.
 function LivePost() {
   return (
     <div className="h-full rounded-xl border bg-muted/20 p-4">

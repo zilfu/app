@@ -49,12 +49,11 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** A sidebar-width panel, so every row is shown at the width it is used at. */
+/** A panel as wide as the sidebar. */
 function Rail({ className, ...props }: React.ComponentProps<"div">) {
   return <Surface className={cn("w-60 p-2", className)} {...props} />;
 }
 
-/** The red shortcut the app puts on Posts when something failed to publish. */
 function FailedPostsAction() {
   return (
     <NavAction

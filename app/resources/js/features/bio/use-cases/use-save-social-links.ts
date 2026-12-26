@@ -9,8 +9,8 @@ export type SocialLink = {
 };
 
 /**
- * Persist the social-icons block: updates it in place, creates it with the
- * first link, and deletes it when the last link is removed.
+ * Save the social links. The block is created with the first link and deleted with the
+ * last.
  */
 export function useSaveSocialLinks() {
   const { space } = useSpace();
@@ -23,7 +23,6 @@ export function useSaveSocialLinks() {
     const options = { preserveScroll: true, onError: opts?.onError };
 
     if (links.length === 0) {
-      // Removing the last icon drops the whole block so nothing renders on the bio page.
       if (socialBlock) {
         router.delete(`/spaces/${space?.id}/bio/blocks/${socialBlock.id}`, options);
       }

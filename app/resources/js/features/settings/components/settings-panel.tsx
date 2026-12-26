@@ -1,7 +1,6 @@
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@zilfu/design/field";
 import type { ReactNode } from "react";
 
-/** One box of settings, used by every section so they read as the same kind of thing. */
 export function SettingsPanel({
   title,
   description,
@@ -22,22 +21,17 @@ export function SettingsPanel({
         </div>
         {actions}
       </div>
-      {/* A container of its own, so what is inside can follow the panel's width:
-          beside the settings list a panel is narrow on a wide screen too. */}
+      {/* A container, because the panel is narrower than the window. */}
       {children && <div className="@container flex flex-col gap-4">{children}</div>}
     </section>
   );
 }
 
-/** The rows of a panel, with a line between them. */
 export function SettingsRows({ children }: { children: ReactNode }) {
   return <div className="@container/field-group flex flex-col divide-y">{children}</div>;
 }
 
-/**
- * One setting: what it is on the left, its control on the right. In a narrow
- * panel the control drops below, except a switch, which always fits beside.
- */
+/** A setting, with its control on the right, or below it in a narrow panel. */
 export function SettingsRow({
   label,
   htmlFor,
@@ -50,7 +44,7 @@ export function SettingsRow({
   htmlFor?: string;
   description?: string;
   error?: string;
-  /** The control is small enough to stay beside the label at any width. */
+  /** Whether the control always stays on the right. */
   inline?: boolean;
   children: ReactNode;
 }) {

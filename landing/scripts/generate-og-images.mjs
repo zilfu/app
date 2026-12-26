@@ -1,4 +1,4 @@
-/** Generate the landing site's Open Graph cards after the React Router build. */
+/** Generate the Open Graph images of the landing site, after its build. */
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,17 +13,17 @@ const OUTPUT = new URL("../build/client/images/og/", import.meta.url);
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-/** The site's dark tokens from @zilfu/design: --background, --foreground, --muted-foreground. */
+/** The dark colors of @zilfu/design: --background, --foreground and --muted-foreground. */
 const SURFACE = "#0a0a0a";
 const TITLE = "#fafafa";
 const MUTED = "#a1a1a1";
 
 const PADDING = 72;
 
-/** The title column, kept short of the full width so lines break like a headline. */
+/** The width of the title, which is narrower than the image so that it wraps well. */
 const COLUMN = 900;
 
-/** Set like the site's headings: Outfit semibold, `tracking-tight`. */
+/** The same as the site's `tracking-tight`. */
 const TRACKING = -0.025;
 const LINE_HEIGHT = 1.1;
 
@@ -31,22 +31,18 @@ const TITLE_MAX = 68;
 const TITLE_MIN = 40;
 
 /**
- * Average glyph advance as a fraction of the type size, measured off rendered
- * cards. Only used to count how many lines a title will take, and only to pick
- * between 2px size steps, so a few percent of error costs at most one step.
+ * The average width of a letter, relative to the font size. Only used to estimate the
+ * number of lines.
  */
 const ADVANCE = 0.5;
 
-/** The gap between words, split evenly either side so centred lines stay centred. */
+/** The space between words, half of it on each side. */
 const WORD_SPACE = 0.22;
 
-/** Breathing room, so an underestimated line never reaches the bottom padding. */
+/** Extra space, in case a line is wider than estimated. */
 const SAFETY = 10;
 
-/**
- * The wordmark sits near the bottom edge, out of flow, so the title centres on
- * the whole card. The title keeps the same clearance top and bottom.
- */
+/** The logo is outside of the layout, so the title is centered on the whole image. */
 const WORDMARK_SIZE = 34;
 const WORDMARK_BOTTOM = 44;
 const CLEARANCE = WORDMARK_BOTTOM + WORDMARK_SIZE + 40;
@@ -55,10 +51,7 @@ const h = (type, style, children) => {
   return { type, props: { style, children } };
 };
 
-/**
- * How many lines a title takes at a given size, by running the same greedy wrap
- * the layout will, against estimated glyph widths.
- */
+/** Estimate how many lines a title takes at a font size. */
 const linesAt = (title, size) => {
   let lines = 1;
   let current = "";
@@ -77,11 +70,7 @@ const linesAt = (title, size) => {
   return lines;
 };
 
-/**
- * The largest size at which the title still clears whatever sits around it. A
- * fixed size-per-length ladder cannot do this: a long title of short words and a
- * short title of long ones wrap differently.
- */
+/** Get the largest font size that fits the title. */
 const fit = (title, available) => {
   for (let size = TITLE_MAX; size > TITLE_MIN; size -= 2) {
     if (linesAt(title, size) * size * LINE_HEIGHT <= available) {
@@ -92,10 +81,7 @@ const fit = (title, available) => {
   return TITLE_MIN;
 };
 
-/**
- * Strips the site name off both ends — pages suffix it, the home page leads with
- * it — so the card is not three-quarters brand.
- */
+/** Remove the site's name from the title. */
 const clean = (title) => {
   return title
     .replace(/\s*[|—–-]\s*Zilfu\s*$/u, "")
@@ -104,10 +90,8 @@ const clean = (title) => {
 };
 
 /**
- * Splits a title the way the hero sets its copy: the claim in white, the detail
- * after it in muted grey. Most titles already carry the seam — "Buffer
- * Alternative — Flat Plans…", "Instagram Scheduler: Schedule Reels…". A dash
- * becomes a full stop, so the claim reads as the hero's short sentence does.
+ * Split a title such as "Buffer Alternative — Flat Plans" in two. The second part is
+ * shown in gray.
  */
 const split = (title) => {
   const dash = title.match(/^(.+?)\s+—\s+(.+)$/u);
@@ -153,11 +137,7 @@ const BACKDROP = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" heigh
   <rect width="100%" height="100%" fill="url(#glow)"/>
 </svg>`;
 
-/**
- * A faint dot grid that fades out towards the edges, under a soft light from
- * above — the page's own background texture, without inventing any UI. Drawn
- * as SVG because Satori does not tile gradient patterns.
- */
+/** A grid of dots that fades out. An SVG, because Satori can't repeat gradients. */
 const backdrop = () => {
   return {
     type: "img",
@@ -185,8 +165,7 @@ const card = (entry) => {
       flexDirection: "column",
       alignItems: "center",
       justifyContent: "center",
-      // Newer Satori sizes boxes like a browser. Without this the padding is added to the
-      // canvas size and pushes the title and the wordmark out of the frame.
+      // Without this, Satori adds the padding to the width of the image.
       boxSizing: "border-box",
       width: WIDTH,
       height: HEIGHT,
@@ -230,7 +209,7 @@ const card = (entry) => {
   );
 };
 
-/** A static cut of the site's Outfit: Satori reads neither woff2 nor variable fonts. */
+/** Get the font as a static file, because Satori can't read woff2 or variable fonts. */
 const font = async (file, weight) => {
   return {
     name: "Outfit",
@@ -245,7 +224,7 @@ const fonts = [await font("Outfit-600.woff", 600)];
 const build = await import("../build/server/index.js");
 const entries = await collectOgEntries(build);
 
-// This directory contains only generated cards; clear cards for removed pages too.
+// Also removes the images of deleted pages.
 await rm(OUTPUT, { recursive: true, force: true });
 
 for (const entry of entries) {

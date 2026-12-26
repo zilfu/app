@@ -10,20 +10,11 @@ use Stripe\Exception\ApiErrorException;
 use Stripe\Subscription as StripeSubscription;
 
 /**
- * Catches trials whose end Stripe already acted on but whose webhook never
- * arrived.
+ * Catches trials that ended at Stripe but whose webhook never arrived, which
+ * would otherwise stay on Pro forever.
  *
- * Every free trial ends by webhook: converted (`customer.subscription.updated`
- * to active) or cancelled (`customer.subscription.deleted`). A local row still
- * `trialing` well past its trial end missed that delivery, and Cashier keeps
- * counting a trialing row as active whatever its dates say, so without this it
- * would stay on Pro for good. Stripe retries deliveries for days; this is the
- * backstop for the ones that still never land.
- *
- * The fix replays the missed event: the row is brought in line the way
- * Cashier's own handler would have, then WebhookHandled is dispatched with
- * Stripe's current object, so parking, team suspension and the trial emails
- * run through the one listener that handles the real deliveries.
+ * It updates the row like Cashier would and dispatches WebhookHandled again, so
+ * the normal listener does the rest.
  */
 class ReconcileTrialsCommand extends Command
 {
@@ -31,7 +22,6 @@ class ReconcileTrialsCommand extends Command
 
     protected $description = 'Replay the Stripe outcome of trials whose end webhook never arrived';
 
-    /** Stripe statuses that mean the subscription is over. */
     private const ENDED = [StripeSubscription::STATUS_CANCELED, StripeSubscription::STATUS_INCOMPLETE_EXPIRED];
 
     public function handle(): int
@@ -51,7 +41,9 @@ class ReconcileTrialsCommand extends Command
                         continue;
                     }
 
-                    /** Still trialing: the end moved (extended in the dashboard, say). Take the new date. */
+                    /**
+                     * Still in trial, so its end date was moved.
+                     */
                     if ($stripe->status === StripeSubscription::STATUS_TRIALING) {
                         $subscription->forceFill([
                             'trial_ends_at' => $stripe->trial_end ? Carbon::createFromTimestamp($stripe->trial_end) : null,

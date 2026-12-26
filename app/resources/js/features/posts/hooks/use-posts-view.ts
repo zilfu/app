@@ -7,11 +7,9 @@ const STORAGE_KEY = "posts:view";
 const VIEW_MODES = new Set<ViewMode>(["table", "calendar", "feed"]);
 
 /**
- * Adopt a `?view=` deep link, then take it back out of the URL.
+ * Use the view of a `?view=` link, and remove it from the URL.
  *
- * Stripping it keeps the link from outliving the visit: leaving `view=table`
- * behind would make a later flip of the view toggle spring back on the next
- * reload, and the choice is already saved.
+ * It would otherwise override the user's choice on the next reload.
  */
 function consumeViewParam(): void {
   const params = new URLSearchParams(window.location.search);
@@ -26,9 +24,7 @@ function consumeViewParam(): void {
 
   const query = params.toString();
 
-  // Carrying the existing state object over rather than passing null: Inertia
-  // keeps the visited page in there, and dropping it leaves the back button
-  // with nothing to restore.
+  // Keep the state, because Inertia needs it for the back button.
   window.history.replaceState(
     window.history.state,
     "",
@@ -37,12 +33,9 @@ function consumeViewParam(): void {
 }
 
 /**
- * The posts view, honouring a `?view=` deep link ahead of the stored preference.
+ * The view of the posts. A `?view=` link comes before the stored one.
  *
- * The link is consumed in a state initializer rather than an effect so the
- * write lands before `useStorage` reads it on the very same render. An effect
- * runs after the children have mounted, which would open the stored view — and
- * fire the calendar's month fetch — for a frame before swapping it out.
+ * It is read before the first render, so the stored view never loads.
  */
 export function usePostsView(): [ViewMode, (view: ViewMode) => void] {
   useState(consumeViewParam);

@@ -1,8 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-// Teach tailwind-merge the custom shadows from styles.css, so `shadow-xs` passed in a
-// className replaces `shadow-ledge` instead of both being kept.
+// Teach tailwind-merge our own shadows, so they replace each other.
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {

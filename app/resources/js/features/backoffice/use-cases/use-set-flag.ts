@@ -1,9 +1,6 @@
 import { router } from "@inertiajs/react";
 
-/**
- * Turn a feature flag on or off: for one user when `userId` is given, for
- * everyone otherwise.
- */
+/** Turn a feature flag on or off, for a user or for everyone. */
 export function useSetFlag(userId?: number) {
   const setFlag = (name: string, enabled: boolean) => {
     const url =

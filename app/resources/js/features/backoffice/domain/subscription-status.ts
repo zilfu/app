@@ -1,4 +1,4 @@
-/** A Stripe subscription status worth showing beside the plan. */
+/** A status that is worth showing next to the plan. */
 export type SubscriptionStatusBadge = {
   label: string;
   tone: "neutral" | "destructive";
@@ -14,16 +14,13 @@ const BADGES: Record<string, SubscriptionStatusBadge> = {
   canceled: { label: "Cancelled", tone: "neutral" },
 };
 
-/**
- * Null for `active` and for no subscription: the plan alone says enough, and a
- * badge on every paying row would bury the ones that need a look.
- */
+/** Get the badge of a status, or null when it is active or there is no subscription. */
 export function subscriptionStatusBadge(status: string | null): SubscriptionStatusBadge | null {
   if (!status || status === "active") {
     return null;
   }
 
-  // A status Stripe adds later still shows, in its own words.
+  // Show an unknown status as Stripe names it.
   return (
     BADGES[status] ?? {
       label: status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, " "),

@@ -108,9 +108,7 @@ function isSlotOccupied(slot: Slot, dayKey: string, posts: Post[]): boolean {
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-// Status lives in the left border alone; the card itself takes the panel
-// surface rather than a tint of its status colour, so a dense day reads as a
-// stack of cards instead of a block of competing washes.
+// Only the border shows the status, to keep busy days readable.
 const STATUS_STYLE: Record<string, string> = {
   published: "border-l-emerald-500",
   scheduled: "border-l-blue-500",
@@ -149,17 +147,9 @@ function scheduledAtOnDay(scheduledAt: string | null, day: Date): Date | null {
 }
 
 /**
- * One post as it reads on the calendar.
+ * A post in the calendar.
  *
- * The meta row used to carry a bare platform glyph, which answered "which
- * network" but not "which account" — and a space can hold several accounts on
- * the same network, where the glyph is identical for all of them. It carries
- * the account's avatar with the platform badged onto it instead, the same mark
- * used in the sidebar and the roster.
- *
- * The content gives up its second line to pay for the room: a truncated first
- * line and a face identify a post faster than two lines of copy and a glyph
- * that could be any of three accounts.
+ * It names the account, because a space can have several on one network.
  */
 function CalendarPostContent({ post }: { post: Post }) {
   const status = String(post.status);
@@ -183,16 +173,6 @@ function CalendarPostContent({ post }: { post: Post }) {
           )}
           {account && (
             <>
-              {/* The network as a glyph, the account as its name. A face was
-                  the wrong instrument at this size: a photo scaled to 20px
-                  identifies nothing, and the platform marks are discs
-                  themselves, so the two competed as a pair of blobs with the
-                  network — the part that was never in doubt — winning. A name
-                  also degrades well: truncated it still reads, a truncated
-                  face does not. */}
-              {/* The glyph keeps its brand colour while the name beside it
-                  stays muted: the network is then readable at a glance without
-                  the row raising its voice. */}
               {Icon && <Icon className={cn("hidden size-3.5 shrink-0 sm:block", social?.color)} />}
               <span className="truncate">{account.display_name}</span>
               <span className="sr-only">on {platformNetworkName(account.social)}</span>
@@ -209,17 +189,15 @@ function CalendarPostContent({ post }: { post: Post }) {
   );
 }
 
-/** Whether this post can be opened for editing at all. */
+/** Determine if the post can be edited. */
 export function isPostEditable(post: Pick<Post, "status">, canEdit: boolean): boolean {
   return canEdit && EDITABLE_STATUSES.has(String(post.status));
 }
 
 /**
- * Whether a calendar card can be picked up and dropped on another day.
+ * Determine if the post can be moved to another day.
  *
- * A past day refuses every drop, so a card sitting on one has nowhere to go: it
- * would lift, show a grab cursor, and fall back where it started. Being
- * undraggable does not make it unopenable — reading a past post is still fair.
+ * A post on a past day can still be opened.
  */
 export function isPostDraggable(
   post: Pick<Post, "status" | "scheduled_at">,
@@ -237,7 +215,6 @@ function CalendarPostCard({
 }: {
   post: Post;
   canEdit: boolean;
-  /** Its day has been and gone, so there is nowhere it could be dropped. */
   inPast: boolean;
   moving: boolean;
   onEdit: (post: Post) => void;
@@ -254,13 +231,7 @@ function CalendarPostCard({
     disabled: !draggable,
   });
 
-  /**
-   * Applied only when the card really drags. dnd-kit's attributes carry
-   * `aria-disabled` and a "draggable" role description, and a card can be
-   * undraggable while still being editable — a draft, or one on a past day —
-   * so applying them unconditionally announces an openable card as a disabled
-   * one. What is left of the set (role, tabIndex) a button already has.
-   */
+  /** dnd-kit marks posts that can't be dragged as disabled, but they can still be opened. */
   const dragProps = draggable ? { ...attributes, ...listeners } : {};
 
   return (
@@ -353,8 +324,7 @@ function DayCell({
     disabled: isPastDay,
   });
 
-  // Hide slots whose time has already passed — they aren't actionable and only
-  // add noise on past days (and earlier today).
+  // Hide the slots that have passed.
   const availableSlots = slots.filter((slot) => {
     if (isSlotOccupied(slot, dayKey, allPosts)) {
       return false;
@@ -368,24 +338,16 @@ function DayCell({
     return slotDate >= now;
   });
 
-  /**
-   * A tile shows six items, then says how many it is holding back. Expanding
-   * is per-day and per-render: the counter is the only affordance on the tile
-   * that means "show me the rest", so it has to be the thing that does it.
-   */
+  /** Whether to show every post of the day, instead of the first six. */
   const [expanded, setExpanded] = useState(false);
   const maxVisible = expanded ? Infinity : 6;
   const totalItems = posts.length + availableSlots.length;
   const overflow = totalItems - maxVisible;
 
   /**
-   * Bare tile space composes for that day.
+   * A click on the empty part of a day opens the composer.
    *
-   * The posts, the slot chips and the add button are all buttons of their own
-   * and keep their actions — the guard is what stops a click on one of them
-   * bubbling up and opening the composer behind it. Deliberately not given a
-   * button role: it is a pointer shortcut, and the add button is the same
-   * action reachable by keyboard.
+   * The day has no button role, because the add button does the same.
    */
   const composeOnBareSpace =
     canCreate && !isPastDay
@@ -405,10 +367,6 @@ function DayCell({
       className={cn(
         "group relative min-h-32 min-w-0 overflow-hidden rounded-sm border bg-background/30 p-1 transition-[background-color,box-shadow]",
         composeOnBareSpace && "cursor-pointer",
-        // Hatched rather than merely tinted: with the cards on the panel
-        // surface now, a flat wash behind them barely registered. The stripes
-        // are a background-image on the tile, so cards paint over them cleanly
-        // instead of being striped themselves.
         isPastDay &&
           "bg-muted/30 text-muted-foreground/50 [background-image:repeating-linear-gradient(45deg,var(--color-border)_0px,var(--color-border)_1px,transparent_1px,transparent_8px)]",
         isOver && !isPastDay && "bg-primary/5 ring-2 ring-primary/70",
@@ -430,13 +388,8 @@ function DayCell({
           </Button>
         )}
       </div>
-      {/* A past day simply has no add button, which leaves the reader to infer
-          why. Whoever could otherwise have added something here gets the
-          reason across the middle of the tile — this also covers the drop that
-          will not take, since dragging onto a past day is disabled by the same
-          rule. Held back when the day already has posts: there it would lie
-          across them, and a tile with content in it does not read as
-          mysteriously empty in the first place. */}
+      {/* Explains why there is no add button. Left out when the day has posts, which it
+          would cover. */}
       {canCreate && isPastDay && posts.length === 0 && (
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground/60 opacity-0 transition-opacity group-hover:opacity-100">
           Date has passed
@@ -468,11 +421,7 @@ function DayCell({
             );
           })}
         {(overflow > 0 || expanded) && (
-          // A button, so the day cell's compose-on-bare-space guard lets the
-          // click through to this instead of opening the composer behind it.
-          // As wide as the cards and raised like any other button: as a line of
-          // muted text it was missed, and the posts behind it taken for lost.
-          // Outline because it is opaque, so a past day's stripes stay behind it.
+          // A button, so that the click doesn't open the composer.
           <Button
             type="button"
             variant="outline"
@@ -511,15 +460,13 @@ function CalendarGridSkeleton() {
   );
 }
 
-/** The most the posts endpoint returns in one page. */
+/** The most posts the server returns per page. */
 const POSTS_PER_PAGE = 200;
 
 /**
- * Every post matching the query, however many pages that takes.
+ * Get every post, over as many pages as needed.
  *
- * The first page says how many there are; the rest load together. Keyed by id
- * because a post created or moved between two requests shifts the pages, and
- * the same card twice would clash on its React key.
+ * Merged by id, because a post can move to another page between two requests.
  */
 async function fetchAllPosts(spaceId: number, params: URLSearchParams): Promise<Post[]> {
   const fetchPage = (page: number) => {
@@ -592,23 +539,19 @@ function PostsCalendar({
   const calendarEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
   const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
 
-  // Key the effect on filter values, not array identity: every Inertia visit
-  // (including failed form submissions redirecting back) rebuilds the filter
-  // arrays, and reference-based deps would refetch the month for no reason.
+  // Inertia creates new arrays on every visit, so compare their values.
   const statusesKey = filters.statuses.join(",");
   const accountIdsKey = filters.account_ids.join(",");
 
   useEffect(() => {
-    // A busy month takes several requests, so a quick flip to the next one can
-    // finish first: whatever answers after the month changed is dropped.
+    // Ignore the answer for a month that is no longer shown.
     let stale = false;
 
     setLoadingPosts(true);
     const from = format(calendarStart, "yyyy-MM-dd 00:00:00");
     const to = format(calendarEnd, "yyyy-MM-dd 23:59:59");
 
-    // Build the query by hand so array filters use PHP's `key[]=` bracket syntax;
-    // ofetch's serializer emits repeated bare keys, which Laravel collapses to one.
+    // Laravel needs `key[]=` for arrays, which ofetch doesn't write.
     const params = new URLSearchParams({ from, to });
 
     for (const status of filters.statuses) {
@@ -773,15 +716,9 @@ function PostsCalendar({
   return (
     <div>
       {/**
-       * Pinned to the top of the page's scroll region so the columns stay
-       * labelled once the grid has scrolled past them. The weekday strip stays
-       * separate from the day tiles so it can remain pinned while their rows
-       * scroll underneath it.
+       * Stays visible while the calendar scrolls.
        *
-       * `-mt-2 pt-2` takes the gap the page leaves above the view and re-spends
-       * it as this bar's own padding. Padding on a scroll region does not hold
-       * a sticky child off its top edge, so left where it was the bar pinned
-       * flush against the header the moment the gap scrolled away.
+       * `-mt-2 pt-2` keeps the gap above it, which would otherwise scroll away.
        */}
       <div className="sticky top-0 z-10 -mt-2 bg-sidebar pt-2">
         {!loading && (

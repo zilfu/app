@@ -9,13 +9,10 @@ use Psr\Http\Message\StreamInterface;
 use Throwable;
 
 /**
- * Resolves a URL pasted into the composer into the Open Graph card the
- * platforms would render for it.
+ * Gets the link card for a URL pasted into the composer.
  *
- * The whole request is attacker-influenced, so it is bounded on every axis:
- * {@see UrlGuard} decides where it may connect (initially and on each
- * redirect), and the timeout, redirect cap and body cap bound what a hostile
- * or merely enormous page can cost us.
+ * The URL can't be trusted, so UrlGuard checks every hop, and the time,
+ * redirects and size are limited.
  */
 class LinkPreviewFetcher
 {
@@ -44,9 +41,8 @@ class LinkPreviewFetcher
         $this->guard->assertFetchable($url);
 
         /**
-         * A page with no card is worth caching too, otherwise every keystroke
-         * past a card-less URL re-fetches it — hence the wrapper array, since
-         * a cached `null` would look like a miss.
+         * Pages without a card are cached too, in an array because a cached
+         * null would look like a miss.
          */
         $cached = Cache::remember(
             'link-preview:'.sha1($url),
@@ -106,8 +102,7 @@ class LinkPreviewFetcher
     }
 
     /**
-     * Reads at most {@see MAX_BYTES}, since the card metadata lives in the head
-     * and nothing downstream needs the rest of the document.
+     * The metadata lives in the head, so the rest of the page isn't needed.
      */
     private function readCapped(StreamInterface $body): string
     {

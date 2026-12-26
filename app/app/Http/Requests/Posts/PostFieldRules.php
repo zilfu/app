@@ -7,10 +7,8 @@ use App\Rules\TikTokPhotoTitle;
 class PostFieldRules
 {
     /**
-     * The audiences TikTok accepts on a post. Only TikTok reads
-     * `privacy_level`, and it names these four exactly — anything else is
-     * refused at publish time, hours after the request that introduced it, so
-     * it is worth refusing here instead.
+     * The audiences TikTok accepts. Anything else would only fail when
+     * publishing.
      *
      * @var list<string>
      */
@@ -22,11 +20,8 @@ class PostFieldRules
     ];
 
     /**
-     * The audiences YouTube accepts on an upload. Kept apart from
-     * PRIVACY_LEVELS on purpose: `privacy_level` is TikTok's key, pinned to
-     * those four SCREAMING_SNAKE values and applied to every item whatever its
-     * social, so a lowercase 'public' under it is a 422. YouTube reads
-     * `privacy_status` instead and names exactly these three.
+     * The audiences YouTube accepts, sent as `privacy_status` instead of
+     * TikTok's `privacy_level`.
      *
      * @var list<string>
      */
@@ -67,16 +62,11 @@ class PostFieldRules
             "{$key}.branded_content" => ['nullable', 'boolean'],
             "{$key}.brand_organic" => ['nullable', 'boolean'],
             "{$key}.board_id" => ['nullable', 'string'],
-            // Shared by the Pinterest pin title and the YouTube video title:
-            // both cap at exactly 100 characters. Nothing narrower belongs
-            // here — YouTube forbids < and > in a title and Pinterest does
-            // not, so that refusal is worded per-platform instead
-            // (App\Rules\YouTubePostShape on create, a conditional rule in
-            // UpdatePostRequest on update).
+            // Used by both Pinterest and YouTube, which share this limit.
+            // YouTubePostShape and UpdatePostRequest add YouTube's own rules.
             //
-            // A `/** */` block here would not stay internal: Scramble reads
-            // docblocks off rule entries and publishes them as the field's
-            // description in openapi.json, and from there into the SDK.
+            // Don't turn this into a docblock, because Scramble would publish
+            // it.
             "{$key}.title" => ['nullable', 'string', 'max:100', new TikTokPhotoTitle],
             "{$key}.cover_image_url" => ['nullable', 'url'],
             "{$key}.privacy_status" => ['nullable', 'string', 'in:'.implode(',', self::YOUTUBE_PRIVACY_STATUSES)],
@@ -86,13 +76,10 @@ class PostFieldRules
     }
 
     /**
-     * The metadata keys a request is allowed to write, read off the rules above
-     * so the two cannot drift apart.
+     * Get the metadata keys a request may write, read from the rules above.
      *
-     * The same column also carries what publishing put there — the error that
-     * explains a failed post, its permalink, its platform id — and a writer's
-     * bag never names any of those. Api\PostController@update tells them apart
-     * by this list, and keeps everything absent from it.
+     * The same column holds what publishing wrote, such as the error and the
+     * permalink, which must be kept.
      *
      * @return list<string>
      */

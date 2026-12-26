@@ -9,12 +9,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {{--
-        A client's numbers are not public just because the URL is
-        unauthenticated. The header set by the controller is what search
-        engines actually obey; this tag covers the crawlers that only read
-        markup.
-    --}}
+    {{-- The controller also sends this as a header, but some crawlers only read the markup. --}}
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <title>{{ $report->title ?? $space }} — {{ $rangeLabel }}</title>
@@ -24,11 +19,6 @@
 <main class="report">
     <header class="report-header">
         <div>
-            {{--
-                The mark and the name together, not one or the other. A square
-                mark on its own does not say who prepared the report, which is
-                the whole job of this line.
-            --}}
             <div class="report-brand">
                 @if ($branding->logoUrl())
                     <img src="{{ $branding->logoUrl() }}" alt="" class="report-logo"
@@ -63,11 +53,7 @@
         <section class="report-section">
             <div class="report-account">
                 @if ($section['account']->avatar)
-                    {{--
-                        A dead avatar URL — a deleted S3 object, a platform CDN
-                        that expired the link — must not leave a broken-image
-                        icon on the one page a client sees.
-                    --}}
+                    {{-- Avatar links can expire, so hide the image when it fails to load. --}}
                     <img src="{{ $section['account']->avatar }}" alt="" class="report-avatar"
                          onerror="this.remove()">
                 @endif
@@ -98,14 +84,7 @@
                         @endphp
                         <div class="report-kpi">
                             <p class="report-kpi-label">{{ $kpi['label'] }}</p>
-                            {{--
-                                A metric the platform will not stand behind
-                                prints an em dash and says why, exactly as the
-                                app and the CSV export do. This page leaves the
-                                product and gets quoted back, so a stale figure
-                                dressed as current would be the most damaging
-                                place in the whole product to show one.
-                            --}}
+                            {{-- Show a dash and the reason when the platform has no reliable value. --}}
                             <p class="report-kpi-value {{ $value === null ? 'is-unavailable' : '' }}">
                                 @if ($value === null)
                                     &mdash;

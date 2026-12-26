@@ -13,7 +13,7 @@ function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive
   );
 }
 
-// Heights follow Button (sm 24px, default 28px, lg 32px), so a tab bar lines up with the buttons beside it.
+// The same heights as Button.
 function TabsList({
   className,
   size = "default",
@@ -24,8 +24,7 @@ function TabsList({
       data-slot="tabs-list"
       data-size={size}
       className={cn(
-        // Like a joined outline ToggleGroup: the bar owns only the ledge, and each tab
-        // carries its own border, so a pressed tab takes its edges down with it.
+        // Each tab has its own border, so that it sinks along with the tab.
         "group/tabs-list inline-flex h-7 data-[size=sm]:h-6 data-[size=lg]:h-8 w-fit items-stretch rounded-[7px] text-muted-foreground shadow-ledge",
         className,
       )}

@@ -38,8 +38,8 @@ class UserController extends Controller
         $direction = $request->validated('direction') ?? 'desc';
         $column = IndexUserRequest::SORTS[$sort];
 
-        // Every filter but the role tab, so each tab's count reads against the
-        // same narrowing as the rows.
+        // Leaves out the role tab, so each tab's count follows the other
+        // filters.
         $filtered = fn (): Builder => User::query()
             ->when($search !== '', fn ($query) => $query->where(fn ($group) => $group
                 ->whereLike('name', "%{$search}%")
@@ -60,17 +60,16 @@ class UserController extends Controller
                     ->whereNull('metadata->imported_at'),
             ])
             ->when($role !== '', fn (Builder $query) => $query->withOrganizationRole($role))
-            // Unrecorded activity sorts last either way: it is missing, not oldest.
+            // Users without recorded activity come last in both directions.
             ->when($column === 'last_activity_at', fn ($query) => $query->orderByRaw('last_activity_at is null'))
             ->orderBy($column, $direction)
-            // Equal values (counts, shared timestamps) need a tiebreak or rows
-            // shuffle between pages.
+            // Users with equal values need a tiebreaker, or they move between
+            // pages.
             ->orderBy('id', $direction)
             ->paginate(20)
             ->withQueryString();
 
-        // The plan pools, counted for the whole page in one grouped query; the
-        // limits beside them are plan lookups on the eager-loaded subscriptions.
+        // Count the whole page's usage in one query.
         $postsUsed = $postQuota->postsUsedThisMonthFor($users->getCollection()->modelKeys());
         $users->getCollection()->each(fn (User $user) => $user->setAttribute('quota', $profile->quota(
             $user,
@@ -78,8 +77,7 @@ class UserController extends Controller
             postsUsed: $postsUsed[$user->id] ?? 0,
         )));
 
-        // Someone with a plan of their own is shown on it alone; their
-        // memberships stay on their own page.
+        // Memberships are only listed for users without a plan of their own.
         $organizationAccess = $profile->organizationAccess($users->getCollection()
             ->reject(fn (User $user) => $user->hasGiftedPlan() || $user->onPaidPlan())
             ->modelKeys());
@@ -171,9 +169,8 @@ class UserController extends Controller
     }
 
     /**
-     * What deleting this user takes with it, through the database cascades:
-     * every post they wrote — in other people's organizations too — and every
-     * organization they own, whose members lose access.
+     * Get what deleting this user would also delete: their posts, and the
+     * organizations they own.
      *
      * @param  array<int, int>  $ownedOrganizationIds
      * @return array{posts: int, posts_in_other_organizations: int, organizations: int, members_losing_access: int, spaces: int, accounts: int}
@@ -198,9 +195,8 @@ class UserController extends Controller
     }
 
     /**
-     * Entering impersonation must be a full-page visit (Inertia::location) so the
-     * Blade shell re-renders with the PostHog kill switch set — an XHR navigation
-     * would leave the admin's already-initialized tracker recording as the user.
+     * Needs a full page load, so PostHog is switched off before it records the
+     * admin as the user.
      */
     public function impersonate(Request $request, User $user): SymfonyResponse
     {
@@ -237,9 +233,10 @@ class UserController extends Controller
     }
 
     /**
-     * Bulk delete from the users listing. Yourself and anyone on a paid plan
-     * are skipped rather than refused: deleting a payer here would leave their
-     * Stripe subscription billing an account that no longer exists.
+     * Delete the selected users.
+     *
+     * Skips yourself and anyone on a paid plan, because Stripe would keep
+     * billing them.
      */
     public function destroyMany(DestroyUsersRequest $request, DeleteUser $deleteUser): RedirectResponse
     {
@@ -266,8 +263,7 @@ class UserController extends Controller
     }
 
     /**
-     * Full-page visit for the same reason as impersonate(): the Blade shell must
-     * re-render without the PostHog kill switch so tracking resumes for the admin.
+     * Needs a full page load, so PostHog is switched on again for the admin.
      */
     public function stopImpersonate(Request $request): SymfonyResponse
     {

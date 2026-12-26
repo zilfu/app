@@ -21,24 +21,19 @@ type Point = { x: number; y: number };
 
 type Cursor = Point & { duration: number; visible: boolean };
 
-/**
- * What the open card shows, captured when it opens. The card fades out after
- * the step has already moved on, and must keep saying what it said.
- */
+/** The content of the card, kept while it fades out. */
 type Card = { element: HTMLElement; step: TourStep; index: number };
 
-// The two axes ease differently, so the cursor travels in a slight arc rather
-// than a ruler-straight line: that bend is most of what makes it read as a hand.
+// Different curves for the two axes make the cursor move in an arc.
 const EASE_X = "cubic-bezier(0.65, 0, 0.35, 1)";
 const EASE_Y = "cubic-bezier(0.33, 1, 0.68, 1)";
 
-/** A beat before the first move, so the page has landed before anything slides. */
+/** A short delay, so the page is ready. */
 const START_DELAY = 400;
 
 /**
- * What the tour waits out: a dialog or sheet over the app (popovers, the
- * tour's own card among them, don't count), or a page marked as the middle of
- * something, like picking which accounts to import.
+ * The tour waits while one of these is open: a dialog, a sheet, or a page that is in the
+ * middle of something.
  */
 const HOLD_SELECTOR = [
   '[role="dialog"][data-state="open"]:not([data-slot="popover-content"])',
@@ -50,7 +45,7 @@ function findTourElement(id: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-tour="${id}"]`);
 }
 
-/** Where the cursor tip rests on a target: just inside the edge the card opens from. */
+/** Get the point on the target where the cursor stops. */
 function restingPoint(element: HTMLElement, side: TourStep["side"]): Point {
   const rect = element.getBoundingClientRect();
 
@@ -59,7 +54,7 @@ function restingPoint(element: HTMLElement, side: TourStep["side"]): Point {
     : { x: rect.right - 8, y: rect.top + rect.height / 2 };
 }
 
-/** Longer trips take longer, within bounds that keep a hop and a crossing both unhurried. */
+/** Get the duration of a move, longer for a longer distance. */
 function travelTime(from: Point, to: Point): number {
   const distance = Math.hypot(to.x - from.x, to.y - from.y);
 
@@ -82,7 +77,7 @@ function nextFrame(): Promise<void> {
   });
 }
 
-/** The element, once the page that renders it has. Null if it never shows up. */
+/** Wait for an element, or get null when it never appears. */
 function waitForElement(id: string, timeout = 4000): Promise<HTMLElement | null> {
   return new Promise((resolve) => {
     const found = findTourElement(id);
@@ -115,11 +110,7 @@ function waitForElement(id: string, timeout = 4000): Promise<HTMLElement | null>
   });
 }
 
-/**
- * Resolves when the visit to `path` settles, landed or failed, so a bad one
- * cannot hang the tour. Other visits finishing meanwhile (the layout's poll)
- * are not it.
- */
+/** Wait until the visit to the path has finished, even when it failed. */
 function visitFinished(path: string, timeout = 10_000): Promise<void> {
   return new Promise((resolve) => {
     const off = router.on("finish", (event) => {
@@ -143,14 +134,14 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * Phone width, read now. `useIsMobile` only knows after its first effect,
- * which runs after the tour's: by then a phone could already have started it.
+ * Determine if this is a phone. `useIsMobile` only knows after its first effect, which is
+ * too late.
  */
 function isPhoneWidth(): boolean {
   return window.innerWidth < MOBILE_BREAKPOINT;
 }
 
-/** Whether something the tour waits out is up, watched only while the tour runs. */
+/** Determine if something is open that the tour waits for. */
 function useHeld(active: boolean): boolean {
   const [open, setOpen] = useState(false);
 
@@ -183,19 +174,10 @@ function useHeld(active: boolean): boolean {
 }
 
 /**
- * The product tour: a cursor of our own glides from one part of the app to
- * the next and a card beside it says what that part is for. When a step lives
- * on another page, the cursor clicks the real link there first, so the
- * navigation reads as something it did rather than a cut.
+ * The product tour: a cursor moves through the app, and a card explains each part.
  *
- * Nothing is dimmed or blocked: the app stays usable around the card. When a
- * dialog or sheet opens, the tour steps aside until it closes. Opened by
- * pressing the step's own target (New post), that is the user doing the step,
- * so the tour carries on from the next one; any other dialog brings the same
- * step back. Leaving a step's page does the same: the tour waits for its
- * target to come back rather than pulling the user there.
- *
- * Not on phones: the sidebar is a sheet there, and the tour doesn't run.
+ * The app stays usable. The tour waits while a dialog is open or the target is gone, and
+ * opening a step's own target completes that step. It doesn't run on phones.
  */
 export function ProductTour() {
   const { running, finish } = useProductTour();
@@ -208,7 +190,7 @@ export function ProductTour() {
   const [cursor, setCursor] = useState<Cursor | null>(null);
   const [card, setCard] = useState<Card | null>(null);
   const [showCard, setShowCard] = useState(false);
-  // The open card's target left the page (the user went elsewhere).
+  // Whether the target of the card is gone.
   const [lost, setLost] = useState(false);
 
   const cursorRef = useRef<Cursor | null>(null);
@@ -218,19 +200,18 @@ export function ProductTour() {
   const contentRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const actedRef = useRef(false);
-  // Whether the user's last press, while a card was up, was on its target.
+  // Whether the last click was on the target.
   const pressedRef = useRef(false);
-  // Whether this run has shown anything: one that hasn't has nothing to record.
+  // Whether any step was shown. Otherwise there is nothing to record.
   const shownRef = useRef(false);
   const closingRef = useRef(false);
-  // The sidebar was collapsed before the tour opened it, and goes back after.
+  // Whether to collapse the sidebar again at the end.
   const collapsedRef = useRef(false);
   const titleId = useId();
 
   const held = useHeld(steps !== null);
 
-  // Phones never get the tour, and the two billing dialogs own the screen
-  // until they are answered: wait them out.
+  // Wait for the billing dialogs.
   const blocked = isMobile || !!trial_offer || plan_picker?.required === true;
 
   const moveCursor = useCallback((next: Cursor) => {
@@ -242,8 +223,7 @@ export function ProductTour() {
     async (to: Point) => {
       const reduceMotion = prefersReducedMotion();
 
-      // First appearance: fade in a short way off and drift onto the target,
-      // rather than popping into place or crossing the whole screen.
+      // The first time, fade in near the target.
       if (cursorRef.current === null) {
         moveCursor({ x: to.x + 120, y: to.y + 90, duration: 0, visible: false });
         await nextFrame();
@@ -278,7 +258,7 @@ export function ProductTour() {
 
   const close = useCallback(
     (completed: boolean) => {
-      // Once: a double click on Done or the X must not record it twice.
+      // A double click must not record it twice.
       if (steps === null || closingRef.current) {
         return;
       }
@@ -297,11 +277,10 @@ export function ProductTour() {
         setSidebarOpen(false);
       }
 
-      // Recorded now rather than after the fade, so the stamp is sent before
-      // anything the user clicks next and never cancels it.
+      // Record it before the user's next click, which could cancel the request.
       finish(shownRef.current ? { completed, step: index + 1, steps: steps.length } : null);
 
-      // Long enough for the card and cursor to fade before the tour unmounts.
+      // Wait until the card has faded out.
       setTimeout(() => {
         cursorRef.current = null;
         closingRef.current = false;
@@ -325,8 +304,7 @@ export function ProductTour() {
     }
   }, [close, index, steps]);
 
-  // Start: settle which steps this user has, from what the shell rendered for
-  // them, so permissions are read once — off the sidebar itself.
+  // Get the steps for this user from the elements that are on the page.
   useEffect(() => {
     if (!running || blocked || isPhoneWidth() || steps !== null) {
       return;
@@ -356,8 +334,7 @@ export function ProductTour() {
     }
   }, [blocked, running, setSidebarOpen, sidebarOpen, steps, userId]);
 
-  // While a card is up, note whether each press lands on its target, so a
-  // dialog can tell whether the user opened it from there or from elsewhere.
+  // Remember whether the click was on the target, for when a dialog opens.
   useEffect(() => {
     if (!showCard || card === null) {
       return;
@@ -368,8 +345,7 @@ export function ProductTour() {
     const onPointerDown = (event: Event) => {
       pressedRef.current = card.element.contains(event.target as Node);
 
-      // A link leads to where the step gets done, and from there it can leave the
-      // app: connecting an account goes through the platform's own sign-in.
+      // A link may leave the app, so count the step as done.
       if (pressedRef.current && card.element instanceof HTMLAnchorElement) {
         saveTourProgress({ user: userId, step: card.step.target, acted: true });
       }
@@ -390,8 +366,9 @@ export function ProductTour() {
     };
   }, [card, showCard, userId]);
 
-  // A dialog opened from the step's own target is the user doing that step.
-  // Declared ahead of the step effect, which hides the card in this same commit.
+  // A dialog opened from the target completes the step.
+  //
+  // This must stay above the effect that hides the card.
   useEffect(() => {
     if (held && showCard && card !== null && pressedRef.current) {
       actedRef.current = true;
@@ -399,8 +376,7 @@ export function ProductTour() {
     }
   }, [card, held, showCard, userId]);
 
-  // The open card's target leaving the page (the user went somewhere else, or
-  // it re-rendered) would strand the card on nothing.
+  // Without its target, the card would point at nothing.
   useEffect(() => {
     if (!showCard || card === null) {
       return;
@@ -419,7 +395,7 @@ export function ProductTour() {
     };
   }, [card, showCard]);
 
-  // Lost: pick the step back up once its target is on the page again.
+  // Continue once the target is back.
   useEffect(() => {
     if (!lost || steps === null) {
       return;
@@ -443,15 +419,13 @@ export function ProductTour() {
     };
   }, [index, lost, steps]);
 
-  // Each step: hide the card, travel (clicking through to another page when
-  // the step lives there), then open the card on the target.
+  // Hide the card, move the cursor, and open the card on the next target.
   useEffect(() => {
     if (steps === null || closingRef.current) {
       return;
     }
 
     if (held || lost || isMobile) {
-      // Out of the way until it clears, then back in as on arrival.
       setShowCard(false);
 
       if (cursorRef.current) {
@@ -517,7 +491,7 @@ export function ProductTour() {
       }
 
       if (target === null) {
-        // Its page never drew it: move on rather than strand the cursor.
+        // Skip the step when its target never appears.
         next();
 
         return;
@@ -541,8 +515,8 @@ export function ProductTour() {
     };
   }, [steps, index, held, lost, isMobile, next, glideTo, moveCursor, press, userId]);
 
-  // A resized window or a scrolled page moves the target; keep the cursor on
-  // it, as the card already is. Capture, so inner scrolling areas count too.
+  // Follow the target when the window is resized or scrolled. Capturing also catches
+  // nested scroll areas.
   useEffect(() => {
     if (!showCard || card === null) {
       return;
@@ -572,8 +546,7 @@ export function ProductTour() {
   }
 
   const isLast = card !== null && steps !== null && card.index === steps.length - 1;
-  // A card still fading out after the step moved on, or the tour closing,
-  // takes no more clicks: a double click must not skip a step.
+  // Ignore clicks while the card fades out, so a double click can't skip a step.
   const current = card !== null && card.index === index && showCard;
 
   return (
@@ -599,7 +572,7 @@ export function ProductTour() {
             onOpenAutoFocus={(event) => {
               event.preventDefault();
 
-              // Only into an empty spot: never out of a field the user is typing in.
+              // Don't take the focus from a field.
               const active = document.activeElement;
 
               if (active === null || active === document.body) {
@@ -607,8 +580,8 @@ export function ProductTour() {
               }
             }}
             onEscapeKeyDown={(event) => {
-              // Radix hears Escape anywhere on the page; only one aimed at the
-              // card (focus inside it) ends the tour, not clearing a search.
+              // Radix hears Escape everywhere, so only react when the focus is in the
+              // card.
               if (contentRef.current?.contains(event.target as Node)) {
                 close(false);
               }

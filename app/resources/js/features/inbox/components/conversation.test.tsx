@@ -137,7 +137,7 @@ describe("Conversation reply flow", () => {
               author_username: null,
               author_name: null,
               author_avatar: null,
-              status: 3, // Error
+              status: 3,
               error: "rate limited",
             },
           ],
@@ -153,8 +153,6 @@ describe("Conversation reply flow", () => {
     expect(router.post).toHaveBeenCalledWith(
       "/spaces/7/inbox/replies/99/retry",
       {},
-      // Never `comments` — it is a deferred scroll prop, and reloading it here
-      // would discard every page the reader has scrolled through.
       expect.objectContaining({ only: ["selected", "counts", "inbox_unanswered"] }),
     );
   });
@@ -175,7 +173,7 @@ describe("Conversation reply flow", () => {
               author_username: null,
               author_name: null,
               author_avatar: null,
-              status: 2, // Published
+              status: 2,
               error: null,
             },
           ],

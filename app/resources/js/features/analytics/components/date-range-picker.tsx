@@ -7,15 +7,11 @@ interface Props {
   from: string;
   to: string;
   accountId: number | null;
-  /** The space's zone — the one the report already resolved its window in. */
+  /** The space's timezone. */
   timezone: string;
 }
 
-/**
- * The account is unchanged, so the reader's ordering still means something and
- * comes along; the page number does not, because the new window rarely has the
- * page they were on. See `carriedSort`.
- */
+/** Keeps the sort, but not the page number, which the new range may not have. */
 function applyRange(from: string, to: string, accountId: number | null) {
   const params: Record<string, string> = {
     from,

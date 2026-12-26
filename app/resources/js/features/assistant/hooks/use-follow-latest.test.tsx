@@ -11,7 +11,7 @@ function Chat({ lines }: { lines: number }) {
       <div
         ref={(element) => {
           if (element) {
-            // jsdom lays nothing out: 100px a line, seen through a 200px window.
+            // jsdom has no layout, so each line is 100px and the window is 200px.
             Object.defineProperty(element, "scrollHeight", {
               configurable: true,
               value: lines * 100,

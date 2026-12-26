@@ -7,7 +7,6 @@ use Illuminate\Support\Str;
 
 trait NormalizesEmail
 {
-    /** Normalize ordinary model writes before the database enforces the invariant. */
     protected function email(): Attribute
     {
         return Attribute::make(

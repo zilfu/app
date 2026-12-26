@@ -1,13 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/** How close to the end still counts as being there, in pixels. */
+/** The distance from the end, in pixels, that still counts as the end. */
 const NEAR = 48;
 
-/**
- * Keeps a scrolling conversation on its newest line as it grows, until the
- * person scrolls up to read: from then on it stays where they put it, until they
- * come back down or ask for the latest.
- */
+/** Keep the newest line in view, until the user scrolls up. */
 export function useFollowLatest(content: unknown) {
   const scroller = useRef<HTMLDivElement>(null);
   const lastTop = useRef(0);
@@ -33,7 +29,7 @@ export function useFollowLatest(content: unknown) {
 
     lastTop.current = element.scrollTop;
 
-    // A shorter page also moves the view up, but leaves it at the very end.
+    // A shorter page also moves the view up, but only to its end.
     if (movedUp && left > 1) {
       setFollowing(false);
     } else if (left <= NEAR) {

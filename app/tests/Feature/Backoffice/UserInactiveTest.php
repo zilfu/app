@@ -7,7 +7,9 @@ use App\Models\Post;
 use App\Models\Space;
 use App\Models\User;
 
-/** A solo, unpaid user who joined and was last seen long before the window. */
+/**
+ * Create a user without a plan who was last seen long ago.
+ */
 function dormantUser(array $attributes = []): User
 {
     return User::factory()->create([

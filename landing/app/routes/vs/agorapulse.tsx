@@ -181,8 +181,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "agorapulse";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Pricing & team",
@@ -270,8 +269,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 4".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({
   zilfu,
   agorapulse,
@@ -413,14 +411,14 @@ function HeadToHead() {
   );
 }
 
-// Agorapulse's published per-seat rates, billed annually, as checked June 2026.
-// Every paid plan includes 10 profiles; extra profiles are unpriced add-ons,
-// so every setup below stays within 10.
+// Agorapulse's prices per user, billed annually, as of June 2026.
+//
+// Plans include 10 profiles, and more have no public price, so every setup stays within
+// 10.
 const STANDARD = 79;
 const PROFESSIONAL = 119;
 
-// Common setups priced on both. Approvals force Professional; Zilfu takes the
-// smallest plan that holds the accounts.
+// Common setups. Approvals need Professional.
 const scenarios = [
   { who: "Solo marketer", setup: "1 person, 8 accounts", people: 1, accounts: 8, approvals: false },
   { who: "Small team", setup: "3 people, 10 accounts", people: 3, accounts: 10, approvals: false },

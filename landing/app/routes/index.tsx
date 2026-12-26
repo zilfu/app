@@ -170,7 +170,7 @@ function Tile({ tone, className }: { tone: string; className?: string }) {
 const chip =
   "rounded-full border bg-background/90 px-3 py-1.5 text-xs font-medium shadow-lg shadow-black/30 backdrop-blur";
 
-/** An inline icon chip that sits inside a sentence, sized to its font. */
+/** An icon within a sentence. */
 function InlineChip({
   icon: Icon,
   children,
@@ -236,9 +236,9 @@ const letterDelay = 28;
 const letterDuration = 320;
 
 /**
- * Cycles through the tools that can drive Zilfu, as an inline chip. Letters
- * drop out one after another, then the next name falls in the same way. Every
- * name keeps its width reserved, so the sentence wraps the same for all of them.
+ * Shows the tools that work with Zilfu, one after another.
+ *
+ * Each name reserves its width, so the sentence never wraps differently.
  */
 function RotatingTool() {
   const [index, setIndex] = useState(0);
@@ -318,8 +318,7 @@ function RotatingTool() {
         </span>
         {tools.map((item) => {
           return (
-            // The name is CSS content, so the page's text doesn't repeat it. The
-            // animated letters are separate boxes, which never kern.
+            // CSS content, so the name isn't in the page's text twice.
             <span
               key={item.label}
               data-name={item.label}

@@ -16,17 +16,10 @@ use League\Flysystem\Filesystem;
 use Psr\Http\Message\RequestInterface;
 
 /**
- * A disk serving $bytes over a real S3 client with only its transport stubbed.
+ * Build a disk with a real S3 client that serves the given bytes.
  *
- * `Storage::fake('s3')` is a local adapter exposing no `getClient()`, so a
- * suite built on it only ever exercises RemoteBytes' stream fallback — never
- * the ranged GET that runs in production. Keeping the client, the Flysystem
- * adapter and the Laravel disk in place and replacing the wire underneath them
- * puts that branch under test: the Range header asserted here is the one the
- * SDK would have put on the request.
- *
- * Every call lands in $log as ['name', 'bucket', 'key', 'range', 'bytes'], so
- * a test can say both what was asked for and how much came back.
+ * Storage::fake() has no S3 client, so it would never use ranged requests.
+ * Every call is recorded in $log.
  */
 function s3DiskServing(string $bytes, ?array &$log, bool $rangedReadsFail = false, string $root = ''): AwsS3V3Adapter
 {
@@ -113,11 +106,6 @@ it('reads a header out of a large object with a ranged GET', function () {
         ->and(objectReads($log)[0]['bytes'])->toBe(65536);
 });
 
-/**
- * The client is addressed directly rather than through Flysystem, so the key
- * has to be the one the disk stores under — a disk root belongs in it, and the
- * bucket has to be the configured one and not a default.
- */
 it('addresses the stored key on the configured bucket', function () {
     $disk = s3DiskServing(fakePng(100, 100), $log, root: 'tenant-a');
 
@@ -127,10 +115,6 @@ it('addresses the stored key on the configured bucket', function () {
         ->and(objectReads($log)[0]['key'])->toBe('tenant-a/media/small.png');
 });
 
-/**
- * Walking a handful of adjacent header fields is the normal shape of a probe,
- * and it has to cost one request rather than one per field.
- */
 it('serves adjacent reads out of the chunk it already fetched', function () {
     $bytes = fakePng(1200, 800).str_repeat('x', 1024 * 1024);
     $source = new RemoteBytes(s3DiskServing($bytes, $log), 'media/adjacent.png');
@@ -142,10 +126,6 @@ it('serves adjacent reads out of the chunk it already fetched', function () {
     expect(objectReads($log))->toHaveCount(1);
 });
 
-/**
- * S3 rejects a range that runs past the object, so the last window has to stop
- * at the final byte rather than at the chunk size.
- */
 it('clamps the window to the end of the object', function () {
     $bytes = str_repeat('a', 1000).'tail';
     $source = new RemoteBytes(s3DiskServing($bytes, $log), 'media/short.bin');
@@ -154,11 +134,6 @@ it('clamps the window to the end of the object', function () {
         ->and(objectReads($log)[0]['range'])->toBe('bytes=1000-1003');
 });
 
-/**
- * The point of the ranged path: a photo is measured off its header, not pulled
- * out of the bucket. If this branch silently fell through to the stream
- * fallback the dimensions would still be right and the cost would not be.
- */
 it('measures a large image without transferring it', function () {
     $bytes = fakePng(6000, 4000).str_repeat('x', 4 * 1024 * 1024);
     Storage::set('s3', s3DiskServing($bytes, $log));
@@ -170,11 +145,6 @@ it('measures a large image without transferring it', function () {
         ->and(strlen($bytes))->toBeGreaterThan(4 * 1024 * 1024);
 });
 
-/**
- * A video that was not exported with faststart carries its moov behind the
- * whole mdat. Seeking to it is the difference between two header reads and
- * dragging the entire upload back out of S3 on every probe.
- */
 it('measures a non-faststart video without transferring the mdat', function () {
     $tkhd = mp4Box('tkhd', str_repeat("\0", 76).pack('N', 1920 << 16).pack('N', 1080 << 16));
     $bytes = mp4Box('ftyp', 'isom'.str_repeat("\0", 8))
@@ -190,10 +160,6 @@ it('measures a non-faststart video without transferring the mdat', function () {
         ->and(objectReads($log))->toHaveCount(2);
 });
 
-/**
- * Disks that expose no client, and buckets that refuse a range, still have to
- * answer — at the cost of reading everything ahead of the offset.
- */
 it('falls back to a whole-object read when the ranged GET fails', function () {
     $bytes = fakePng(300, 200).str_repeat('x', 200 * 1024);
     $disk = s3DiskServing($bytes, $log, rangedReadsFail: true);

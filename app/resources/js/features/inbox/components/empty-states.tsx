@@ -19,7 +19,7 @@ const EMPTY_COPY: Record<InboxTab, { title: string; description: string }> = {
   },
 };
 
-/** Copy is driven by the server's `supported` list so it can never drift. */
+/** The networks come from the server's `supported` list. */
 export function NoAccounts({ supported }: { supported: string[] }) {
   const { socials } = useSocials();
 

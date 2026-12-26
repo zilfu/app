@@ -50,7 +50,7 @@ export function exportApiSpec() {
     APP_DEBUG: "false",
     APP_CONFIG_CACHE: join(directory, "config.php"),
     APP_ROUTES_CACHE: join(directory, "routes.php"),
-    // Never introspect or migrate the application's configured database.
+    // Never use the configured database.
     DB_URL: "",
     DB_CONNECTION: "sqlite",
     DB_DATABASE: database,
@@ -71,8 +71,8 @@ export function exportApiSpec() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  // CI and Docker reuse the artifact exported before SDK and image builds.
-  // Standalone local SDK/landing builds export from the current Laravel source.
+  // CI and Docker have already exported the contract. Otherwise, export it from the local
+  // source.
   if (process.argv.includes("--ensure") && process.env.API_SPEC_PREGENERATED === "1") {
     validateApiSpec(root, process.env.APP_URL || process.env.VITE_APP_URL);
   } else {

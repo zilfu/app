@@ -10,8 +10,7 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Stands in for a copy an earlier publish resized, which is all the deletion
- * rules care about: where it sits, not what is in it.
+ * Store a copy next to the media's object, as publishing does.
  */
 function fakeDerivativeOf(Media $media): string
 {
@@ -108,7 +107,6 @@ it('lets another space member reuse a library asset without consuming it', funct
     $post = Post::where('content', 'Reusing library media')->first();
     expect($post->media)->toHaveCount(1);
 
-    // The library asset is preserved (a replica is attached to the post instead).
     $this->assertDatabaseHas('media', [
         'id' => $media['id'],
         'space_id' => $space->id,
@@ -155,12 +153,6 @@ it('deletes a library asset, and the copies resized from it', function () {
     Storage::disk('s3')->assertMissing($derivative);
 });
 
-/**
- * A photo attached to a post is one object under several rows: the library row
- * and a replica per post, sharing the upload and therefore sharing every copy
- * resized off it. Deleting the library row takes the row and nothing else —
- * a job holding a derivative URL would otherwise be publishing from a 404.
- */
 it('leaves the object and its copies alone while a post replica points at them', function () {
     Storage::fake('s3');
     Bus::fake();
@@ -197,11 +189,6 @@ it('leaves the object and its copies alone while a post replica points at them',
     Storage::disk('s3')->assertExists($derivative);
 });
 
-/**
- * Refused before a byte moves, so nobody spends twenty minutes pushing a file
- * that was never going to be usable. Taken on trust — the object is measured
- * again on ingest, which is what actually decides.
- */
 it('refuses to sign an upload past the ceiling', function () {
     Storage::fake('s3');
     $space = Space::factory()->create();
@@ -229,13 +216,11 @@ it('signs an upload within the ceiling, and one that declares no size at all', f
         ->assertOk()
         ->assertJsonStructure(['upload_url', 'url', 'path']);
 
-    /** Old clients send no size; they are still signed, and still measured on ingest. */
     $this->actingAs($space->user)
         ->postJson('/api/media/sign', ['mime' => 'image/jpeg'])
         ->assertOk();
 });
 
-/** The declared size is theirs to invent, so the measurement is what decides. */
 it('refuses an object past the ceiling on ingest, and drops it', function () {
     Storage::fake('s3');
     config(['media.limits.upload.image' => 1024]);

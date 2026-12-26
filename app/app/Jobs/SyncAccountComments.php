@@ -25,13 +25,11 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Reconciliation backstop: webhooks do not fire on third-party edits/deletes or
- * hide-state changes, so periodically re-read recent conversations and upsert.
+ * Reads recent comments again, because webhooks don't cover edits, deletions
+ * and hidden comments.
  *
- * Activity-scoped to avoid re-polling the entire 30-day history every hour: a
- * post is re-read only when it's hot (recently published), has an active
- * conversation (a comment in the last 48h), or is due a daily catch-up (not
- * synced in the last 24h). This makes cost track activity, not post history.
+ * A post is only read when it is recent, has an active conversation, or wasn't
+ * read in the last day.
  */
 class SyncAccountComments implements ShouldQueue
 {
@@ -44,13 +42,19 @@ class SyncAccountComments implements ShouldQueue
     /** @var int[] */
     public array $backoff = [60, 300, 900];
 
-    /** Posts published or active within this window are polled every run. */
+    /**
+     * Posts published or active within these hours are read on every run.
+     */
     private const HOT_HOURS = 48;
 
-    /** Quiet posts still get a catch-up poll at most this stale. */
+    /**
+     * Quiet posts are read at least this often.
+     */
     private const CATCHUP_HOURS = 24;
 
-    /** Oldest posts we reconcile at all. */
+    /**
+     * Older posts are never read.
+     */
     private const WINDOW_DAYS = 30;
 
     public function __construct(public Account $account)
@@ -66,8 +70,7 @@ class SyncAccountComments implements ShouldQueue
 
     public function handle(CommentManager $comments, InboxCommentWriter $writer, OAuthManager $oauth): void
     {
-        // Re-checked here, not only at dispatch, so removing a platform's
-        // OAuth keys also drains jobs already queued.
+        // Checked here too, for the jobs that were already queued.
         if (! $oauth->isEnabled($this->account->social)) {
             return;
         }
@@ -94,9 +97,8 @@ class SyncAccountComments implements ShouldQueue
             return;
         }
 
-        // Only comments that existed before this reconciliation began may be
-        // tombstoned. A webhook can insert a newer row while the remote post
-        // snapshots are being fetched, and that row must survive this sweep.
+        // Only comments that existed before this run may be marked as removed,
+        // because a webhook can add newer ones while it runs.
         $tombstoneCandidateIdsByPost = InboxComment::query()
             ->where('account_id', $this->account->id)
             ->whereIn('post_id', $posts->modelKeys())
@@ -122,8 +124,7 @@ class SyncAccountComments implements ShouldQueue
         $remainingPosts = $posts->values();
         $firstPost = $remainingPosts->shift();
 
-        // Probe one post before any concurrent fan-out. A revoked token or an
-        // account-wide scope failure should still stop after a single request.
+        // Try one post first, so a revoked token stops after a single request.
         if ($firstPost !== null) {
             $stopAfterBatch = ! $this->collectReconciliation(
                 $reconciliations,
@@ -179,11 +180,9 @@ class SyncAccountComments implements ShouldQueue
                 foreach ($stored as $comment) {
                     $seen[] = $comment->remote_comment_id;
 
-                    // A foreign comment old enough that its webhook should long have
-                    // arrived, created only now by the poll on a post we had synced
-                    // before — the webhook missed it. First syncs are excluded (their
-                    // backfill is expected), as is anything younger than the grace
-                    // window (its webhook may simply still be in flight).
+                    // A comment created by this run counts as missed by the
+                    // webhook, unless this is the post's first sync or the
+                    // comment is too recent.
                     if ($reconciliation['previously_synced']
                         && $comment->wasRecentlyCreated
                         && ! $comment->is_owned_by_me
@@ -193,9 +192,8 @@ class SyncAccountComments implements ShouldQueue
                     }
                 }
 
-                // Tombstone comments that vanished from the conversation (deleted/hidden
-                // remotely — Threads emits no webhook for that). Only when we actually
-                // got replies back, so an empty/failed page never mass-archives a post.
+                // Mark the comments that are gone as removed. An empty answer
+                // may be a failure, so it changes nothing.
                 if ($seen !== [] && $tombstoneCandidateIds !== []) {
                     InboxComment::query()
                         ->where('account_id', $this->account->id)
@@ -244,8 +242,8 @@ class SyncAccountComments implements ShouldQueue
     }
 
     /**
-     * Add one successful remote snapshot to the write batch. False means an
-     * account-wide authentication failure should stop the sweep.
+     * Add one post's comments to the batch. False means the account's token
+     * failed, so the run must stop.
      *
      * @param  Collection<int, array{post: Post, rows: array<int, array<string, mixed>>, previously_synced: bool}>  $reconciliations
      * @param  array<int, array<string, mixed>>|\Throwable  $result
@@ -253,9 +251,7 @@ class SyncAccountComments implements ShouldQueue
     private function collectReconciliation(Collection $reconciliations, Post $post, array|\Throwable $result): bool
     {
         if ($result instanceof \Throwable) {
-            // Meta revoked the token out-of-band (password change,
-            // deauthorization). It cannot be refreshed and every post would
-            // fail the same way, so flag the account for reconnection and stop.
+            // The token was revoked, so ask the user to reconnect and stop.
             if ($this->isTokenRevoked($result)) {
                 $this->account->update(['disconnected_at' => now()]);
 
@@ -267,8 +263,8 @@ class SyncAccountComments implements ShouldQueue
                 return false;
             }
 
-            // A permission the token never carried fails identically on every
-            // post, so record it once and stop rather than reporting the backlog.
+            // A missing permission fails for every post, so record it once and
+            // stop.
             if ($this->isScopeDenied($result)) {
                 $this->recordScopeDenial($this->account, AccountCapability::Inbox, $result);
 

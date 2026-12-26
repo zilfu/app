@@ -10,9 +10,10 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
 /**
- * Reports one activation milestone to Resend. Queued so the request that
- * triggered it never blocks on Resend, and retried so a transient outage does
- * not leave an automation waiting on an event that already happened.
+ * Reports a milestone to Resend.
+ *
+ * Queued so the request never waits for Resend, and retried so an outage
+ * doesn't lose the event.
  */
 class SendResendEvent implements ShouldQueue
 {

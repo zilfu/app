@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Attach a member to a space with the given permission strings.
+ * Add a member with the given permissions to a space.
  *
  * @param  array<int, string>  $permissions
  */
@@ -344,8 +344,7 @@ it('replicates media when sharing across multiple accounts in one cluster', func
 
     $resolved = Post::where('content', 'A1')->first()->media->first();
 
-    // Each account's post gets its own replicated row, and the uploaded asset is
-    // also retained once in the space library (post_id null).
+    // The library keeps the asset, next to a copy for each post.
     expect(Media::where('path', $resolved->path)->whereNotNull('post_id')->count())->toBe(2);
     expect(Media::where('path', $resolved->path)->whereNull('post_id')->count())->toBe(1);
 });
@@ -409,7 +408,7 @@ it('refuses an MCP fan-out that needs more posts than the owner has left, creati
     $space = Space::factory()->create();
     $accounts = Account::factory()->count(3)->for($space)->create(['social' => 'threads']);
 
-    // Limit-minus-one posts are already spent, so a three-account call cannot fit.
+    // Leaves one post in the monthly quota.
     Post::factory()->count(Plan::Free->monthlyPostLimit() - 1)->for($space->user)->for($accounts->first())->create();
 
     SocialMediaServer::actingAs($space->user)

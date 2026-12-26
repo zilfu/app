@@ -9,11 +9,7 @@ import { cn } from "@/shared/lib/utils";
 import type { Account } from "@/shared/types";
 import type { PostMetadata } from "../domain/post-composer";
 
-/**
- * Per-account platform settings (Threads topic tag, Pinterest board/title/link,
- * TikTok privacy & disclosure, YouTube title/privacy/audience). Shared between
- * the create and edit dialogs.
- */
+/** The settings of each platform, such as Pinterest's board or YouTube's title. */
 export function NetworkSettings({
   account,
   meta,
@@ -37,11 +33,7 @@ export function NetworkSettings({
   readOnly?: boolean;
   disclosure: boolean;
   onDisclosureChange: (checked: boolean) => void;
-  /**
-   * The banner line refusing each setting, when one does. Presence marks the
-   * control; the sentence itself stays in the banner, which is the only place
-   * in the sheet a refusal is certain to be read.
-   */
+  /** The id of the error about each setting. */
   topicTagMark?: string;
   titleMark?: string;
   linkMark?: string;
@@ -436,11 +428,7 @@ export function NetworkSettings({
             </AlertDescription>
           </Alert>
         )}
-        {/*
-          One video and nothing else — the upload has a single video slot, so a
-          second clip or a cover image would go nowhere. Saving refuses this, so
-          it is worth saying while the post is still being written.
-        */}
+        {/* YouTube takes a single video, which saving enforces too. */}
         {!readOnly && hasVideo && media.length > 1 && (
           <Alert>
             <InfoIcon />

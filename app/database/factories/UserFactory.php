@@ -31,10 +31,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * An account created after Free was retired: no subscription means no plan
-     * at all, so the paywall applies. The default above is an account that
-     * kept the legacy Free plan, which is how most tests expect an
-     * unsubscribed user to behave.
+     * An account without any plan. The default one keeps the legacy Free plan.
      */
     public function withoutPlan(): static
     {
@@ -44,8 +41,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * Had the free week and let it run out: the cancelled Stripe trial and the
-     * once-ever stamp, as the webhook leaves them. Pair with withoutPlan().
+     * An account whose free week ran out. Combine with withoutPlan().
      */
     public function trialEnded(): static
     {
@@ -58,14 +54,14 @@ class UserFactory extends Factory
             'stripe_price' => config('stripe.prices.pro'),
             'quantity' => 1,
             'ends_at' => now()->subDays(3),
-            // Older than anything a test creates next, so a later subscription reads as the latest.
+            // Older than anything a test creates later, so a new subscription
+            // counts as the latest.
             'created_at' => now()->subDays(10),
         ]));
     }
 
     /**
-     * In the middle of the free week, no card yet: a trialing Pro subscription
-     * as FreeTrial::start() leaves it. Pair with withoutPlan().
+     * An account in its free week, without a card. Combine with withoutPlan().
      */
     public function onFreeTrial(): static
     {

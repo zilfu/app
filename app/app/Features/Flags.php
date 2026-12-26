@@ -7,8 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Laravel\Pennant\Feature;
 
 /**
- * The feature flags an admin can manage, and the two ways each is given out:
- * to one person, or to everyone.
+ * The feature flags an admin can give to one person or to everyone.
  */
 class Flags
 {
@@ -42,8 +41,7 @@ class Flags
     }
 
     /**
-     * Whether the flag was given to this person by name, whatever the switch
-     * for everyone says.
+     * Determine if the flag was given to this person, whatever the switch says.
      *
      * @param  class-string  $flag
      */
@@ -61,10 +59,10 @@ class Flags
     }
 
     /**
-     * How many people were given the flag by name.
+     * Count the people who were given the flag.
      *
-     * Read from Pennant's table because Pennant has no way to ask. A store
-     * other than the database keeps nothing to count.
+     * Pennant can't count, so this reads its table and only works with the
+     * database store.
      *
      * @param  class-string  $flag
      */
@@ -76,15 +74,14 @@ class Flags
 
         return DB::table(config('pennant.stores.database.table') ?? 'features')
             ->where('name', Feature::name($flag))
-            // Every other row is a person: these flags are only ever checked
-            // for a user or for nobody.
+            // Every other row is a person.
             ->where('scope', '!=', Feature::serializeScope(null))
             ->where('value', 'true')
             ->count();
     }
 
     /**
-     * The flags as the backoffice lists them.
+     * Get the flags for the backoffice list.
      *
      * @return list<array{name: string, label: string, description: string, everyone: bool, people: int}>
      */
@@ -100,7 +97,7 @@ class Flags
     }
 
     /**
-     * The flags as one person's backoffice page lists them.
+     * Get the flags for one person's backoffice page.
      *
      * @return list<array{name: string, label: string, description: string, everyone: bool, enabled: bool}>
      */

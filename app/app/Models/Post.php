@@ -60,16 +60,11 @@ class Post extends Model
     }
 
     /**
-     * Published posts that carry usable analytics.
+     * Published posts with collected analytics.
      *
-     * Several drivers write an empty array when a platform answers with no
-     * data, which passes a NOT NULL check but is not a measurement: counted as
-     * a real zero it drags averages down and inflates the post count behind
-     * every figure. The comparison is cast to text rather than using a JSON
-     * operator because the column is `json`, which PostgreSQL gives no
-     * equality operator at all, and because the test suite runs on SQLite.
-     *
-     * A stored `{"views": 0}` is a genuine measurement and stays in.
+     * Drivers can store an empty array, which isn't a measurement. It is
+     * compared as text because PostgreSQL can't compare `json` columns, and the
+     * tests run on SQLite.
      *
      * @param  \Illuminate\Database\Eloquent\Builder<Post>  $query
      */
@@ -82,17 +77,10 @@ class Post extends Model
     }
 
     /**
-     * Published inside a reporting window.
+     * Posts published inside a reporting window.
      *
-     * The bounds arrive carrying the organization timezone, which is the right
-     * instant but the wrong string: Laravel binds a DateTimeInterface with
-     * `format('Y-m-d H:i:s')` and never converts it, so an Auckland midnight
-     * would reach the database as `00:00:00` and be compared against
-     * UTC-stored timestamps — sliding the whole window by the zone's offset
-     * and dropping a post the KPI cards above the chart still counted.
-     * Converting to UTC here is not optional, which is why every analytics
-     * range query goes through this scope rather than writing its own
-     * whereBetween.
+     * The dates must be converted to UTC, because Laravel binds them without
+     * their timezone.
      *
      * @param  \Illuminate\Database\Eloquent\Builder<Post>  $query
      */

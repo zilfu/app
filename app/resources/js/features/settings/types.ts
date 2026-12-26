@@ -29,16 +29,16 @@ export type OrganizationInvitation = {
   is_expired: boolean;
 };
 
-/** The account's API key: one per user, revealable, rotatable. */
+/** The user's own API key. */
 export type ApiKey = {
   id: number;
-  /** Null when the stored plaintext cannot be read back — see maskedSecret(). */
+  /** Null when the key can't be decrypted. */
   masked: string | null;
   created_at: string;
   last_used_at: string | null;
 };
 
-/** Every other token: created by hand or by `zilfu login`, shown once. */
+/** An extra key, which is only shown once. */
 export type Token = {
   id: number;
   name: string;
@@ -46,7 +46,7 @@ export type Token = {
   last_used_at: string | null;
 };
 
-/** An assistant that signed in through the browser. The same one twice is two entries. */
+/** An assistant that signed in through the browser. */
 export type ConnectedAssistant = {
   id: string;
   name: string;

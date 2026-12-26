@@ -41,7 +41,7 @@ const EMPTY_COPY: Record<StatusTab, { title: string; description: string; icon: 
   },
 };
 
-/** The feed and table share one empty state: what is missing is the tab's posts, not a view. */
+/** The empty state of the feed and the table. */
 export function PostsEmpty({
   tab,
   className,

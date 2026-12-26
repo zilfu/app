@@ -2,10 +2,7 @@ import { MessageSquareWarningIcon } from "lucide-react";
 import { formatDateTime } from "@/shared/lib/dates";
 import type { PostReview } from "@/shared/types";
 
-/**
- * The one piece of approval context an editor needs: what to change before
- * resubmitting. The complete thread and every review action live in Approvals.
- */
+/** The feedback to address before submitting the post again. */
 export function ComposerRequestedChanges({ review }: { review: PostReview }) {
   const feedback = review.comments?.at(-1);
 

@@ -17,15 +17,7 @@ import {
   isScheduledCommentEditable,
 } from "../domain/post-composer";
 
-/**
- * The follow-up comment drafted alongside the post — the link that would have
- * cost the post its reach if it went in the body.
- *
- * The composer mounts this only once there is a comment to show — opened from
- * the post box's toolbar, drafted, or already on the post — so a post without
- * one carries no empty panel. A comment that has started publishing can no
- * longer be changed, so it renders as prose instead of a form.
- */
+/** The comment to publish after the post. Read-only once it is being published. */
 export function ComposerCommentField({
   onOpenChange,
   content,
@@ -44,19 +36,18 @@ export function ComposerCommentField({
   onContentChange: (value: string) => void;
   delayMinutes: number;
   onDelayChange: (minutes: number) => void;
-  /** The strictest limit across the networks this comment fans out to. */
+  /** The lowest limit of the networks that get this comment. */
   limit: number;
   existing?: ScheduledComment | null;
   readOnly?: boolean;
   /**
-   * Whether to name the networks that take a follow-up comment. Worth saying
-   * when the post fans out to a mixed selection and some of them will not get
-   * one; noise when the post targets a single account that will.
+   * Whether to name the networks that support comments. Only useful when some of the
+   * selected ones don't.
    */
   showNetworksNote?: boolean;
-  /** The banner line refusing this comment, when one does — marks the box. */
+  /** The id of the error about this comment. */
   mark?: string;
-  /** Offered only while the existing comment can still be called back. */
+  /** Offered while the comment can still be canceled. */
   onCancel?: () => void;
 }) {
   const locked = readOnly || (existing !== null && !isScheduledCommentEditable(existing.status));
@@ -85,17 +76,11 @@ export function ComposerCommentField({
     />
   );
 
-  /**
-   * A reply hanging off the post rather than a panel beside it: the connector
-   * and indent say "this goes under your post", which is what a follow-up
-   * comment is. It opens from the post box's own toolbar, so there is nothing
-   * to find further down the form.
-   */
   return (
     <div className="relative pl-7">
       <span
         aria-hidden
-        // Reaches up through the form gap to the post box above it.
+        // Connects the comment to the post above it.
         className="absolute -top-4 left-3 h-[2.6rem] w-3 rounded-bl-md border-b border-l border-border"
       />
       <div className="flex flex-col gap-2 rounded-lg border bg-muted/20 p-3">

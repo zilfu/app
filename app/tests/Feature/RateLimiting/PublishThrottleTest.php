@@ -13,7 +13,7 @@ beforeEach(function () {
 });
 
 it('allows 30 post creations per user before throttling and isolates other users', function () {
-    // Keep the monthly Free quota from masking the per-minute request limit.
+    // Without a plan's quota, only the limit per minute applies.
     $space = Space::factory()->for(User::factory()->gifted())->create();
     $account = Account::factory()->for($space)->threads()->create();
     $otherSpace = Space::factory()->create();
@@ -59,7 +59,6 @@ it('counts inbox replies against the publish limit', function () {
         ->postJson("/spaces/{$space->id}/inbox/{$comment->id}/reply", ['content' => 'Thanks!'])
         ->assertTooManyRequests();
 
-    // A retry is another send, so it is refused out of the same budget.
     $this->actingAs($space->user)
         ->postJson("/spaces/{$space->id}/inbox/replies/1/retry")
         ->assertTooManyRequests();

@@ -2,10 +2,7 @@ import { Badge } from "@zilfu/design/badge";
 import { subscriptionStatusBadge } from "../domain/subscription-status";
 import type { BackofficeOrganizationQuota } from "../types";
 
-/**
- * The plan, and beside it the subscription status when it is anything but
- * plainly active: a trial, a failed payment, a cancellation.
- */
+/** The plan, with the status of its subscription unless it is active. */
 export function PlanBadge({
   plan,
 }: {

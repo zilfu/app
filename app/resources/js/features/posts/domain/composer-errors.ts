@@ -1,30 +1,14 @@
 import type { Account } from "@/shared/types";
 
 /**
- * One error shape for both composer submit paths, and one rule for where a
- * refusal goes: into the header banner, always, in full.
+ * Turns the errors of both submit paths into the same list.
  *
- * Creating a post goes out through Inertia's `useForm`, so its refusals arrive
- * as a flat bag keyed by field path (`items.0.main.content`). Updating one goes
- * out over `$fetch`, so they arrive as a *thrown* error carrying Laravel's
- * validation body, keyed without the item prefix (`content`). Same server
- * rules, two wire shapes — normalising them here is what lets one composer
- * render either.
- *
- * Everything lands in the banner because the banner is the only error surface
- * in the sheet that sits outside a scroll container, and the only one that
- * needs no field to exist first. Routing to fields was an allowlist, and the
- * server can key a refusal on anything: `items.0.metadata.link` matched no
- * branch, so a mistyped Pinterest link was a submit that did nothing and said
- * nothing. A catch-all cannot have that failure mode — a key nobody
- * anticipated is still a sentence the writer can read.
- *
- * Fields no longer carry the text. They carry a mark — a destructive ring and
- * an `aria-describedby` pointing at the banner line — so a refusal says which
- * control it is about without being printed twice.
+ * Inertia returns the errors of a new post by path (`items.0.main.content`), and `$fetch`
+ * throws those of an update without that prefix (`content`). Every error is listed, even
+ * one without a field.
  */
 
-/** The controls a refusal can point at. Anything else is banner-only. */
+/** The fields an error can mark. */
 export type ComposerField =
   | "account"
   | "content"
@@ -35,23 +19,17 @@ export type ComposerField =
   | "topicTag"
   | "link";
 
-/** One line in the banner, and the mark it lights. */
 export type ComposerIssue = {
-  /** Stable within a render, so a field can name this line in `aria-describedby`. */
+  /** The id that a field's `aria-describedby` points to. */
   id: string;
   message: string;
-  /** The control to mark, when the key named one. */
+  /** The field to mark, if there is one. */
   field?: ComposerField;
   /**
-   * Whose control to mark, as account ids rather than the submitted index.
+   * The accounts the error is about, or none for the whole post.
    *
-   * Laravel keys a fan-out refusal by its position in the payload, which is
-   * only meaningful against the roster that was submitted — and the writer can
-   * change the selection while the refusal is still on screen. Resolving the
-   * index to an id at normalisation time is what stops a refusal about the X
-   * account re-attaching itself to whichever account slid into that position.
-   *
-   * Empty means the refusal belongs to the post as a whole.
+   * Laravel uses the position in the request, which changes with the selection, so ids
+   * are kept instead.
    */
   accountIds: string[];
 };
@@ -60,58 +38,33 @@ export type ComposerErrors = { issues: ComposerIssue[] };
 
 export const NO_COMPOSER_ERRORS: ComposerErrors = { issues: [] };
 
-/**
- * Which composer a banner line belongs to, so its id is unique on the page.
- *
- * pages/posts.tsx mounts a create composer and an edit composer at once, and a
- * `?view=<id>` deep link with New post open has both on screen. Fields point at
- * their refusal with `aria-describedby`, so positional ids alone collided: both
- * banners emitted `composer-issue-0`, and a screen reader read out the other
- * sheet's sentence. The schedule radios are namespaced for the same reason.
- */
+/** The composer the error belongs to. The page can have two, so their ids must differ. */
 export type ComposerScope = "create" | "edit";
 
-/** The id a field names in `aria-describedby`. Stable within a render. */
+/** Get the id of an error, for `aria-describedby`. */
 export function composerIssueId(scope: ComposerScope, position: number): string {
   return `${scope}-composer-issue-${position}`;
 }
 
 /**
- * Which call in the update ladder answered.
+ * The request that failed.
  *
- * A save is up to four requests and they do not share a key space: the post
- * endpoint calls the body `content`, and so does the comment endpoint. Without
- * knowing who replied, a rejected follow-up comment would mark the post body.
+ * The post and the comment both name their text `content`.
  */
 export type ComposerStage = "post" | "comment";
 
-/**
- * The keys the composer is allowed to refuse on its own behalf.
- *
- * Server keys, deliberately: a refusal the composer makes has to travel the
- * same road as one the server makes, or it would land somewhere else in the
- * banner and mark a different control.
- */
+/** The errors the composer adds itself, with the same keys as the server. */
 export type ComposerRefusalKey = "items" | "at";
 
-/** Fields to mark, each pointing at the banner line that explains it. */
+/** The fields to mark, with the id of their error. */
 export type ComposerMarks = Partial<Record<ComposerField, string>>;
 
 const ITEM_KEY = /^items\.(\d+)\.(.+)$/;
 const MEDIA_KEY = /^(main\.)?media(\.|$)/;
 const COMMENT_KEY = /^comment(\.|$)/;
 
-/**
- * The one place a server key becomes a field, for both key spaces at once.
- *
- * The create path prefixes everything with `items.N.` and nests the body under
- * `main`; the update path submits a single post and does neither. Stripping
- * the prefix first is what collapses the two into one table — and one table is
- * what stops the same refusal rendering in different places depending on which
- * button the writer pressed.
- */
+/** Get the field of an error, from its key without the item prefix. */
 function fieldFor(rest: string, stage: ComposerStage): ComposerField | undefined {
-  // The comment endpoint's whole key space belongs to the comment box.
   if (stage === "comment") {
     return "comment";
   }
@@ -148,20 +101,13 @@ function fieldFor(rest: string, stage: ComposerStage): ComposerField | undefined
     return "link";
   }
 
-  /**
-   * Deliberately undefined, not a fallback field. `items.N.social` carries
-   * App\Rules\YouTubePostShape's messages, which can be about the video, the
-   * title or the description — marking any one of them would be a guess. The
-   * remaining metadata keys (privacy, board, category, cover image) come from
-   * selects the writer cannot put a bad value into, so they only ever appear
-   * when something is genuinely unanticipated. Both still get a banner line.
-   */
+  /** Not a fallback, because the error may be about any field. */
   return undefined;
 }
 
 type RawIssue = { message: string; field?: ComposerField; index?: number };
 
-/** Split a server key into the item it belongs to and the field it names. */
+/** Split a key into its item and its field. */
 function classify(key: string, stage: ComposerStage): { field?: ComposerField; index?: number } {
   const match = ITEM_KEY.exec(key);
 
@@ -171,7 +117,7 @@ function classify(key: string, stage: ComposerStage): { field?: ComposerField; i
   };
 }
 
-/** `@alpha, @beta` — who a shared refusal is about, in submission order. */
+/** Get the handles of the accounts, such as `@alpha, @beta`. */
 function handles(accountIds: string[], submitted: Account[]): string {
   return accountIds
     .map((id) => {
@@ -189,13 +135,9 @@ function handles(accountIds: string[], submitted: Account[]): string {
 }
 
 /**
- * Fold the raw bag into banner lines.
+ * Group the same errors of several accounts.
  *
- * Refusals are grouped by field and message, so one body that is too long for
- * three accounts is one line naming all three rather than the same sentence
- * three times. The names are only prefixed on a genuine fan-out: on a
- * single-account post there is nothing to disambiguate and `@brand — ` in
- * front of every line is noise.
+ * Accounts are only named when the post has more than one.
  */
 function toIssues(raw: RawIssue[], submitted: Account[], scope: ComposerScope): ComposerIssue[] {
   const groups = new Map<
@@ -230,11 +172,9 @@ function toIssues(raw: RawIssue[], submitted: Account[], scope: ComposerScope): 
 }
 
 /**
- * Sort an Inertia error bag (creating a post) into banner lines.
+ * Get the errors of a new post.
  *
- * `submitted` is the roster the rejected payload was built from, in payload
- * order — not the roster on screen now. Passing the current selection here
- * would re-attribute every refusal the moment the writer changed it.
+ * `submitted` are the accounts that were sent, not the ones selected now.
  */
 export function composerErrorsFromForm(
   errors: Record<string, string>,
@@ -251,21 +191,10 @@ export function composerErrorsFromForm(
 }
 
 /**
- * Sort a rejected `$fetch` save (updating a post) into banner lines, or return
- * null when the failure was not one the server explained — a network drop, a
- * 500 — and the caller should report it as such instead.
+ * Get the errors of an update, or null when the server didn't explain the failure.
  *
- * Two 422 shapes arrive here. `ValidationException` carries an `errors` bag.
- * `abort(422, 'message')` carries none at all, and the app raises it for every
- * refusal a rule object cannot express: the plan post quota, a comment on a
- * network that takes none, a post that already has one. Reading only the bag
- * turned all of those into "Something went wrong, try again" — advice that
- * could never work — and filed a Sentry issue for a business rule behaving
- * exactly as designed.
- *
- * A bag that is present but *empty* is still not a validation failure: nothing
- * here can explain it, and the `message` beside it is the bare HTTP reason
- * phrase rather than anything worth showing.
+ * `abort(422)` only has a `message`, without the `errors` that a validation has. When
+ * `errors` is empty, the message says nothing useful.
  */
 export function composerErrorsFromResponse(
   error: unknown,
@@ -305,14 +234,7 @@ export function composerErrorsFromResponse(
   return null;
 }
 
-/**
- * Banner lines for refusals that have no control in this composer at all.
- *
- * The approval thread is the case: its `body` and `comment` keys belong to
- * textareas the review panel owns, and one of them collides with the post's
- * own follow-up comment. Classifying them would mark the wrong box, so they
- * are carried as plain sentences instead. Identical ones still collapse.
- */
+/** Get errors without a field, for the review. Its keys would mark the wrong fields. */
 export function composerIssuesFromMessages(
   messages: string[],
   scope: ComposerScope = "create",
@@ -329,13 +251,9 @@ export function composerIssuesFromMessages(
 }
 
 /**
- * Drop the refusals that are no longer about anything.
+ * Get the errors that still apply.
  *
- * Deselecting an account after a failed submit is the writer answering the
- * refusal — the payload it was keyed to is not the payload the next submit
- * will send. Issues that belong to no account in particular always stand: an
- * unrecognised key resolves to no account, and filtering those would put the
- * silent-failure bug straight back.
+ * The ones of deselected accounts don't, and the ones without an account always do.
  */
 export function visibleComposerIssues(
   issues: ComposerIssue[],
@@ -360,19 +278,12 @@ export function visibleComposerIssues(
   });
 }
 
-/**
- * Which control each issue marks.
- *
- * `byAccount` is what the customize column reads — one account per section, so
- * a refusal marks the editor it is actually about. `any` is what every other
- * layout reads: a single-post editor has one account, and a fan-out with the
- * column closed has nowhere else to put the mark.
- */
+/** Get the fields to mark, for each account and overall. */
 export function composerMarks(issues: ComposerIssue[]): {
-  /** Marks belonging to the post rather than to any one account. */
+  /** For the post as a whole. */
   shared: ComposerMarks;
   byAccount: Record<string, ComposerMarks>;
-  /** Every mark merged — `shared` plus all of `byAccount`. */
+  /** Everything in `shared` and `byAccount`. */
   any: ComposerMarks;
 } {
   const shared: ComposerMarks = {};

@@ -40,8 +40,6 @@ it('records a refusal without touching the granted list', function () {
     $this->scopes->recordGranted($account, ['pages_manage_posts', 'pages_manage_engagement']);
     $this->scopes->recordDenied($account, 'pages_manage_engagement');
 
-    // The platform said it was granted and then refused the call — the refusal
-    // is the more recent truth, and a revoked grant is a real state.
     expect($this->scopes->state($account, 'pages_manage_engagement'))->toBe(ScopeGrant::Denied)
         ->and($account->fresh()->scope_state['granted'])->toContain('pages_manage_engagement');
 });
@@ -51,7 +49,6 @@ it('does not write an empty granted list when the check could not run', function
 
     $this->scopes->recordGranted($account, null);
 
-    // An empty list would read as "everything denied" and flag a healthy account.
     expect($account->fresh()->scope_state)->toBeNull()
         ->and($this->scopes->lacks($account, AccountCapability::FirstComment))->toBeFalse();
 });
@@ -78,8 +75,6 @@ it('maps a denied scope onto the capability that needs it', function () {
 });
 
 it('names the inbox to an ordinary customer, now that they can open it', function () {
-    // Threads keys the inbox off threads_read_replies. This used to resolve to
-    // an empty list for ordinary customers.
     $account = Account::factory()->threads()->create();
 
     $this->scopes->recordCapabilityDenied($account, AccountCapability::Inbox);
@@ -132,8 +127,6 @@ it('clears a recorded denial when the account reconnects', function () {
 
     $this->actingAs($space->user)->get("/oauth/callback?code=abc&state={$state}");
 
-    // The token that earned the refusal no longer exists, and the fresh connect
-    // reported a full grant.
     expect($this->scopes->lacks($account->fresh(), AccountCapability::FirstComment))->toBeFalse()
         ->and($account->fresh()->scope_state['granted'])->toContain('instagram_business_manage_comments');
 });

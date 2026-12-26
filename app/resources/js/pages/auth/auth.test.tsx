@@ -12,7 +12,6 @@ vi.mock("@inertiajs/react", async () => {
 
 beforeEach(resetInertia);
 
-/** What a server with Google set up and sign-up open sends to both pages. */
 const pageProps = { can_sign_up: true, google_sign_in: true };
 
 describe.each([

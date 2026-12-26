@@ -13,19 +13,11 @@ use RuntimeException;
 use Throwable;
 
 /**
- * The free Pro week every new owner can start from the paywall, no card.
+ * The free Pro week a new owner can start without a card.
  *
- * It is a real Stripe subscription from the first second: Pro, trialing for
- * DAYS days, with Stripe told to cancel it at the end if no payment method has
- * been added by then. So everything downstream is the ordinary subscription
- * lifecycle: `subscribed('default')` is true while it runs, a card added at any
- * point is charged when the trial ends, and an expiry arrives as the same
- * `customer.subscription.deleted` that parks a lapsed plan's accounts.
- *
- * What this class adds on top is the trial's own bookkeeping: who may start
- * one, retiring it when the trialist upgrades through checkout, and the two
- * moments the reminder emails hang on (the trial converting, the trial running
- * out), reported to Resend.
+ * It is a real Stripe subscription that cancels itself when no card was added,
+ * so the normal subscription handling applies. This class decides who may start
+ * one, ends it after an upgrade, and reports it to Resend.
  */
 class FreeTrial
 {
@@ -34,21 +26,11 @@ class FreeTrial
     public function __construct(private EnsurePersonalSpace $personalSpace) {}
 
     /**
-     * Whether this user may start the trial: an owner who has never had a plan.
+     * Determine if this user may start the trial: an owner who has never had a
+     * plan or a trial.
      *
-     * - Gifted users and the legacy Free plan already have access of their own.
-     * - `trial_started_at` is the once-ever stamp, shared with the retired
-     *   card-up-front checkout trial, so whoever trialled either way is done.
-     * - Any subscription row means a customer, past or present: churned
-     *   customers come back through checkout, not through a free week.
-     * - A teammate in someone else's organization runs on that owner's plan.
-     *   They reach the paywall when the owner lapses and their membership is
-     *   suspended, and a trial then would only burn theirs on a workspace
-     *   they cannot open. Once they leave, they are an owner like any other.
-     *
-     * Email verification is a separate gate (awaitsVerification()), not a
-     * condition here: an unverified user is still eligible, they just have to
-     * confirm first.
+     * Members of someone else's organization use that owner's plan. Email
+     * verification is a separate check.
      */
     public function eligible(User $user): bool
     {
@@ -60,21 +42,11 @@ class FreeTrial
     }
 
     /**
-     * Start the trial, at most once however many requests race to it.
+     * Start the trial once, and return whether this call started it.
      *
-     * The stamp is claimed first, with a write that only succeeds where none
-     * exists, so a double click or a second tab asks Stripe for one trial,
-     * not two live subscriptions. If the call fails, the stamp is handed back
-     * so the user can try again, but only once Stripe confirms it holds no
-     * subscription for them: a timeout can hide a create that succeeded, and
-     * a retry then would leave two trials that both charge once a card is
-     * added. When that cannot be confirmed the stamp stays used, and the
-     * webhook brings in the subscription if there is one.
-     *
-     * Cashier's create() writes the local row itself, trialing and with its
-     * end date, so access is immediate rather than waiting on the webhook.
-     *
-     * Returns whether this call started it.
+     * The user is marked first, so a double click can't create two
+     * subscriptions. After a failed call the mark is only removed when Stripe
+     * confirms there is no subscription, because a timeout can hide one.
      *
      * @throws \Stripe\Exception\ApiErrorException when Stripe refuses
      */
@@ -118,15 +90,15 @@ class FreeTrial
     }
 
     /**
-     * A trialist just put a card on file, so the trial will convert by itself
-     * and the reminder flow can stop. Called on every `customer.updated`, so
-     * it reports each subscription once and ignores everything else.
+     * Report that a trialist added a card, so the reminder emails stop.
      */
     public function reportConversion(User $user): void
     {
         $subscription = $user->subscription('default');
 
-        /** A trial cancelled on the way ends whatever is on file, so it is not converting. */
+        /**
+         * A cancelled trial won't convert, whatever card is on file.
+         */
         if (! $subscription?->onTrial() || $subscription->onGracePeriod() || ! $user->hasDefaultPaymentMethod()) {
             return;
         }
@@ -137,18 +109,10 @@ class FreeTrial
     }
 
     /**
-     * Cancel the trial a paid subscription has just replaced.
+     * Cancel the trial that a paid subscription has just replaced.
      *
-     * Upgrading from the trial is an ordinary checkout, which starts a new,
-     * paid subscription beside the trialing one rather than converting it, so
-     * that walking away from checkout leaves the trial untouched. Once the paid
-     * one is live (it is the latest, so it is the one the app reads), the
-     * trial is cancelled outright and counts as converted for the reminder
-     * flow. Its deletion webhook then finds a paid plan in place: nothing is
-     * parked, nobody is suspended, and it is not a trial running out.
-     *
-     * Runs on every activation, so it is a no-op unless a live, non-trialing
-     * subscription sits on top of a trialing one.
+     * An upgrade starts a second subscription instead of converting the trial,
+     * so leaving checkout keeps the trial running.
      */
     public function retireReplacedTrials(User $user): void
     {
@@ -173,13 +137,9 @@ class FreeTrial
     }
 
     /**
-     * Whether a subscription that just ended was a trial running out: no card
-     * by the end, or a trial cancelled on the way. Either way Stripe ends it
-     * at the trial's end. Reported to Resend once per subscription.
+     * Report a trial that ran out or was cancelled, once per subscription.
      *
-     * Not when a paid plan has taken over: retireReplacedTrials() cancels the
-     * trial on upgrade, and an upgrade in the trial's last hour lands inside
-     * the window below.
+     * A trial replaced by a paid plan doesn't count.
      *
      * @param  array<string, mixed>  $stripeSubscription  the `data.object` of a customer.subscription.deleted event
      */
@@ -204,14 +164,11 @@ class FreeTrial
     }
 
     /**
-     * The free week ran out (or was cancelled) and no plan has followed. Read
-     * off the latest subscription ending soon after the trial started, because
-     * Cashier nulls a subscription's own trial date when it cancels it.
+     * Determine if the free week ended and no plan followed.
      *
-     * Soon means within two weeks of the trial's end, not a day: `ends_at` is
-     * stamped when the app processes the cancellation, which a retried webhook
-     * or the daily reconcile can put more than a day late. Nothing paid ends
-     * that early, since a converted trial runs at least a billing month.
+     * Cashier clears the trial date when it cancels, so this checks whether the
+     * subscription ended within two weeks of the trial. A paid one runs for at
+     * least a month.
      */
     public function endedWithoutConverting(User $user): bool
     {
@@ -226,9 +183,7 @@ class FreeTrial
     }
 
     /**
-     * Whether the trial is this user's to start right now: eligible, and past
-     * email verification. Such an owner is let into the app, where the trial
-     * offer sits over it until they start it.
+     * Determine if this user can start the trial right now.
      */
     public function offerable(User $user): bool
     {
@@ -236,27 +191,22 @@ class FreeTrial
     }
 
     /**
-     * An owner the trial is waiting for, behind email verification: they are
-     * sent to confirm rather than into the app.
+     * Determine if this user must confirm their email before the trial can
+     * start.
      */
     public function mustVerifyForTrial(User $user): bool
     {
         return $this->eligible($user) && $this->awaitsVerification($user);
     }
 
-    /**
-     * Whether this user still has to confirm their email before the trial is
-     * theirs to start. Off only where config says so (local development).
-     */
     public function awaitsVerification(User $user): bool
     {
         return config('auth.verify_email_before_trial') && ! $user->hasVerifiedEmail();
     }
 
     /**
-     * Whether a failed create might still have produced a subscription: one
-     * is on file locally, or Stripe lists one for the customer, or Stripe
-     * cannot be asked, in which case the safe answer is yes.
+     * Determine if a failed call might still have created a subscription. When
+     * Stripe can't be asked, assume it did.
      */
     private function subscriptionMayExist(User $user): bool
     {

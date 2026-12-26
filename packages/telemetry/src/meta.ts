@@ -43,15 +43,17 @@ function installPixel(pixelId: string): void {
     document.head.appendChild(script);
   }
 
-  // Left to itself, the pixel reports every route change and button click.
+  // The pixel would otherwise report every navigation and click.
   window.fbq.disablePushState = true;
   window.fbq("set", "autoConfig", false, pixelId);
   window.fbq("init", pixelId);
 }
 
 /**
- * Every Meta event carries the page's address. The landing site is public, so it reports each
- * view. App addresses are private, so there the pixel loads only to report an event.
+ * Create the Meta tracker.
+ *
+ * Every event contains the page's URL. Those of the app are private, so the pixel only
+ * loads there to report an event.
  */
 export function createMetaTracker(config: TelemetryConfig) {
   const pixelId = config.disabled ? undefined : config.metaPixelId;
@@ -82,12 +84,12 @@ export function createMetaTracker(config: TelemetryConfig) {
 
   return {
     pageview,
-    /** Returns whether a running pixel was revoked. Only a reload removes its script. */
+    /** Returns whether a running pixel was revoked, which needs a reload. */
     applyConsent(next: boolean): boolean {
       granted = next;
 
       if (granted) {
-        // Granting on an already-open page still records its first consented view.
+        // Report the page that is already open.
         pageview(window.location.href);
 
         return false;
@@ -99,7 +101,7 @@ export function createMetaTracker(config: TelemetryConfig) {
 
       return loaded;
     },
-    /** Returns false until marketing consent lets the event through. */
+    /** Returns false without consent. */
     capture(name: string, properties: EventProperties = {}, eventId?: string): boolean {
       if (!load()) {
         return false;

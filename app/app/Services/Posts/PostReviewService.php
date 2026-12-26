@@ -30,14 +30,10 @@ class PostReviewService
     ) {}
 
     /**
-     * Submit a single post for approval. Reuses any existing review row for the
-     * post (e.g. after a previous "request changes" round), resetting its
-     * decision so the post re-enters the queue.
+     * Submit a post for approval, reusing its existing review if it has one.
      *
-     * This is where a draft starts costing: pending posts count toward the
-     * owner's pool, so review is the charging moment and approval is free. A
-     * post that already counts — one created straight to Scheduled and only then
-     * routed to review — is charged nothing extra, hence the Draft-only gate.
+     * A draft starts counting toward the monthly quota here, so approving it
+     * later is free.
      */
     public function submit(
         Space $space,
@@ -51,8 +47,8 @@ class PostReviewService
             $owner = $space->user;
 
             if ($owner !== null && $this->submissionChargesQuota($post)) {
-                // Serialize against concurrent creations, mirroring PostCreator's
-                // lock so two submissions can't both slip past the cap.
+                // Lock the owner, so two submissions can't both slip past the
+                // cap.
                 User::query()->whereKey($owner->getKey())->lockForUpdate()->first();
 
                 if (! $this->quota->canCreatePost($owner)) {
@@ -65,8 +61,7 @@ class PostReviewService
                 ->lockForUpdate()
                 ->first();
 
-            // Preserve a completed decision as immutable history before the row
-            // is reset and reused for this fresh approval round.
+            // Keep the previous decision as history before the row is reused.
             if ($review !== null && $review->decision !== null) {
                 $this->archiveRound($review);
             }
@@ -100,9 +95,8 @@ class PostReviewService
     }
 
     /**
-     * Notify once for one composer submission, even when it fanned out into
-     * several per-account reviews. Decisions remain independent; the inbox
-     * groups the variants under the same cluster.
+     * Notify once per submission, even when it created a review for each
+     * account.
      *
      * @param  Collection<int, PostReview>  $reviews
      */
@@ -121,19 +115,15 @@ class PostReviewService
     }
 
     /**
-     * Approve a pending review: move the post to Scheduled (or publish it
-     * immediately), exactly as if the requester had been allowed to publish.
+     * Approve a review by scheduling the post, or publishing it immediately.
      */
     public function approve(PostReview $review, User $decider): PostReview
     {
         $review = DB::transaction(function () use ($review, $decider) {
             $review = $this->lockPending($review);
 
-            // No quota check here on purpose: a pending post was already charged
-            // when it was submitted, and approving it only moves it from
-            // PendingApproval to Scheduled — both of which count. Charging again
-            // would double-bill, and refusing here is what used to publish a
-            // fan-out to some of its accounts and not the rest.
+            // No quota check here, because the post already counted when it was
+            // submitted.
             $this->threadQuery($review->post_id)->update([
                 'status' => PostStatus::Scheduled,
                 'scheduled_at' => $review->publish_now ? now() : $review->scheduled_at,
@@ -199,7 +189,7 @@ class PostReviewService
     }
 
     /**
-     * Author pulls a post back out of review, restoring edit access.
+     * Pull a post back out of review, so its author can edit it again.
      */
     public function withdraw(PostReview $review): void
     {
@@ -215,7 +205,6 @@ class PostReviewService
         });
     }
 
-    /** Add a comment that every review participant can see. */
     public function comment(PostReview $review, User $author, string $body): ReviewComment
     {
         $comment = $review->comments()->create([
@@ -229,8 +218,8 @@ class PostReviewService
     }
 
     /**
-     * The post under review plus its thread children — every row whose status
-     * moves together through the approval lifecycle.
+     * Get the reviewed post and its thread replies, whose status changes
+     * together.
      */
     private function threadQuery(int $postId): Builder
     {
@@ -239,10 +228,6 @@ class PostReviewService
         });
     }
 
-    /**
-     * Snapshot a review's completed decision into its immutable round history
-     * before the row is reused for a new approval cycle.
-     */
     private function archiveRound(PostReview $review): void
     {
         $review->rounds()->create([
@@ -257,8 +242,7 @@ class PostReviewService
     }
 
     /**
-     * Re-load and lock the review, failing fast if it is no longer awaiting a
-     * decision (guards against concurrent approve / edit / re-submit races).
+     * Lock the review, and fail if someone has already decided on it.
      */
     private function lockPending(PostReview $review): PostReview
     {
@@ -279,12 +263,9 @@ class PostReviewService
     }
 
     /**
-     * Whether sending this post to review adds to the owner's monthly pool.
+     * Determine if this submission adds to the monthly quota.
      *
-     * Only a draft does: anything else already counts, so re-submitting it costs
-     * nothing. Thread replies never count (only the root they hang off does),
-     * and a post carried over from an earlier month was never charged against
-     * this one, so neither can trip the cap.
+     * Only a draft created this month does. Thread replies never count.
      */
     private function submissionChargesQuota(Post $post): bool
     {

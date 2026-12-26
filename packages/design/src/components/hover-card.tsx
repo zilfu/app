@@ -31,13 +31,8 @@ function HoverCardContent({
         )}
         {...props}
       >
-        {/* The card is as tall as its content and never scrolls — a scrollbar in
-            something that appears on hover and vanishes on leave is unusable, since
-            reaching for it is the same gesture as dismissing the card. Whatever goes
-            in here has to bound its own height instead. */}
+        {/* Never scrolls, so its content must limit its own height. */}
         <div className="gap-4 p-4 flex flex-col rounded-[inherit]">{children}</div>
-        {/* Same arrow as PopoverArrow: a square carrying the panel's hairline on
-            its outer edges, half tucked over the panel so there is no seam. */}
         <HoverCardPrimitive.Arrow asChild>
           <span className="size-3 block -translate-y-1/2 rotate-45 rounded-br-[3px] border-r border-b border-foreground/15 bg-popover shadow-[2px_2px_3px_-1px_rgb(0_0_0/0.08)]" />
         </HoverCardPrimitive.Arrow>

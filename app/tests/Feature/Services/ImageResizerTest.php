@@ -10,10 +10,6 @@ it('leaves an image that already fits alone', function () {
     expect((new ImageResizer)->fit($bytes, 5 * 1024 * 1024, 1440))->toBeNull();
 });
 
-/**
- * Instagram takes JPEG and nothing else, so a PNG within both limits still has
- * to be re-encoded. Nothing about the file says so — only the caller knows.
- */
 it('re-encodes an image that already fits when it is asked to', function () {
     $png = Image::create(1024, 1024)->fill('#4488cc')->toPng()->toString();
 
@@ -25,11 +21,6 @@ it('re-encodes an image that already fits when it is asked to', function () {
         ->and($fitted['contents'])->toStartWith("\xFF\xD8\xFF");
 });
 
-/**
- * JPEG has no alpha channel and the encoder blends onto white. Worth pinning
- * rather than discovering: for a logo on transparency this is what publishes,
- * and the alternative on Instagram is a refused container.
- */
 it('lands transparency on white rather than black', function () {
     $transparent = Image::create(20, 20)->toPng()->toString();
 
@@ -65,11 +56,6 @@ it('scales a frame over the pixel budget under it', function () {
         ->and($fitted['width'] / $fitted['height'])->toBeLessThan(1.51);
 });
 
-/**
- * The reason a pixel budget is not a width cap. The same 1 MP budget is 1224px
- * wide on this portrait frame and 1500 on the landscape one above, so a width
- * standing in for it would have to pick one and be wrong about the other.
- */
 it('meets a pixel budget without assuming a shape', function () {
     $fitted = (new ImageResizer)->fit(jpegOf(2000, 3000), 5 * 1024 * 1024, null, 1_000_000);
 
@@ -83,11 +69,6 @@ it('takes the tighter of a width cap and a pixel budget', function () {
     expect($narrow['width'])->toBe(800);
 });
 
-/**
- * Scaling to a width is not the same as landing under a weight — a detailed
- * photo can still be over the limit at 1440px, which is where a scheduler that
- * only resizes dimensions hands the network a file it refuses.
- */
 it('keeps shrinking until the file is under the weight limit', function () {
     $original = jpegOf(4000, 3000);
     $target = (int) (strlen($original) / 4);
@@ -98,10 +79,7 @@ it('keeps shrinking until the file is under the weight limit', function () {
 });
 
 /**
- * 500 bytes is under what a baseline JPEG spends on its own tables, so the
- * shrinking cannot get there from any image at any size and runs its passes
- * out. Handing back the encode regardless is how an oversized derivative gets
- * cached and re-offered to a network that already refused it.
+ * No JPEG can be this small, because its tables alone take more.
  */
 it('gives up rather than return an encode still over the limit', function () {
     Log::spy();
@@ -124,11 +102,6 @@ it('fits an image that is heavy but not wide', function () {
         ->and(strlen($fitted['contents']))->toBeLessThan(strlen($original));
 });
 
-/**
- * The upload keeps its EXIF and the probe reports a rotated photo by its
- * displayed dimensions. Re-encoding drops the tag, so the rotation has to land
- * in the pixels or the published copy comes out sideways.
- */
 it('bakes an EXIF quarter turn into the pixels', function () {
     $upright = Image::create(400, 200)->fill('#4488cc')->toJpeg()->toString();
     $rotated = substr($upright, 0, 2).exifApp1(orientation: 6).substr($upright, 2);
@@ -140,15 +113,10 @@ it('bakes an EXIF quarter turn into the pixels', function () {
 });
 
 /**
- * Stored 1000x3000, displayed 3000x1000 — the pair the probe records and the
- * preparer judges against. The cap has to land on the displayed width, or the
- * width read here says 1000, calls it narrow enough to leave alone, and
- * publishes past the network's ceiling.
+ * Stored as 1000x3000 and displayed as 3000x1000.
  *
- * The driver's auto-orientation goes off first, and the manager built from that
- * config with it, so the rotation is the resizer's to deal with. Left on, the
- * decoder turns the pixels before the class ever sees them and this passes
- * whether or not the class handles EXIF at all.
+ * Without auto-orientation in the driver, only the resizer can rotate the
+ * image.
  */
 it('caps a rotated image on the width it is displayed at', function () {
     config(['image.options.autoOrientation' => false]);

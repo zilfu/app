@@ -29,7 +29,6 @@ class StoreOrganizationInvitationRequest extends FormRequest
         }
     }
 
-    /** The organization being invited into. */
     public function organization(): ?Organization
     {
         $organization = $this->route('organization');
@@ -97,11 +96,7 @@ class StoreOrganizationInvitationRequest extends FormRequest
             }
 
             /**
-             * An organization holding no spaces has nothing to hand over.
-             * Membership is organization-wide now, so the invitation grants
-             * "every space this organization holds" — and someone who signs up
-             * through one gets no space of their own, so accepting into an
-             * empty organization would leave them with access to nothing.
+             * Without a space, a new member would have access to nothing.
              */
             if (! $organization->spaces()->exists()) {
                 $validator->errors()->add('email', 'Create a workspace before inviting people.');

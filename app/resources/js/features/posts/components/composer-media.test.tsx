@@ -54,11 +54,6 @@ describe("ComposerMedia", () => {
     expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
   });
 
-  /**
-   * The strip lives inside the content field. A tile that took focus on click
-   * left the caret nowhere and handed the keyboard to dnd-kit, so the next
-   * space typed lifted the thumbnail instead of reaching the post.
-   */
   it("leaves the caret where it was when a tile is pressed", async () => {
     render(
       <>

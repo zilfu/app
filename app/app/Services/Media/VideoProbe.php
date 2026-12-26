@@ -5,17 +5,16 @@ namespace App\Services\Media;
 class VideoProbe
 {
     /**
-     * The moov atom holds track metadata and is normally a few KB; anything
-     * larger than this is treated as malformed rather than buffered.
+     * The moov atom is normally a few KB, so anything larger is treated as
+     * malformed.
      */
     private const MAX_MOOV_BYTES = 16 * 1024 * 1024;
 
     private const CONTAINER_BOXES = ['moov', 'trak'];
 
     /**
-     * Extract pixel dimensions and duration from an MP4/MOV source by locating
-     * the moov atom and reading its headers. Returns null when the container
-     * cannot be parsed, so callers can stay lenient on unknown formats.
+     * Read the dimensions and duration of an MP4 or MOV file, or null when it
+     * can't be parsed.
      *
      * @return array{width: int, height: int, duration: float|null}|null
      */
@@ -37,11 +36,8 @@ class VideoProbe
     }
 
     /**
-     * Walk the top-level boxes to the moov atom.
-     *
-     * Every box declares its own length, so an unwanted one is stepped over by
-     * offset rather than read: an `mdat` ahead of the moov (how anything that
-     * was not exported with faststart is laid out) costs no transfer at all.
+     * Find the moov atom by stepping over the other boxes, without reading
+     * them.
      */
     private function findMoov(ByteSource $source): ?string
     {
@@ -68,7 +64,9 @@ class VideoProbe
                 $headerLength = 16;
             }
 
-            /** A zero length means the box runs to the end of the file. */
+            /**
+             * A zero length means the box runs to the end of the file.
+             */
             if ($boxSize === 0) {
                 $boxSize = $size - $offset;
             }
@@ -115,14 +113,10 @@ class VideoProbe
     }
 
     /**
-     * Read the movie header's duration, expressed in its own timescale.
+     * Read the duration from the movie header.
      *
-     * A header written before the length was settled carries the all-ones
-     * sentinel instead of a count, which is what fragmented and streaming
-     * exports leave behind. Scaling it would claim the clip runs for weeks and
-     * the limits would refuse an upload that publishes fine, so an unknown
-     * duration is reported as unknown, the same as every other container detail
-     * this probe cannot make out.
+     * Fragmented exports store an all-ones value instead, which means the
+     * duration is unknown.
      */
     private function durationFromMoov(string $moov): ?float
     {
@@ -142,7 +136,6 @@ class VideoProbe
             $timescale = unpack('N', substr($payload, $offset, 4))[1];
             $encoded = substr($payload, $offset + 4, $durationLength);
 
-            /** Comparing the raw bytes covers both widths the sentinel is written in. */
             if ($encoded === str_repeat("\xFF", $durationLength)) {
                 return null;
             }
@@ -156,8 +149,6 @@ class VideoProbe
     }
 
     /**
-     * Yield every tkhd payload found under a trak box.
-     *
      * @return iterable<string>
      */
     private function trackHeaders(string $buffer, string $parent = 'moov'): iterable
@@ -174,8 +165,6 @@ class VideoProbe
     }
 
     /**
-     * Walk the direct child boxes of an already-buffered box payload.
-     *
      * @return iterable<array{0: string, 1: string}>
      */
     private function boxes(string $buffer): iterable

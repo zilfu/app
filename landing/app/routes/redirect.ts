@@ -1,10 +1,7 @@
 import { redirect } from "react-router";
 import type { Route } from "./+types/redirect";
 
-/**
- * Pages we removed that search engines and other sites still link to, each
- * with the live page that answers the same question.
- */
+/** The pages we removed, with the page that replaces each. */
 export const redirects: Record<string, string> = {
   "/best-buffer-alternatives": "/blog/best-buffer-alternatives",
   "/best-social-media-scheduler-with-approval-workflow": "/blog/social-media-approval-tool",
@@ -51,6 +48,6 @@ export function loader({ request }: Route.LoaderArgs) {
     throw new Response("Page not found", { status: 404 });
   }
 
-  // Permanent, so search engines pass the old page's ranking on to the new one.
+  // Permanent, so search engines move the ranking to the new page.
   return redirect(target + search, 301);
 }

@@ -47,7 +47,7 @@ export const login = defineCommand({
   },
 });
 
-/** Resolve a token from the flag or an interactive hidden prompt. */
+/** Get the token from the flag, or ask for it. */
 async function promptToken(flagToken: string): Promise<string> {
   let token = flagToken;
 

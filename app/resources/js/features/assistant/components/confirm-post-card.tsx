@@ -10,7 +10,7 @@ import { ChatMediaTile } from "./chat-media-tile";
 
 type MediaItem = { url: string; type: string };
 
-/** The settings worth a plain name. Any other is shown under its own key. */
+/** Other settings are shown by their key. */
 const SETTING_LABELS: Record<string, string> = {
   title: "Title",
   link: "Link",
@@ -126,7 +126,7 @@ function PostPreview({ item, account }: { item: PostItem; account?: Account }) {
   );
 }
 
-/** What became of the post, in the place its buttons were. */
+/** The result, shown in place of the buttons. */
 function Outcome({ stage, scheduled }: { stage: PostStage; scheduled: boolean }) {
   if (stage.stage === "sending") {
     return (
@@ -159,12 +159,10 @@ function Outcome({ stage, scheduled }: { stage: PostStage; scheduled: boolean })
 }
 
 /**
- * The post the assistant wants to send, for the person to confirm, and then
- * what became of it.
+ * The post the assistant wants to publish, for the user to confirm.
  *
- * It is drawn from the tool call's own arguments, not from what the assistant
- * said about them, and it leaves nothing out: every reply in a thread, every
- * file and every setting is shown, because confirming is agreeing to all of it.
+ * It is built from the tool call and shows every reply, file and setting, because the
+ * user agrees to all of it.
  */
 export function ConfirmPostCard({
   input,

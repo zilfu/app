@@ -3,7 +3,7 @@ import { readTelemetrySettings } from "~/lib/telemetry-config";
 
 const settings = readTelemetrySettings();
 
-// Construction is safe during SSR; ConsentManager starts it in the browser.
+// Nothing starts until ConsentManager runs in the browser.
 export const telemetry = createTelemetry({
   surface: "landing",
   cookieDomain: settings.cookieDomain || "zilfu.app",

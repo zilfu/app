@@ -1,7 +1,6 @@
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
 import { WebhookIcon } from "lucide-react";
 
-/** Shown when the space has no webhooks configured yet. */
 export function WebhooksEmpty() {
   return (
     <Empty className="border bg-muted/50">

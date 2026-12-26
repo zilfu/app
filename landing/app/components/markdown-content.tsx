@@ -12,7 +12,8 @@ export function MarkdownContent({ html }: { html: string }) {
         "prose-img:w-full prose-img:rounded-xl prose-img:bg-[#fffcf7] prose-img:p-5",
         "prose-code:rounded-sm prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:text-[0.8125rem] prose-code:font-normal prose-code:ring-1 prose-code:ring-foreground/5 prose-code:before:content-none prose-code:after:content-none",
         "prose-pre:rounded-lg prose-pre:px-4 prose-pre:py-3.5 prose-pre:text-[0.8125rem] prose-pre:leading-6 prose-pre:ring-1 prose-pre:ring-foreground/10 [&_pre_code]:rounded-none [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:ring-0",
-        // `wrap-anywhere` lets a narrow column shrink to one letter per line, so only code keeps it.
+        // Only code may break anywhere, because a narrow column would otherwise break
+        // after every letter.
         "prose-table:wrap-normal [&_td_code]:wrap-anywhere",
         "prose-table:my-0 prose-table:min-w-sm prose-table:text-sm prose-th:bg-muted/50 prose-th:px-4 prose-th:py-2.5 prose-th:text-xs prose-th:font-medium prose-th:whitespace-nowrap prose-th:text-muted-foreground prose-td:px-4 prose-td:py-2.5",
         // Blockquotes are the docs' callouts, drawn like the app's Alert.

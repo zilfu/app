@@ -219,7 +219,6 @@ describe('the provider round trip', function () {
         }
         [, $token] = mintLink($space);
 
-        // No Facebook account yet, so this can only be a new one.
         $this->get("/connect/{$token}/facebook")
             ->assertRedirect(route('connect.show', $token))
             ->assertSessionHas('connect_error', fn ($message) => str_contains($message, 'no room'));
@@ -275,7 +274,7 @@ describe('the provider round trip', function () {
         [$link, $token] = mintLink($space);
         $state = OAuthState::encodeForLink('threads', $space->id, $link->id);
 
-        // A fresh browser: the provider handoff may land anywhere.
+        // The provider may return to another browser.
         $this->get("/oauth/callback?code=c1&state={$state}")
             ->assertRedirect(route('connect.show', $token))
             ->assertSessionHas('connect_success');

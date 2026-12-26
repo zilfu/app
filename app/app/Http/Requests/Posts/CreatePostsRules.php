@@ -14,12 +14,10 @@ class CreatePostsRules
 {
     /**
      * Scramble publishes the comment above a rule as that field's description,
-     * so the ones inside the array are written for API clients.
+     * so those are written for API clients.
      *
-     * `items.*.main.content` is `required_unless` rather than a rule object
-     * because Laravel resolves the sibling wildcard index for a rule's
-     * parameters, which an object on another key cannot see. YouTube is exempt
-     * because a Short is usually posted with a title and no description.
+     * YouTube needs no text, because a Short is usually posted with only a
+     * title.
      *
      * @return array<string, array<int, mixed>>
      */
@@ -54,11 +52,8 @@ class CreatePostsRules
     }
 
     /**
-     * Stock rules generate their wording from the payload key, so an untouched
-     * refusal reads "The items.0.metadata.link field must be a valid URL." at a
-     * writer who never typed the words `items` or `metadata`. Every rule a
-     * writer can trip by hand is restated here; the composer prints these
-     * verbatim in its header banner.
+     * Laravel's own messages would show keys such as "items.0.metadata.link",
+     * so every rule a writer can break is worded here.
      *
      * @return array<string, string>
      */

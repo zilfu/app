@@ -4,14 +4,13 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import { hostname } from "node:os";
 
-/** How long to wait for the browser approval before giving up. */
 const TIMEOUT_MS = 5 * 60 * 1000;
 
 function base64url(buffer: Buffer): string {
   return buffer.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-/** A PKCE (S256) verifier/challenge pair. */
+/** Create a PKCE verifier with its challenge. */
 function createPkce(): { verifier: string; challenge: string } {
   const verifier = base64url(randomBytes(32));
   const challenge = base64url(createHash("sha256").update(verifier).digest());
@@ -19,11 +18,7 @@ function createPkce(): { verifier: string; challenge: string } {
   return { verifier, challenge };
 }
 
-/**
- * The web origin that serves the consent screen, derived from the API base URL
- * by dropping a trailing `/api` segment (e.g. `https://app.zilfu.app/api` →
- * `https://app.zilfu.app`).
- */
+/** Get the app's address from the API's, by removing `/api`. */
 export function webOrigin(baseUrl: string): string {
   const url = new URL(baseUrl);
 
@@ -32,7 +27,7 @@ export function webOrigin(baseUrl: string): string {
   return url.toString().replace(/\/$/, "");
 }
 
-/** Best-effort: open `url` in the default browser. Never throws. */
+/** Open a URL in the browser. Never throws. */
 function openBrowser(url: string): void {
   const [command, args] =
     process.platform === "darwin"
@@ -47,7 +42,7 @@ function openBrowser(url: string): void {
     child.on("error", () => {});
     child.unref();
   } catch {
-    // Headless or no opener — the URL is printed for manual use.
+    // The URL is printed as well.
   }
 }
 
@@ -57,9 +52,9 @@ const DONE_PAGE =
   "<p>Authorization complete. You can close this tab and return to your terminal.</p>";
 
 /**
- * Runs the loopback browser login: opens a consent screen, waits for the
- * one-time code on a local callback, then exchanges it (with the PKCE verifier)
- * for an API token. Resolves with the plaintext token.
+ * Sign in through the browser, and get an API token.
+ *
+ * A local server receives a one-time code, which is exchanged for the token.
  */
 export function loginViaBrowser(baseUrl: string): Promise<string> {
   const origin = webOrigin(baseUrl);

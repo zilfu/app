@@ -3,14 +3,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilf
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useClipboard } from "@/shared/hooks/use-clipboard";
 
-/** Each one needs nothing but the MCP tools, so it works in any assistant as pasted. */
+/** These only need the MCP tools, so they work in any assistant. */
 const PROMPTS = [
   "Look at my best posts from last month and draft five for next week.",
   "What goes out this week, and which posting times are still free?",
   "Write a post about what's new this week and schedule it for the next free time on every account.",
 ];
 
-/** What to say to an assistant once it is connected: the page's answer to "now what?". */
+/** Things to ask an assistant once it is connected. */
 export function AssistantPromptsCard() {
   return (
     <Card>

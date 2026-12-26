@@ -16,28 +16,22 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Everything the analytics surfaces know about one account over one range.
- *
- * One service, three consumers: the Inertia page, the REST endpoint and the
- * MCP tools all read this, so they cannot disagree about a number even
- * transiently. It is deliberately per-account — the URL nests the account, and
- * every figure is built from one account alone (summaries() takes a set only to
- * batch its cache reads), which is what makes pooling metrics across platforms
- * structurally impossible rather than merely discouraged.
+ * Everything the analytics page, the REST endpoint and the MCP tools know about
+ * one account over one range.
  */
 class AccountReport
 {
     /**
-     * Bumped in the payload when the shape changes; the URL is never versioned.
+     * The version of the payload's shape.
      *
-     * Every analytics cache key is built on it — here and in PostList — so
-     * bumping it is also what retires the warm entries written in the old shape.
-     * Skip the bump on a shape change and a deploy keeps serving the old payload
-     * for up to TTL_HOURS.
+     * Every analytics cache key includes it, so bump it with any change of
+     * shape or a deploy keeps serving the old one.
      */
     public const CONTRACT = 'analytics.v2';
 
-    /** A cohort's current period is still maturing for about this long after publishing. */
+    /**
+     * The days a new post's numbers need to settle.
+     */
     private const IMMATURITY_DAYS = 7;
 
     public function __construct(
@@ -49,9 +43,6 @@ class AccountReport
     ) {}
 
     /**
-     * Cached on the generation token the fetch job already bumps, so a sync
-     * invalidates the page, the API and MCP together.
-     *
      * @return array<string, mixed>
      */
     public function cached(Account $account, Carbon $from, Carbon $to, string $timezone): array
@@ -64,19 +55,8 @@ class AccountReport
     }
 
     /**
-     * The timezone belongs in the key: the payload buckets days in it and
-     * stamps it into `range` and `series`. Leaving it out served a
-     * UTC-bucketed chart after a timezone change, built from whichever zone
-     * happened to warm the entry first.
-     *
-     * The contract belongs in it for a different reason: the generation token
-     * only rotates on a fetch or a health write, and the cache store is the
-     * database, so entries outlive a deploy. A release that changes the payload
-     * shape would go on serving the old shape for up to TTL_HOURS — long enough
-     * for a client typed against the new one to read a field that is simply
-     * absent, and for claims the release corrected to keep being published.
-     * Keying on CONTRACT makes that impossible as long as the constant is
-     * bumped with the shape, which is what it is for.
+     * The payload depends on the timezone, and cached entries outlive a deploy,
+     * so both the timezone and the contract belong in the key.
      */
     private function reportKey(Account $account, Carbon $from, Carbon $to, string $timezone, ?string $generation = null): string
     {
@@ -130,19 +110,10 @@ class AccountReport
     }
 
     /**
-     * A compact row per account for the index endpoint, so an agent can see
-     * every account's health in one call before drilling into one of them.
+     * Get a compact row per account for the index endpoint.
      *
-     * It builds only what it returns. Going through for() meant the discovery
-     * call — the one the MCP tool description tells agents to make first — ran
-     * the daily series and the audience snapshots for every account in the
-     * space and then threw all but seven keys away, which on a cold cache is a
-     * synchronous request doing a dozen accounts' worth of work nobody reads.
-     *
-     * It takes the whole set only to batch the cache: two reads (the generation
-     * token, then every account's report and summary keys together) rather
-     * than four lookups per account. Each row is still built from its own
-     * account alone, so nothing is pooled across platforms.
+     * Builds only what it returns. The accounts are taken together only to
+     * batch the cache reads.
      *
      * @param  iterable<Account>  $accounts
      * @return list<array<string, mixed>>
@@ -238,8 +209,7 @@ class AccountReport
     }
 
     /**
-     * The summary's key set, taken out of a payload that already holds it, so
-     * a warm full report is never recomputed just to answer the index.
+     * Take the summary out of a full report that is already cached.
      *
      * @param  array<string, mixed>  $report
      * @return array<string, mixed>
@@ -293,8 +263,7 @@ class AccountReport
     }
 
     /**
-     * Public because PostList opens with the same envelope: two payloads
-     * describing one account in one range must not describe it differently.
+     * Shared with PostList, so both payloads describe an account the same way.
      *
      * @return array{id: int, social: string, display_name: string, handler: string|null, avatar: string|null, disconnected_at: string|null}
      */
@@ -311,9 +280,7 @@ class AccountReport
     }
 
     /**
-     * The reporting window, shared with PostList for the same reason account()
-     * is. The comparison window travels with it even where nothing compares
-     * against it, so one range type serves every analytics payload.
+     * The reporting window, shared with PostList.
      *
      * @return array{from: string, to: string, timezone: string, days: int, previous_from: string, previous_to: string}
      */
@@ -343,16 +310,10 @@ class AccountReport
     }
 
     /**
-     * What every figure in this payload is a figure OF, in one block, so the
-     * Performance heading on the page, the REST consumer and an MCP agent all
-     * read the same sentence.
+     * Describe what the figures in this payload measure.
      *
-     * `series` is the cohort framing and holds on every platform. The
-     * accumulation claim beside it does not, so it is asked of the account's own
-     * chartable metrics rather than stated as a constant: Pinterest's post
-     * metrics are 90-day rolling counters, and the payload used to tell every
-     * reader that a day "keeps growing" while a Pinterest day was quietly
-     * shrinking as its pins aged out of the window.
+     * The accumulation note depends on the account's metrics, because
+     * Pinterest's counters are 90-day windows that also shrink.
      *
      * @return array{series: string, values: string, note: string, comparison_immature: bool}
      */
@@ -366,9 +327,8 @@ class AccountReport
     }
 
     /**
-     * A range ending in the last few days is compared against a cohort that
-     * has had far longer to accumulate, which biases every delta downwards.
-     * Saying so is the honest alternative to silently shipping the bias.
+     * Determine if the range is too recent to compare fairly with the previous
+     * one, whose posts have had longer to collect results.
      */
     private function comparisonIsImmature(Carbon $to): bool
     {
@@ -376,11 +336,10 @@ class AccountReport
     }
 
     /**
-     * How much of the range the numbers actually rest on.
+     * Describe what the figures are based on.
      *
-     * Imported posts are counted separately: they were pulled in to give
-     * analytics a history and are not the customer's own publishing, so any
-     * "you published N posts" reading of the totals would be wrong.
+     * Imported posts are counted apart, because the customer did not publish
+     * them with Zilfu.
      *
      * @param  Collection<int, Post>  $posts
      * @return array{posts_in_range: int, posts_imported: int, days_in_range: int, days_with_posts: int}
@@ -465,12 +424,10 @@ class AccountReport
     }
 
     /**
-     * A derived figure is only as trustworthy as its least trustworthy input.
+     * Get the worst health among the given metrics, since a derived figure is
+     * only as reliable as its weakest input.
      *
-     * Public because the Interactions KPI and every row of the post list are
-     * scored by the same total and must therefore be gated by the same health
-     * — a page that blanks the card and then quotes the total underneath it is
-     * worse than one that shows neither.
+     * Public so the post list applies the same rule as the KPIs.
      *
      * @param  list<string>  $keys
      * @return array{status: MetricStatus, reason: string|null, remedy: string|null}

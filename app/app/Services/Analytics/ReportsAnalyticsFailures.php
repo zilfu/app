@@ -11,11 +11,10 @@ trait ReportsAnalyticsFailures
     use DetectsMetaTokenRevocation;
 
     /**
-     * Send the failure to the exception handler (and Sentry) without
-     * failing the fetch. Rate limits are expected and handled, so they
-     * are not reported. Provider-side 5xx (Meta "An unknown error
-     * occurred", LinkedIn GATEWAY_INTERNAL_ERROR) retry on the next
-     * cycle, so they are logged instead of reported per occurrence.
+     * Report a failure without failing the fetch.
+     *
+     * Rate limits are expected, and platform outages are only logged, because
+     * both are retried on the next run.
      */
     protected function reportFailure(\Throwable $e): void
     {

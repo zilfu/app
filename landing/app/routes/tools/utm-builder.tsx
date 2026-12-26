@@ -126,7 +126,7 @@ function build(raw: string, params: Record<Param, string>) {
   }
 
   for (const [param, value] of Object.entries(params)) {
-    // Lowercase and dash-separate, so "Instagram" and "instagram" don't split the data.
+    // Otherwise "Instagram" and "instagram" would be counted apart.
     const clean = value.trim().toLowerCase().replace(/\s+/g, "-");
 
     if (clean) {

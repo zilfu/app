@@ -6,7 +6,7 @@ function plural(count: number, one: string, many = `${one}s`): string {
   return `${count} ${count === 1 ? one : many}`;
 }
 
-/** What the cascades take, in the words an admin needs before confirming. */
+/** Describe what is deleted along with the user. */
 export function describeDeletion(impact: BackofficeDeletionImpact): string {
   const parts = [`${plural(impact.posts, "post")} they wrote`];
 
@@ -31,7 +31,7 @@ export function describeDeletion(impact: BackofficeDeletionImpact): string {
   return lines.join(" ");
 }
 
-/** Permanently delete a user and everything they own, after confirmation. */
+/** Delete a user and everything they own, after a confirmation. */
 export function useDeleteUser(
   user: { id: number; name: string },
   impact: BackofficeDeletionImpact,

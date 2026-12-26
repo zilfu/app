@@ -16,8 +16,7 @@ beforeEach(function () {
 });
 
 /**
- * The recorded reason per metric key, dropping the `since` timestamp so an
- * expectation reads as the claim being made.
+ * Get the recorded reason of each metric.
  *
  * @return array<string, string>
  */
@@ -103,7 +102,9 @@ it('never sends a publish id, and keeps the rest of its chunk collecting', funct
     expect($results)->toHaveKey($healthy->id)
         ->and($results)->not->toHaveKey($broken->id);
 
-    /** TikTok refuses the whole request over one bad id, so it must never travel. */
+    /**
+     * TikTok refuses the whole request over one bad id.
+     */
     Http::assertSent(fn ($request) => $request->data()['filters']['video_ids'] === ['video-999']);
 });
 
@@ -185,7 +186,7 @@ it('chunks requests for more than 20 posts', function () {
 it('skips failed api calls and continues', function () {
     $posts = collect();
 
-    // Create 21 posts to force 2 chunks (20 + 1)
+    // Enough for two chunks, as a request takes 20 ids.
     for ($i = 1; $i <= 21; $i++) {
         $posts->push(Post::factory()->published()->create([
             'account_id' => $this->account->id,
@@ -246,11 +247,6 @@ it('returns empty array when no posts given', function () {
     expect($results)->toBeEmpty();
 });
 
-/**
- * TikTok answers a missing scope with HTTP 200 and an error body, which the
- * driver used to skip as if the chunk were empty. Nothing was stored, and a
- * refused metric and a genuine zero are the same absence on disk.
- */
 it('flags every post metric and aborts when a 200 body refuses the scope', function () {
     Exceptions::fake();
     Log::spy();
@@ -278,8 +274,6 @@ it('flags every post metric and aborts when a 200 body refuses the scope', funct
 
     expect($results)->toBeEmpty();
 
-    // One `fields` list covers every metric, so the refusal is account-wide:
-    // the second chunk is never asked.
     Http::assertSentCount(1);
     Exceptions::assertNothingReported();
 
@@ -323,15 +317,9 @@ it('flags the same refusal when it arrives as a 401', function () {
             'post:shares' => 'permission_missing',
         ]);
 
-    // A refusal the user can act on is not a crash report.
     Exceptions::assertNothingReported();
 });
 
-/**
- * Quota, spam throttling and TikTok's own outages clear on their own by the
- * next run, so flagging them would tell the user to reconnect a healthy
- * connection.
- */
 it('does not flag a transient refusal', function (int $status, array $body) {
     Exceptions::fake();
 
@@ -358,11 +346,6 @@ it('does not flag a transient refusal', function (int $status, array $body) {
     'http server error' => [500, ['error' => ['code' => 'internal_error']]],
 ]);
 
-/**
- * The flag exists to change what the report serves. Without it the post has no
- * stored views, MetricSet coalesces the absence to 0, and the page quotes that
- * zero as measured.
- */
 it('serves a refused metric as unavailable rather than a zero', function () {
     Exceptions::fake();
 

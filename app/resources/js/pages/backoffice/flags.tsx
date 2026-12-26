@@ -20,7 +20,6 @@ function Flags({ flags }: Props) {
     <PageShell variant="card">
       <header className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-4">
         <div className="flex min-w-0 flex-col gap-1">
-          {/* Below md the layout's bar already names the page. */}
           <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
             Feature flags
           </h1>
@@ -31,7 +30,6 @@ function Flags({ flags }: Props) {
             </span>
           </p>
         </div>
-        {/* The one thing the switches cannot say for themselves. */}
         <p className="max-w-3xl text-sm text-muted-foreground">
           A switch turns a feature on for everyone at once. Turning it off again leaves the feature
           with the users it was turned on for by name. To do that for one user, open them under{" "}

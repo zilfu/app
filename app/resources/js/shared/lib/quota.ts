@@ -1,14 +1,11 @@
 import type { Quota } from "@/shared/types";
 
-/** True when a numeric limit exists and usage has reached (or passed) it; a null limit means unlimited. */
+/** Determine if the limit is reached. Null means that there is none. */
 export function hasReachedLimit(used: number, limit: number | null): boolean {
   return limit !== null && used >= limit;
 }
 
-/**
- * How full a usage meter should read, 0–100. An unlimited plan has no fraction
- * to fill, so it reads empty rather than full; overshooting a limit clamps.
- */
+/** Get how full a meter is, from 0 to 100. Without a limit, it stays empty. */
 export function quotaFillPercent(used: number, limit: number | null): number {
   if (limit === null) {
     return 0;
@@ -17,7 +14,7 @@ export function quotaFillPercent(used: number, limit: number | null): number {
   return Math.min(100, Math.round((used / Math.max(limit, 1)) * 100));
 }
 
-/** True when the space's connected-account quota is exhausted. Gifted spaces are never capped. */
+/** Determine if the space can't connect more accounts. */
 export function isAtAccountCapacity(quota: Quota | null): boolean {
   return (
     quota !== null &&

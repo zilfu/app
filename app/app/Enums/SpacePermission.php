@@ -26,8 +26,6 @@ enum SpacePermission: string
     }
 
     /**
-     * All permission backing values.
-     *
      * @return array<int, string>
      */
     public static function values(): array
@@ -36,8 +34,6 @@ enum SpacePermission: string
     }
 
     /**
-     * All permissions.
-     *
      * @return array<int, self>
      */
     public static function all(): array
@@ -46,9 +42,9 @@ enum SpacePermission: string
     }
 
     /**
-     * Permissions that grant some level of post/content access.
+     * Get the permissions that give some access to posts.
      *
-     * Holding any of these makes a member a content collaborator (e.g. bio page access).
+     * Holding any of them also gives access to bio pages.
      *
      * @return array<int, self>
      */

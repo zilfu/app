@@ -1,7 +1,6 @@
 import { router } from "@inertiajs/react";
 import { useConfirmation } from "@/shared/hooks/use-confirmation";
 
-/** Gift or revoke a free plan for the user after confirmation. */
 export function useToggleUserGift(user: { id: number; name: string; is_gifted: boolean }) {
   const { confirm } = useConfirmation();
 

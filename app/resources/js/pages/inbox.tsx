@@ -79,15 +79,13 @@ function Inbox({
 
   const isArchivedTab = filters.tab === "archived";
 
-  // One account shouldn't pay for two: the handler only earns a line when the
-  // space has more than one account to tell apart.
+  // Only name the account when there is more than one.
   const showAccount = accounts.data.length > 1;
 
-  // Only "All open" mixes statuses. In the other tabs every row carries the
-  // tab's own status, so a badge on each would repeat the tab back at you.
+  // The other tabs only have a single status.
   const showStatus = filters.tab === "open";
 
-  // Ignored has no count by design (see InboxStatusTabs), so it gets no number.
+  // The "Ignored" tab has no count.
   const unanswered = counts.unanswered ?? 0;
   const openCount = counts.open ?? 0;
 
@@ -116,9 +114,7 @@ function Inbox({
     currentPage,
   );
 
-  // Archiving the last row on the last page can
-  // strand you on a page that no longer exists — an empty page over a full
-  // list. Snap back to the last real page rather than show a false empty state.
+  // Go back to the last page when the current one no longer exists.
   useEffect(() => {
     if (comments && currentPage > lastPage) {
       goToPage(lastPage);
@@ -183,7 +179,6 @@ function Inbox({
 
   const refresh = () => {
     return router.reload({
-      // Refresh the list, counts and open conversation together.
       only: ["comments", "selected", ...COUNT_PROPS],
       reset: ["comments"],
       onStart: () => {
@@ -282,13 +277,7 @@ function Inbox({
       <SheetContent
         side="right"
         showCloseButton={false}
-        // The variant-prefixed base (`data-[side=right]:w-3/4` + `sm:max-w-sm`)
-        // outranks any plain w-*/max-w-* on specificity, so the override has to
-        // carry the same variant to win.
-        //
-        // xl (576px) ≈ a 60-character measure once chrome is off — inside the
-        // ideal reading range — and leaves the list behind readable. Wider only
-        // stretched the lines and hid the queue.
+        // The override needs the sheet's own variants, or it wouldn't win.
         className="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
       >
         {selected && (
@@ -310,8 +299,7 @@ function Inbox({
               canEdit={canEdit}
               showStatus={showStatus}
               draft={drafts.current.get(selected.id) ?? ""}
-              // Drafts outlive the sheet: Esc is a reflex, and losing a
-              // half-typed public reply to one is not recoverable.
+              // Keep the draft when the sheet is closed by accident.
               onDraftChange={(content) => {
                 return drafts.current.set(selected.id, content);
               }}
@@ -328,7 +316,6 @@ function Inbox({
     <PageShell variant="card">
       <header className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-4">
         <div className="flex min-w-0 flex-col gap-1">
-          {/* Below md the layout's bar already names the page. */}
           <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
             Inbox
           </h1>

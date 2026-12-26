@@ -1,7 +1,7 @@
 import { router } from "@inertiajs/react";
 import { useState } from "react";
 
-/** Rating Zilfu: the stars light up on the tap, and the server keeps the last one. */
+/** Rate the app. The stars change before the server answers. */
 export function useRateApp(saved: number | null) {
   const [stars, setStars] = useState(saved);
 
@@ -14,7 +14,7 @@ export function useRateApp(saved: number | null) {
       {
         preserveScroll: true,
         preserveState: true,
-        // `flash` carries the product event; the rest of the page has not changed.
+        // `flash` carries the product event.
         only: ["rating", "flash"],
         onError: () => {
           return setStars(saved);

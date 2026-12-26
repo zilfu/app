@@ -2,11 +2,10 @@
 # Build context is the repository root: docker build -f app/Dockerfile .
 # Export the contract first with APP_URL=<application-origin> pnpm spec:export.
 
-# FrankenPHP is the official PHP ZTS image plus an embedded Caddy, so the app
-# serves HTTP itself; `php artisan` still works for worker and scheduler commands.
+# FrankenPHP is PHP with Caddy built in, so the app serves HTTP itself.
 FROM dunglas/frankenphp:1.13.2-php8.4.27-bookworm AS php-upstream
 
-# Compile extensions once; development headers stay in this stage.
+# Development headers stay in this stage.
 FROM php-upstream AS php-extensions
 RUN --mount=type=cache,id=zilfu-apt-cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=zilfu-apt-lists,target=/var/lib/apt/lists,sharing=locked \
@@ -14,7 +13,7 @@ RUN --mount=type=cache,id=zilfu-apt-cache,target=/var/cache/apt,sharing=locked \
     && apt-get update && apt-get install -y --no-install-recommends \
         libfreetype6-dev libjpeg62-turbo-dev libpng-dev libwebp-dev \
         libpq-dev libzip-dev libicu-dev
-# Release the apt cache locks before compiling, so other stages can install in parallel.
+# A separate step frees the apt cache lock, so other stages can install meanwhile.
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" \
         bcmath exif gd intl pcntl pdo_pgsql zip
@@ -43,7 +42,7 @@ RUN --mount=type=cache,id=zilfu-composer,target=/tmp/composer-cache,sharing=lock
     && composer check-platform-reqs --no-dev
 
 FROM node:24.21.0-bookworm-slim AS frontend
-# The slim image has no CA bundle; sentry-cli needs one to upload source maps over TLS.
+# The slim image has no CA bundle, and sentry-cli needs one.
 RUN --mount=type=cache,id=zilfu-apt-cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=zilfu-apt-lists,target=/var/lib/apt/lists,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean \
@@ -73,10 +72,9 @@ WORKDIR /workspace/app
 ARG VITE_APP_NAME=Zilfu
 ARG SENTRY_ORG=
 ARG SENTRY_PROJECT=
-# The build has no .git, so the Sentry plugin can't infer a release; CI passes the version.
+# The build has no .git to read a release from, so CI passes the version.
 ARG SENTRY_RELEASE=
-# Only the app name is embedded in the bundle. Telemetry keys are read at runtime (config/telemetry.php).
-# A Sentry upload token, when supplied, is only exposed to this build step.
+# The Sentry token is only exposed to this step. Telemetry keys are read at runtime.
 RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN \
     --mount=type=bind,from=dependencies,source=/workspace/app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views,target=/workspace/app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
     SENTRY_AUTH_TOKEN="$(cat /run/secrets/SENTRY_AUTH_TOKEN 2>/dev/null || true)" pnpm build
@@ -95,13 +93,13 @@ RUN mkdir -p public storage/app/private storage/app/public storage/framework/cac
     && ln -s /workspace/app/storage/app/public public/storage
 COPY app/resources/views ./resources/views
 COPY app/public ./public
-# The build orchestrator supplies the same contract used by the SDK and landing.
+# Stop here when the contract was not exported first.
 RUN test -s public/openapi.json
 COPY --from=frontend /workspace/app/public/build ./public/build
 
 FROM php-base AS runtime
 ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr LOG_LEVEL=info
-# Port 8080 needs no bind capability, and Caddy's state dirs must be writable as www-data.
+# Port 8080 needs no capability, and www-data must be able to write Caddy's state.
 RUN setcap -r /usr/local/bin/frankenphp \
     && chown -R www-data:www-data /data/caddy /config/caddy
 COPY app/docker/php-production.ini /usr/local/etc/php/conf.d/zz-production.ini
@@ -110,7 +108,6 @@ COPY --from=application-build --chown=www-data:www-data /workspace/app ./
 COPY --from=application-build /workspace/packages/telemetry/consent.json /workspace/packages/telemetry/consent.json
 USER www-data
 EXPOSE 8080
-# The base image probes Caddy's admin API, which is off here and absent in worker,
-# publisher and scheduler containers. The app service defines its own check in compose.
+# The base image checks Caddy's admin API, which is off. Compose has its own check.
 HEALTHCHECK NONE
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]

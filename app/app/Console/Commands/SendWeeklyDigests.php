@@ -8,28 +8,27 @@ use Illuminate\Console\Command;
 
 class SendWeeklyDigests extends Command
 {
-    /** The local hour on Saturday from which an organization's digest goes out. */
+    /**
+     * The local hour on Saturday from which a digest is sent.
+     */
     public const SEND_HOUR = 9;
 
     /**
-     * The name and signature of the console command.
-     *
      * @var string
      */
     protected $signature = 'organizations:send-weekly-digests';
 
     /**
-     * The console command description.
-     *
      * @var string
      */
     protected $description = 'Queue the weekly digest for each organization where it is Saturday morning';
 
     /**
-     * Runs every hour and picks the timezones where Saturday morning has
-     * arrived. "From 9:00" rather than "at 9:00", so an hour the scheduler
-     * missed is caught up by the next one; the stamp on the organization
-     * keeps that from sending a week twice.
+     * Runs every hour and sends the digests of the timezones where it is
+     * Saturday morning.
+     *
+     * A missed hour is caught up by the next one, and a digest is never sent
+     * twice.
      */
     public function handle(): int
     {

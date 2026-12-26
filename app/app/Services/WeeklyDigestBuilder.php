@@ -13,20 +13,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * What one organization's weekly digest says: the posts it published in the
- * seven days before a Saturday, and how each account it published to did.
+ * Builds one organization's weekly digest: the posts it published in the seven
+ * days before a Saturday, and how each account did.
  *
- * Interactions and followers stay per account. The analytics pages never add
- * them across platforms, and a follower total mixing Pinterest and Instagram
- * would hide which account moved.
+ * Accounts are never added together, because their figures aren't comparable.
  */
 class WeeklyDigestBuilder
 {
     public function __construct(private readonly AccountReport $reports) {}
 
     /**
-     * Null when the week has nothing to report, so nobody is sent a list of
-     * zeros.
+     * Get the digest, or null when the week has nothing to report.
      *
      * @param  string  $day  The local date the digest goes out on; the week is the seven days before it.
      * @return array{organization: string, published: int, published_change_pct: float|null, failed: int, spaces: list<array{name: string, accounts: list<array{platform: string, name: string, published: int, interactions: int|null, interactions_change_pct: float|null, followers: int|null, followers_change: int|null}>}>}|null
@@ -103,9 +100,7 @@ class WeeklyDigestBuilder
     }
 
     /**
-     * Posts the organization published itself. Imports and thread replies are
-     * left out, the way the post quota counts them: an import was published
-     * somewhere else, and a thread is one post however many parts it has.
+     * Get the published posts by account, without imports and thread replies.
      *
      * @param  list<int>  $accountIds
      * @return Collection<int, int>
@@ -121,8 +116,7 @@ class WeeklyDigestBuilder
     }
 
     /**
-     * Posts that failed during the week and are still in error. A failure that
-     * was retried or rescheduled since is no longer something to look at.
+     * Get the posts that failed during the week and still have an error.
      *
      * @param  list<int>  $accountIds
      */
@@ -147,12 +141,10 @@ class WeeklyDigestBuilder
     }
 
     /**
-     * The latest follower count in the week, and its change since the last
-     * count before the week began. An account whose first snapshot falls
-     * inside the week is measured from that one instead.
+     * Get the week's latest follower count, and its change since the last count
+     * before the week.
      *
-     * Compared as date strings because `date` is a DATE column holding the
-     * day a snapshot describes, not an instant.
+     * Dates are compared as strings because `date` is a DATE column.
      *
      * @param  list<int>  $accountIds
      * @return array<int, array{value: int, change: int|null}>

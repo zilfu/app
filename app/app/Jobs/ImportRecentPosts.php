@@ -41,15 +41,13 @@ class ImportRecentPosts implements ShouldQueue
     }
 
     /**
-     * A token revoked out-of-band sails past ensureFreshToken — it is not
-     * near expiry, so no refresh runs — and the import call is the first to
-     * fail. Flag the account for reconnection instead of retrying a dead
-     * token every scheduled run until the analytics cycle happens to flag it.
+     * A token can be revoked before it expires. The import is then the first
+     * call to fail, so ask the user to reconnect instead of retrying.
      */
     public function handle(ImportManager $imports, OAuthManager $oauth, ImportPost $action): void
     {
-        // A social switched off by leaving its OAuth keys unset is skipped,
-        // including jobs queued before the keys were removed.
+        // A platform without OAuth keys is skipped, including the jobs that
+        // were already queued.
         if (! $oauth->isEnabled($this->account->social)) {
             return;
         }
@@ -81,12 +79,8 @@ class ImportRecentPosts implements ShouldQueue
                 return;
             }
 
-            // Anything else is logged and dropped rather than retried. The
-            // window is re-imported every day and every row is an idempotent
-            // upsert, so a run lost to a transient fault costs nothing the next
-            // run doesn't recover — while a permanent fault (a token predating
-            // a scope it now needs) would otherwise burn every retry and fill
-            // failed_jobs on a schedule.
+            // Not retried, because the import runs again every day and loses
+            // nothing.
             Log::warning('Post import failed', [
                 'account_id' => $this->account->id,
                 'social' => $this->account->social,

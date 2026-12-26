@@ -18,22 +18,17 @@ function Subscription({ subscription }: Props) {
     useBillingActions(subscription);
 
   const currentPlan = subscription.plan;
-  // The cards only render outside the grace period, so `subscribed` — which stays
-  // true while trialing and through the dunning window — is all they need to know.
+  // `subscribed` is also true during the trial and while Stripe retries a payment.
   const hasSubscription = subscription.subscribed;
 
-  // A trial with no card on file upgrades through the plan picker: pick a
-  // plan, pay, and the plan starts while the trial ends. Switching the trialing
-  // subscription instead would need a card first, so its cards read as plain
-  // Subscribe. A cancelled trial is left to run out, and one with a card simply
-  // converts, so neither is offered this.
+  // A trial without a card upgrades through the plan picker, because changing the
+  // subscription would need one.
   const { show: upgrade } = usePlanPicker();
 
   const upgradeOnPaywall =
     subscription.on_trial && !subscription.has_payment_method && !subscription.on_grace_period;
 
-  // No subscription, no gift and no legacy Free plan: the server sends every
-  // other page here until a plan is chosen.
+  // The server sends users without a plan here.
   const needsPlan = currentPlan === "none" && !subscription.is_gifted;
 
   return (
@@ -86,7 +81,6 @@ function Subscription({ subscription }: Props) {
         </Alert>
       )}
 
-      {/* Current plan + usage */}
       <div className="flex flex-col gap-6 rounded-xl border bg-card p-6 sm:flex-row sm:items-stretch">
         <div className="flex flex-col gap-1 sm:w-56">
           <span className="eyebrow text-muted-foreground">Current plan</span>
@@ -125,10 +119,8 @@ function Subscription({ subscription }: Props) {
         </div>
       </div>
 
-      {/* Plan grid. Hidden for the whole grace period: PlanSwapper refuses a swap on a
-          cancelled subscription and checkout refuses a second one, so every button here
-          would fail. Resume in the billing block below is the only way back, and the
-          one-click "Cancel trial" makes this state routine rather than rare. */}
+      {/* Hidden after a cancellation, because the server refuses to change the plan until
+          it is resumed. */}
       {!subscription.is_gifted && !subscription.on_grace_period && (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {subscription.plans
@@ -156,9 +148,7 @@ function Subscription({ subscription }: Props) {
         </div>
       )}
 
-      {/* Billing actions. `subscribed` stays true while trialing and, because past-due
-          subscriptions are kept active, for the whole dunning window too — which is
-          exactly when the portal has to stay reachable. */}
+      {/* The portal must stay available while Stripe retries a payment. */}
       {subscription.subscribed && !subscription.is_gifted && (
         <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-0.5">

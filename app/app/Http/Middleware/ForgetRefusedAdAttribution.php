@@ -10,9 +10,9 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * A payment is reported to Meta from a webhook, where no cookie can say that
- * the user has changed their mind. So their next visit here deletes what the
- * report needs. A browser that was never asked says nothing either way.
+ * Deletes the ad attribution of a user who refuses marketing cookies.
+ *
+ * Their payment is reported from a webhook, which can't see the cookie.
  */
 class ForgetRefusedAdAttribution
 {

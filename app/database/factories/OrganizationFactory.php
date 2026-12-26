@@ -24,10 +24,7 @@ class OrganizationFactory extends Factory
     }
 
     /**
-     * Holding one space, owned by the organization's owner — the only kind
-     * production makes, since an organization is created alongside its owner's
-     * first space. An organization holding none cannot invite anyone: there
-     * would be nothing for the invitee to land on.
+     * Give the organization a space, as every real one has.
      */
     public function withSpace(): self
     {

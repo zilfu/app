@@ -1,4 +1,4 @@
-/** Tab slugs mirror InboxController::TABS. */
+/** Mirrors InboxController::TABS. */
 export type InboxTab = "unanswered" | "open" | "archived";
 
 export type InboxFilters = {
@@ -31,16 +31,16 @@ export type InboxComment = {
   post?: {
     id: number;
     preview: string;
-    /** The post's URL on the platform; null for drafts/unpublished. */
+    /** Null when the post isn't published. */
     permalink?: string | null;
-    /** First media, for a thumbnail; only present on the opened conversation. */
+    /** The first image or video, only on the open conversation. */
     media?: { url: string; type: string; alt: string | null } | null;
   } | null;
   thread?: ThreadTurn[];
   last_message?: { content: string; is_owned: boolean } | null;
 };
 
-/** One turn in a conversation: either side's platform comment, or an in-app reply. */
+/** A comment on the platform, or a reply sent from the app. */
 export type ThreadTurn = {
   key: string;
   direction: "incoming" | "outgoing";
@@ -51,10 +51,10 @@ export type ThreadTurn = {
   author_username: string | null;
   author_name: string | null;
   author_avatar: string | null;
-  /** Root turn only — the resource ships no per-turn flag for later turns. */
+  /** Only set on the first comment. */
   is_verified?: boolean;
   status: number | null;
   error: string | null;
-  /** Present only on in-app reply turns (source "app"); the row to retry. */
+  /** The reply to retry, for one sent from the app. */
   reply_id: number | null;
 };

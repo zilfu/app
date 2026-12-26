@@ -26,8 +26,6 @@ describe("exportUrl", () => {
 });
 
 describe("ANALYTICS_RELOAD_PROPS", () => {
-  // The pickers rewrite each other's query params, so a prop missing here comes
-  // back stale: omitting account_id is what reset the picker on a range change.
   it("includes the plain props as well as the deferred ones", () => {
     expect(ANALYTICS_RELOAD_PROPS).toContain("account_id");
     expect(ANALYTICS_RELOAD_PROPS).toContain("from");
@@ -38,8 +36,6 @@ describe("ANALYTICS_RELOAD_PROPS", () => {
 });
 
 describe("postsUrl", () => {
-  // The table reloads one prop, but the view has to be linkable: a sort and a
-  // page kept in component state alone vanish on refresh and cannot be shared.
   it("puts the whole view in the query string", () => {
     expect(
       postsUrl({
@@ -55,8 +51,6 @@ describe("postsUrl", () => {
 });
 
 describe("carriedSort", () => {
-  // The ordering is the reader's and survives a range change; the page number
-  // is the range's and cannot — page 7 of a window that now holds two is empty.
   it("carries the ordering forward and leaves the page behind", () => {
     expect(carriedSort("?account_id=7&sort=saves&dir=asc&page=7")).toEqual({
       sort: "saves",
@@ -82,9 +76,6 @@ describe("reasonLabel", () => {
 });
 
 describe("servesValue", () => {
-  // The mirror of MetricStatus::servesValue() in PHP. A paused network still
-  // has its history, and blanking those tiles hid figures the REST API and MCP
-  // were both still serving from the same payload.
   it("keeps showing a paused figure, because it was collected before the pause", () => {
     expect(servesValue("paused")).toBe(true);
   });

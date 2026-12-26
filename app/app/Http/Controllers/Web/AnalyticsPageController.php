@@ -20,12 +20,6 @@ use Inertia\Response;
 
 /**
  * The analytics page, one account at a time.
- *
- * Previously an inline route closure that pooled every selected account into
- * one chart. It is a controller now because the same report is served over
- * REST and MCP, and because the closure could not be reused: the API copy of
- * the shared routes has no `space` middleware, so the request attribute the
- * closure read is null there.
  */
 class AnalyticsPageController extends Controller
 {
@@ -50,12 +44,6 @@ class AnalyticsPageController extends Controller
         $timezone = $space->timezone ?? 'UTC';
         [$from, $to] = AnalyticsRange::parse($request->query('from'), $request->query('to'), $timezone);
 
-        /**
-         * Sharing sits in a panel on this page rather than behind a route of
-         * its own: it is the same act as the CSV export beside it — handing
-         * these numbers to someone outside the app — and a second page for one
-         * form and one list was more navigation than the feature is worth.
-         */
         $canShare = Gate::allows('create', [SharedReport::class, $space]);
 
         return Inertia::render('analytics', [
@@ -67,9 +55,7 @@ class AnalyticsPageController extends Controller
             'space_name' => $space->name,
             'can_share' => $canShare,
             /**
-             * Deferred because the panel is closed on arrival: the reader came
-             * for the numbers, and a list nobody has asked to see should not be
-             * on the critical path of the page that renders them.
+             * Deferred, because the panel is closed when the page opens.
              */
             'shared_reports' => $canShare
                 ? Inertia::defer(fn (): array => $reports->forSpace($space))
@@ -78,12 +64,8 @@ class AnalyticsPageController extends Controller
                 ? null
                 : Inertia::defer(fn (): array => $report->cached($account, $from, $to, $timezone)),
             /**
-             * The table's own state — which column it is sorted by, which way,
-             * and where in the list it is — lives in the URL and comes back
-             * inside the payload's own `sort` and `meta` blocks. It gets no
-             * props of its own: a second copy at the top level is a second
-             * source of truth that a partial reload can leave disagreeing with
-             * the rows beside it.
+             * The table's sort and page are in the URL and inside this payload,
+             * so they get no props of their own.
              */
             'posts' => $account === null
                 ? null
@@ -101,12 +83,8 @@ class AnalyticsPageController extends Controller
     }
 
     /**
-     * A URL outlives a metric catalogue: a bookmark, a shared link or a switch
-     * to an account on another platform all carry a sort key the account may
-     * not declare. REST answers that with a 422, but a page whose deferred prop
-     * 422s shows the reader an error instead of their posts, so an unsortable
-     * key falls back to the default and the payload's `sort` block says which
-     * key was actually applied.
+     * An old link can carry a sort key this account doesn't have, so fall back
+     * to the default instead of failing.
      */
     private function sortKey(Request $request, PostList $posts, Account $account): string
     {
@@ -116,9 +94,7 @@ class AnalyticsPageController extends Controller
     }
 
     /**
-     * The page used to take repeated `account_ids[]`. A bookmarked multi-select
-     * URL collapses to its first account rather than 404ing or silently
-     * showing something the link did not ask for.
+     * Old links with several accounts open the first one.
      */
     private function legacyRedirect(Request $request): ?RedirectResponse
     {

@@ -37,7 +37,7 @@ export function labelOf(plans: PlanInfo[], key: CurrentPlanKey): string {
   );
 }
 
-/** What a plan includes, in the order the plan cards and the paywall list it. */
+/** Get what a plan includes, in the order it is listed. */
 export function planFeatures(plan: PlanInfo): string[] {
   return [
     `${plan.account_limit} social ${plan.account_limit === 1 ? "account" : "accounts"}`,
@@ -55,13 +55,11 @@ export function planFeatures(plan: PlanInfo): string[] {
 }
 
 export type PaywallSummary = {
-  /** The line beside the pay button. */
   note: string;
-  /** The pay button itself. */
   action: string;
 };
 
-/** The paywall's closing promise: checkout never carries a trial, so it charges today. */
+/** Get the text next to the pay button. Checkout has no trial, so it charges today. */
 export function paywallSummary(plan: PlanInfo): PaywallSummary {
   const price = formatPrice(plan.monthly_price_cents);
 

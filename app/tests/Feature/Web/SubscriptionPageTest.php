@@ -9,8 +9,7 @@ beforeEach(function () {
         'stripe.prices.pro' => 'price_pro_test',
         'stripe.prices.business' => 'price_business_test',
         'stripe.prices.scale' => 'price_scale_test',
-        // Pinned like the prices above, so the advertised length is the one
-        // this file asserts and not whatever the developer's .env says.
+        // Pinned, because STRIPE_TRIAL_DAYS may be set in the local .env file.
     ]);
 });
 
@@ -38,11 +37,6 @@ it('renders the subscription page for an unsubscribed user', function () {
         );
 });
 
-/**
- * The date is what the current-plan block prints, so it has to survive the trip
- * through the Inertia prop as something the page can format — Decision 5 left
- * no countdown anywhere else to fall back on.
- */
 it('renders trial state for a trialing user', function () {
     $user = User::factory()->create();
     $user->subscriptions()->create([

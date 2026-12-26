@@ -40,7 +40,7 @@ it('does not arm a pending comment whose post has not published', function () {
     Queue::fake();
 
     $account = Account::factory()->threads()->create();
-    $post = Post::factory()->create(['account_id' => $account->id]); // scheduled, not published
+    $post = Post::factory()->create(['account_id' => $account->id]);
 
     $comment = ScheduledComment::factory()->create([
         'post_id' => $post->id,
@@ -77,7 +77,7 @@ it('dispatches a publish job for each due armed comment', function () {
 it('skips pending comments that are not yet armed', function () {
     Queue::fake();
 
-    ScheduledComment::factory()->create(); // pending, no scheduled_at, no remote id
+    ScheduledComment::factory()->create();
 
     $this->artisan('comments:schedule')
         ->expectsOutputToContain('Dispatched 0 comment(s)')

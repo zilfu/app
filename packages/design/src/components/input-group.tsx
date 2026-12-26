@@ -7,7 +7,7 @@ import { Button } from "./button";
 import { Input } from "./input";
 import { Textarea } from "./textarea";
 
-// Heights follow Button (sm 24px, default 28px, lg 32px), like Input.
+// The same heights as Button.
 function InputGroup({
   className,
   size = "default",

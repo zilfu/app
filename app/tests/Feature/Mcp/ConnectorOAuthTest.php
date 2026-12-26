@@ -9,11 +9,6 @@ use League\OAuth2\Server\Exception\OAuthServerException;
 it('tells an unauthenticated caller where to go and authorize', function () {
     $response = mcpCall()->assertUnauthorized();
 
-    /**
-     * The discovery hint is the whole handshake: a connector reads
-     * resource_metadata off this header and follows it, so a bare 401 leaves
-     * it with nowhere to start.
-     */
     expect($response->headers->get('WWW-Authenticate'))
         ->toContain('resource_metadata=')
         ->toContain('/.well-known/oauth-protected-resource/mcp/social-media');
@@ -49,10 +44,6 @@ it('registers a public client for a connector that asks', function () {
         'redirect_uris' => ['https://claude.ai/api/mcp/auth_callback'],
     ])->assertCreated();
 
-    /**
-     * No secret comes back on purpose: the client is public and proves itself
-     * with PKCE instead, which is what a connector can actually keep.
-     */
     $response->assertJson([
         'redirect_uris' => ['https://claude.ai/api/mcp/auth_callback'],
         'scope' => 'mcp:use',
@@ -64,10 +55,6 @@ it('registers a public client for a connector that asks', function () {
         ->name->toBe('Claude');
 });
 
-/**
- * Each row is what that client sends in one registration. One refused address
- * refuses the whole request, so the ones sent together are tested together.
- */
 it('registers every assistant we support', function (string $name, array $redirectUris) {
     $this->postJson('/oauth/register', [
         'client_name' => $name,
@@ -114,11 +101,6 @@ it('lets the pages of claude and chatgpt call the server, and no other site', fu
 ]);
 
 it('refuses to register a client pointing anywhere we do not serve', function () {
-    /**
-     * The allow-list is what keeps an open registration endpoint from being
-     * worth attacking: a client can only ever hand a code back to a host we
-     * named, so registering one buys an attacker nothing.
-     */
     $this->postJson('/oauth/register', [
         'client_name' => 'Not Claude',
         'redirect_uris' => ['https://attacker.example/callback'],
@@ -130,11 +112,6 @@ it('refuses to register a client pointing anywhere we do not serve', function ()
 });
 
 it('still accepts the personal access tokens every existing client uses', function () {
-    /**
-     * The regression that matters. The CLI, the SDK and the editor clients in
-     * settings all paste a Sanctum token at this endpoint, and adding OAuth
-     * must not have moved that door.
-     */
     $user = User::factory()->create();
     $token = $user->createToken('cli')->plainTextToken;
 
@@ -162,10 +139,6 @@ it('refuses an OAuth access token without the MCP scope', function () {
 });
 
 it('refuses a malformed token without reporting it as an error', function () {
-    /**
-     * Passport reports every bearer token it rejects. A client stuck on a bad
-     * token retries all day, and each retry became an error report.
-     */
     Exceptions::fake();
 
     mcpCall(['Authorization' => 'Bearer not-a-token'])->assertUnauthorized();
@@ -182,10 +155,5 @@ it('still reports an OAuth failure on our side', function () {
 });
 
 it('knows the mcp:use scope without reading the route file', function () {
-    /**
-     * Registered in AppServiceProvider rather than left to Mcp::oauthRoutes(),
-     * because a box with cached routes never runs routes/ai.php — and then the
-     * consent screen would ask for a scope it cannot describe.
-     */
     expect(Passport::scopes()->pluck('id')->all())->toContain('mcp:use');
 });

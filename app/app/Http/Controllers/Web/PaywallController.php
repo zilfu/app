@@ -20,37 +20,29 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Throwable;
 
 /**
- * The way into a plan, which lives in the app as dialogs rather than here.
+ * Leads people without a plan to one, through dialogs in the app.
  *
- * GET /paywall is now only an address, for the links that point at it (the
- * trial emails, the 402 the API returns): it sends the browser into the app,
- * where HandleInertiaRequests decides which dialog shows. A new owner gets the
- * trial offer, which posts to trial() below. That is the only place the trial
- * starts, which is what keeps invited teammates out of it: their membership
- * already gets them past EnsurePlanAccess, so they never qualify. Anyone else
- * without a plan, and a trialist upgrading, gets the plan picker, whose card
- * form opens its Checkout Session through session() below.
+ * GET /paywall only redirects into the app, where HandleInertiaRequests picks
+ * the dialog: the trial offer for a new owner, or the plan picker for anyone
+ * else.
  *
- * Payment runs on Stripe Checkout with `ui_mode: custom`: the card form mounts
- * as Elements while the session keeps doing what hosted Checkout did — 3DS,
- * the subscription itself. Stripe then returns the browser to
- * CheckoutCompleteController like the hosted flow does.
+ * Payment runs on Stripe Checkout with `ui_mode: custom`, and returns to
+ * CheckoutCompleteController.
  */
 class PaywallController extends Controller
 {
     public function show(Request $request, AccountQuota $quota, FreeTrial $trial): RedirectResponse
     {
-        // Sign-ups come through here: pass their flashed messages and product
-        // events on to the page this redirects to.
+        // Sign-ups come through here, so pass their messages and events on to
+        // the next page.
         $request->session()->reflash();
 
         $user = $request->user();
         $upgrading = $user->subscription('default')?->onTrial() ?? false;
 
         /**
-         * intended() so that an account created from an OAuth consent screen
-         * goes back to it once it has a plan; the auth guard stored that URL
-         * before sending the visitor to sign up.
+         * An account created from an OAuth consent screen returns there once it
+         * has a plan.
          */
         if ($quota->mayUseApp($user) && ! $upgrading) {
             return redirect()->intended(route('dashboard'));
@@ -63,10 +55,8 @@ class PaywallController extends Controller
         }
 
         /**
-         * Not intended(): that URL is kept for after a plan is in place, so an
-         * account created from an OAuth consent screen only goes back to it
-         * with one. `upgrade` opens the plan picker, preselected when a plan
-         * was asked for; the other dialogs ignore it.
+         * Keep the intended URL for when a plan is in place. `upgrade` opens
+         * the plan picker, and the other dialogs ignore it.
          */
         $requested = Plan::tryFrom((string) $request->query('plan'));
 
@@ -74,14 +64,11 @@ class PaywallController extends Controller
     }
 
     /**
-     * Start the free trial from the in-app offer, then carry on to wherever
-     * the user was headed. The browser's timezone rides along, so a brand-new
-     * workspace starts on local time without anyone having to set it.
+     * Start the free trial, then continue to where the user was headed.
      *
-     * The way on is a full page visit (Inertia::location) rather than an
-     * Inertia redirect: the destination can be a page outside the app, such
-     * as the OAuth or CLI consent screen, which an Inertia request cannot
-     * render, and inside the app a fresh load is what clears the offer.
+     * Uses a full page load, because that can be a page outside the app, such
+     * as an OAuth consent screen. The browser's timezone is saved for new
+     * workspaces.
      */
     public function trial(Request $request, AccountQuota $quota, FreeTrial $trial, CaptureProductEvent $events): SymfonyResponse
     {
@@ -120,9 +107,9 @@ class PaywallController extends Controller
     }
 
     /**
-     * Open a Checkout Session for the plan the user picked and hand its client
-     * secret to Stripe.js. Called again on every plan switch: a session's price
-     * is fixed once it exists.
+     * Open a Checkout Session for the chosen plan and return its client secret.
+     *
+     * A session's price is fixed, so every plan switch opens a new one.
      */
     public function session(StartPaywallCheckoutRequest $request, SubscriptionCheckout $checkouts): JsonResponse
     {
@@ -141,10 +128,10 @@ class PaywallController extends Controller
     }
 
     /**
-     * Mail the confirmation code and link the first time an unverified owner is sent to
-     * confirm, which covers a fresh signup and an account from before
-     * verification existed alike. The hour keeps reloads of the notice from
-     * mailing again; asking for another copy is the notice page's resend.
+     * Email the confirmation code and link the first time an owner is asked to
+     * confirm.
+     *
+     * Limited to once per hour, so a reload doesn't send another.
      */
     private function sendVerificationOnce(User $user): void
     {
@@ -155,9 +142,8 @@ class PaywallController extends Controller
         }
 
         /**
-         * The mail is queued, so this only catches a failure to queue it: the
-         * next visit tries again. A send that fails in the worker is left to
-         * the notice page's resend.
+         * This only catches a failure to queue the email, which the next visit
+         * tries again.
          */
         try {
             $user->sendEmailVerificationNotification();

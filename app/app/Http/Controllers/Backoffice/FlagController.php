@@ -18,9 +18,6 @@ class FlagController extends Controller
         ]);
     }
 
-    /**
-     * Turn a flag on or off for everyone.
-     */
     public function update(Request $request, string $flag): RedirectResponse
     {
         $class = Flags::find($flag) ?? abort(404);
@@ -34,9 +31,6 @@ class FlagController extends Controller
             : "{$label} is now off for everyone.");
     }
 
-    /**
-     * Turn a flag on or off for one person.
-     */
     public function updateForUser(Request $request, User $user, string $flag): RedirectResponse
     {
         $class = Flags::find($flag) ?? abort(404);

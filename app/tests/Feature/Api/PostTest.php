@@ -83,10 +83,6 @@ it('shows a post', function () {
         ->assertJsonFragment(['content' => $post->content]);
 });
 
-/**
- * The feed labels the stored blob with the account's own catalogue, so a client
- * never keeps a second copy of which metrics a platform reports.
- */
 it('labels the stored metrics with the account catalogue', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->threads()->for($space)->create([
@@ -110,12 +106,6 @@ it('labels the stored metrics with the account catalogue', function () {
         ->and($metrics->firstWhere('key', 'replies')['status'])->toBe(MetricStatus::Ok->value);
 });
 
-/**
- * The posts feed and the analytics page read the same blob, so they have to
- * apply the same metric-health gate: a Facebook Page whose `reach` is flagged
- * showed "Comments 14 · Shares 3" here from the stale blob while the analytics
- * page showed "—" for those very posts.
- */
 it('serves a metric the platform refused as null in the posts feed', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->threads()->for($space)->create([
@@ -333,7 +323,6 @@ it('rejects a privacy level TikTok does not recognise', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create(['social' => 'tiktok']);
 
-    /** Accepting `public` here only defers the refusal to publish time, hours later. */
     $this->actingAs($space->user)
         ->postJson("/api/spaces/{$space->id}/posts", [
             'at' => now()->addHour()->getTimestampMs(),
@@ -456,13 +445,6 @@ it('updates a post with typed metadata', function () {
     expect($post->metadata)->toHaveKey('title', 'Hello');
 });
 
-/**
- * The bag on the request carries the platform settings a writer can edit, and
- * the same column carries what publishing wrote there. Replacing it wholesale
- * meant an ordinary edit blanked the reason a post failed: the composer sends
- * an empty bag whenever the platform has settings at all, so fixing a typo on
- * an errored Threads post left it reading "An unknown error occurred".
- */
 it('keeps what publishing wrote in metadata when an edit clears the settings', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create(['social' => 'threads']);
@@ -491,7 +473,6 @@ it('keeps what publishing wrote in metadata when an edit clears the settings', f
         ->and($post->metadata)->not->toHaveKey('topic_tag');
 });
 
-/** The same edit on a post with nothing but settings still clears the column. */
 it('clears metadata to null when the settings were all it held', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create(['social' => 'threads']);
@@ -506,13 +487,6 @@ it('clears metadata to null when the settings were all it held', function () {
     expect($post->fresh()->metadata)->toBeNull();
 });
 
-/**
- * The gate only asks whether the caller may post to *this* space and
- * `exists:accounts,id` only asks whether the row exists at all, so between them
- * an account from another workspace used to be created against and published
- * to. Nothing downstream re-checks: the job takes its driver and its token from
- * the account on the post.
- */
 it('refuses an item aimed at an account from another space', function () {
     Queue::fake();
 
@@ -536,12 +510,6 @@ it('refuses an item aimed at an account from another space', function () {
     $this->assertDatabaseMissing('posts', ['content' => 'Leak']);
 });
 
-/**
- * `social` decides the content ceiling, the video ceiling and whether the
- * YouTube shape rules run at all, while publishing resolves its driver from the
- * account — so a mismatched pair cleared validation for one platform and was
- * handed to another, hours later, inside the queue.
- */
 it('refuses an item whose social is not the account\'s', function () {
     Queue::fake();
 
@@ -681,13 +649,6 @@ it('updates a post with new schedule and status', function () {
     expect($post->scheduled_at)->not->toBeNull();
 });
 
-/**
- * The replaced row goes rather than being set aside. A per-post replica carries
- * no `space_id`, so detaching it leaves both keys null: invisible to the
- * library, unreachable by `MediaController@destroy`, out of range of every
- * cascade — and still a sibling on the upload's path, which is what keeps the
- * object and its derivatives alive on behalf of a row nobody can delete.
- */
 it('updates a post replacing media', function () {
     Storage::fake('s3');
     Bus::fake();
@@ -715,11 +676,6 @@ it('updates a post replacing media', function () {
         ->and(Media::where('post_id', $post->id)->count())->toBe(1);
 });
 
-/**
- * The library is the one place a detached row is still reachable, so it is the
- * one row an edit must leave alone. Deleting the replica is not deleting the
- * asset it was replicated from.
- */
 it('leaves the library asset alone when the post that used it is edited', function () {
     Storage::fake('s3');
     Bus::fake();
@@ -748,11 +704,6 @@ it('leaves the library asset alone when the post that used it is edited', functi
         ->and($library->fresh()->space_id)->toBe($space->id);
 });
 
-/**
- * Re-saving a post with the media it already has replicates a fresh row and
- * lets go of the old one, which is fine as long as the old one does not
- * survive: an editing session would otherwise leave a stranded row per save.
- */
 it('does not accumulate rows when a post is saved with the media it already has', function () {
     Storage::fake('s3');
     Bus::fake();
@@ -773,7 +724,6 @@ it('does not accumulate rows when a post is saved with the media it already has'
 
     $attached = Media::where('post_id', $post->id)->firstOrFail();
 
-    /** The ingested asset in the library, and the replica attached to the post. */
     $rows = Media::count();
 
     foreach (range(1, 3) as $ignored) {
@@ -789,11 +739,6 @@ it('does not accumulate rows when a post is saved with the media it already has'
         ->and(Media::where('post_id', $post->id)->count())->toBe(1);
 });
 
-/**
- * Rebuilding a thread detaches each child's media before deleting the child, so
- * the cascade cannot take rows the replacements were resolved from. What that
- * leaves behind has to be swept for the same reason as the main post's.
- */
 it('strands nothing when a thread is rebuilt', function () {
     Storage::fake('s3');
     Bus::fake();

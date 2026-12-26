@@ -6,7 +6,9 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-/** Sign an account out everywhere: every browser session and remember-me cookie. */
+/**
+ * Signs an account out of every browser, including remember-me cookies.
+ */
 class EndUserSessions
 {
     public function handle(User $user): void

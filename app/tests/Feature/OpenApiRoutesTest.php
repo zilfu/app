@@ -45,10 +45,6 @@ it('only exposes the show method from the subscription controller', function () 
         ->and($subscriptionPaths->first())->toHaveKey('get');
 });
 
-/**
- * inertiaOr() returns `mixed`, so Scramble publishes an empty body for every
- * endpoint built on it unless InertiaOrReturnType is registered.
- */
 it('describes the body of every successful response', function () {
     $generator = app(Dedoc\Scramble\Generator::class);
     $spec = $generator(Scramble::getGeneratorConfig('default'));
@@ -71,10 +67,6 @@ it('describes the body of every successful response', function () {
         ->and($spec['paths']['/spaces/{space}/posts']['post']['responses'])->toHaveKey(201);
 });
 
-/**
- * Scramble calls rules() with no route bound. A rule set that fails there loses its request
- * body and puts the error message, with a server path, in the published document.
- */
 it('describes the body of the bio page update request', function () {
     $generator = app(Dedoc\Scramble\Generator::class);
     $spec = $generator(Scramble::getGeneratorConfig('default'));

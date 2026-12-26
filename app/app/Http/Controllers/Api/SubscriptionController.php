@@ -31,25 +31,11 @@ class SubscriptionController extends Controller
     }
 
     /**
-     * Build the shared subscription payload consumed by API and Inertia.
+     * Build the subscription payload shared by the API and the pages.
      *
-     * `past_due` reads pastDue() rather than the broader hasIncompletePayment()
-     * so the flag means exactly one state — the only one the payment-failed
-     * banner describes truthfully. Under keepPastDueSubscriptionsActive() a
-     * `past_due` subscription still passes valid(), so the customer really does
-     * keep their plan while Stripe retries the card. That flag changes what
-     * active() answers, not what pastDue() answers, so this stays readable.
-     *
-     * Two neighbouring broken-payment states are deliberately not covered:
-     *
-     * - `incomplete` — an SCA/3DS first charge that never completed. Cashier's
-     *   $deactivateIncomplete is still true, so the plan is already gone;
-     *   that is a confirm-your-payment flow, which this app does not have,
-     *   not dunning. Telling that customer their plan keeps working is a lie.
-     * - `unpaid` — only reachable if Stripe's dunning end-action is set to
-     *   "mark unpaid" instead of cancel. Decision 9 settled on cancel; if that
-     *   dashboard setting ever changes, this flag goes blind and the customer
-     *   loses their plan with no banner.
+     * `past_due` only covers a payment that Stripe is still retrying, during
+     * which the plan keeps working. It leaves out `incomplete` and `unpaid`,
+     * where the plan is already gone.
      *
      * @return array<string, mixed>
      */
@@ -94,9 +80,8 @@ class SubscriptionController extends Controller
         ]);
 
         /**
-         * Stripe substitutes {CHECKOUT_SESSION_ID} itself, so the placeholder is
-         * concatenated after route() rather than handed to it — anything that
-         * percent-encodes the braces leaves it in the URL verbatim.
+         * Added after route(), which would encode the braces that Stripe looks
+         * for.
          */
         $checkout = $checkouts->start($request->user(), Plan::from($validated['plan']), [
             'success_url' => route('subscription.complete').'?checkout=success&session_id={CHECKOUT_SESSION_ID}',

@@ -36,8 +36,7 @@ class PublishManager
     }
 
     /**
-     * Whether the platform can post a reply/comment to one of its own published
-     * posts. Gates the scheduled follow-up comment feature in UI and validation.
+     * Determine if the platform can reply to one of its own published posts.
      */
     public function supportsReply(string $social): bool
     {

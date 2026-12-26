@@ -6,7 +6,7 @@ import { formatDate, relativeTime } from "@/shared/lib/dates";
 import type { BackofficeInvitation, BackofficeOrganizationMember } from "../types";
 import { DetailSection, SECTION_TABLE_CLASS } from "./detail-section";
 
-/** The owner and members, then invitations nobody has accepted yet. */
+/** The owner, the members and the open invitations. */
 export function OrganizationMembers({
   members,
   invitations,

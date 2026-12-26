@@ -13,8 +13,7 @@ use Money\Formatter\DecimalMoneyFormatter;
 use Money\Money;
 
 /**
- * Tells Meta that someone who signed up with marketing consent now pays, so
- * Ads Manager can show which ad brought a customer and not only a sign-up.
+ * Tells Meta that someone who signed up with marketing consent now pays.
  */
 class ReportFirstPayment
 {
@@ -27,16 +26,17 @@ class ReportFirstPayment
     {
         $amount = $invoice['amount_paid'] ?? 0;
 
-        // Starting the free trial "pays" an invoice of zero.
+        // Starting the free trial also pays an invoice, of zero.
         if ($amount <= 0 || ! $this->meta->isConfigured()) {
             return;
         }
 
-        // Rolled back when the job cannot be queued, so Stripe's retry reports it.
+        // Rolled back when the job can't be queued, so Stripe's retry reports
+        // the payment.
         DB::transaction(function () use ($user, $invoice, $amount): void {
             $attribution = AdAttribution::query()->usable()->where('user_id', $user->id)->first();
 
-            // Whoever deletes the row reports the payment, so duplicate deliveries send one.
+            // Only the delivery that deletes the row reports the payment.
             if (! $attribution || AdAttribution::query()->whereKey($attribution->id)->delete() !== 1) {
                 return;
             }
@@ -50,7 +50,8 @@ class ReportFirstPayment
                 'user_id' => $user->id,
                 'fbp' => $attribution->fbp,
                 'fbc' => $attribution->fbc,
-                // Stripe counts in the smallest unit, which is not always a hundredth.
+                // Stripe counts in the smallest unit, which isn't always a
+                // hundredth.
                 'value' => (float) (new DecimalMoneyFormatter(new ISOCurrencies))->format(new Money($amount, new Currency($currency))),
                 'currency' => $currency,
             ]);

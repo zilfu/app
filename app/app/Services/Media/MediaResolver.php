@@ -17,11 +17,10 @@ class MediaResolver
     ) {}
 
     /**
-     * Ingest a single signed upload directly into a space's media library.
+     * Move a signed upload into a space's media library.
      *
-     * Nothing is rejected here on size or dimensions: the point of the library
-     * is that you see what you uploaded. {@see MediaLimits} decides what can be
-     * attached to a post.
+     * Size and dimensions are not checked here, because MediaLimits decides
+     * what can be attached to a post.
      *
      * @param  array{url: string, type?: string, mime?: string, name?: string}  $item
      */
@@ -31,9 +30,8 @@ class MediaResolver
     }
 
     /**
-     * Resolve nested media for the post payload shape, deduping URLs that
-     * appear across multiple items so each unique URL becomes one Media row
-     * (later replicated per post by `attachMedia`).
+     * Resolve the media of several post items, so each unique URL becomes one
+     * row.
      *
      * @param  array<int, array{social?: string|null, main?: array{media?: array<int, array{url: string, type?: string, name?: string}>}, children?: array<int, array{media?: array<int, array{url: string, type?: string, name?: string}>}>}>  $items
      * @return array<int, array{main: array<int, Media>, children: array<int, array<int, Media>>}>
@@ -58,12 +56,8 @@ class MediaResolver
         $resolved = [];
 
         /**
-         * Which (media, network) pairs have already been judged. The ceilings
-         * are per network, so the same file has to be measured once for each
-         * network it is going to — but only once: a video attached to both a
-         * post and its reply, across five accounts, is one pair per network
-         * rather than ten passes over `violation()` and the config reads
-         * behind it.
+         * The media and network pairs already checked, so each is only judged
+         * once.
          *
          * @var array<string, true>
          */
@@ -103,17 +97,8 @@ class MediaResolver
         }
 
         /**
-         * Judged only once every item is resolved, never inside the loop above.
-         *
-         * Resolving a signed upload *ingests* it — the object is moved into
-         * `media/` and given a row — which is what {@see ingestUpload()} relies
-         * on when it says a refused attachment is left "sitting in the library,
-         * where it can be seen and deleted". Asserting per item breaks that
-         * promise for every item after the first refusal: a 200-second video on
-         * the X item would throw before the second account's fresh upload was
-         * ingested, leaving that object under `uploads/` with no row — invisible
-         * in the library the refusal is telling the writer to go and fix, and
-         * swept a week later by `media:prune-objects`.
+         * Check the limits only once every item is resolved, so a refusal never
+         * leaves a later upload without a row in the library.
          */
         foreach ($pending as $batch) {
             $this->limits->assert($batch['media'], $batch['social']);
@@ -163,10 +148,8 @@ class MediaResolver
         }
 
         /**
-         * Images filed before ingest measured them carry a zero, which reads as
-         * "we could not open this" and would refuse a perfectly good asset. Only
-         * images: a video we cannot parse is allowed through anyway, so retrying
-         * the probe on every save would buy nothing.
+         * Older images were stored without being measured, and would be refused
+         * as unreadable.
          */
         if ($media->type === MediaType::Image && ($media->width ?? 0) <= 0) {
             $this->measurer->measure($media);
@@ -187,10 +170,8 @@ class MediaResolver
         $mime = (string) ($disk->mimeType($sourcePath) ?: ($item['mime'] ?? ''));
 
         /**
-         * The sign endpoint turns this away before the upload when the caller
-         * declares a size, but that number is theirs to make up. This is the
-         * measurement, so it is the one that decides — and the object goes with
-         * it, since nothing will ever be able to use it.
+         * The size given when signing was only declared by the client, so check
+         * the real one.
          */
         $violation = $this->limits->uploadViolation($size, $mime);
 
@@ -204,13 +185,8 @@ class MediaResolver
         $probed = $this->measurer->probe(config('filesystems.media'), $sourcePath, $type);
 
         /**
-         * Filed whether or not it can be published, on the attach path too.
-         * Refusing before the move would leave the object where the user cannot
-         * reach it: the composer holds only the signed upload URL, so the file
-         * would be out of sight the moment the dialog closed, and
-         * `media:prune-objects` would not collect it for another week. The
-         * caller's {@see MediaLimits::assert()} turns the attachment away with
-         * the asset sitting in the library, where it can be seen and deleted.
+         * The file is stored even if it can't be published, so the user can
+         * find and delete it in the library.
          */
         $destinationPath = 'media/'.substr($sourcePath, strlen('uploads/'.$user->id.'/'));
 

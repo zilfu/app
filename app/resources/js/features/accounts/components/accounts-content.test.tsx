@@ -13,7 +13,6 @@ vi.mock("@inertiajs/react", async () => {
   return await import("@/test/inertia");
 });
 
-/** The roster has no Toaster of its own — the app mounts one — so this is where a refusal lands. */
 vi.mock("@/shared/lib/api", () => {
   return {
     $fetch: vi.fn(async () => {
@@ -44,7 +43,7 @@ const account: Account = {
   disconnected_at: null,
 };
 
-/** A plan with room for exactly `cap` active accounts, which is all the roster reads. */
+/** A plan with room for the given number of active accounts. */
 function quotaCapping(cap: number | null) {
   return {
     subscribed: false,
@@ -173,20 +172,12 @@ it.each([
   );
 });
 
-/**
- * The capability names decide whether the reader cares enough to reconnect, so
- * they stay on the card rather than going behind a hover no touch device has.
- */
 it("names the features a degraded connection lost", () => {
   renderAccounts([{ unavailable_capabilities: ["first_comment", "inbox"] }]);
 
   expect(screen.getByText("Follow-up comments, Inbox")).toBeInTheDocument();
 });
 
-/**
- * Amber and a warning mark are what say "unavailable" to someone looking at the
- * card. The line has no room to spell it out, so it is spoken instead.
- */
 it("spells out what the colour means for a reader who cannot see it", () => {
   renderAccounts([{ unavailable_capabilities: ["inbox"] }]);
 
@@ -199,7 +190,6 @@ it("keeps the status on the handle's line so every card is the same height", () 
     { handler: "acme.healthy" },
   ]);
 
-  // The broken card trades its handle for the status; the healthy one keeps it.
   expect(screen.queryByText("acme.broken")).not.toBeInTheDocument();
   expect(screen.getByText("Inbox")).toBeInTheDocument();
   expect(screen.getByText("acme.healthy")).toBeInTheDocument();
@@ -209,17 +199,11 @@ it("says what a dead connection costs, now that no banner does", () => {
   renderAccounts([{ disconnected_at: "2026-08-01T00:00:00+00:00" }]);
 
   expect(screen.getByText("Reconnect required")).toBeInTheDocument();
-  // The visible line has no room for the consequence, so it rides the tooltip
-  // rather than being cut short.
   expect(
     screen.getByTitle(/Publishing is paused until this account is reconnected/),
   ).toBeInTheDocument();
 });
 
-/**
- * Reconnecting repairs the permission on the way past, so listing what a dead
- * connection cannot do would be a second prompt for the same one action.
- */
 it("does not list lost features on top of a dead connection", () => {
   renderAccounts([
     {
@@ -262,12 +246,6 @@ it("shows the error half of an OAuth round-trip, since success is a toast", () =
   expect(within(alert).getByText("Try again.")).toBeInTheDocument();
 });
 
-/**
- * Parked and disconnected are different causes wanting different fixes, and the
- * parked one leads: reconnecting an account the plan stopped covering leaves it
- * just as silent, so naming the reconnect first would send the reader after the
- * wrong repair.
- */
 it("explains a plan-parked account in the plan's terms, not a reconnect's", () => {
   renderAccounts([
     {
@@ -282,7 +260,6 @@ it("explains a plan-parked account in the plan's terms, not a reconnect's", () =
   expect(screen.getByTitle(/Upgrade, or pause another account/)).toBeInTheDocument();
 });
 
-/** A switch the user threw themselves is a fact, not a fault: stated, never explained away. */
 it("states a pause the user chose without alarming about it", () => {
   const { container } = renderAccounts([{ is_active: false }]);
 
@@ -322,23 +299,16 @@ it("resumes a parked account from its card", async () => {
   );
 });
 
-/**
- * Counted off the active accounts on the roster, never `accounts_used` — that
- * counts parked rows too, so a lapsed customer would sit over their cap forever
- * and every switch on the page would be dead.
- */
 it("blocks an activation the plan has no room for, and says why", () => {
   setPageProps({ quota: quotaCapping(1) });
   renderAccounts([{ display_name: "Kept" }, { display_name: "Parked", is_active: false }]);
 
-  // Nothing reads the wrapper's tooltip aloud, so the reason is in the name too.
   expect(
     screen.getByRole("button", { name: /^Resume Parked — Your plan has no room/ }),
   ).toBeDisabled();
   expect(screen.getByTitle(/Pause one to make space/)).toBeInTheDocument();
 });
 
-/** A gifted plan is uncapped, so nothing on the roster is ever held back. */
 it("holds nothing back on an uncapped plan", () => {
   setPageProps({ quota: { ...quotaCapping(1), is_gifted: true } });
   renderAccounts([{ display_name: "Kept" }, { display_name: "Parked", is_active: false }]);
@@ -347,11 +317,6 @@ it("holds nothing back on an uncapped plan", () => {
   expect(screen.queryByTitle(/Pause one to make space/)).not.toBeInTheDocument();
 });
 
-/**
- * The web path answers an over-cap activation with a redirect carrying a flash,
- * not a validation bag, so the refusal arrives on the next render rather than
- * on the visit that caused it.
- */
 it("shows a refusal the server flashed back rather than swallowing it", () => {
   setPageProps({ flash: { error: "Your plan covers 2 active accounts." } });
 
@@ -360,10 +325,6 @@ it("shows a refusal the server flashed back rather than swallowing it", () => {
   expect(screen.getByText("Your plan covers 2 active accounts.")).toBeInTheDocument();
 });
 
-/**
- * The roster only sees one space, so its gate is a lower bound and a page left
- * open goes stale besides. The server's refusal still has to surface.
- */
 it("reports a refusal the page was too stale to predict", async () => {
   const user = userEvent.setup();
 

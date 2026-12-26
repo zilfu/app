@@ -27,7 +27,7 @@ enum BioTheme: string
     }
 
     /**
-     * The appearance preset copied into a bio page's settings when this theme is selected.
+     * Get the appearance that a bio page takes on when this theme is selected.
      *
      * @return array{colors: array{bg: string, text: string, btn_bg: string, btn_text: string, btn_border: string|null}, btn_radius: string, font: string}
      */

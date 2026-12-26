@@ -26,17 +26,12 @@ class PostUpdater
     ) {}
 
     /**
-     * Apply a partial update to one post: content, media, thread replies,
-     * schedule, status and settings. Only the keys `$validated` carries are
-     * written.
+     * Apply a partial update to one post, writing only the keys in
+     * `$validated`.
      *
-     * The caller has already checked that `$user` may edit the post and that
-     * it belongs to `$space`. Publishing is checked here, because whether it is
-     * needed depends on the payload.
-     *
-     * `$hasMetadata` says whether the payload carried a `metadata` key at all,
-     * which `$validated` cannot: an empty bag is dropped by validation, and an
-     * empty bag is how a caller clears the last setting.
+     * The caller has checked that the user may edit the post. Publishing is
+     * checked here, because it depends on the payload. `$hasMetadata` says
+     * whether settings were sent at all, since validation drops an empty set.
      *
      * @param  array<string, mixed>  $validated
      *
@@ -76,11 +71,9 @@ class PostUpdater
             default => null,
         };
 
-        // Refuse before resolving media, not just inside the transaction below.
-        // resolveItems() creates Media rows and queues optimization outside the
-        // transaction, so a conversion rejected later would leave them orphaned.
-        // This check is unlocked and can be raced; the locked one inside the
-        // transaction is what actually enforces the cap.
+        // Refuse before resolving media, which would otherwise leave rows
+        // behind. The locked check inside the transaction is the one that
+        // counts.
         if ($this->conversionExceedsPostQuota($post, $isDraft)) {
             abort(422, $this->quota->limitMessage($post->account->space->user));
         }
@@ -92,12 +85,8 @@ class PostUpdater
         ]], $user, $space)[0];
 
         DB::transaction(function () use ($post, $validated, $statusOverride, $scheduledAt, $isDraft, $hasAt, $hasIsDraft, $hasMetadata, $resolved) {
-            // Serialize the conversion gate against concurrent updates and creations,
-            // mirroring PostCreator and PostReviewService: lock the owner's row before
-            // counting and before writing, so two conversions can't both read the same
-            // remaining count and land the workspace over the cap. Only conversions that
-            // actually charge take the lock — a plain content edit must not queue behind
-            // every other edit in the workspace.
+            // Lock the owner, so two conversions can't both slip past the cap.
+            // Other edits don't need to wait for it.
             if ($this->conversionChargesPostQuota($post, $isDraft)) {
                 $owner = $post->account->space->user;
 
@@ -118,14 +107,9 @@ class PostUpdater
                 $metadata = array_filter($validated['metadata'] ?? [], fn ($v) => $v !== null && $v !== '');
 
                 /**
-                 * The request's bag replaces the *settings* in this column and
-                 * nothing else. The same column carries what publishing wrote
-                 * there — the error that explains an Error post, the permalink,
-                 * the platform id — and a writer's bag never names any of them,
-                 * so replacing it wholesale blanked them on an ordinary edit.
-                 * The composer sends an empty bag whenever the platform has
-                 * settings at all, which is precisely how a Threads post that
-                 * failed lost the reason it failed.
+                 * Replace only the settings, because this column also holds
+                 * what publishing wrote: the error, the permalink and the
+                 * platform's id.
                  */
                 $kept = array_diff_key(
                     $post->metadata ?? [],
@@ -197,12 +181,10 @@ class PostUpdater
     }
 
     /**
-     * Whether turning this draft into a counted post would push the workspace owner past the monthly cap.
+     * Determine if turning this draft into a counted post would exceed the
+     * owner's monthly cap.
      *
-     * The cap belongs to the space owner (post → account → space → user), not the post's creator, so a
-     * member converting a draft draws down the owner's shared pool. Each account is billed separately, so
-     * converting a single root draft always costs exactly one post — even when its fan-out siblings are
-     * already counted. See conversionChargesPostQuota() for which conversions are charged at all.
+     * The cap belongs to the space's owner, not to the post's author.
      */
     private function conversionExceedsPostQuota(Post $post, ?bool $isDraft): bool
     {
@@ -214,13 +196,10 @@ class PostUpdater
     }
 
     /**
-     * Whether this update converts a draft into a row the counter will charge for — the cheap,
-     * count-free half of the gate, so callers can decide whether the owner's row needs locking.
+     * Determine if this update turns a draft into a post that counts toward the
+     * quota.
      *
-     * Thread replies (`parent_id` set) are exempt: PostQuota only counts root rows, so converting a
-     * reply costs nothing and must never be refused — charging for it would 422 an action the counter
-     * ignores. A draft carried over from a previous month was never charged against this month's pool,
-     * mirroring PostQuota's created_at window.
+     * Thread replies and drafts from an earlier month don't count.
      */
     private function conversionChargesPostQuota(Post $post, ?bool $isDraft): bool
     {
@@ -236,16 +215,10 @@ class PostUpdater
     }
 
     /**
-     * Let go of a post's media without deleting it, and say what was let go of.
+     * Detach a post's media and return the detached ids.
      *
-     * The rows outlive the post they hung off deliberately — the replacements
-     * this update is about to attach were resolved before the transaction
-     * opened, and for a thread they may be these very rows, which a child's
-     * cascade would otherwise take out from under it.
-     *
-     * A mass update fires no model events, so nothing observes the transition
-     * and the ids have to be carried out by hand for {@see pruneDetachedMedia}
-     * to finish the job.
+     * The rows are kept for now, because the update may attach the same ones
+     * again.
      *
      * @return list<int>
      */
@@ -259,21 +232,10 @@ class PostUpdater
     }
 
     /**
-     * Delete what nothing picked back up.
+     * Delete the detached media that nothing uses anymore.
      *
-     * A row detached above and not re-attached below is unreachable: the
-     * library lists by `space_id`, which a replica never had, and no cascade
-     * reaches a row attached to no post. Left behind it is worse than dead
-     * weight — it still shares the upload's `path`, so it satisfies the "some
-     * other row points here" guard that keeps the object and its derivatives
-     * alive, forever, on behalf of a row nobody can see or delete.
-     *
-     * Only the rows this update let go of, and only while both keys are still
-     * null: one re-adopted here, or belonging to the library, is neither.
-     *
-     * The objects are left alone — the row is what was unreachable, the upload
-     * may still be shared, and `media:prune-objects` sweeps what ends up
-     * pointed at by nothing. Storage IO does not belong in this transaction.
+     * Such rows can't be reached, and would keep their file alive forever. The
+     * files are left to `media:prune-objects`.
      *
      * @param  list<int>  $ids
      */

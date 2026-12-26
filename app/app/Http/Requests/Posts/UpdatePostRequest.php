@@ -37,9 +37,8 @@ class UpdatePostRequest extends FormRequest
     }
 
     /**
-     * Read from the route rather than the body: the account is fixed once a
-     * post exists, so an update cannot change the platform it is judged
-     * against.
+     * A post's account is fixed, so read it from the route rather than the
+     * body.
      */
     private function subject(): ?Post
     {

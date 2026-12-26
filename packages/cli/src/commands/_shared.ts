@@ -1,11 +1,7 @@
 import { resolveClient, type ResolveOptions } from "../client";
 import { printError } from "../output";
 
-/**
- * Global flags spread into every leaf command's `args`. Defined `as const` so
- * citty keeps the literal `type` values; values are read loosely via the
- * helpers below, so we don't depend on citty's arg-type inference.
- */
+/** The flags that every command accepts. `as const` lets citty infer their types. */
 export const globalArgs = {
   token: {
     type: "string",
@@ -27,7 +23,7 @@ function readString(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
-/** Builds an authenticated SDK client from a command's parsed args. */
+/** Create an SDK client from the command's arguments. */
 export function clientFor(args: Args, opts?: ResolveOptions) {
   return resolveClient(
     { token: readString(args["token"]), baseUrl: readString(args["base-url"]) },
@@ -39,7 +35,7 @@ export function wantsJson(args: Args): boolean {
   return args["json"] === true;
 }
 
-/** Coerces an argument to a positive integer resource id. */
+/** Parse the id of a resource. */
 export function toId(value: unknown, label: string): number {
   const id = Number(value);
 
@@ -50,16 +46,12 @@ export function toId(value: unknown, label: string): number {
   return id;
 }
 
-/** Coerces a `--space` argument to a positive integer space id. */
+/** Parse the id of a space. */
 export function toSpaceId(value: unknown): number {
   return toId(value, "space");
 }
 
-/**
- * Normalises a repeatable flag to a list. mri collects a flag passed more than
- * once into an array and leaves a single use as a bare string, so both shapes
- * reach us for the same argument.
- */
+/** Get the values of a flag as a list, because a flag that is used once isn't an array. */
 export function toList(value: unknown): string[] {
   if (value === undefined || value === null) {
     return [];
@@ -76,11 +68,7 @@ export function toList(value: unknown): string[] {
     });
 }
 
-/**
- * Parses `--at` into the epoch milliseconds the API expects. Accepts epoch
- * milliseconds directly or anything `Date` can parse, so both `1784311200000`
- * and `2026-08-14T18:00:00Z` work.
- */
+/** Parse `--at` into milliseconds, from milliseconds or from a date. */
 export function toEpochMs(value: unknown): number {
   const raw = String(value);
 
@@ -100,11 +88,7 @@ export function toEpochMs(value: unknown): number {
   return parsed;
 }
 
-/**
- * Validates a `--from`/`--to` window bound. The API takes a date string and
- * clamps the window itself, so this only rejects input that is not a date at
- * all — matching AnalyticsReportRequest, which does the same server-side.
- */
+/** Validate a `--from` or `--to` date. The API limits the range itself. */
 export function toDate(value: unknown, flag: string): string {
   const raw = String(value);
 
@@ -126,10 +110,8 @@ const DAY_NUMBERS: Record<string, number> = {
 };
 
 /**
- * Parses `--days` into the ISO-8601 day numbers the API stores, where 1 is
- * Monday and 7 is Sunday (QueueController offsets from startOfWeek(MONDAY)).
- * Accepts names or numbers, comma-separated or repeated, and de-duplicates —
- * the endpoint upserts per day, so a repeat is harmless but noisy.
+ * Parse `--days` into day numbers, where 1 is Monday. Accepts names or numbers, separated
+ * by commas or repeated.
  */
 export function toDaysOfWeek(value: unknown): number[] {
   const tokens = toList(value).flatMap((entry) => {
@@ -167,10 +149,9 @@ export function toDaysOfWeek(value: unknown): number[] {
 }
 
 /**
- * Reads a boolean flag as a tri-state. citty defaults declared booleans to
- * false, which would send `false` for every platform toggle the caller never
- * mentioned; the raw argv is the only place the difference between "absent"
- * and "explicitly --no-x" survives.
+ * Get a flag as true, false or undefined.
+ *
+ * citty sets a missing flag to false, so only the raw arguments tell the two apart.
  */
 export function toOptionalBool(args: Args, name: string, rawArgs: string[]): boolean | undefined {
   const mentioned = rawArgs.some((arg) => {
@@ -180,7 +161,7 @@ export function toOptionalBool(args: Args, name: string, rawArgs: string[]): boo
   return mentioned ? args[name] === true : undefined;
 }
 
-/** Runs a command body, routing any thrown error through `printError`. */
+/** Run a command, and print the errors it throws. */
 export async function guard(fn: () => Promise<void> | void): Promise<void> {
   try {
     await fn();

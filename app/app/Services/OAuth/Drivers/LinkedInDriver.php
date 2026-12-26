@@ -141,7 +141,7 @@ class LinkedInDriver implements OAuthDriver
                 ];
             }
         } catch (\Throwable) {
-            // Fall through to legacy /v2/me below.
+            // Fall through to the legacy /v2/me endpoint below.
         }
 
         $response = Http::withToken($accessToken)
@@ -169,8 +169,8 @@ class LinkedInDriver implements OAuthDriver
     }
 
     /**
-     * Picks the highest-resolution rendition out of a decorated LinkedIn image,
-     * whose payload has the same shape for a member photo and a page logo.
+     * Get the largest version of a LinkedIn image, for a member photo or a page
+     * logo alike.
      *
      * @param  array<int, array<string, mixed>>  $elements
      */
@@ -198,7 +198,8 @@ class LinkedInDriver implements OAuthDriver
                 ->throw()
                 ->json();
         } catch (\Throwable) {
-            // App lacks rw_organization_admin scope — skip org page enumeration.
+            // The app lacks the rw_organization_admin scope, so skip the
+            // organization pages.
             return [];
         }
 
@@ -241,11 +242,8 @@ class LinkedInDriver implements OAuthDriver
     }
 
     /**
-     * A page logo is only returned when the projection asks for it, and that
-     * decoration is the one part of the call LinkedIn can reject on its own —
-     * an app allowed to read the organization is not necessarily allowed to
-     * resolve its logo asset. The undecorated retry keeps such a page
-     * importable, just without an avatar.
+     * LinkedIn can refuse the logo on its own, so retry without it to keep the
+     * page importable.
      *
      * @return array<string, mixed>|null
      */

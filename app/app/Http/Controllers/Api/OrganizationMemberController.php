@@ -16,8 +16,8 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * The team, which is organization-wide: a member reaches every space the
- * organization holds, on one standard role backed by permissions.
+ * The members of an organization. Each has one role, which applies to every
+ * space.
  */
 class OrganizationMemberController extends Controller
 {

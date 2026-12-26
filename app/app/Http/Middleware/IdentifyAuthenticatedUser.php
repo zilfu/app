@@ -8,17 +8,10 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Names the account on error reports for a request that authenticated through
- * a guard which announces nothing.
+ * Names the user on error reports.
  *
- * AppServiceProvider listens for the two events that do fire — Authenticated
- * from the session guard, TokenAuthenticated from Sanctum — but Passport's
- * TokenGuard fires neither, so an MCP call carrying an OAuth token would report
- * against nobody, which is the one thing those listeners exist to prevent.
- * Asking the request who it is covers every guard without caring which one won.
- *
- * Runs after `auth`, so by here the user is resolved or the request never
- * arrived.
+ * AppServiceProvider listens to the other guards' events, but Passport's fires
+ * none. Must run after `auth`.
  */
 class IdentifyAuthenticatedUser
 {

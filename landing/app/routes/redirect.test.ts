@@ -29,11 +29,10 @@ describe("removed pages", () => {
     expect(response.status).toBe(301);
     expect(response.headers.get("Location")).toBe(to);
 
-    // The old address reaches the redirect, and no live article hides behind it.
+    // No article may exist at the old address.
     expect(routeFile(from)).toBe("routes/redirect.ts");
     expect(articles).not.toContain(from);
 
-    // The new address is a page that exists, not another redirect.
     expect(routeFile(to)).toBeDefined();
     expect(routeFile(to)).not.toBe("routes/redirect.ts");
 

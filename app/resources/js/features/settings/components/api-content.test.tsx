@@ -58,7 +58,7 @@ function renderContent(
 
   const user = userEvent.setup();
 
-  /** user-event installs its own clipboard on setup; ours has to land after it. */
+  /** user-event installs its own clipboard, so replace it afterwards. */
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
 
   return user;
@@ -110,11 +110,6 @@ it("shows the new key straight after a rotate", async () => {
   );
 });
 
-/**
- * Signup mints the key and a migration backfilled the rest, so an account with
- * none is the case both missed. The screen has to stay usable anyway: reading
- * the key is what mints it, so Reveal is the way back to a working state.
- */
 it("stays usable for an account that has no key on record", async () => {
   const user = renderContent([], null);
 
@@ -125,11 +120,9 @@ it("stays usable for an account that has no key on record", async () => {
 
   expect($fetch).toHaveBeenCalledWith("/api-tokens/reveal", { method: "POST" });
   expect(screen.getByTestId("api-key-value")).toHaveValue(KEY);
-  /** The record arrived with it, so the card stops saying there is none. */
   expect(screen.queryByText(/No key yet/)).not.toBeInTheDocument();
 });
 
-/** Nothing to paste yet, so the field says what belongs there instead. */
 it("shows a placeholder when there is no key", () => {
   renderContent([], null);
 
@@ -156,7 +149,6 @@ it("copies the base URL without reaching for the key", async () => {
   expect($fetch).not.toHaveBeenCalled();
 });
 
-/** Unlike the terminal snippets, this one is going into a file someone commits. */
 it("keeps the key out of the SDK snippet", async () => {
   const user = renderContent();
 

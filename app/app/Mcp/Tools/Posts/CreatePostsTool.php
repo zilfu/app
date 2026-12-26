@@ -33,9 +33,6 @@ class CreatePostsTool extends Tool
     use ChargesPublishBudget;
     use DescribesPostFields;
 
-    /**
-     * Handle the tool request.
-     */
     public function handle(Request $request, PostCreator $creator, PostQuota $quota, PostReviewService $reviews): Response
     {
         if (($retryAfter = $this->chargePublishBudget($request)) !== null) {
@@ -59,10 +56,8 @@ class CreatePostsTool extends Tool
 
         try {
             if (! $isDraft && ! $canPublish) {
-                // Mirror PostController@store: a member who can't publish sends posts
-                // into approval instead of going live. Create them as drafts (nothing
-                // publishes), then submit each for its own approval carrying the
-                // schedule the author chose.
+                // As in PostController::store(), members who can't publish send
+                // their posts into approval.
                 $created = $creator->create(array_merge($data, ['is_draft' => true]), $user, PostCreatedWith::Mcp);
 
                 $at = $data['at'] ?? null;
@@ -72,7 +67,8 @@ class CreatePostsTool extends Tool
                     $reviews->submit($space, $post, $user, $scheduledAt === null, $scheduledAt);
                 }
             } else {
-                // One post per targeted account, so a multi-account call has to fit whole.
+                // Each targeted account costs one post, and all of them must
+                // fit.
                 $needed = count($data['items']);
 
                 if (! $isDraft && ! $quota->canCreatePosts($space->user, $needed)) {
@@ -105,8 +101,6 @@ class CreatePostsTool extends Tool
     }
 
     /**
-     * Get the tool's input schema.
-     *
      * @return array<string, JsonSchema>
      */
     public function schema(JsonSchema $schema): array

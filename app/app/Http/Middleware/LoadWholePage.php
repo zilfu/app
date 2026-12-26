@@ -8,12 +8,9 @@ use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Has the browser open the address itself when the app followed a redirect to
- * it, as it does after a sign-in.
+ * Makes the browser open the page itself when the app was redirected to it.
  *
- * For pages that are not Inertia's and lead on to another site. Inertia shows
- * such a page in a frame over the one it was on, and Claude and ChatGPT refuse
- * to load in a frame, so approving there went nowhere.
+ * Inertia would show it in a frame, where Claude and ChatGPT refuse to load.
  */
 class LoadWholePage
 {

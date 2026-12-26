@@ -138,8 +138,6 @@ it('shares one degraded entry per lost capability', function () {
     app(App\Services\OAuth\AccountScopes::class)
         ->recordCapabilityDenied($account, App\Enums\AccountCapability::FirstComment);
 
-    // Instagram's comment scope backs the inbox too, and the inbox is no longer
-    // owner-gated, so an ordinary customer is told about both.
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->get('/posts')
@@ -159,8 +157,6 @@ it('leaves a disconnected account out of the degraded list', function () {
 
     $account->update(['disconnected_at' => now()]);
 
-    // A dead token is one problem, not two: the reconnect it already demands
-    // restores the permission on the way past.
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->get('/posts')

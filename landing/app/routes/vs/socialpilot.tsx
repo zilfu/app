@@ -179,8 +179,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "socialpilot";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Pricing & team",
@@ -271,8 +270,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 4".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({
   zilfu,
   socialpilot,
@@ -414,8 +412,8 @@ function HeadToHead() {
   );
 }
 
-// SocialPilot's published monthly rates, as checked June 2026. Each tier
-// bundles accounts and users; past that, accounts are $4 and users $5 each.
+// SocialPilot's monthly prices, as of June 2026. Extra accounts cost $4 and extra users
+// $5.
 const socialpilotPlans = [
   { name: "Essentials", price: 30, accounts: 7, users: 1, approvals: false },
   { name: "Standard", price: 50, accounts: 15, users: 3, approvals: false },
@@ -426,8 +424,7 @@ const socialpilotPlans = [
 const EXTRA_ACCOUNT = 4;
 const EXTRA_USER = 5;
 
-// Common setups priced on both. SocialPilot takes the cheapest tier once
-// add-ons are counted; Zilfu takes the smallest plan that holds the accounts.
+// Common setups, on the cheapest plan with the extras included.
 const scenarios = [
   {
     who: "Solo creator",

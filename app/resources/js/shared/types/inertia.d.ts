@@ -14,7 +14,7 @@ declare module "@inertiajs/core" {
       auth: {
         user: User | null;
         spaces: Space[];
-        /** Suspended memberships shown for context but never offered as navigation targets. */
+        /** The organizations whose plan no longer covers this user. */
         paused_organizations: Array<{
           id: number;
           name: string;
@@ -30,64 +30,53 @@ declare module "@inertiajs/core" {
         error: string | null;
         new_webhook_secret: string | null;
       };
-      /** No billing and no plans on such a server, so nothing should offer them. */
+      /** Whether this server has no plans and no billing. */
       self_hosted: boolean;
       impersonating: boolean;
-      /** The free trial this owner still has to start, shown as an offer they cannot dismiss. */
+      /** The free trial that a new owner still has to start. */
       trial_offer: { days: number; plan: PlanInfo } | null;
-      /** The plan picker: forced on an owner with no plan, opened on demand by a trialist. */
+      /** The plan picker, which an owner without a plan can't close. */
       plan_picker: {
         required: boolean;
         trial_ended: boolean;
         plans: PlanInfo[];
         stripe_key: string;
       } | null;
-      /** Whether the product tour still owes this user its one unprompted showing. */
+      /** Whether the product tour still has to run. */
       product_tour: boolean;
-      /** Local development only: mounts the dev command menu (⌘K). */
+      /** Whether to show the developer menu, in local development. */
       dev_tools: boolean;
       current_space_id: number | null;
-      /** The organization the current space belongs to, shown to members too. */
+      /** The organization of the current space. */
       organization: {
         id: number;
         name: string;
         logo_url: string | null;
-        /**
-         * The whole team — owner first — since membership is organization-wide.
-         * Names only: this rides every response to every member, and addresses
-         * are the team page's to show.
-         */
+        /** The team, starting with the owner. Every member can see these names. */
         people: { id: number; name: string }[];
         space_count: number;
       } | null;
-      /** Lean current-space account identities used by the two-tier sidebar. */
+      /** The accounts of the current space, for the sidebar. */
       sidebar_accounts: SidebarAccount[];
-      /**
-       * What is wrong with this space's connections, as ids rather than counts:
-       * one account can lose several capabilities at once, so `degraded` has to
-       * be de-duplicated by account before anything can be counted.
-       */
+      /** The accounts that need attention, by id. */
       account_alerts: {
-        /** Account ids whose token is dead and needs reauthorizing. */
+        /** The ids of the disconnected accounts. */
         disconnected: string[];
-        /** "accountId:capability" for connections that lost a feature. */
+        /** "accountId:capability" for each feature that was lost. */
         degraded: string[];
       };
-      /** Confirmed provider incidents relevant to accounts in the current space. */
+      /** The confirmed incidents of the platforms this space uses. */
       platform_incidents: PlatformIncident[];
       failed_posts: boolean;
-      /** Feature flags that are on for the signed-in person. */
+      /** The feature flags of the user. */
       features: { assistant: boolean };
-      /** Names of the assistants the signed-in person let in, the last used first. */
+      /** The assistants the user has connected, last used first. */
       connected_assistants: string[];
-      /** Posts currently waiting for a decision in the active space. */
+      /** The number of posts that wait for approval. */
       approval_waiting: number;
-      /** Conversations still waiting on a reply — the same set as the inbox's "Needs reply" tab. */
+      /** The number of conversations that need a reply. */
       inbox_unanswered: number;
-      /**
-       * The connect gate as the server answers it: every social whose OAuth
-       * keys are set on the server. Read it via `useConnectableSocials`.
-       */
+      /** The platforms whose OAuth keys are set. */
       connect_socials: string[];
       media: {
         transform: boolean;

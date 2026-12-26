@@ -3,11 +3,8 @@
 namespace App\Services\Media;
 
 /**
- * Random access over an object's bytes.
- *
- * Probing an upload only ever needs a few kilobytes of header, so the probes
- * address bytes by offset rather than streaming: a seek past a 400MB `mdat`
- * costs nothing, where reading through it costs the whole object.
+ * Random access over an object's bytes, so a probe can read a header without
+ * downloading the whole file.
  */
 interface ByteSource
 {

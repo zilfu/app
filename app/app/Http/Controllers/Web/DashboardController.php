@@ -17,15 +17,10 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/**
- * The page people land on: how the last month went, what goes out next, and a
- * few things worth trying.
- */
 class DashboardController extends Controller
 {
     use SelectsReportAccount;
 
-    /** How many tiles "Going out next" has room for. */
     private const TILES = 5;
 
     public function __invoke(Request $request, DashboardResults $results, FreeSlots $slots): Response
@@ -54,8 +49,10 @@ class DashboardController extends Controller
     }
 
     /**
-     * The next posts to go out. One sent to several accounts is a row for each,
-     * so the limit counts the posts as they were written, not the rows.
+     * Get the next posts to go out.
+     *
+     * A post for several accounts has a row for each, so the limit counts posts
+     * rather than rows.
      *
      * @return Collection<int, Post>
      */

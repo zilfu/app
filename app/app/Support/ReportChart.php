@@ -3,16 +3,9 @@
 namespace App\Support;
 
 /**
- * Geometry for the shared report's daily chart, as plain SVG.
+ * Draws the shared report's daily chart as plain SVG, without React.
  *
- * The app's own chart is Recharts, which needs React, which needs a bundle a
- * client-facing page rendered for print has no business loading. The numbers
- * are already computed by {@see \App\Services\Analytics\Reporting\SeriesBuilder};
- * all that is missing is turning them into a path, which is arithmetic.
- *
- * A day the account published nothing carries `values: null` and is a gap in
- * the line, never a zero — the same rule the in-app chart follows, and the
- * reason the path is built as a list of segments rather than one polyline.
+ * A day without posts is a gap in the line, never a zero.
  */
 final class ReportChart
 {
@@ -25,12 +18,8 @@ final class ReportChart
     private const PADDING_Y = 12;
 
     /**
-     * How many metrics get a line before the chart stops being readable.
-     *
-     * Anything past it is named in `omitted` rather than dropped silently: a
-     * chart that quietly plots three of an account's five chartable metrics
-     * reads as "these are the metrics", which is a claim the page would be
-     * making on its own.
+     * The most lines the chart can show and stay readable. The rest are named
+     * in `omitted`.
      */
     private const MAX_LINES = 4;
 
@@ -95,10 +84,7 @@ final class ReportChart
     }
 
     /**
-     * The sum of a metric over the range, or null when the metric served no
-     * value on any day — which is what distinguishes "collected, and it was
-     * zero" from "never collected", and therefore whether the metric gets a
-     * line at all.
+     * Get a metric's sum, or null when it was never collected.
      */
     private static function total(array $points, string $key): ?int
     {
@@ -116,10 +102,7 @@ final class ReportChart
     }
 
     /**
-     * One `M x y L x y …` command per unbroken run of collected days.
-     *
-     * Bridging a gap would draw a straight line across days the account did not
-     * publish, which reads as a slow decline that never happened.
+     * Get one path per unbroken run of days, so gaps stay visible.
      *
      * @param  list<array{date: string, posts: int, values: array<string, int|null>|null}>  $points
      * @return list<string>

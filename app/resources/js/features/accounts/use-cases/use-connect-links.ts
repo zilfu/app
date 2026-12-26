@@ -7,9 +7,9 @@ function refresh() {
   router.reload({ only: ["settings_panel"] });
 }
 
-/** Copy to the clipboard, reporting whether the browser allowed it. */
+/** Copy to the clipboard. Returns whether the browser allowed it. */
 export async function copyLink(url: string): Promise<boolean> {
-  // Absent outside a secure context (plain http on a LAN or staging IP).
+  // Missing on plain http.
   if (!navigator.clipboard?.writeText) {
     return false;
   }
@@ -24,14 +24,11 @@ export async function copyLink(url: string): Promise<boolean> {
   );
 }
 
-/**
- * Mint and revoke the client connect link for one space. A new link shows up
- * inline in the panel once the props reload.
- */
+/** Create and revoke a space's connect link. */
 export function useConnectLinks(spaceId: number) {
   const [pending, setPending] = useState(false);
-  // State lags a double click by a render; a ref does not. Each mint revokes
-  // the last, so a second one in flight would leave the first copy dead.
+  // A ref, because state updates too late for a double click. A second link would revoke
+  // the first.
   const inFlight = useRef(false);
 
   const mint = async () => {

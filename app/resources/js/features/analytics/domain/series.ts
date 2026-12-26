@@ -1,7 +1,7 @@
 import type { AccountReport, ReportMetric, ReportSeriesPoint } from "../types";
 import { servesValue } from "./format";
 
-/** A metric offered in the chart's selector, with the figure shown above its line. */
+/** A metric that can be charted, with its total. */
 export type ChartOption = {
   key: string;
   label: string;
@@ -9,26 +9,10 @@ export type ChartOption = {
 };
 
 /**
- * The range figure for one metric, summed from the very points the line is
- * drawn from.
+ * Sum a metric over the days of the chart.
  *
- * It deliberately does not read `report.totals`. Totals only cover the
- * headline metrics, while the selector offers the wider chartable set, so
- * looking the figure up there printed an em-dash — the payload's word for "not
- * collected" — above a fully drawn Instagram Reach or Threads Quotes line.
- * Summing the series instead means the number can never disagree with the
- * shape beneath it.
- *
- * A null day is a gap, never a zero, so it is skipped. The two nulls the
- * payload sends are different facts and are read as such: a day carrying no
- * `values` at all published nothing, while a day that carries `values` with
- * this key null published something the metric was not collected for.
- *
- * So a metric null on every day that had posts stays null — it was never
- * collected, and "—" is the honest reading. A range where nothing was
- * published at all sums to 0, because there is nothing to add rather than
- * nothing to trust: the KPI tile an inch above prints 0 and the API returns 0
- * for the same metric, and a quiet week must not read as a broken one.
+ * The result is null when the metric was never collected, and 0 when nothing was
+ * published.
  */
 export function seriesTotal(points: ReportSeriesPoint[], key: string): number | null {
   let total: number | null = null;
@@ -53,14 +37,7 @@ export function seriesTotal(points: ReportSeriesPoint[], key: string): number | 
   return total ?? (quiet ? 0 : null);
 }
 
-/**
- * What the chart lets the reader pick between.
- *
- * A metric the report could not collect is null on every day, so offering it
- * would advertise a line that can never draw. One whose collection is merely
- * paused still has its stored history and stays on the list — its KPI card
- * carries the caveat.
- */
+/** Get the metrics that can be charted, without the ones that were never collected. */
 export function chartOptions(report: AccountReport): ChartOption[] {
   const byKey = new Map<string, ReportMetric>();
 
@@ -86,48 +63,24 @@ export function chartOptions(report: AccountReport): ChartOption[] {
 }
 
 /**
- * Which mark the series is drawn with, chosen by what the numbers ARE.
- *
- * `area` is for a per-day cohort — the posts published that day, and what they
- * have earned since. The quantity is the filled height, and a day with nothing
- * published is a real zero, so the fill may touch the baseline and mean it.
- *
- * `line` is for a standing level such as a follower count, which exists on every
- * day between two snapshots whether or not anyone measured it. Its floor
- * auto-scales, which is the only way a narrow domain reads at all: followers
- * moving 1,230 to 1,296 is a visible slope on an auto-scaled line and a
- * pixel-thin wobble against a zero floor.
+ * "area" is for what each day's posts earned, where an empty day is a real zero. "line"
+ * is for a level such as followers.
  */
 export type SeriesVariant = "line" | "area";
 
 /**
- * Whether the y-axis floor is pinned to zero rather than auto-scaled.
- *
- * An area encodes its value as height from the baseline, so it is only readable
- * against a zero floor: auto-scale it and 18 views looks like a fraction of 20
- * rather than of 200. A line encodes position, so it may auto-scale — and must,
- * to show movement inside a narrow domain.
- *
- * It still matters where no ticks are drawn. The cards hide their axis, but the
- * domain is what the shape is drawn against either way.
+ * Determine if the y-axis starts at zero. An area is misleading without it, but a line
+ * needs its own scale to show small changes.
  */
 export function anchorsAtZero(variant: SeriesVariant): boolean {
   return variant === "area";
 }
 
 /**
- * The number a day contributes to the chart, or null for a genuine gap.
+ * Get a day's value, or null for a gap.
  *
- * The payload sends two different nulls and they are not interchangeable.
- * `values: null` is a day nothing was published on — the cohort is empty, so
- * every metric on it really did earn zero, and drawing that as zero states a
- * fact. A null *inside* `values` is a metric that could not be collected on a
- * day that did publish: the posts may have earned anything at all, and the
- * whole health system exists to stop that reading as a confident zero under a
- * card already saying the metric is unavailable.
- *
- * So `zeroFillQuietDays` closes the first kind of gap only. The second stays a
- * gap whatever the caller asks for.
+ * A day without `values` had no posts, so `zeroFillQuietDays` may show it as zero. A null
+ * inside `values` wasn't collected, and always stays a gap.
  */
 export function seriesValue(
   point: { values: Record<string, number | null> | null },
@@ -141,14 +94,7 @@ export function seriesValue(
   return point.values[key] ?? null;
 }
 
-/**
- * Whether any day in the range carries a real reading.
- *
- * Asked of the payload rather than of the plotted values, because zero-filling
- * makes a range where nothing was published at all look like a fully measured
- * flat line at zero. That range has an empty state to show instead, and it must
- * not be reachable by turning a fill on.
- */
+/** Determine if any day has a reading. */
 export function hasReading(
   points: { values: Record<string, number | null> | null }[],
   key: string,

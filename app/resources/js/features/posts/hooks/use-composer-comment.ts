@@ -2,13 +2,7 @@ import { useCallback, useState } from "react";
 import type { ScheduledComment } from "@/shared/types";
 import { DEFAULT_COMMENT_DELAY_MINUTES } from "../domain/post-composer";
 
-/**
- * The follow-up comment drafted alongside the post.
- *
- * Creating one starts blank and collapsed; editing a post that already carries
- * one starts seeded and expanded, so it is visible rather than hidden behind a
- * disclosure the reader has no reason to open.
- */
+/** The comment to publish after the post. It is open when the post already has one. */
 export function useComposerComment() {
   const [existing, setExisting] = useState<ScheduledComment | null>(null);
   const [content, setContent] = useState("");
@@ -31,7 +25,7 @@ export function useComposerComment() {
     open,
     setOpen,
     reset,
-    /** The trimmed body, or null when nothing was written. */
+    /** Get the trimmed text, or null when there is none. */
     draft: () => {
       const trimmed = content.trim();
 

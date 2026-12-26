@@ -41,8 +41,6 @@ describe("useChangeView", () => {
     expect(router.reload).toHaveBeenCalledWith({ only: ["posts"], reset: ["posts"] });
   });
 
-  // The calendar fetches its own range, so it neither leaves an accumulation
-  // behind nor inherits one.
   it("leaves the list alone when the calendar is either end of the switch", () => {
     change("calendar", "table");
     change("feed", "calendar");

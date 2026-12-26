@@ -7,25 +7,14 @@ import { cn } from "@/shared/lib/utils";
 export type StatChange = {
   text: string;
   direction: "up" | "down";
-  /** Percentages get a trend arrow; absolute deltas already carry a sign. */
+  /** Whether to show an arrow. Absolute changes have a sign already. */
   arrow?: boolean;
 };
 
-/**
- * One grid, shared by every stat block on the page, so the tiles cannot drift
- * apart. Three across, because each tile now carries a chart as well as a
- * figure and four of those on a laptop leaves the shapes too narrow to read.
- */
+/** The grid of every block of figures. */
 export const STAT_GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3";
 
-/**
- * One figure, its movement, and an optional explanation behind an info badge.
- *
- * Post metrics and audience metrics had grown two separate implementations of
- * this tile that disagreed on padding and type scale, so the same page showed
- * the same kind of number at two sizes. They are one component now — the size
- * is not a per-caller decision.
- */
+/** A figure with its change, and an optional explanation. */
 export function StatCard({
   label,
   value,
@@ -39,30 +28,15 @@ export function StatCard({
   label: string;
   value: string;
   change?: StatChange | null;
-  /** A compact card-level action, such as exporting the chart as an image. */
+  /** A small button, such as one to export the chart. */
   action?: React.ReactNode;
-  /** Shown in the info tooltip; the badge only renders when this is present. */
+  /** The text of the tooltip. */
   definition?: string | null;
-  /** Extra provenance for the tooltip — how the figure was arrived at. */
+  /** How the figure was calculated, for the tooltip. */
   detail?: string | null;
-  /**
-   * The caveat on the figure — missing, or collected and since frozen. It
-   * reads in the tooltip, not on the card face: the same sentence printed
-   * under every affected tile repeated itself four times on one screen,
-   * directly beneath a banner already saying it once and offering the fix.
-   *
-   * It is also the trigger's accessible name, because a paused metric shows
-   * its number and the old "Why {label} is unavailable" then contradicted the
-   * figure an inch below it.
-   */
+  /** Why the figure is missing or outdated. Also names the tooltip's button. */
   note?: string | null;
-  /**
-   * The metric's shape over the range, under the figure.
-   *
-   * Optional because not every tile has one to draw: a rate is computed from
-   * two series rather than being one, and a metric the platform never reported
-   * has nothing to plot. Those tiles are the same tile, minus the chart.
-   */
+  /** The metric's chart, if it has one. */
   chart?: React.ReactNode;
 }) {
   return (

@@ -132,7 +132,7 @@ it('renders a bounded digest with a working errors link', function (string $disp
         ->assertSeeInHtml('href="'.e(route('posts', ['tab' => 'errors'])).'"', false)
         ->assertDontSeeInHtml('Error 20');
 
-    // Markdown normalizes entities, so compare the account name as displayed.
+    // Markdown encodes entities, so decode them before comparing.
     expect(html_entity_decode(strip_tags($mail->render()), ENT_QUOTES | ENT_HTML5, 'UTF-8'))
         ->toContain($displayName);
 })->with(['Atlas Coffee', "Felix O'Kon", 'Atlas & Co <studio>']);

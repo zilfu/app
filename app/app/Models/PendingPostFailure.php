@@ -17,7 +17,8 @@ class PendingPostFailure extends Model
 
     public static function record(Post $post): void
     {
-        // A new version keeps failures arriving during delivery in the next digest.
+        // A new version keeps failures that arrive during sending for the next
+        // digest.
         static::query()->upsert([
             'post_id' => $post->id,
             'user_id' => $post->user_id,

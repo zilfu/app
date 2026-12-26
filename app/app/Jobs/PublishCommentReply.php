@@ -53,15 +53,14 @@ class PublishCommentReply implements ShouldQueue
             return;
         }
 
-        // Idempotency: a prior attempt may have published but failed to persist.
+        // An earlier attempt may have published this without saving the status.
         if (($reply->metadata['platform_id'] ?? null) !== null) {
             $reply->update([
                 'status' => CommentReplyStatus::Published,
                 'published_at' => $reply->published_at ?? now(),
             ]);
 
-            // A prior attempt may have died before flipping the comment, leaving
-            // it Open — settle it so the user isn't prompted to reply again.
+            // An earlier attempt may have failed before it updated the comment.
             $this->echoAsOwnedComment($reply);
             $this->settleConversation($reply);
 
@@ -115,10 +114,10 @@ class PublishCommentReply implements ShouldQueue
     }
 
     /**
-     * Mirror the just-published reply into the inbox as an owned comment.
-     * Threads sends no webhook for our own replies, so without this echo a
-     * later answer to our reply cannot find its parent and fragments into a
-     * new conversation; reconciliation backfills the authoritative row later.
+     * Add the published reply to the inbox as our own comment.
+     *
+     * Threads sends no webhook for it, so an answer to it would otherwise start
+     * a new conversation.
      */
     private function echoAsOwnedComment(CommentReply $reply): void
     {
@@ -142,9 +141,7 @@ class PublishCommentReply implements ShouldQueue
     }
 
     /**
-     * Mark the conversation as answered now that our reply is live. Settling the
-     * lead comment (the row the inbox lists) keeps the single entry in sync; a
-     * manually archived conversation is left alone.
+     * Mark the conversation as replied, unless the user archived it.
      */
     private function settleConversation(CommentReply $reply): void
     {

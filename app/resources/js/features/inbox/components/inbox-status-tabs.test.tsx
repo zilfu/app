@@ -18,7 +18,6 @@ describe("InboxStatusTabs", () => {
     expect(screen.getByRole("tab", { name: /^All open\s*0$/ })).toBeInTheDocument();
   });
 
-  /** How much you have ignored is not a number anyone acts on. */
   it("leaves the ignored tab uncounted", () => {
     render(<InboxStatusTabs value="unanswered" counts={counts} onChange={vi.fn()} />);
 

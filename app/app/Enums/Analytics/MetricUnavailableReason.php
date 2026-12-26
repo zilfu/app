@@ -3,9 +3,8 @@
 namespace App\Enums\Analytics;
 
 /**
- * Why a metric has no trustworthy value. Every case is recorded by the driver
- * at the point it discovers the problem, never inferred later from a missing
- * key — an absent key and an uncollectable one look identical on disk.
+ * Why a metric has no reliable value, as recorded by the driver when it finds
+ * out.
  */
 enum MetricUnavailableReason: string
 {
@@ -15,13 +14,12 @@ enum MetricUnavailableReason: string
     /** The platform removed the metric; nothing the user can do. */
     case MetricDeprecated = 'metric_deprecated';
 
-    /** The whole social is switched off: its OAuth keys are not set (OAuthManager::isEnabled). */
+    /** The platform is switched off, because its OAuth keys are not set. */
     case SocialDisabled = 'social_disabled';
 
     /**
-     * This account does not report it, and no permission would change that:
-     * LinkedIn member follower counts, an X plan that omits the field, or a
-     * Facebook Page whose posts Meta describes without the metric at all.
+     * The platform doesn't report it for this account, and no permission would
+     * change that.
      */
     case NotSupported = 'not_supported';
 
@@ -29,7 +27,7 @@ enum MetricUnavailableReason: string
     case NotCollectedYet = 'not_collected_yet';
 
     /**
-     * The user-facing next step, or null when there is nothing to do.
+     * Get the user's next step, or null when there is nothing to do.
      */
     public function remedy(): ?string
     {

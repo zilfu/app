@@ -63,7 +63,7 @@ it('waits for a sign-up in progress before deciding who is first', function () {
     Cache::lock('first-registration', 5)->get();
     User::factory()->create();
 
-    // The lock is free again after five seconds, and by then the server has its account.
+    // The lock expires after five seconds.
     Illuminate\Support\Sleep::fake(syncWithCarbon: true);
 
     expect(app(Registration::class)->register(fn () => User::factory()->create()))->toBeNull();

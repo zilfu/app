@@ -88,12 +88,6 @@ it('refuses a connect that returns no refresh token', function () {
     $this->driver->exchange('auth-code-123');
 })->throws(OAuthConnectRefusedException::class, 'YouTube did not return a refresh token.');
 
-/**
- * The same guard refresh() carries. OAuthController puts this value straight
- * into `now()->addSeconds(...)`, where an absent one is a TypeError inside the
- * callback that the catch-all reports as "Failed to connect account." with no
- * cause on it.
- */
 it('refuses a connect that returns a token with no expiry', function () {
     Http::fake([
         'https://oauth2.googleapis.com/token' => Http::response([
@@ -145,14 +139,6 @@ it('refreshes tokens', function () {
     );
 });
 
-/**
- * A callback-less `array_filter` over the returned bag drops every falsy value,
- * which undoes the malformed-response guard above it: a zero expiry passes the
- * guard — `blank(0)` is false — and is then stripped, putting an undefined key
- * into OAuthManager's `now()->addSeconds(...)` inside the refresh lock and past
- * every `catch (OAuthRefreshException)` the callers wrote. Only a null
- * refresh_token is dropped.
- */
 it('keeps a falsy expiry rather than dropping the key', function () {
     Http::fake([
         'https://oauth2.googleapis.com/token' => Http::response([
@@ -245,11 +231,6 @@ it('falls back to the channel id when the channel has no handle', function () {
         ->and($result['avatar_url'])->toBeNull();
 });
 
-/**
- * The handle doubles as the profile-url slug and falls back to the channel id,
- * but the *name* has no such constraint — so a channel with no handle is still
- * shown by its title rather than as UCxxxxxxxx… in every roster and refusal.
- */
 it('names an unhandled channel by its title', function () {
     Http::fake([
         'https://www.googleapis.com/youtube/v3/channels*' => Http::response([
@@ -265,7 +246,6 @@ it('names an unhandled channel by its title', function () {
     expect($result['display_name'])->toBe('Acme Kitchen');
 });
 
-/** A channel with neither a handle nor a title has only its id left to go on. */
 it('falls back to the handle when the channel has no title', function () {
     Http::fake([
         'https://www.googleapis.com/youtube/v3/channels*' => Http::response([
@@ -281,11 +261,6 @@ it('falls back to the handle when the channel has no title', function () {
     expect($result['display_name'])->toBe('acmekitchen');
 });
 
-/**
- * '@0' is a legal YouTube handle and a falsy string, so a `?:` fallback would
- * send the channel to its id and lose the profile link the handle is the slug
- * for.
- */
 it('keeps a handle that reads as falsy once the prefix is stripped', function () {
     Http::fake([
         'https://www.googleapis.com/youtube/v3/channels*' => Http::response([
@@ -307,12 +282,6 @@ it('refuses a google account that owns no youtube channel', function () {
     $this->driver->getUserProfile('yt-access-token');
 })->throws(OAuthConnectRefusedException::class, 'This Google account has no YouTube channel.');
 
-/**
- * A 200 whose body is not a token is not a token. Reading the fields unguarded
- * put an undefined key straight into OAuthManager's `now()->addSeconds(...)`,
- * inside the refresh lock and past every `catch (OAuthRefreshException)` the
- * callers wrote — so the account was neither renewed nor marked disconnected.
- */
 it('refuses a malformed refresh response as a refresh failure', function (array $body) {
     Http::fake(['https://oauth2.googleapis.com/token' => Http::response($body)]);
 
@@ -369,11 +338,6 @@ it('reports nothing when tokeninfo cannot be reached', function () {
     expect($this->driver->inspectScopes($account))->toBe(['granted' => null, 'denied' => []]);
 });
 
-/**
- * Unknown is the honest answer, but a silent one leaves an account that stays
- * Unknown for weeks with nothing to explain why the scope sync never records a
- * grant — the same reason FacebookDriver logs its own failed inspection.
- */
 it('says why it could not inspect the scopes', function () {
     Http::fake([
         'https://oauth2.googleapis.com/tokeninfo*' => Http::response(['error' => 'invalid_token'], 400),

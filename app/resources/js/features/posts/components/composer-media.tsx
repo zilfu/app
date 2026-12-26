@@ -21,15 +21,7 @@ import { useMediaImage } from "@/shared/hooks/use-media-image";
 import { cn } from "@/shared/lib/utils";
 import type { Media } from "@/shared/types";
 
-/**
- * The attachments of the post being composed, laid out as a strip of thumbnails
- * inside the content box so the text and what ships with it read as one field.
- *
- * Their order is the order they publish in, so the strip is the control for it:
- * drag a thumbnail to move it. The whole tile is the handle — a grip on a 64px
- * square would cost more room than it earns — which is why the remove button
- * stops its own pointer and key events from reaching the drag listeners.
- */
+/** The media of the post, in the order it is published. Drag a file to move it. */
 export function ComposerMedia({
   media,
   issues,
@@ -38,14 +30,11 @@ export function ComposerMedia({
   onReorder,
 }: {
   media: Media[];
-  /** Why an attachment cannot be published, keyed by URL. Marks the tile it belongs to. */
+  /** The reason each file can't be published, by URL. */
   issues?: Record<string, string>;
-  /**
-   * Why an attachment will not publish to *some* of the selected networks,
-   * keyed by URL. Marks its tile more gently: the post still goes out.
-   */
+  /** The reason some networks won't take a file, by URL. */
   warnings?: Record<string, string>;
-  /** Omitted on a post that can no longer be edited; the strip is then read-only. */
+  /** Left out when the post can't be edited. */
   onRemove?: (url: string) => void;
   onReorder?: (from: number, to: number) => void;
 }) {
@@ -109,13 +98,7 @@ export function ComposerMedia({
   );
 }
 
-/**
- * The reason an attachment cannot be published, said once for the whole strip.
- *
- * Deliberately an alert rather than a field error: it is not a correction to
- * something typed, it is the post being unsendable, and the submit button stays
- * disabled for as long as it shows.
- */
+/** The reason the post can't be published with its media. */
 export function MediaIssueAlert({ issue }: { issue: string }) {
   return (
     <Alert variant="destructive">
@@ -126,14 +109,7 @@ export function MediaIssueAlert({ issue }: { issue: string }) {
   );
 }
 
-/**
- * The same thing said about only some of the selected networks, and so said
- * quietly: the post is sendable, it will just go out one network short.
- *
- * Deliberately not the destructive alert above, which reads as a refusal and
- * sits over a disabled submit — this one leaves the button alone, so looking
- * like it does not would be a lie about what happens next.
- */
+/** The reason some networks won't get the post. It can still be submitted. */
 export function MediaWarningAlert({ warning }: { warning: string }) {
   return (
     <Alert>
@@ -175,30 +151,22 @@ function Thumbnail({
       )}
       {...(sortable ? attributes : {})}
       {...(sortable ? listeners : {})}
-      // The strip sits inside the content field, so a press here must not take
-      // the caret out of it: dnd-kit's sensor works off pointerdown, while it is
-      // mousedown's default that moves focus and starts a text selection. Left
-      // in, the tile takes the keyboard — and the next space typed lifts the
-      // thumbnail instead of reaching the post. Tab still reaches the tile, so
-      // keyboard reordering is unaffected.
+      // Keep the focus in the text.
+      //
+      // dnd-kit would otherwise get the keyboard, and the next space would lift the file.
       onMouseDown={(e) => {
         if (!(e.target as HTMLElement).closest("button")) {
           e.preventDefault();
         }
       }}
-      // Hovering anywhere on the tile explains it, rather than a target the size
-      // of the badge — and the overlay below stays untouchable so the drag still
-      // starts from the middle of the tile.
       title={issue ?? warning}
       aria-label={sortable ? `Drag to reorder ${media.name ?? "media"}` : undefined}
     >
-      {/* Clips the media, not the tile: the grip below straddles the top edge. */}
+      {/* Clips the media only, because the handle crosses the edge. */}
       <div
         className={cn(
           "size-full overflow-hidden rounded-md border bg-muted",
           issue && "border-destructive ring-1 ring-destructive",
-          // Marked, but not struck out: the attachment publishes everywhere
-          // else, so it does not get the refusal's colours or its dimming.
           !issue && warning && "border-amber-500 ring-1 ring-amber-500",
         )}
       >
@@ -221,11 +189,7 @@ function Thumbnail({
         )}
       </div>
       {sortable && (
-        // Says the tile can be moved, in the tooltip's own colours since that is
-        // what it is: a hint, shown on hover. Centred on the top edge, half over
-        // the image and half over the gap, so it reads as a tab on the tile
-        // rather than as something sitting on the picture. Decoration only —
-        // the tile itself is the handle.
+        // A hint only, because the whole tile can be dragged.
         <span
           aria-hidden
           className="pointer-events-none absolute top-0 left-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center rounded-sm bg-foreground px-1 text-background opacity-0 transition-opacity group-hover:opacity-100"
@@ -234,10 +198,7 @@ function Thumbnail({
         </span>
       )}
       {issue && (
-        // Over the middle of a faded thumbnail rather than tucked in a corner:
-        // the reason is spelled out under the strip, so all this has to do is
-        // make it obvious at a glance which tile is the problem. Untouchable, so
-        // the tile underneath is still the drag handle.
+        // Ignores the pointer, so the tile below can be dragged.
         <span className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-destructive">
           <AlertTriangleIcon className="size-8" strokeWidth={2.5} />
           <span className="sr-only">{issue}</span>
@@ -249,8 +210,7 @@ function Thumbnail({
           onClick={() => {
             return onRemove(media.url);
           }}
-          // The tile above carries the drag listeners; without these the button's
-          // own pointer and key presses would start a drag instead of removing.
+          // Keep the tile from being dragged by its button.
           onPointerDown={(e) => {
             return e.stopPropagation();
           }}

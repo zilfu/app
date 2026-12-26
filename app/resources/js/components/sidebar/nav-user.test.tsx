@@ -25,7 +25,6 @@ vi.mock("@/telemetry", () => {
   };
 });
 
-// jsdom ships no matchMedia, and SidebarProvider's useIsMobile reaches for it.
 beforeAll(() => {
   vi.stubGlobal("matchMedia", (query: string) => {
     return {
@@ -69,8 +68,6 @@ async function openMenu({ isAdmin }: { isAdmin: boolean }) {
   return view;
 }
 
-/** The way in to /backoffice. It is the only entry point the section has, so
- * losing it from this menu makes the whole thing URL-only again. */
 it("offers the backoffice to an administrator", async () => {
   await openMenu({ isAdmin: true });
 
@@ -80,15 +77,12 @@ it("offers the backoffice to an administrator", async () => {
   );
 });
 
-/** Everyone else is refused by the route anyway — this keeps them from finding
- * a door that only ever answers 403. */
 it("hides the backoffice from everyone else", async () => {
   await openMenu({ isAdmin: false });
 
   expect(screen.queryByRole("menuitem", { name: "Backoffice" })).not.toBeInTheDocument();
 });
 
-/** The sidebar's Settings row opens all of these, a few rows above this menu. */
 it("does not repeat the organization's settings, even to an owner", async () => {
   await openMenu({ isAdmin: false });
 

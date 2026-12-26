@@ -3,9 +3,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@zilfu/design/tooltip";
 import type { BackofficeOrganizationAccess } from "../types";
 
 /**
- * The count beside a user's own plan of the organizations they belong to, with
- * each one's plan a hover away. Members never pay, so their own plan alone
- * reads as "Free" or "No plan" although an organization lets them in.
+ * The organizations the user belongs to, with the plan of each.
+ *
+ * Members don't pay, so their own plan doesn't tell what they can use.
  */
 export function OrganizationAccess({ access }: { access: BackofficeOrganizationAccess[] }) {
   if (access.length === 0) {
@@ -29,7 +29,7 @@ export function OrganizationAccess({ access }: { access: BackofficeOrganizationA
           {access.map((entry) => {
             return (
               <li key={entry.organization.id}>
-                {/* A suspended membership gives no access, so its plan is left out. */}
+                {/* A suspended member has no access. */}
                 {entry.suspended
                   ? `${entry.organization.name} (suspended)`
                   : `${entry.plan_label} via ${entry.organization.name}`}

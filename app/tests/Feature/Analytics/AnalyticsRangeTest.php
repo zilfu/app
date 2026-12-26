@@ -13,17 +13,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 
-/**
- * The reporting window and the shape it is served in.
- *
- * The window is parsed in the space timezone, which makes the returned Carbons
- * the right instants and the wrong wall clock: Laravel binds a
- * DateTimeInterface by formatting it in its own zone, so an Auckland range
- * filtered against UTC-stored timestamps used to slide by twelve hours in both
- * directions — losing the first morning's posts and gaining the morning after
- * the range ended, which is how the daily bars stopped summing to the KPI
- * totals printed directly above them.
- */
 beforeEach(function () {
     $this->travelTo(Carbon\Carbon::parse('2026-07-20 06:00:00', 'UTC'));
 
@@ -42,9 +31,7 @@ function aucklandWeek(): array
 }
 
 /**
- * Published at an Auckland wall-clock time, stored the way the publisher
- * stores it — as the UTC instant. Handing the model a zoned Carbon would write
- * the local wall clock into the column and quietly hide the bug under test.
+ * Publish a post at an Auckland time, stored in UTC as the publisher does.
  */
 function publishAt(string $local, array $analytics, ?Account $account = null): Post
 {
@@ -68,11 +55,6 @@ function aucklandReport(?Account $account = null): array
     return app(AccountReport::class)->for($account ?? test()->account, $from, $to, 'Pacific/Auckland');
 }
 
-/**
- * The post list reads the same window as the report and filters on the same
- * scope, so it has to slide with it or a row would appear in one and not the
- * other for the same range.
- */
 function aucklandPosts(?Account $account = null): array
 {
     [$from, $to] = aucklandWeek();
@@ -121,14 +103,6 @@ it('sums the daily bars to the total printed above them', function () {
         ->and(collect($report['totals'])->firstWhere('key', 'views')['value'])->toBe(137);
 });
 
-/**
- * The documented `date` parameter takes an ISO instant and the web query
- * string takes whatever the browser puts in it, so a range can arrive carrying
- * its own offset. Carbon keeps that offset and ignores the timezone it is
- * handed, so the window used to take its midnights in UTC while the payload
- * went on labelling itself Pacific/Auckland: eight bars under a `days=7`
- * header, the morning after the range counted and the first morning dropped.
- */
 it('anchors an offset-carrying date in the timezone the payload claims', function () {
     publishAt('2026-07-06 00:30:00', ['views' => 100]);
     publishAt('2026-07-13 06:00:00', ['views' => 999]);
@@ -151,15 +125,6 @@ it('anchors an offset-carrying date in the timezone the payload claims', functio
         ->and(collect($report['totals'])->firstWhere('key', 'views')['value'])->toBe(100);
 });
 
-/**
- * Only the web picker used to refuse a future day. REST and MCP took whatever
- * they were handed, so an agent asking for "this month" mid-month got a window
- * running to the 31st: 31 days counted in a range that had 20, trailing null
- * points plotting a month into the future, and a comparison cohort slid back by
- * that inflated span. The ceiling is the space's own today — 06:00 UTC is
- * already the 20th in Auckland, so a UTC ceiling would cut the day the user is
- * living in.
- */
 it('clamps a future end of range to the end of the space own today', function () {
     [$from, $to] = AnalyticsRange::parse('2026-07-14', '2026-08-31', 'Pacific/Auckland');
 
@@ -168,11 +133,6 @@ it('clamps a future end of range to the end of the space own today', function ()
         ->and($to->timezoneName)->toBe('Pacific/Auckland');
 });
 
-/**
- * The clamp must not shorten today into a range that stops at its midnight —
- * today is partially elapsed, not absent, so a post published an hour ago still
- * belongs to the window.
- */
 it('keeps today inside the window the clamp produces', function () {
     publishAt('2026-07-20 17:00:00', ['views' => 42]);
 
@@ -186,12 +146,6 @@ it('keeps today inside the window the clamp produces', function () {
         ->and(collect($report['totals'])->firstWhere('key', 'views')['value'])->toBe(42);
 });
 
-/**
- * A wholly-future range survives the clamp as an inversion and falls back to
- * the documented default week, which the payload then names. Answering with an
- * empty window labelled as a real one is the failure being fixed, and clamping
- * both ends would invent a one-day window nobody asked for.
- */
 it('falls back to the default week when the whole range is in the future', function () {
     [$from, $to] = AnalyticsRange::parse('2026-08-01', '2026-08-31', 'Pacific/Auckland');
 
@@ -207,11 +161,6 @@ it('leaves a range that is entirely in the past alone', function () {
         ->and($to->toDateTimeString())->toBe('2026-05-31 23:59:59');
 });
 
-/**
- * The span allowance is measured back from `to`, so the clamp has to run first:
- * clamping afterwards would spend the 365 days on days that have not happened
- * yet and answer a two-year request with a few months.
- */
 it('spends the whole span allowance on days that exist', function () {
     [$from, $to] = AnalyticsRange::parse('2025-01-01', '2026-12-31', 'Pacific/Auckland');
 
@@ -220,12 +169,6 @@ it('spends the whole span allowance on days that exist', function () {
         ->and((int) $from->diffInDays($to))->toBe(365);
 });
 
-/**
- * A request for today can arrive carrying a time of day — the ISO instant the
- * documented `date` parameter accepts reads as noon in Auckland — and the clamp
- * lands `to` on this morning's midnight. Compared as instants that reads as an
- * inverted range, which would answer a plain request for today with last week.
- */
 it('reads a same-day request that carries a time as that day', function () {
     [$from, $to] = AnalyticsRange::parse(
         '2026-07-20T00:00:00Z',
@@ -237,12 +180,6 @@ it('reads a same-day request that carries a time as that day', function () {
         ->and($to->toDateTimeString())->toBe('2026-07-20 23:59:59');
 });
 
-/**
- * The report cache renders its key from the local date strings, so the two
- * ways of writing one range share a key. They therefore have to select the
- * same posts — otherwise whichever form asked first decided what the other
- * one was served.
- */
 it('selects one window for the two ways the same range can be written', function () {
     [$plainFrom, $plainTo] = aucklandWeek();
 
@@ -258,17 +195,9 @@ it('selects one window for the two ways the same range can be written', function
 });
 
 /**
- * Chile moves its clocks at midnight, so 2026-09-06 has no 00:00 in
- * America/Santiago: asking for the start of that day lands on 01:00, and a
- * cursor stepping by whole days carried the extra hour forward until the last
- * day of the range fell outside it. The series lost a day, so the bars stopped
- * summing to the total above them and stopped matching the coverage count
- * beside them. Havana, Cairo and Beirut jump at midnight too — six windows a
- * year each, and every one of them is a selectable space timezone.
+ * Chile moves its clocks at midnight, so 2026-09-06 has no 00:00 there.
  *
- * The clock moves past that September for this case only: the window now stops
- * at the space's today, so asking for a range Chile has not reached yet would
- * answer with the default week and never reach the cursor under test.
+ * The test travels past that day, because a range stops at today.
  */
 it('plots every day of a range whose local midnight does not exist', function () {
     $this->travelTo(Carbon\Carbon::parse('2026-09-30 12:00:00', 'UTC'));
@@ -434,24 +363,13 @@ it('summarises an account whose social has no analytics driver', function () {
         ->and($summary['coverage'])->toBeNull();
 });
 
-/**
- * Cached reports outlive a deploy — the generation token only rotates on a fetch
- * or a health write, and the cache store is the database — so a release that
- * changes the payload shape would go on serving the old shape for up to
- * TTL_HOURS: long enough for a client typed against the new one to read a field
- * that is simply absent, and for claims the release corrected to keep being
- * published. Every analytics key therefore carries the contract, and bumping it
- * is what retires the entries written under the old one.
- */
 it('does not serve a report cached under a superseded contract', function () {
     publishAt('2026-07-06 00:30:00', ['views' => 100, 'likes' => 4]);
 
     [$from, $to] = aucklandWeek();
 
     /**
-     * Written under the key the contract-less build produced, which is exactly
-     * what survives in the cache store across the deploy that introduces a new
-     * shape. Drop the contract from reportKey() and this entry becomes a hit.
+     * The key that a build without a contract version used.
      */
     $staleKey = sprintf(
         'analytics:report:%s:%d:%s_%s:%s',

@@ -11,7 +11,7 @@ import type { Route } from "./+types/show";
 export function loader({ params, request }: Route.LoaderArgs) {
   const page = getDocsPage(params.slug);
 
-  // Agents such as Claude Code ask for Markdown by name; browsers never do.
+  // Coding agents ask for Markdown, and browsers never do.
   if (request.headers.get("Accept")?.includes("text/markdown")) {
     throw redirect(`/docs/${params.slug}.md`, { headers: { Vary: "Accept" } });
   }
@@ -105,11 +105,6 @@ export default function Page({ loaderData }: Route.ComponentProps) {
             </p>
           </div>
         </header>
-        {/*
-         Typography's palette points at the design tokens, so prose follows light and
-         dark like everything else. 15px on a 28px line keeps the measure near 75
-         characters in the three-column layout without narrowing the card.
-        */}
         <MarkdownContent html={doc.html} />
         {(previous || next) && (
           <nav

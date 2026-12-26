@@ -98,8 +98,8 @@ class FacebookImportDriver implements ImportDriver
     }
 
     /**
-     * A post carries at most one attachment; multi-photo albums nest the
-     * individual items under its subattachments edge.
+     * A post carries at most one attachment, and an album nests its items under
+     * subattachments.
      *
      * @param  array<string, mixed>  $item
      * @return array<int, array<string, mixed>>
@@ -127,10 +127,10 @@ class FacebookImportDriver implements ImportDriver
     }
 
     /**
-     * Photos expose their CDN URL at media.image.src, videos at media.source
-     * (absent on crossposted or rights-restricted videos, which are dropped).
-     * Link and share attachments carry only a preview thumbnail, so they are
-     * not media and the post imports as text-only.
+     * Get the file of a photo or video.
+     *
+     * Facebook omits the source of crossposted and restricted videos, which are
+     * dropped. Links only carry a preview image, so they don't count as media.
      *
      * @param  array<string, mixed>  $item
      * @return array<string, mixed>|null

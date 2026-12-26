@@ -6,9 +6,8 @@ use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 
 /**
- * The encrypted `state` that rides the provider round trip. It names exactly
- * one actor: the signed-in member who started the connect (`user_id`), or the
- * client connect link it was started from (`link_id`).
+ * The encrypted `state` sent to the provider. It names either the signed-in
+ * member (`user_id`) or the client connect link (`link_id`).
  */
 class OAuthState
 {

@@ -5,30 +5,21 @@ import { DEFAULT_METADATA, type PostMetadata } from "../domain/post-composer";
 
 export type Board = { id: string; name: string };
 
-/** How a composer seeds its per-account state when the sheet opens. */
+/** The initial state, for when the sheet opens. */
 export type AccountsSeed = {
   selectedIds: string[];
-  /** Platform settings already on the post, keyed by account id. */
+  /** The settings of each account, by its id. */
   metadata?: Record<string, PostMetadata>;
 };
 
 /**
- * Everything the composer tracks *per account*: which are selected, the
- * content each one overrides, its platform settings, whether its TikTok
- * disclosure is open, and the Pinterest boards it can pin to.
- *
- * All of it is keyed by account id even when there is only ever one account —
- * editing a single post is then just the one-key case of the same state, which
- * is what lets one composer serve both.
+ * The state of each account: whether it is selected, its own text, its settings and its
+ * Pinterest boards.
  */
 export function useComposerAccounts(
   spaceId: number | string,
   accounts: Account[],
-  /**
-   * The selection to paint on the very first frame. The open-effect seeds it
-   * again, but a composer mounted already open would otherwise paint one frame
-   * with nothing selected before that effect runs.
-   */
+  /** Also used for the first render, which comes before the effect. */
   initialSelectedIds: () => string[],
 ) {
   const [selectedIds, setSelectedIds] = useState<string[]>(initialSelectedIds);
@@ -37,11 +28,7 @@ export function useComposerAccounts(
   const [disclosure, setDisclosure] = useState<Record<string, boolean>>({});
   const [boards, setBoards] = useState<Record<string, Board[]>>({});
 
-  /**
-   * The Pinterest accounts whose boards have already been asked for. Held in a
-   * ref rather than read off `boards`, which would put the effect's own writes
-   * in its dependencies.
-   */
+  /** A ref, because `boards` would make the effect depend on itself. */
   const boardsRequested = useRef<Set<string>>(new Set());
 
   const reset = useCallback((seed: AccountsSeed) => {
@@ -70,13 +57,9 @@ export function useComposerAccounts(
   }, []);
 
   /**
-   * Flip one account in or out of the post, reporting which way it went so the
-   * caller can react — the composer takes its shape-refusal banner down when
-   * an account is added, since the refusal was about a selection that no
-   * longer stands.
+   * Select or deselect an account, and return what happened.
    *
-   * A deselected account's override goes with it: re-selecting starts from the
-   * shared content again rather than resurrecting an edit already thrown away.
+   * Its own text is dropped when it is deselected.
    */
   const toggle = useCallback(
     (id: string) => {
@@ -99,12 +82,7 @@ export function useComposerAccounts(
     [selectedIds, resetOverride],
   );
 
-  /**
-   * Replace the whole selection at once — "Select all" and "Select none".
-   * One state write rather than a loop of toggles, which would each read the
-   * same stale selection and overwrite one another. Dropped accounts lose
-   * their overrides, as a single toggle-off does.
-   */
+  /** Replace the whole selection in one update. */
   const select = useCallback(
     (ids: string[]) => {
       for (const id of selectedIds) {
@@ -151,8 +129,7 @@ export function useComposerAccounts(
         return { ...current, [id]: checked };
       });
 
-      // Closing the disclosure retracts what it declared; leaving the flags set
-      // would send a paid-partnership post nobody ticked.
+      // Closing the disclosure also clears its answers.
       if (!checked) {
         patchMeta(id, { branded_content: false, brand_organic: false });
       }
@@ -161,16 +138,10 @@ export function useComposerAccounts(
   );
 
   /**
-   * Pinterest cannot pin without a board, so every selected Pinterest account
-   * fetches its own and seeds the first one — a board the writer never chose
-   * beats a save refused for a field they never saw.
+   * Load the boards of each Pinterest account and select the first one, because a pin
+   * needs a board.
    *
-   * Once each. The effect runs on every selection change, and asking for the
-   * whole selection each time re-issued requests already answered — in a space
-   * with three Pinterest accounts, switching an unrelated account off cost
-   * three more calls whose responses then raced the writer's own board choice
-   * back through `setMetadata`. A failure forgets the account again, so the
-   * next selection change is still free to retry it.
+   * Only once per account. A failed request is repeated with the next change.
    */
   useEffect(() => {
     selectedIds

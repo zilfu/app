@@ -10,18 +10,17 @@ use App\Models\User;
 use App\Services\Publishing\PublishManager;
 
 /**
- * The comment a post can carry, added some minutes after it goes live.
+ * The comment that is added some minutes after a post goes live.
  *
- * Callers check who may act first. What is refused here is what the post or
- * the comment itself rules out.
+ * Callers check who may act.
  */
 class FollowUpComments
 {
     public function __construct(private PublishManager $publish) {}
 
     /**
-     * Attach a follow-up comment to an existing post. If the post has already
-     * published, the comment is armed immediately against its remote id.
+     * Attach a comment to a post, and schedule it at once when the post is
+     * already live.
      *
      * @throws \Symfony\Component\HttpKernel\Exception\HttpException
      */
@@ -61,8 +60,8 @@ class FollowUpComments
     }
 
     /**
-     * Change the text or the delay of a comment that has not gone out. Only
-     * the keys `$changes` carries are written.
+     * Change a comment that hasn't gone out. Only the keys in `$changes` are
+     * written.
      *
      * @param  array{content?: string, delay_minutes?: int}  $changes
      */
@@ -90,8 +89,6 @@ class FollowUpComments
     }
 
     /**
-     * Cancel a comment before it publishes.
-     *
      * @throws \Symfony\Component\HttpKernel\Exception\HttpException
      */
     public function cancel(ScheduledComment $comment): void

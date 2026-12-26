@@ -31,7 +31,7 @@ vi.mock("posthog-js", async (importOriginal) => {
           observed.events.push(filtered);
         }
 
-        // Observe SDK output without sending analytics from the test runner.
+        // Never send analytics from a test.
         return null;
       },
     });

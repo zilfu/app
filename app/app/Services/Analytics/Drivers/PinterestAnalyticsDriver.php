@@ -45,11 +45,7 @@ class PinterestAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
     public function __construct(private readonly MetricHealthRecorder $health) {}
 
     /**
-     * Pinterest has no like and no comment button, so neither is declared here
-     * rather than being declared and left at zero. The previous unified map
-     * did the latter, which made every Pinterest pin contribute a structural 0
-     * to cross-platform Likes and Comments totals and read as "nobody engaged"
-     * instead of "this platform does not have that button".
+     * Pinterest has no like or comment button, so neither metric is declared.
      */
     public function metricSet(Account $account): MetricSet
     {
@@ -191,9 +187,8 @@ class PinterestAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
                     ]);
 
                     /**
-                     * The refusal is a property of the token, not of this pin, so
-                     * the abort costs every post metric this account declares —
-                     * not just the ones on the pin that happened to fail first.
+                     * The refusal belongs to the token, not to this pin, so it
+                     * costs every declared post metric.
                      */
                     $this->health->unavailable(
                         $account,
@@ -213,10 +208,9 @@ class PinterestAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
                     ]);
 
                     /**
-                     * Pinterest rejects the whole call when any requested metric
-                     * type is not one it serves, and every pin in the run asks
-                     * for the same list, so there is nothing left to collect —
-                     * and nothing a reconnect would fix.
+                     * Pinterest rejects the whole call over one unknown metric
+                     * type, and every pin asks for the same list, so there is
+                     * nothing left to collect.
                      */
                     $this->health->unavailable(
                         $account,
@@ -247,12 +241,8 @@ class PinterestAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
             $metrics = [];
 
             /**
-             * A key Pinterest leaves out of a summary it did answer is never
-             * flagged, and neither is a zero inside one. These are 90-day rolling
-             * counters: a pin younger than a day reports nothing yet, a pin with
-             * no destination link has no outbound clicks to report, and a real 0
-             * inside the window is a measured value. Only an outright refusal —
-             * the two branches above — says a metric cannot be collected.
+             * A missing key or a zero is normal here: these are 90-day rolling
+             * counters, and a new pin reports nothing yet.
              */
             foreach ($summary as $name => $value) {
                 $key = self::METRIC_MAP[$name] ?? null;
@@ -304,13 +294,7 @@ class PinterestAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
     }
 
     /**
-     * The stored keys one pin-analytics call is responsible for.
-     *
-     * Derived from the request rather than from the catalogue, because the two
-     * answer different questions: the catalogue is everything Pinterest could
-     * tell us about a pin, this is everything this one call asked for. They
-     * coincide today — one call feeds all four post metrics — and a metric added
-     * later on a second endpoint must not be blamed for this one's refusal.
+     * Get the stored keys that one pin-analytics call is responsible for.
      *
      * @return list<string>
      */
@@ -320,23 +304,10 @@ class PinterestAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
     }
 
     /**
-     * Pinterest refusing to serve analytics under this token at all.
+     * Determine if Pinterest refuses to serve analytics under this token.
      *
-     * 401 means the token is no longer accepted and 403 means it is accepted but
-     * not permitted — a scope the connection predates, or a personal account,
-     * since Pinterest serves pin analytics to business accounts only. Both are
-     * properties of the connection rather than of one pin, so the run aborts on
-     * the first occurrence instead of asking the same question once per pin.
-     *
-     * Nothing transient qualifies: 429 and 5xx come back on the next four-hourly
-     * cycle, and a flag they raised would outlive the outage it described.
-     *
-     * The one case this over-reaches on is a single pin the token genuinely
-     * cannot read — a secret pin under a token missing pins:read_secret — which
-     * aborts a run the other pins would have survived. Accepted, because the
-     * secret scopes are requested at connect and verified there, so a shortfall
-     * is account-wide in practice, and the flags clear on the first run that
-     * collects the keys again.
+     * 401 means the token is no longer accepted. 403 means a missing scope or a
+     * personal account, since only business accounts get pin analytics.
      */
     private function isPermissionRefusal(\Throwable $e): bool
     {
@@ -345,12 +316,8 @@ class PinterestAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
     }
 
     /**
-     * Pinterest no longer having the pin: 404 "Pin not found", which is what a
-     * pin deleted on Pinterest answers from then on.
-     *
-     * The path is fixed apart from the pin id, so a 404 can only be about the
-     * pin. Without the flag the pin was asked for again on every four-hourly
-     * run until it aged out of the 90-day window, and reported each time.
+     * Pinterest answers a 404 for a deleted pin. The rest of the path is fixed,
+     * so it can only be about the pin.
      */
     private function isPinUnavailable(\Throwable $e): bool
     {
@@ -359,13 +326,11 @@ class PinterestAnalyticsDriver implements AccountAnalyticsDriver, AnalyticsDrive
     }
 
     /**
-     * Pinterest rejecting the requested metric_types rather than the token.
+     * Determine if Pinterest rejected the requested metric_types rather than
+     * the token.
      *
-     * v5 validates metric_types against a fixed enum and answers 400 naming the
-     * parameter, so a metric it stops serving takes the whole call down with it —
-     * the same failure mode Meta has on insights metrics. Matched on the message
-     * rather than the status alone, so an ordinary 400 (an unknown pin id, a
-     * malformed date) still reports as the anomaly it is.
+     * Matched on the message, because a malformed date or an unknown pin id is
+     * a 400 too.
      */
     private function isRejectedMetricTypes(\Throwable $e): bool
     {

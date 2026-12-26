@@ -13,55 +13,32 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Publishes a post's video to YouTube through the `videos.insert` resumable
- * upload, in two calls: one that registers the video resource and hands back a
- * session URI, and one that pushes the bytes at it.
+ * Publishes a video with YouTube's resumable upload: one call opens the
+ * session, the other sends the file.
  *
- * There is no comment surface here. The OAuth verification granted exactly
- * `youtube.readonly` and `youtube.upload`; posting a comment needs
- * `youtube.force-ssl`, which we deliberately never request. `WithoutReplies`
- * therefore reports a null reply kind, which is what keeps the first-comment
- * feature and the Inbox from ever offering YouTube.
+ * Comments need the `youtube.force-ssl` scope, which Zilfu never requests.
  */
 class YouTubePublishDriver implements PublishDriver
 {
     use WithoutReplies;
 
     /**
-     * `snippet.description` is capped at 5000 by YouTube. App\Rules\
-     * PlatformContentLength already refuses anything longer at request time;
-     * this is the belt to that pair of braces, for a post that reached the
-     * queue by some other road.
+     * YouTube's own limit. PlatformContentLength normally refuses longer text
+     * first.
      */
     private const DESCRIPTION_LIMIT = 5000;
 
     /**
-     * People & Blogs. Not surfaced in the composer: whether
-     * `videoCategories.list` is reachable under `youtube.readonly` alone is
-     * unconfirmed, so a picker cannot be built honestly yet.
+     * The "People & Blogs" category.
      */
     private const DEFAULT_CATEGORY_ID = '22';
 
     /**
-     * Seconds allowed for pulling our own copy of the video, for pushing those
-     * bytes at YouTube, and for each of the two small JSON calls around them.
-     * All are set explicitly because Laravel's default covers the *whole*
-     * transfer in 30 seconds — fine for a JSON call, impossible for a video
-     * anywhere near the 512MB ceiling in config/media.php, or for any video
-     * over a slow link.
+     * The timeouts in seconds, which must add up to less than PublishPost's own
+     * timeout.
      *
-     * A blown transfer surfaces as a ConnectionException, not a
-     * RequestException, so it slips past PublishPost's PublishRefusal branch.
-     * The budgets are therefore sized to fit inside that job's own 600s
-     * timeout *together with the work that runs before publish() is even
-     * called* — measuring the media and refreshing the token, each of which can
-     * spend a request of its own. 180 + 240 + 30 + 30 is 480, leaving two
-     * minutes for that.
-     *
-     * That headroom is the point: whichever budget runs out, it runs out as an
-     * exception this job can record. If the *job* timeout were the one to fire
-     * the worker is SIGKILLed instead, and the post is left sitting in
-     * Processing with no error on it and nothing said to anyone.
+     * When the job itself times out, its worker is killed and the post stays in
+     * Processing without an error.
      */
     private const DOWNLOAD_TIMEOUT = 180;
 
@@ -70,42 +47,19 @@ class YouTubePublishDriver implements PublishDriver
     private const CALL_TIMEOUT = 30;
 
     /**
-     * How long a half-finished upload session stays claimable, and under what
-     * key. Long enough to outlive PublishPost's three attempts and the 30/120/
-     * 300 second backoff between them.
-     *
-     * The key is forgotten the moment an upload completes, so the only session
-     * that survives to be found is one whose attempt died between YouTube
-     * taking the bytes and the post being marked Published.
+     * How long an unfinished upload session can be claimed, in seconds. It must
+     * outlive the job's three attempts.
      */
     private const RESUME_TTL = 3600;
 
     private const RESUME_PREFIX = 'youtube-upload:';
 
     /**
-     * The refusals below run before any HTTP call and are backstops:
-     * App\Rules\YouTubePostShape refuses the same shapes at request time, so
-     * they should only ever fire on a post edited into an impossible state.
+     * These refusals back up YouTubePostShape for posts edited into an
+     * impossible state.
      *
-     * Each one covers a failure YouTube would otherwise charge three attempts
-     * for — an angle bracket in the title or the description is answered with a
-     * 400, which PublishPost retries twice on a verdict that cannot change — or,
-     * in the case of a second attachment, would not report at all: there is one
-     * video slot here and nowhere to put the rest, so uploading the first and
-     * dropping the others silently would tell the writer their post published
-     * whole when it did not.
-     *
-     * A thread is refused for a worse reason than either. This driver ignores
-     * `$replyToId` and a child carries neither a video nor a title, so
-     * PublishPost would publish the parent and throw on the first child; the
-     * retry, finding the parent already Published, returns at its status guard
-     * and the job ends green with the child stranded in Processing.
-     *
-     * All of them are PostUnpublishableException rather than plain runtime
-     * failures, which is what makes any of that true: PublishPost fails the job
-     * on that type instead of retrying it, so the verdict is recorded on the
-     * post — the child included — at the first attempt. A plain throw here left
-     * the thread case doing the exact thing this refusal exists to prevent.
+     * They throw PostUnpublishableException, so PublishPost fails at once and
+     * records the reason instead of retrying.
      */
     public function publish(Account $account, array $payload, ?string $replyToId = null): array
     {
@@ -126,12 +80,7 @@ class YouTubePublishDriver implements PublishDriver
         $title = trim((string) ($metadata['title'] ?? ''));
 
         /**
-         * Compared against '' rather than leaned on for truthiness: `?:` reads
-         * the string "0" as empty, and a video titled 0 clears every validation
-         * layer above this one — App\Rules\YouTubePostShape compares the same
-         * way, and Laravel's `required` counts "0" as present — only to be
-         * refused here, in a failed job, with a sentence about a title the
-         * writer can see they typed.
+         * Compared with '' because `?:` would treat the title "0" as empty.
          */
         if ($title === '') {
             throw new PostUnpublishableException('YouTube requires a video title.');
@@ -150,21 +99,13 @@ class YouTubePublishDriver implements PublishDriver
         $token = $this->tokenFor($account);
 
         /**
-         * These three defaults belong to the driver rather than to validation.
-         * PostCreator strips '' and null before storage, so a field the user
-         * cleared arrives *absent* — the same trap TikTok's privacy level fell
-         * into. Reading the default here means the cleared case and the never-set
-         * case land on the same, safe value.
-         *
-         * Private is that safe value, not public: a wrongly-public video cannot
-         * be recalled from anyone's feed, while a wrongly-private one is one
-         * click to fix.
+         * A field the user cleared arrives absent, so the defaults live here.
+         * Private is the safe one, because a public video can't be recalled.
          */
         $privacy = $metadata['privacy_status'] ?? 'private';
         $madeForKids = (bool) ($metadata['made_for_kids'] ?? false);
         $categoryId = (string) ($metadata['category_id'] ?? self::DEFAULT_CATEGORY_ID);
 
-        /** The library keeps the file as uploaded, and .mov is one of the containers we accept. */
         $mime = $video->mime ?: 'video/mp4';
 
         $file = $this->downloadToTemporaryFile($video->url);
@@ -206,13 +147,9 @@ class YouTubePublishDriver implements PublishDriver
     }
 
     /**
-     * The account's access token, or a refusal naming what is actually wrong.
+     * Get the account's access token, or refuse with the real cause.
      *
-     * Read through `is_string` like YouTubeDriver::inspectScopes does, because a
-     * session that is null, empty or not JSON otherwise yields a null token, and
-     * `Bearer ` earns a 401 that PublishRefusal reports as a revoked grant —
-     * telling the writer to reconnect an account whose grant was never the
-     * problem.
+     * An empty token would earn a 401 and wrongly tell the user to reconnect.
      */
     private function tokenFor(Account $account): string
     {
@@ -227,15 +164,8 @@ class YouTubePublishDriver implements PublishDriver
     }
 
     /**
-     * Stream our copy of the video to disk and return the path.
-     *
-     * To disk rather than to a string: the ceiling in config/media.php is 512MB,
-     * and a response body held as a PHP string is that whole file in the
-     * worker's memory — twice over, once the client copies it into the request.
-     * A worker at the usual 256M or 512M `memory_limit` dies there, and PHP's
-     * memory exhaustion is fatal, so the post is left in Processing and every
-     * retry repeats it. Handing the upload a file handle keeps the resident
-     * cost flat whatever the video weighs.
+     * Download the video to a temporary file, because it may not fit in the
+     * worker's memory.
      */
     private function downloadToTemporaryFile(string $url): string
     {
@@ -257,7 +187,7 @@ class YouTubePublishDriver implements PublishDriver
     }
 
     /**
-     * Register the video resource and take the session URI YouTube answers with.
+     * Register the video and get the upload session's URL.
      *
      * @param  array<string, mixed>  $resource
      */
@@ -277,24 +207,10 @@ class YouTubePublishDriver implements PublishDriver
     }
 
     /**
-     * Whether a session claimed by an earlier attempt already holds the whole
-     * video, and if so what it became.
+     * Get the video that an earlier attempt already finished uploading, if any.
      *
-     * This is the status half of YouTube's resume protocol: a PUT of the session
-     * URI carrying no body and `Content-Range: bytes *\/TOTAL` answers 200 or
-     * 201 with the video resource when the upload finished, and 308 when it did
-     * not. Only the finished case is honoured — an incomplete session is left
-     * for the fresh one below, since resuming a partial upload would buy nothing
-     * an unstarted one does not.
-     *
-     * Without this, an attempt killed between YouTube taking the bytes and the
-     * post being marked Published uploads the same video again on retry: a
-     * second, unlinked copy on the channel, and another upload off a project
-     * quota of 100 a day, shared by every customer.
-     *
-     * Anything unexpected — an expired session, a refusal, a body with no id —
-     * reads as "nothing to claim" rather than as a failure. The upload below is
-     * the answer to all of them.
+     * This prevents a retry from uploading a second copy. An unfinished or
+     * expired session counts as none.
      *
      * @return array{id: string, permalink: string}|null
      */
@@ -320,19 +236,10 @@ class YouTubePublishDriver implements PublishDriver
     }
 
     /**
-     * Push the file at the session URI.
+     * Send the file to the session's URL.
      *
-     * The handle is passed to the client rather than read: it owns the stream
-     * from here and closes it when the request is released, and the file itself
-     * is unlinked by the caller — on this platform that only drops the name, so
-     * an in-flight upload keeps reading the bytes it already holds open.
-     *
-     * Not closed here. The client keeps reading the stream after the call
-     * returns — `Http::assertSent` and anything else that inspects the sent
-     * request reads the body off this very handle — and it is released, and the
-     * descriptor with it, when the request object is. There is nothing to leak
-     * on the throw path either: the exception holds the request only until it is
-     * handled.
+     * The HTTP client owns the file handle from here and still reads it after
+     * the call, so it must not be closed.
      *
      * @return array{id: string, permalink: string}
      */

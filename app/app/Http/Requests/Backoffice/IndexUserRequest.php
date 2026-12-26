@@ -9,8 +9,7 @@ use Illuminate\Validation\Rule;
 class IndexUserRequest extends FormRequest
 {
     /**
-     * Sort keys the listing accepts, mapped to the column (or count alias) each
-     * orders by.
+     * The sort keys, each with the column it sorts by.
      */
     public const SORTS = [
         'name' => 'name',
@@ -20,10 +19,8 @@ class IndexUserRequest extends FormRequest
         'posts' => 'created_posts_count',
     ];
 
-    /** Organization role tabs; see User::scopeWithOrganizationRole(). */
     public const ROLES = ['solo', 'owner', 'member'];
 
-    /** Where access comes from; see User::scopeWithAccessFrom(). */
     public const ACCESS = ['own', 'organization', 'none'];
 
     public function authorize(): bool

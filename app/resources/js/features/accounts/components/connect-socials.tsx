@@ -3,7 +3,7 @@ import { SocialConnectionGrid } from "@/components/social-connection-grid";
 import { cn } from "@/shared/lib/utils";
 
 interface ConnectSocialsProps {
-  /** Sent along to the OAuth flow so the callback lands back on this path. */
+  /** The path to return to after connecting. */
   redirectTo?: string;
   className?: string;
 }
@@ -12,14 +12,7 @@ export function ConnectSocials({ redirectTo, className }: ConnectSocialsProps) {
   return <SocialConnectionGrid redirectTo={redirectTo} className={className} />;
 }
 
-/**
- * The Accounts panel with nothing in it yet.
- *
- * One shape now: the posts page used to show a scheduling-flavoured version of
- * this when a space had no accounts, and it does not any more — an empty posts
- * page says the same thing without standing between the reader and the page
- * they asked for.
- */
+/** The accounts page without any accounts. */
 export function ConnectAccountsEmpty({ className }: { className?: string }) {
   return (
     <div className={cn("overflow-hidden rounded-3xl border border-border/60 bg-card", className)}>

@@ -9,24 +9,11 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Mcp\Facades\Mcp;
 
 /**
- * Two guards on one endpoint, tried in order.
+ * The MCP server accepts both Sanctum and Passport tokens.
  *
- * `sanctum` first because it is the path every existing client is already on:
- * the CLI, the SDK, and the seven editor clients in the settings panel all
- * paste a personal access token into an Authorization header, and that must
- * keep working untouched. Sanctum's guard returns null rather than throwing
- * when a bearer token is not one of its own, so an OAuth token simply falls
- * through to `api` (Passport), which is here for browser-driven OAuth clients
- * such as Claude's custom connectors.
- *
- * Scope enforcement has to understand the same split. Passport's CheckToken
- * middleware cannot sit on the shared route because a Sanctum token does not
- * implement Passport's scope contract. EnsureMcpScope checks `mcp:use` only
- * when the guard attached a Passport access token.
- *
- * Every tool call is a POST to this one route, so `throttle:mcp` can only count
- * calls, not tell them apart. The tool that creates posts charges the `publish`
- * budget itself.
+ * Sanctum comes first, and ignores the tokens it doesn't know. EnsureMcpScope
+ * only checks the scope of Passport tokens. `throttle:mcp` counts every call,
+ * and the tools that publish also use the `publish` limit.
  */
 Mcp::web('/mcp/social-media', SocialMediaServer::class)
     ->middleware([
@@ -39,18 +26,11 @@ Mcp::web('/mcp/social-media', SocialMediaServer::class)
     ]);
 
 /**
- * The discovery and registration endpoints an OAuth client needs to find its
- * way in: protected-resource metadata (RFC 9728), authorization-server
- * metadata (RFC 8414), and dynamic client registration (RFC 7591). The
- * authorize and token endpoints themselves are Passport's, and this metadata
- * points at them by route name.
+ * The endpoints an OAuth client uses to discover the server and register
+ * itself.
  *
- * The limit is deliberately loose. Registration writes a row, so it cannot be
- * unbounded, but every request here arrives from the connector vendor's egress
- * addresses rather than the end user's — throttling it tightly per IP would
- * fail the tenth customer to add the connector that minute, not an attacker.
- * What actually contains abuse is `redirect_domains` in config/mcp.php: a
- * client may only be registered against a host we named.
+ * The limit is loose, because the requests of many customers come from the same
+ * servers. `redirect_domains` in config/mcp.php decides who can register.
  */
 Route::middleware('throttle:mcp-oauth')->group(function (): void {
     Mcp::oauthRoutes();

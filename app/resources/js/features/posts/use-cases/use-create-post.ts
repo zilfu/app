@@ -9,10 +9,8 @@ import {
 import type { ComposerDraft } from "../domain/post-composer";
 
 /**
- * The form's own shape, which is only ever the skeleton: `transform` builds the
- * payload that actually goes out. Per-account `metadata` and the follow-up
- * `comment` are deliberately absent — Inertia types form data down to values it
- * can serialize, and an open `Record<string, unknown>` is not one of them.
+ * The placeholder of the form. `transform` builds the real data, which Inertia's types
+ * don't allow.
  */
 type CreatePostForm = {
   space_id: number | string;
@@ -26,13 +24,9 @@ type CreatePostForm = {
 };
 
 /**
- * Creating a post: one Inertia submit that fans the draft out across every
- * selected account.
+ * Create a post for every selected account.
  *
- * The form's own `data` stays a bare skeleton — the composer holds the text and
- * the selection, and `transform` assembles the payload at submit time. That
- * keeps the shared content one piece of state instead of a value threaded
- * through an items array that only exists to be rebuilt anyway.
+ * `transform` builds the request when the form is submitted.
  */
 export function useCreatePost({
   spaceId,
@@ -49,42 +43,26 @@ export function useCreatePost({
   });
 
   /**
-   * The roster the payload in flight was built from, in payload order.
+   * The accounts that were sent, in order.
    *
-   * Laravel keys a fan-out refusal by position, so reading those positions
-   * against the *current* selection is what let a refusal about one account
-   * re-attach itself to another the moment the writer changed their mind.
-   * Kept in a ref because it is not state anything renders — it is a record of
-   * what was sent, and it is written before the request goes out.
+   * Laravel names an account by its position, and the selection may have changed since.
    */
   const submitted = useRef<Account[]>([]);
 
   const raw = form.errors as Record<string, string>;
 
   /**
-   * Memoised on the bag itself, because the composer memoises on *this*.
-   * Re-deriving it every render handed PostComposer a new `issues` array each
-   * time, so its `visibleComposerIssues` and `composerMarks` memos never hit
-   * and every keystroke re-derived the marks and re-rendered the account column
-   * and every network settings section behind them.
-   *
-   * `submitted` is a ref on purpose — it is written before the request goes out
-   * and is not state anything renders — so the bag changing is the only thing
-   * that can change the result.
+   * Memoized on the errors, because the composer would otherwise compute its marks on
+   * every key press.
    */
   const errors = useMemo(() => {
     return composerErrorsFromForm(raw, submitted.current, "create");
   }, [raw]);
 
   /**
-   * Take the whole banner down.
+   * Clear every error, because clearErrors() needs exact names.
    *
-   * Whole, rather than the keys the edit is thought to touch: `clearErrors`
-   * matches field names exactly, so the narrow version missed
-   * App\Rules\YouTubePostShape's `items.N.social` messages entirely and the
-   * banner stood there insisting the post had no video while the writer looked
-   * at the video they had just attached. Guarded so an empty bag does not set
-   * state on every keystroke.
+   * Skipped when there is none, to avoid a render on every key press.
    */
   const clearErrors = () => {
     if (Object.keys(raw).length > 0) {
@@ -129,10 +107,7 @@ export function useCreatePost({
     reset: () => {
       return form.reset();
     },
-    /**
-     * A refusal the composer makes itself, keyed like the server's so it lands
-     * in the same banner and marks the same control.
-     */
+    /** Add an error of the composer itself. */
     refuse: (message: string, key: ComposerRefusalKey = "items") => {
       return form.setError(key, message);
     },

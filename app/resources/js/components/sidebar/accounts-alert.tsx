@@ -3,17 +3,7 @@ import { TriangleAlertIcon } from "lucide-react";
 import { useAccountAlert } from "@/shared/hooks/use-account-alert";
 import { cn } from "@/shared/lib/utils";
 
-/**
- * What is wrong with this space's connections, and the way into fixing it.
- *
- * This used to be a bar across the top of the window. It sits in the sidebar
- * now because that is where the accounts are: on desktop it caps the roster
- * whose rows carry the same colours, and on mobile — where there is no roster —
- * it is the whole signal, so both shells render it rather than one.
- *
- * Renders nothing when every connection is healthy, or for a member who cannot
- * repair one; `useAccountAlert` owns both of those calls.
- */
+/** The warning about accounts that need attention. */
 export function AccountsAlert({ className }: { className?: string }) {
   const alert = useAccountAlert();
 

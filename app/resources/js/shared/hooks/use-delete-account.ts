@@ -2,14 +2,7 @@ import { router } from "@inertiajs/react";
 import type { Account } from "@/shared/types";
 import { useConfirmation } from "./use-confirmation";
 
-/**
- * Delete a connected social account after confirmation.
- *
- * Shared rather than feature-local: the account roster exists twice now — once
- * as the shell's sidebar column, once as the Accounts settings panel — and both
- * offer this. Only the id and the name in the prompt are needed, so the lean
- * `SidebarAccount` satisfies it as readily as a full resource.
- */
+/** Remove an account, after a confirmation. */
 export function useDeleteAccount(spaceId: number) {
   const { confirm } = useConfirmation();
 

@@ -10,12 +10,8 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /**
- * Tells the billing owner their subscription ended because it was never paid.
- *
- * Worded for the outcome, not for who pulled the lever: Stripe's dunning
- * giving up after its last retry and a person cancelling a past-due
- * subscription by hand in the dashboard are the same event to the customer,
- * and both read as "we could not collect payment, so it was cancelled".
+ * Tells the owner their subscription ended because it wasn't paid, whether
+ * Stripe or a person cancelled it.
  */
 class SubscriptionCancelledForNonPayment extends Mailable implements ShouldQueue
 {

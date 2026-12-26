@@ -206,7 +206,7 @@ it('excludes occupied slots from available', function () {
 });
 
 it('returns slots for all days of the week without skipping any', function () {
-    $this->travelTo(Carbon\Carbon::parse('2026-04-06 12:00:00', 'UTC')); // Monday noon
+    $this->travelTo(Carbon\Carbon::parse('2026-04-06 12:00:00', 'UTC'));
 
     $space = Space::factory()->for(\App\Models\Organization::factory()->state(['timezone' => 'UTC']))->create();
     Account::factory()->for($space)->create();
@@ -232,13 +232,13 @@ it('returns slots for all days of the week without skipping any', function () {
 });
 
 it('projects far enough ahead to fill 9 slots for a single weekly slot', function () {
-    $this->travelTo(Carbon\Carbon::parse('2026-04-06 12:00:00', 'UTC')); // Monday noon
+    $this->travelTo(Carbon\Carbon::parse('2026-04-06 12:00:00', 'UTC'));
 
     $space = Space::factory()->for(\App\Models\Organization::factory()->state(['timezone' => 'UTC']))->create();
     Account::factory()->for($space)->create();
 
     Slot::factory()->for($space)->create([
-        'day_of_week' => 2, // Tuesday
+        'day_of_week' => 2,
         'time' => '10:00',
     ]);
 

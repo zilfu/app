@@ -9,15 +9,13 @@ export type SignResponse = {
   expires_at: string;
 };
 
-/** Presign a single file against `signEndpoint` and PUT it to the signed URL. */
+/** Get a signed URL for a file, and upload it there. */
 export async function presignAndUpload(file: File, signEndpoint: string): Promise<SignResponse> {
   const mime = file.type;
 
   const sign = await $fetch<SignResponse>(signEndpoint, {
     method: "POST",
-    // Declaring the size gets a file that is too large refused here, before it
-    // is transferred, rather than after. The server measures the object anyway
-    // once it lands, so nothing rests on this number being honest.
+    // The server refuses a file that is too large before it is uploaded.
     body: { mime, size: file.size },
   });
 
@@ -86,11 +84,7 @@ export function useMediaUpload(options?: { signEndpoint?: string }) {
     });
   }, []);
 
-  /**
-   * Move one attachment within the list. The array's order is the order the
-   * media publishes in — the server numbers it by index — so this is the only
-   * thing that decides which image leads the post.
-   */
+  /** Move a file in the list. They are published in this order. */
   const reorder = useCallback((from: number, to: number) => {
     setMedia((prev) => {
       if (from === to || from < 0 || to < 0 || from >= prev.length || to >= prev.length) {

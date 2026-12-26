@@ -5,7 +5,7 @@ const config = telemetryConfig();
 
 export const privacyUrl = config.privacyUrl ?? "/privacy";
 
-/** Without analytics or a pixel there is nothing to consent to, so nobody is asked. */
+/** Without analytics or a pixel, there is nothing to consent to. */
 export const asksForConsent = Boolean(config.posthogKey || config.metaPixelId);
 
 export const telemetry = createTelemetry({

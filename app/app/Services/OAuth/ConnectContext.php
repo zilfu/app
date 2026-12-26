@@ -9,13 +9,11 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Who a connect is happening for: a signed-in member, or an agency's client
- * arriving through a ConnectLink with no Zilfu login at all.
+ * Who a connection is made for: a signed-in member, or a client using a
+ * ConnectLink without a Zilfu login.
  *
- * The provider round trip, the account writes and the page picker are the
- * same for both; what differs is who authorizes it and where the person lands
- * afterwards. Those two answers live here so the controllers ask instead of
- * branching.
+ * It decides who authorizes the connection and where the person lands
+ * afterwards.
  */
 final class ConnectContext
 {
@@ -65,9 +63,8 @@ final class ConnectContext
     }
 
     /**
-     * Where the person goes back to with nothing to say: a member to their
-     * accounts, a client to their link page. The link's URL comes from the
-     * link itself, so this holds in any browser the provider hands back to.
+     * Get where the person returns to: a member to their accounts, a client to
+     * their link page.
      */
     public function landing(): RedirectResponse
     {

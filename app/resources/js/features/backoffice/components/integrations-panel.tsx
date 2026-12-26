@@ -12,7 +12,7 @@ function Enabled({ on, onLabel, offLabel }: { on: boolean; onLabel: string; offL
   );
 }
 
-/** Webhooks, bio pages and shared report links configured in the spaces. */
+/** The webhooks, bio pages and shared reports of the spaces. */
 export function IntegrationsPanel({ integrations }: { integrations: BackofficeIntegrations }) {
   return (
     <>

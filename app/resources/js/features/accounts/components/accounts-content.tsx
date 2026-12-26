@@ -34,16 +34,11 @@ export interface AccountsContentProps {
   space: Pick<Space, "id" | "name">;
   accounts: { data: Account[] };
   connect_links?: ConnectLinksState;
-  /** Accounts a client connected through a link: they, not the agency, hold the login. */
+  /** The accounts that a client connected through a link, and holds the login of. */
   client_account_ids?: number[];
 }
 
-/**
- * The account roster, connect grid and connection health for one space.
- *
- * This is the landing surface for the OAuth round-trip, so what went wrong on
- * the platform's side is said here, above the roster.
- */
+/** The accounts of a space: what is connected, and what needs attention. */
 export function AccountsContent({
   space,
   accounts,
@@ -65,37 +60,21 @@ export function AccountsContent({
     />
   );
 
-  // Which card is mid-request. The toggle renders the server's copy of
-  // `is_active` and nothing else, so until the visit lands the control has not
-  // moved — holding it is what says the click was heard, and what stops a
-  // second one queueing behind the first.
+  // The card that waits for the server.
   const [togglingId, setTogglingId] = useState<number | null>(null);
 
   const atCapacity = isAtAccountCapacity(quota);
 
-  // A broken account still holds its slot, so repairing it needs no upgrade.
-  // Without this the capacity notice sits directly above a "Reconnect
-  // required" badge and reads as if that were blocked too.
+  // A disconnected account keeps its slot, so reconnecting needs no upgrade.
   const hasDisconnected = accounts.data.some((account) => {
     return !!account.disconnected_at;
   });
 
   /**
-   * Whether one more account can be switched on without breaking the plan.
+   * Whether another account can be switched on.
    *
-   * Counted off the roster rather than `quota.accounts_used`, which counts
-   * every row — parked and disconnected alike — precisely so that parking
-   * frees no slot. Read as an activation gate it says the wrong thing
-   * entirely: the lapsed Scale customer sits at 300 used against a cap of 2
-   * forever, and every switch on the page would be dead. What the cap governs
-   * once the accounts exist is how many are *active*.
-   *
-   * The roster is one space and the plan is the owner's, whose other spaces
-   * are not on this page, so this is a lower bound. An owner spending their
-   * cap elsewhere can still click into a 422 — which the request handles.
-   * Under-blocking is the right way to be wrong here: a switch the server
-   * would have allowed, greyed out with no way to argue, has no recourse at
-   * all.
+   * This counts the active accounts, because `accounts_used` includes the paused ones. It
+   * only sees this space, so the server may still refuse.
    */
   const activeLimit = quota && !quota.is_gifted ? quota.max_connectable_accounts : null;
 
@@ -113,11 +92,8 @@ export function AccountsContent({
       { is_active: !account.is_active },
       {
         preserveScroll: true,
-        // The gate above is a lower bound and the page can be stale besides —
-        // another tab, or a lapse that landed while this one sat open — so the
-        // server's refusal still has to arrive somewhere. A toast rather than
-        // a line on the card: the cards are two lines each by design, and the
-        // grid only stays flush while they all agree on that.
+        // The server may still refuse, because this page doesn't see the owner's other
+        // spaces.
         onError: (errors) => {
           return toast.error(
             account.is_active ? "Couldn't pause that account" : "Couldn't resume that account",
@@ -137,17 +113,8 @@ export function AccountsContent({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      {/* Success now arrives as a toast on whatever page you left from, so what
-          reaches this panel is the half that has something to be done about. */}
       {flash.oauth_error && <OAuthFlash message={flash.oauth_error} variant="error" />}
 
-      {/* A refusal from the roster's own actions. The server answers an
-          over-cap activation by redirecting back with a flash rather than a
-          validation bag, so it lands here rather than on the visit's
-          `onError` — which still handles the bag, since that is what the API
-          path returns and what a genuinely malformed request would produce.
-          One error region in the panel either way: two red boxes of different
-          shapes stacked above the grid would read as two separate failures. */}
       {flash.error && <OAuthFlash message={flash.error} variant="error" />}
 
       {atCapacity && (
@@ -178,17 +145,7 @@ export function AccountsContent({
         </>
       ) : (
         <>
-          {/* Two across, because an account is a name and a handle — neither of
-              which needs the panel's full width — and a stack of full-width
-              rows spent six screens' worth of height saying very little.
-
-              Every card is exactly two lines, which is what makes the grid sit
-              flush. Giving a broken connection a third line of its own left the
-              healthy card beside it either short with a hole underneath or
-              stretched with the hole inside: a grid cannot hide a row whose
-              cards disagree about their height, it can only choose where to put
-              the gap. So the status takes the handle's line rather than adding
-              one, and there is no gap to place. */}
+          {/* Every card has two lines, so that the rows line up. */}
           <section className="grid gap-3 sm:grid-cols-2">
             {accounts.data.map((account) => {
               return (
@@ -230,38 +187,16 @@ export function AccountsContent({
 }
 
 /**
- * What is wrong with one connection, in the line the card gives it.
+ * The status of an account that needs attention.
  *
- * That line is the handle's, so everything here has to fit where a handle fits
- * — roughly 220px. `lead` carries what is visible, and `detail` the sentence
- * that would not: it rides the card's `title` rather than being cut, since a
- * truncated explanation is worse than a demoted one.
- *
- * Only one status can be true at a time, and a dead connection outranks a
- * missing permission: it stops publishing outright, and reconnecting it repairs
- * the permission on the way past — so listing what a disconnected account
- * cannot do would be two prompts for one action.
- *
- * Switched off outranks both, for the same reason and harder: an inactive
- * account is out of the composer entirely and publishes nothing whatever else
- * is wrong with it, so "Reconnect required" on a paused card would name a
- * problem that fixing changes nothing — the reconnect leaves `is_active` alone
- * and the account comes back just as silent.
- *
- * Its two causes are told apart by `quota_parked_at`, and they want opposite
- * things said. The server parked it, which upgrading or freeing a slot undoes
- * and which nobody asked for, so it is announced in the plan's own colour and
- * explained. Or the user switched it off, which wants no explaining at all —
- * only the fact, stated quietly, so the roster still scans.
+ * `lead` replaces the handle, and `detail` is the tooltip. Only the most important status
+ * is shown: paused, then disconnected, then a missing permission.
  */
 function statusFor(account: Account, clientHeld: boolean) {
   if (account.quota_parked_at) {
     return {
       icon: LockIcon,
       lead: "Paused — plan limit",
-      // Primary, not destructive: nothing here is broken and nothing needs
-      // repairing. It is the same colour as the capacity notice above the
-      // grid, which is where the fix is.
       detail:
         "Your plan covers fewer accounts than you have connected, so this one was paused. Upgrade, or pause another account to make room for it.",
       card: "border-primary/40 bg-linear-to-r from-primary/5 to-primary/5",
@@ -273,14 +208,8 @@ function statusFor(account: Account, clientHeld: boolean) {
     return {
       icon: PauseIcon,
       lead: "Paused",
-      // Every other state here is something the reader would want repaired, so
-      // the sr-only lead calls it unavailable. This one they chose, and
-      // announcing their own switch as "Unavailable" would be the screen-reader
-      // copy contradicting the untinted, deliberately calm card beside it.
+      // The user chose this, so it isn't "Unavailable".
       announce: "Paused: ",
-      // Untinted and grey, because this is not a problem — it is what the user
-      // asked for, and a card that alarms about a switch they threw themselves
-      // is just noise.
       detail: "You switched this account off. It stays connected but publishes nothing.",
       card: "",
       text: "text-muted-foreground",
@@ -291,8 +220,6 @@ function statusFor(account: Account, clientHeld: boolean) {
     return {
       icon: CircleAlertIcon,
       lead: "Reconnect required",
-      // The app-wide banner used to say this out loud. It is gone, and the
-      // visible line has no room for it, so it survives on the tooltip.
       detail: clientHeld
         ? "Publishing is paused until this account is reconnected. Your client holds this login, so send them your client link."
         : "Publishing is paused until this account is reconnected.",
@@ -311,11 +238,6 @@ function statusFor(account: Account, clientHeld: boolean) {
 
   return {
     icon: AlertTriangleIcon,
-    // Named rather than summarised as "Limited": which features are off decides
-    // whether the reader cares enough to reconnect, and a tooltip would put
-    // that behind a hover no touch device has. The amber mark and colour supply
-    // the "unavailable" the words no longer have room to say — but only to
-    // someone who can see them, hence the spoken prefix below.
     lead: named,
     detail: `Unavailable on this connection: ${named}.`,
     card: "border-amber-500/40 bg-linear-to-r from-amber-500/5 to-amber-500/5",
@@ -336,7 +258,7 @@ function AccountCard({
   onToggleActive: () => void;
   pending: boolean;
   activationBlocked: boolean;
-  /** A client connected it through a link, so they hold the login. */
+  /** Whether a client connected it, and holds the login. */
   clientHeld: boolean;
 }) {
   const status = statusFor(account, clientHeld);
@@ -347,13 +269,11 @@ function AccountCard({
 
   const reconnectUrl = `/oauth/redirect?social=${account.social}&reconnect=${account.id}`;
 
-  // Only their client can sign in again, so the button would lead nowhere useful.
+  // Only the client can sign in again.
   const needsReconnect = account.is_active && status !== null && !clientHeld;
 
   return (
     <div
-      // The handle is what the status displaces, so it is the first thing the
-      // tooltip puts back.
       title={status ? `${account.handler} — ${status.detail}` : undefined}
       className={cn("rounded-xl border bg-card p-3", status?.card)}
     >
@@ -379,8 +299,6 @@ function AccountCard({
           {status && StatusIcon ? (
             <p className={cn("flex items-center gap-1 text-xs", status.text)}>
               <StatusIcon className="size-3.5 shrink-0" />
-              {/* Colour and the mark beside it are what say "unavailable" to
-                  someone looking at this. Said here for everyone else. */}
               <span className="sr-only">{status.announce ?? "Unavailable: "}</span>
               <span className="truncate">{status.lead}</span>
             </p>
@@ -389,13 +307,7 @@ function AccountCard({
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          {/* One worded button, and only on a card that needs something: a row
-              of icons on every healthy card had to be learned before it could
-              be read. Everything else is in the menu, in words too.
-
-              `disabled:pointer-events-none` means a blocked button never sees a
-              hover, so the reason rides a wrapper that can. It is repeated into
-              the label, since nothing reads a span's title aloud. */}
+          {/* A disabled button gets no hover, so the wrapper has the tooltip. */}
           {!account.is_active && (
             <span className="flex" title={activationBlocked ? blockedReason : undefined}>
               <Button
@@ -442,9 +354,7 @@ function AccountCard({
                   </a>
                 </DropdownMenuItem>
               )}
-              {/* Platforms that give us no addressable profile (a LinkedIn
-                personal profile, a TikTok account with no username) offer
-                nothing to open, so the item is left out rather than dead. */}
+              {/* Some platforms don't give us a profile URL. */}
               {account.profile_url && (
                 <DropdownMenuItem asChild>
                   <a href={account.profile_url} target="_blank" rel="noopener noreferrer">

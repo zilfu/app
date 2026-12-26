@@ -15,24 +15,14 @@ use Stripe\Subscription as StripeSubscription;
 use Throwable;
 
 /**
- * Where Stripe Checkout returns the browser once a subscription is paid for.
+ * Where Stripe Checkout returns the browser after a payment.
  *
- * Billing-page checkouts land back on billing. Paywall checkouts carry
- * `source=paywall` and continue into the app, or to the URL the auth guard
- * stored before signup, such as an OAuth consent screen.
+ * Billing checkouts return to billing, and paywall ones continue into the app
+ * or to the URL stored before sign-up.
  *
- * It exists because SubscriptionBuilder::checkout() writes nothing locally: the
- * subscriptions row arrives only with the customer.subscription.created
- * webhook, which races this redirect with no ordering guarantee. That gap is a
- * correctness problem rather than a cosmetic one, because
- * Subscription::getSwapOptions() sends trial_end => 'now' whenever the local
- * trial_ends_at is null or stale — so a customer who lands back mid-trial and
- * immediately switches plans would have the trial terminated and their card
- * charged on the spot.
- *
- * Nothing here is authoritative. It writes the same rows Cashier's webhook
- * writes, keyed the same way, so whichever arrives second is a no-op; every
- * failure path simply redirects and leaves the webhook to land.
+ * The subscription only arrives by webhook, which may be later than this
+ * request. Until then a plan switch could end the trial and charge the card, so
+ * this saves the same rows the webhook would.
  */
 class CheckoutCompleteController extends Controller
 {
@@ -67,9 +57,8 @@ class CheckoutCompleteController extends Controller
         $subscription = $session->subscription;
 
         /**
-         * The session id travels in a URL the customer can keep, replay or
-         * pass on, so it is treated as a claim rather than a credential: a
-         * session belonging to another Stripe customer mirrors nothing.
+         * The session id comes from the URL, so ignore one that belongs to
+         * another customer.
          */
         if (! $subscription instanceof StripeSubscription || $session->customer !== $user->stripe_id) {
             return redirect()->to($destination);
@@ -81,11 +70,8 @@ class CheckoutCompleteController extends Controller
             $this->paymentMethod->handle($user, $subscription->default_payment_method);
         } catch (Throwable $e) {
             /**
-             * Broad on purpose. The card has already been charged by the time
-             * the browser gets here, so nothing this action does may turn the
-             * return trip into an error page — and the one failure worth
-             * expecting is a lost race with the webhook writing the same
-             * unique stripe_id, which needs no repair at all.
+             * The card has already been charged, so nothing here may show an
+             * error page. The webhook saves the subscription anyway.
              */
             report($e);
         }
@@ -94,19 +80,12 @@ class CheckoutCompleteController extends Controller
     }
 
     /**
-     * Mirror WebhookController::handleCustomerSubscriptionCreated, items and all.
+     * Save the subscription as Cashier's webhook handler would, including its
+     * items.
      *
-     * The items are not optional extra credit. That handler skips its entire
-     * body — the item loop with it — once a row carrying the subscription's
-     * stripe_id exists, so a parent written here without items would stay
-     * without them forever, and Subscription::currentPeriodEnd() returns null
-     * on an empty item set, which cancel() then writes straight into ends_at.
-     *
-     * The one departure from the vendor handler is ends_at, which it hardcodes
-     * to null because it only ever runs on a subscription it has not seen
-     * before. This runs on whatever Stripe reports right now, including a
-     * subscription already cancelled at period end, so the cancellation is read
-     * off the payload the way handleCustomerSubscriptionUpdated reads it.
+     * That handler skips subscriptions it already knows, so items left out here
+     * would never be added. Unlike the handler, this also reads a scheduled
+     * cancellation.
      */
     private function sync(User $user, StripeSubscription $subscription): void
     {
@@ -132,15 +111,8 @@ class CheckoutCompleteController extends Controller
         ]);
 
         /**
-         * Latch the once-ever trial here as well as in the WebhookHandled
-         * listener, because neither writer is guaranteed to run. Stripe webhook
-         * delivery is best-effort and unmonitored on our side — there is no
-         * InboundWebhookEvent telemetry for Stripe the way there is for Meta —
-         * and a customer whose customer.subscription.created never lands would
-         * trial, churn and come back eligible for a second free fortnight, with
-         * no support reset to take it away again. hasUsedTrial() makes the two
-         * writers idempotent in either order, and forceFill is mandatory:
-         * trial_started_at is deliberately absent from $fillable.
+         * The webhook listener records the trial too, but a webhook can get
+         * lost, and the customer could then start a second trial.
          */
         if ($subscription->trial_end && ! $user->hasUsedTrial()) {
             $user->forceFill([

@@ -6,10 +6,6 @@ import { expect, it } from "vitest";
 import { MultiSelectFilter } from "./multi-select-filter";
 import { SingleSelectFilter } from "./single-select-filter";
 
-/**
- * Both filters sit in toolbars beside outline buttons. A trigger without the
- * border and fill reads as loose text next to them, so the two share that variant.
- */
 it("draws both filter triggers as outline buttons", () => {
   render(
     <>

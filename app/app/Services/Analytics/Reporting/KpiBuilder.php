@@ -14,25 +14,17 @@ use App\Services\Analytics\Metrics\RateDefinition;
 use Illuminate\Support\Collection;
 
 /**
- * Period totals, rates and period-over-period movement for one account.
- *
- * All of this used to happen in the browser, which meant the REST API and MCP
- * had no way to answer the same questions and the numbers existed in exactly
- * one place: a React component.
+ * Builds the totals, rates and period-over-period changes for one account.
  */
 class KpiBuilder
 {
     public function __construct(private readonly CollectionStatus $collection) {}
 
     /**
-     * One entry per headline metric, with the previous period alongside.
+     * Get one entry per headline metric, with the previous period alongside.
      *
-     * Movement is expressed as a percentage change for counts, but rates move
-     * in percentage POINTS — reporting 2% to 3% as "50% up" was true and
-     * useless, so the unit travels with the number.
-     *
-     * A metric the platform reports over a rolling window has no comparison at
-     * all: `previous` and `change_pct` are both null — see `differenceable()`.
+     * Metrics reported over a rolling window have no comparison: see
+     * `differenceable()`.
      *
      * @param  Collection<int, Post>  $posts
      * @param  Collection<int, Post>  $previousPosts
@@ -73,25 +65,11 @@ class KpiBuilder
     }
 
     /**
-     * The account's interaction total, which is a headline figure on every
-     * platform but is derived rather than stored on most of them.
+     * Get the account's interaction total.
      *
-     * `native` is the platform's own property — whether it publishes a total
-     * under a key of its own — and is therefore the same for this account in
-     * every range. Anything deciding whether the figure may be *shown* as the
-     * network's own gates on that, because a tile that came and went as the
-     * range changed was the page reading a range-derived field as if it
-     * described the platform.
-     *
-     * `source` and `components` describe THIS RANGE. A payload quoting a total
-     * of 18 beside "components: total_interactions" — a key none of the posts it
-     * summed carried — contradicts both its own per-post rows and itself, so
-     * they name what the range's blobs were really scored from and fall back to
-     * what the score could be built from only when the range scored nothing.
-     * `source` is `mixed` where the range holds both kinds of post, and there
-     * the components are a union rather than an addition: they are every key
-     * that contributed to some post, so summing them does not reproduce the
-     * total.
+     * `native` says whether the platform publishes a total of its own, whatever
+     * the range. `source` and `components` describe how this range was scored,
+     * and a `mixed` source means the components don't add up to the total.
      *
      * @param  Collection<int, Post>  $posts
      * @param  Collection<int, Post>  $previousPosts
@@ -131,22 +109,13 @@ class KpiBuilder
     }
 
     /**
-     * Declared rates, pooled across the period and also averaged per post.
+     * Get the declared rates, pooled across the period and averaged per post.
      *
-     * Pooled is the headline: one division of summed interactions by summed
-     * audience, so a single high-reach post cannot be outvoted by a handful of
-     * tiny ones. The per-post mean is served alongside because it is the
-     * figure most published benchmarks quote, and shipping only one of the two
-     * without saying which invites the numbers to be compared to the wrong
-     * thing.
+     * Pooled is the headline, so one far-reaching post isn't outvoted by
+     * several tiny ones. Published benchmarks usually quote the average.
      *
-     * A rate whose numerator or denominator cannot be trusted is null, never a
-     * number computed from a coalesced zero.
-     *
-     * Unlike a count, a rate keeps its comparison on a rolling-window platform:
-     * both sides of the division come out of the same window, so the window
-     * moving shrinks them together and the ratio still describes how the
-     * period's posts did against the audience they actually reached.
+     * Rates keep their comparison on rolling-window platforms, because both
+     * operands shrink together.
      *
      * @param  Collection<int, Post>  $posts
      * @param  Collection<int, Post>  $previousPosts
@@ -206,15 +175,10 @@ class KpiBuilder
     }
 
     /**
-     * The keys the range's posts were really scored from, in the order the
-     * catalogue declares them, so the KPI's list and the post list's per-row
-     * lists cannot name different keys for the same total. Empty when the range
-     * published nothing.
+     * Get the keys that the range's posts were scored from, in catalogue order.
      *
-     * This is a union, not an addition. Where the range mixes posts that carried
-     * the platform's total with posts scored from the parts it holds both, which
-     * is exactly why `source` has to say `mixed`: added up, these keys would
-     * count the mixed posts' engagement twice.
+     * This is a union: with a `mixed` source, adding the keys up would count
+     * some engagement twice.
      *
      * @param  Collection<int, Post>  $posts
      * @return list<string>
@@ -236,18 +200,8 @@ class KpiBuilder
     }
 
     /**
-     * Whether the range's score is the platform's own figure, one added up here,
-     * or both.
-     *
-     * A native platform only earns `native` when every post in the range carried
-     * its total, because the tile that says "Reported by the platform as a single
-     * figure" would otherwise be describing a number the platform never
-     * reported. It only earns `summed` when none of them did. A range holding
-     * both — Instagram omits total_interactions for some media types, so one
-     * Reel is enough — is neither, and calling it `summed` beside a components
-     * list that includes the native total described a sum nobody performed. That
-     * range says `mixed`: the total is honest, the components are the union
-     * behind it, and the two cannot be reconciled by arithmetic.
+     * Get whether the range's score is the platform's own figure, summed here,
+     * or a mix of both.
      *
      * @param  Collection<int, Post>  $posts
      */
@@ -267,15 +221,10 @@ class KpiBuilder
     }
 
     /**
-     * Whether two windows of a figure may be subtracted from one another.
+     * Determine if two periods of a figure can be compared.
      *
-     * Only a lifetime counter may. Pinterest reports every pin's impressions,
-     * saves and clicks over the trailing 90 days, so the previous window's posts
-     * are already decaying while the two ranges overlap: their difference
-     * measures the window moving, not the audience changing. There is no wording
-     * that rescues such a figure, so the comparison and the movement are both
-     * withheld rather than printed with a caveat — the same rule that nulls a
-     * metric the platform refused instead of coalescing it to zero.
+     * Only lifetime counters can. With rolling counters the difference would
+     * measure the window moving, not the audience changing.
      *
      * @param  list<string>  $keys
      */
@@ -315,8 +264,7 @@ class KpiBuilder
     }
 
     /**
-     * The mean of each post's own rate, skipping posts with no audience so an
-     * uncollected post cannot pull the average to zero.
+     * Get the mean of each post's own rate, skipping posts without an audience.
      *
      * @param  Collection<int, Post>  $posts
      */
@@ -351,8 +299,6 @@ class KpiBuilder
     }
 
     /**
-     * A derived figure is only as trustworthy as its least trustworthy input.
-     *
      * @param  list<string>  $keys
      * @return array{status: MetricStatus, reason: string|null, remedy: string|null}
      */

@@ -151,7 +151,7 @@ type Line = [keyof typeof tone, string][];
 
 const notRunnable = new Set(["c", "o", "ok", "ask"]);
 
-// The copy button takes the commands only: no comments, no output, no prompt sign.
+// Get only the commands, for the copy button.
 function runnable(lines: Line[]) {
   return lines
     .filter((line) => {
@@ -483,7 +483,7 @@ function CopyButton({ text, className }: { text: string; className?: string }) {
         setCopied(false);
       }, 1800);
     } catch {
-      // Clipboard blocked (insecure context, denied permission): don't claim success.
+      // The browser blocked the clipboard.
     }
   }
 

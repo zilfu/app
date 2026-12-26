@@ -21,7 +21,7 @@ beforeEach(function () {
 });
 
 /**
- * A space, a Threads account in it, and a post its owner wrote.
+ * Create a space with a Threads account and a post by its owner.
  *
  * @param  array<string, mixed>  $attributes
  * @return array{0: Space, 1: Post}
