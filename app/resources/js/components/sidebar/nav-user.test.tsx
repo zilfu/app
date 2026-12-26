@@ -5,7 +5,6 @@ import userEvent from "@testing-library/user-event";
 import { SidebarProvider } from "@zilfu/design/sidebar";
 import { TooltipProvider } from "@zilfu/design/tooltip";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import type { OrganizationRole, SpacePermission } from "@/shared/types";
 import { resetInertia, setPageProps } from "@/test/inertia";
 import { NavUser } from "./nav-user";
 
@@ -42,21 +41,8 @@ afterEach(() => {
   return resetInertia();
 });
 
-async function openMenu({
-  isAdmin,
-  isOwner = true,
-  role = isOwner ? "owner" : null,
-  permissions = [],
-  selfHosted = false,
-}: {
-  isAdmin: boolean;
-  isOwner?: boolean;
-  role?: OrganizationRole | null;
-  permissions?: SpacePermission[];
-  selfHosted?: boolean;
-}) {
+async function openMenu({ isAdmin }: { isAdmin: boolean }) {
   setPageProps({
-    self_hosted: selfHosted,
     auth: {
       user: {
         id: 1,
@@ -65,7 +51,7 @@ async function openMenu({
         email_verified_at: null,
         is_admin: isAdmin,
       },
-      spaces: [{ id: 1, name: "Space", is_owner: isOwner, role, permissions }],
+      spaces: [{ id: 1, name: "Space", is_owner: true, role: "owner", permissions: [] }],
     },
     current_space_id: 1,
   });
@@ -102,37 +88,13 @@ it("hides the backoffice from everyone else", async () => {
   expect(screen.queryByRole("menuitem", { name: "Backoffice" })).not.toBeInTheDocument();
 });
 
-it("shows Team to managers and hides it from content roles", async () => {
-  const { unmount } = await openMenu({
-    isAdmin: false,
-    isOwner: false,
-    role: "manager",
-    permissions: [
-      "create_posts",
-      "edit_posts",
-      "publish_posts",
-      "approve_posts",
-      "delete_posts",
-      "manage_accounts",
-      "manage_team",
-    ],
-  });
+/** The sidebar's Settings row opens all of these, a few rows above this menu. */
+it("does not repeat the organization's settings, even to an owner", async () => {
+  await openMenu({ isAdmin: false });
 
-  expect(screen.getByRole("menuitem", { name: "Team" })).toHaveAttribute(
-    "href",
-    "/settings/organization/team",
-  );
-
-  unmount();
-  resetInertia();
-  await openMenu({
-    isAdmin: false,
-    isOwner: false,
-    role: "publisher",
-    permissions: ["create_posts", "edit_posts", "publish_posts", "delete_posts"],
-  });
-
-  expect(screen.queryByRole("menuitem", { name: "Team" })).not.toBeInTheDocument();
+  for (const name of ["Team", "Settings", "Plan & billing"]) {
+    expect(screen.queryByRole("menuitem", { name })).not.toBeInTheDocument();
+  }
 });
 
 it("offers cookie settings only where there are optional cookies", async () => {
@@ -145,17 +107,4 @@ it("offers cookie settings only where there are optional cookies", async () => {
   await openMenu({ isAdmin: false });
 
   expect(screen.queryByRole("menuitem", { name: "Cookie settings" })).not.toBeInTheDocument();
-});
-
-it("links an owner to billing, except on a self-hosted server", async () => {
-  const { unmount } = await openMenu({ isAdmin: false });
-
-  expect(screen.getByRole("menuitem", { name: "Plan & billing" })).toBeInTheDocument();
-
-  unmount();
-  resetInertia();
-  await openMenu({ isAdmin: false, selfHosted: true });
-
-  expect(screen.queryByRole("menuitem", { name: "Plan & billing" })).not.toBeInTheDocument();
-  expect(screen.getByRole("menuitem", { name: "Settings" })).toBeInTheDocument();
 });
