@@ -3,10 +3,12 @@ title: Webhooks
 description: Get a message at your own web address when a post publishes or fails, or when someone comments.
 section: Developers
 order: 640
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 A webhook tells your software when something happens in Zilfu. You give us a web address, and we send a message to it when a post publishes, a post fails, or a comment arrives. You never have to keep asking the API.
+
+You don't need your own software for this. With n8n, Make, or Zapier, you can [get a message when a post fails](/docs/automations#get-told-when-a-post-fails).
 
 Each webhook belongs to one workspace. If you manage five workspaces, create five webhooks. Only an owner or manager can see and manage them.
 

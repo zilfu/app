@@ -3,7 +3,7 @@ title: AI agents overview
 description: What an AI assistant such as Claude or Cursor can do in your Zilfu account, and how to choose between MCP, the CLI, and the API.
 section: AI agents
 order: 500
-updated_at: 2026-12-12
+updated_at: 2026-12-26
 ---
 
 You can connect an AI assistant to Zilfu and ask it to draft posts, schedule them, and report on how they did. The connection uses the Model Context Protocol (MCP), an open standard that lets assistants use outside tools. It is included in every plan.
@@ -43,13 +43,14 @@ If your role cannot publish, the assistant's posts go to [approval](/docs/approv
 
 > Without a draft or a time, a new post publishes immediately. Until you trust a setup, ask for drafts.
 
-## Choose MCP, the CLI, or the API
+## Choose MCP, the CLI, the API, or an automation tool
 
-| Use                                             | When                                                  |
-| ----------------------------------------------- | ----------------------------------------------------- |
-| [MCP](/docs/mcp-connecting)                     | You chat with an assistant such as Claude or Cursor   |
-| [CLI](/docs/cli-getting-started)                | An agent or a script runs commands in a terminal      |
-| [API](/docs/api-quickstart) or [SDK](/docs/sdk) | You are building an integration or need every feature |
+| Use                                             | When                                                         |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| [MCP](/docs/mcp-connecting)                     | You chat with an assistant such as Claude or Cursor          |
+| [CLI](/docs/cli-getting-started)                | An agent or a script runs commands in a terminal             |
+| [n8n, Make, or Zapier](/docs/automations)       | You want posts created when something happens in another app |
+| [API](/docs/api-quickstart) or [SDK](/docs/sdk) | You are building an integration or need every feature        |
 
 ## Give an assistant these docs
 
