@@ -1,3 +1,13 @@
+## [1.37.0](https://github.com/zilfu/app/compare/v1.36.0...v1.37.0) (2026-12-26)
+
+### Features
+
+* **landing:** list youtube among the networks you can connect ([#109](https://github.com/zilfu/app/issues/109)) ([d1cd3c2](https://github.com/zilfu/app/commit/d1cd3c26833baebe75c61c4f17c0653dc8dc332e))
+
+### Bug Fixes
+
+* **app:** end access at google when a youtube channel is disconnected and update the legal pages ([#108](https://github.com/zilfu/app/issues/108)) ([1e11371](https://github.com/zilfu/app/commit/1e1137196a9366b676a8a72ab22a0f32addf5202))
+
 ## [1.36.0](https://github.com/zilfu/app/compare/v1.35.0...v1.36.0) (2026-12-26)
 
 ### Features
