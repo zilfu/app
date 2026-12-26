@@ -85,10 +85,9 @@ export const DEFAULT_METADATA: PostMetadata = {
   board_id: "",
   title: "",
   link: "",
-  // Private, not public, and deliberately: while the compliance audit is
-  // pending YouTube locks every API upload to private anyway, and a wrongly
-  // public video cannot be recalled from a viewer's feed while a wrongly
-  // private one is one click to fix.
+  // Private, not public, and deliberately: a wrongly public video cannot be
+  // recalled from a viewer's feed while a wrongly private one is one click to
+  // fix.
   privacy_status: "private",
   made_for_kids: false,
   category_id: "",

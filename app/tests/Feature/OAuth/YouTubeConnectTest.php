@@ -8,9 +8,7 @@ use Illuminate\Support\Facades\Http;
 
 /**
  * YouTube is enabled the way every platform is: by having its OAuth keys set
- * (OAuthManager::isEnabled). Keep them unset in production until the YouTube
- * API Services compliance audit clears — until then YouTube locks every video
- * uploaded through the API to private, silently and with no appeal.
+ * (OAuthManager::isEnabled).
  *
  * Hiding the tile on the connect grid is presentation. These are the tests for
  * the gate itself.
