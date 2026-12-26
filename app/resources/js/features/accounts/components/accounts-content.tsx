@@ -12,8 +12,7 @@ import {
   ExternalLinkIcon,
   LockIcon,
   MoreVerticalIcon,
-  PowerIcon,
-  PowerOffIcon,
+  PauseIcon,
   RefreshCwIcon,
   SparklesIcon,
   Trash2Icon,
@@ -121,7 +120,7 @@ export function AccountsContent({
         // grid only stays flush while they all agree on that.
         onError: (errors) => {
           return toast.error(
-            account.is_active ? "Couldn't pause that account" : "Couldn't activate that account",
+            account.is_active ? "Couldn't pause that account" : "Couldn't resume that account",
             {
               description:
                 Object.values(errors)[0] ??
@@ -272,7 +271,7 @@ function statusFor(account: Account, clientHeld: boolean) {
 
   if (!account.is_active) {
     return {
-      icon: PowerOffIcon,
+      icon: PauseIcon,
       lead: "Paused",
       // Every other state here is something the reader would want repaired, so
       // the sr-only lead calls it unavailable. This one they chose, and
@@ -342,14 +341,14 @@ function AccountCard({
 }) {
   const status = statusFor(account, clientHeld);
   const StatusIcon = status?.icon;
-  // State, not action, matching the eye on a hidden bio block: the roster is
-  // read far more often than it is clicked, and a row of icons that all showed
-  // what would happen next would say nothing about what is true now.
-  const ToggleIcon = account.is_active ? PowerIcon : PowerOffIcon;
-  const toggleAction = `${account.is_active ? "Pause" : "Activate"} ${account.display_name}`;
 
   const blockedReason =
     "Your plan has no room for another active account. Pause one to make space.";
+
+  const reconnectUrl = `/oauth/redirect?social=${account.social}&reconnect=${account.id}`;
+
+  // Only their client can sign in again, so the button would lead nowhere useful.
+  const needsReconnect = account.is_active && status !== null && !clientHeld;
 
   return (
     <div
@@ -389,38 +388,34 @@ function AccountCard({
             <p className="truncate text-xs text-muted-foreground">{account.handler}</p>
           )}
         </div>
-        <div className="flex shrink-0 items-center">
-          {/* `disabled:pointer-events-none` means a blocked button never sees a
-              hover, so the reason rides a wrapper that can — otherwise the one
-              state with something to explain is the one that cannot be hovered
-              for the explanation. It is repeated into the label rather than
-              left there, since nothing reads a span's title aloud. */}
-          <span className="flex" title={activationBlocked ? blockedReason : toggleAction}>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onToggleActive}
-              disabled={pending || activationBlocked}
-              // The state is carried by the icon, which a screen reader cannot
-              // see, so the label names the account and what the click does to
-              // it — and changes when it does.
-              aria-label={activationBlocked ? `${toggleAction} — ${blockedReason}` : toggleAction}
-            >
-              <ToggleIcon
-                className={cn("size-3.5", status ? status.text : "text-muted-foreground")}
-              />
+        <div className="flex shrink-0 items-center gap-1">
+          {/* One worded button, and only on a card that needs something: a row
+              of icons on every healthy card had to be learned before it could
+              be read. Everything else is in the menu, in words too.
+
+              `disabled:pointer-events-none` means a blocked button never sees a
+              hover, so the reason rides a wrapper that can. It is repeated into
+              the label, since nothing reads a span's title aloud. */}
+          {!account.is_active && (
+            <span className="flex" title={activationBlocked ? blockedReason : undefined}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onToggleActive}
+                disabled={pending || activationBlocked}
+                aria-label={`Resume ${account.display_name}${activationBlocked ? ` — ${blockedReason}` : ""}`}
+              >
+                Resume
+              </Button>
+            </span>
+          )}
+          {needsReconnect && (
+            <Button variant="outline" size="sm" asChild>
+              <a href={reconnectUrl} aria-label={`Reconnect ${account.display_name}`}>
+                Reconnect
+              </a>
             </Button>
-          </span>
-          <Button variant="ghost" size="icon" asChild>
-            <a
-              href={`/oauth/redirect?social=${account.social}&reconnect=${account.id}`}
-              title="Reconnect"
-            >
-              <RefreshCwIcon
-                className={cn("size-3.5", status ? status.text : "text-muted-foreground")}
-              />
-            </a>
-          </Button>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -429,10 +424,24 @@ function AccountCard({
                 className="text-muted-foreground"
                 aria-label={`Actions for ${account.display_name}`}
               >
-                <MoreVerticalIcon className="size-3.5" />
+                <MoreVerticalIcon className="size-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
+              {account.is_active && (
+                <DropdownMenuItem onClick={onToggleActive} disabled={pending}>
+                  <PauseIcon />
+                  Pause publishing
+                </DropdownMenuItem>
+              )}
+              {!needsReconnect && (
+                <DropdownMenuItem asChild>
+                  <a href={reconnectUrl}>
+                    <RefreshCwIcon />
+                    Reconnect
+                  </a>
+                </DropdownMenuItem>
+              )}
               {/* Platforms that give us no addressable profile (a LinkedIn
                 personal profile, a TikTok account with no username) offer
                 nothing to open, so the item is left out rather than dead. */}

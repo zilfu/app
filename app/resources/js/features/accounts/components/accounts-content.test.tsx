@@ -146,10 +146,28 @@ it("deletes the account from the menu once confirmed", async () => {
   expect(router.delete).toHaveBeenCalledWith("/spaces/3/accounts/7");
 });
 
-it("offers a reconnect on every card, broken or not", () => {
+it("keeps a healthy card free of buttons, with reconnect in its menu", async () => {
+  const user = userEvent.setup();
+
   renderAccounts();
 
-  expect(screen.getByTitle("Reconnect")).toHaveAttribute(
+  expect(screen.queryByRole("link", { name: "Reconnect Acme Studio" })).not.toBeInTheDocument();
+
+  await openMenu(user);
+
+  expect(screen.getByRole("menuitem", { name: "Reconnect" })).toHaveAttribute(
+    "href",
+    "/oauth/redirect?social=facebook&reconnect=7",
+  );
+});
+
+it.each([
+  ["dead", { disconnected_at: "2026-08-01T00:00:00+00:00" }],
+  ["degraded", { unavailable_capabilities: ["inbox"] }],
+] as const)("puts reconnect on the card of a %s connection", (_, overrides) => {
+  renderAccounts([{ ...overrides } as Partial<Account>]);
+
+  expect(screen.getByRole("link", { name: "Reconnect Acme Studio" })).toHaveAttribute(
     "href",
     "/oauth/redirect?social=facebook&reconnect=7",
   );
@@ -270,16 +288,17 @@ it("states a pause the user chose without alarming about it", () => {
 
   expect(screen.getByText("Paused")).toBeInTheDocument();
   expect(screen.getByTitle(/stays connected but publishes nothing/)).toBeInTheDocument();
-  expect(container.querySelector(".bg-primary\\/5")).toBeNull();
-  expect(container.querySelector(".bg-destructive\\/5")).toBeNull();
+  expect(container.querySelector(".from-primary\\/5")).toBeNull();
+  expect(container.querySelector(".from-destructive\\/5")).toBeNull();
 });
 
-it("pauses an active account from its card", async () => {
+it("pauses an active account from its menu", async () => {
   const user = userEvent.setup();
 
   renderAccounts();
 
-  await user.click(screen.getByRole("button", { name: "Pause Acme Studio" }));
+  await openMenu(user);
+  await user.click(screen.getByRole("menuitem", { name: "Pause publishing" }));
 
   expect(router.patch).toHaveBeenCalledWith(
     "/spaces/3/accounts/7",
@@ -288,13 +307,13 @@ it("pauses an active account from its card", async () => {
   );
 });
 
-it("activates a parked account from its card", async () => {
+it("resumes a parked account from its card", async () => {
   const user = userEvent.setup();
 
   setPageProps({ quota: quotaCapping(2) });
   renderAccounts([{ is_active: false, quota_parked_at: "2026-08-20T00:00:00+00:00" }]);
 
-  await user.click(screen.getByRole("button", { name: "Activate Acme Studio" }));
+  await user.click(screen.getByRole("button", { name: "Resume Acme Studio" }));
 
   expect(router.patch).toHaveBeenCalledWith(
     "/spaces/3/accounts/7",
@@ -312,10 +331,9 @@ it("blocks an activation the plan has no room for, and says why", () => {
   setPageProps({ quota: quotaCapping(1) });
   renderAccounts([{ display_name: "Kept" }, { display_name: "Parked", is_active: false }]);
 
-  expect(screen.getByRole("button", { name: "Pause Kept" })).toBeEnabled();
   // Nothing reads the wrapper's tooltip aloud, so the reason is in the name too.
   expect(
-    screen.getByRole("button", { name: /^Activate Parked — Your plan has no room/ }),
+    screen.getByRole("button", { name: /^Resume Parked — Your plan has no room/ }),
   ).toBeDisabled();
   expect(screen.getByTitle(/Pause one to make space/)).toBeInTheDocument();
 });
@@ -325,7 +343,7 @@ it("holds nothing back on an uncapped plan", () => {
   setPageProps({ quota: { ...quotaCapping(1), is_gifted: true } });
   renderAccounts([{ display_name: "Kept" }, { display_name: "Parked", is_active: false }]);
 
-  expect(screen.getByRole("button", { name: "Activate Parked" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Resume Parked" })).toBeEnabled();
   expect(screen.queryByTitle(/Pause one to make space/)).not.toBeInTheDocument();
 });
 
@@ -352,9 +370,9 @@ it("reports a refusal the page was too stale to predict", async () => {
   setRouterErrors({ is_active: "Your plan covers 2 active accounts." });
   renderAccounts([{ is_active: false }]);
 
-  await user.click(screen.getByRole("button", { name: "Activate Acme Studio" }));
+  await user.click(screen.getByRole("button", { name: "Resume Acme Studio" }));
 
-  expect(toast.error).toHaveBeenCalledWith("Couldn't activate that account", {
+  expect(toast.error).toHaveBeenCalledWith("Couldn't resume that account", {
     description: "Your plan covers 2 active accounts.",
   });
 });
@@ -393,6 +411,7 @@ it("marks an account the client holds and points a broken one at the client link
 
   expect(screen.getByText("Client")).toBeInTheDocument();
   expect(screen.getByTitle(/send them your client link/)).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Reconnect Acme Studio" })).not.toBeInTheDocument();
 });
 
 it("points an unpaid plan at upgrading instead of minting links", () => {
