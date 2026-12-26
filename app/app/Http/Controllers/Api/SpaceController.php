@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Spaces\StoreSpaceRequest;
 use App\Http\Requests\Spaces\UpdateSpaceRequest;
 use App\Http\Resources\SpaceResource;
+use App\Jobs\RevokeYouTubeAccess;
 use App\Models\Space;
 use App\Traits\RespondsToInertia;
 use Illuminate\Http\JsonResponse;
@@ -78,7 +79,11 @@ class SpaceController extends Controller
     {
         Gate::authorize('delete', $space);
 
+        $channels = $space->accounts()->where('social', 'youtube')->get();
+
         $space->delete();
+
+        RevokeYouTubeAccess::dispatchForDeleted($channels);
 
         return $this->inertiaOr(
             $request,
