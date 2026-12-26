@@ -67,9 +67,7 @@ function SettingsRail({ active }: { active: SettingsSectionId }) {
   const alert = useAccountAlert();
 
   return (
-    <aside className="hidden w-58 shrink-0 flex-col gap-5 overflow-y-auto border-r border-sidebar-border bg-sidebar px-3 pt-6 pb-4 min-[1100px]:flex">
-      <p className="px-2 text-lg font-medium">Settings</p>
-
+    <aside className="hidden w-58 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar px-3 pt-6 pb-4 min-[1100px]:flex">
       <nav aria-label="Settings sections" className="flex flex-col gap-5">
         {groups.map((group) => {
           const labelId = `settings-group-${group.label.toLowerCase()}`;
