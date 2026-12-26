@@ -7,7 +7,7 @@ related:
   - automate-instagram-posting
 category: Guide
 published_at: 2026-12-24
-updated_at: 2026-12-24
+updated_at: 2026-12-26
 read_minutes: 6
 author:
   name: Maria
@@ -131,14 +131,14 @@ Some people fixed 2207052 by converting the video with CloudConvert. That gives 
 
 ## Related errors
 
-| Code    | Message                                      | What to do                                         |
-| ------- | -------------------------------------------- | -------------------------------------------------- |
-| 2207003 | It takes too long to download the media      | Use a faster host or a smaller file                |
-| 2207004 | The image is too large to download           | Keep it under 8 MB                                 |
-| 2207009 | The image's aspect ratio cannot be published | Crop it to between 4:5 and 1.91:1                  |
-| 2207020 | The media has expired                        | Create a new container and publish it in 24 hours  |
-| 2207026 | The video format is not supported            | [Convert the video](/blog/instagram-error-2207026) |
-| 2207027 | The media is not ready for publishing        | Wait until its status is `FINISHED`                |
+| Code    | Message                                      | What to do                                           |
+| ------- | -------------------------------------------- | ---------------------------------------------------- |
+| 2207003 | It takes too long to download the media      | Use a faster host or a smaller file                  |
+| 2207004 | The image is too large to download           | Keep it under 8 MB                                   |
+| 2207009 | The image's aspect ratio cannot be published | Crop it to between 4:5 and 1.91:1                    |
+| 2207020 | The media has expired                        | Create a new container and publish it in 24 hours    |
+| 2207026 | The video format is not supported            | [Convert the video](/blog/instagram-error-2207026)   |
+| 2207027 | The media is not ready for publishing        | [Wait until it is ready](/blog/instagram-error-9007) |
 
 Meta has the [full list of codes](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/error-codes).
 
