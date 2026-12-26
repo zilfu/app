@@ -180,7 +180,7 @@ export const featureGroups = [
       {
         label: "Granular permissions",
         description:
-          "Tick create, edit, publish, approve and delete posts, manage accounts and manage team per member. Permissions are set once per member and apply across every workspace in your organization.",
+          "Tick create, edit, publish, approve and delete posts, manage accounts and manage team per member. Give each member every workspace in your organization, or only the ones you choose.",
         kind: "included",
       },
       {

@@ -28,17 +28,16 @@ class ResolveCurrentSpace
         }
 
         /**
-         * Someone whose only memberships are suspended has no current space, so
-         * send them to a page that explains it.
+         * Someone whose memberships are suspended, or whose chosen spaces were
+         * all deleted, has no current space. Send them to a page that explains it.
          */
-        $hasSuspendedMembership = ! $space
+        $isMemberWithoutSpaces = ! $space
             && $user->onboarded_at !== null
             && OrganizationMember::query()
                 ->where('user_id', $user->id)
-                ->whereNotNull('quota_suspended_at')
                 ->exists();
 
-        if ($hasSuspendedMembership) {
+        if ($isMemberWithoutSpaces) {
             return redirect()->route('access.suspended')->withoutCookie('space_id');
         }
 

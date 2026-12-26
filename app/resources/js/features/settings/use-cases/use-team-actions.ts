@@ -1,25 +1,32 @@
 import { router } from "@inertiajs/react";
 import { useConfirmation } from "@/shared/hooks/use-confirmation";
-import type { OrganizationInvitation, OrganizationMember, OrganizationRoleKey } from "../types";
+import type {
+  OrganizationInvitation,
+  OrganizationMember,
+  OrganizationRoleKey,
+  SpaceIds,
+} from "../types";
 
 /** Manage the members, their roles and the invitations of an organization. */
-export function useTeamActions(organization: { id: number; name: string }, spaceCount: number) {
+export function useTeamActions(organization: { id: number; name: string }) {
   const { confirm } = useConfirmation();
-  const everySpace = spaceCount === 1 ? "the workspace" : `all ${spaceCount} workspaces`;
 
-  const setMemberRole = (member: OrganizationMember, role: OrganizationRoleKey) => {
-    router.patch(
-      `/organizations/${organization.id}/members/${member.id}`,
-      { role },
-      { preserveScroll: true },
-    );
+  const updateMember = (
+    member: OrganizationMember,
+    changes: { role: OrganizationRoleKey } | { space_ids: SpaceIds },
+    onError?: () => void,
+  ) => {
+    router.patch(`/organizations/${organization.id}/members/${member.id}`, changes, {
+      preserveScroll: true,
+      onError,
+    });
   };
 
   const removeMember = async (member: OrganizationMember) => {
     if (
       await confirm({
         message: `Remove ${member.name || member.email}?`,
-        description: `They immediately lose access to ${everySpace}.`,
+        description: `They immediately lose access to ${organization.name}.`,
         confirmLabel: "Remove",
         destructive: true,
       })
@@ -34,7 +41,7 @@ export function useTeamActions(organization: { id: number; name: string }, space
     if (
       await confirm({
         message: `Leave "${organization.name}"?`,
-        description: `You lose access to ${everySpace} until you are invited again.`,
+        description: "You lose access to its workspaces until you are invited again.",
         confirmLabel: "Leave",
         destructive: true,
       })
@@ -69,7 +76,7 @@ export function useTeamActions(organization: { id: number; name: string }, space
   };
 
   return {
-    setMemberRole,
+    updateMember,
     removeMember,
     leaveOrganization,
     revokeInvitation,

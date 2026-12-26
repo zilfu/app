@@ -40,7 +40,10 @@ class OrganizationInvitationMail extends Mailable implements ShouldQueue
                 'inviter' => $this->invitation->inviter,
                 'acceptUrl' => route('invitations.show', $this->rawToken),
                 'expiresAt' => $this->invitation->expires_at,
-                'spaceCount' => $this->invitation->organization->spaces()->count(),
+                'spaceNames' => $this->invitation->space_ids === null
+                    ? null
+                    : $this->invitation->spaces()->orderBy('name')->pluck('name')->all(),
+                'spaceCount' => $this->invitation->spaces()->count(),
             ],
         );
     }

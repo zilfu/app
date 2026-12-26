@@ -3,7 +3,7 @@ title: Approvals
 description: Have someone check posts before they go out, request changes, and let clients approve their own content.
 section: Using Zilfu
 order: 250
-updated_at: 2026-12-04
+updated_at: 2026-12-27
 ---
 
 With approvals, some people write posts and others decide what goes live. Nothing a **Creator** writes is published until someone approves it.
@@ -47,9 +47,7 @@ The writer can select **Withdraw to edit**. The post becomes a draft again, with
 
 ## Let a client approve posts
 
-Invite the client to your team with the **Approver** role. They get a login and see only what they need to review.
-
-> Roles cover your whole organization. A client you invite can see **every** workspace in it, including those of other clients. If that is a problem, send previews another way and approve on their behalf.
+Invite the client to your team with the **Approver** role. Under **Workspaces**, tick only theirs. They get a login and never see your other clients. [More about limiting someone](/docs/team#limit-someone-to-some-workspaces).
 
 ## Keep an AI assistant in check
 

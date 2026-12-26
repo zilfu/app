@@ -32,7 +32,7 @@ const faq = [
   {
     question: "Can I give a client sign-off without edit access?",
     answer:
-      "Yes. Tick Approve posts and nothing else. They can review and approve what's queued but can't create, edit, publish or delete, and billing stays hidden. Membership covers the whole team, so they see every workspace you own; keep a client who mustn't see the others in a separate account.",
+      "Yes. Tick Approve posts and nothing else. They can review and approve what's queued but can't create, edit, publish or delete, and billing stays hidden. Limit them to their own workspace and they never see your other clients.",
   },
   {
     question: "Are roles fixed?",
@@ -42,7 +42,7 @@ const faq = [
   {
     question: "Which workspaces does a member get?",
     answer:
-      "All of them. A member joins your team, not a single workspace, so one invitation covers every workspace you own, including any you create later.",
+      "You decide. One invitation can cover every workspace you own, including any you create later, or only the ones you choose.",
   },
   {
     question: "Can someone other than the owner manage the team?",
@@ -331,7 +331,7 @@ const chores: { when: string; now: React.ReactNode; before: string }[] = [
   {
     when: "Brands",
     before: "One invite per brand, again and again.",
-    now: "One invite covers every workspace.",
+    now: "One invite covers every workspace, or just the ones you pick.",
   },
   {
     when: "Freelancers",

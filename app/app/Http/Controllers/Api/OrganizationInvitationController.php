@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Invitations into an organization, which give access to every space it holds.
+ * Invitations into an organization, for every space or only the chosen ones.
  */
 class OrganizationInvitationController extends Controller
 {
@@ -62,6 +62,7 @@ class OrganizationInvitationController extends Controller
                 [
                     'invited_by_user_id' => $request->user()->id,
                     'permissions' => $request->role()->permissionValues(),
+                    'space_ids' => $request->spaceIds(),
                     'token' => OrganizationInvitation::hashToken($raw),
                     'expires_at' => OrganizationInvitation::defaultExpiry(),
                     'accepted_at' => null,

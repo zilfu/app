@@ -3,7 +3,9 @@
 
 **{{ $inviter->name ?? $inviter->email }}** has invited you to join **{{ $organization->name }}** on **{{ config('app.name') }}**.
 
-@if ($spaceCount > 1)
+@if ($spaceNames)
+Accepting gives you access to {{ collect($spaceNames)->join(', ', ' and ') }}.
+@elseif ($spaceCount > 1)
 Accepting gives you access to all {{ $spaceCount }} of their workspaces.
 @else
 Click the button below to accept the invitation and join the team.

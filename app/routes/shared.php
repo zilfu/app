@@ -93,7 +93,8 @@ Route::middleware('writer')->group(function () {
 });
 
 /**
- * A membership covers the whole organization, so there are no routes per space.
+ * Members belong to the organization, even when they can only open some of its
+ * spaces, so there are no routes per space.
  */
 Route::get('/organizations/{organization}/members', [OrganizationMemberController::class, 'index'])->whereNumber('organization')->name('organizations.members.index');
 Route::post('/organizations/{organization}/members/leave', [OrganizationMemberController::class, 'leave'])->whereNumber('organization')->name('organizations.members.leave');

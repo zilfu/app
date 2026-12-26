@@ -10,6 +10,8 @@ use Illuminate\Validation\Rule;
 
 class UpdateOrganizationMemberRequest extends FormRequest
 {
+    use ChoosesSpaces;
+
     protected function prepareForValidation(): void
     {
         if ($this->filled('role') || ! is_array($this->input('permissions'))) {
@@ -43,7 +45,9 @@ class UpdateOrganizationMemberRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role' => ['required', Rule::in(OrganizationRole::assignableValues())],
+            // Leave it out to change only the spaces.
+            'role' => [Rule::requiredIf(! $this->has('space_ids')), Rule::in(OrganizationRole::assignableValues())],
+            ...$this->spaceRules(),
         ];
     }
 
@@ -55,11 +59,12 @@ class UpdateOrganizationMemberRequest extends FormRequest
         return [
             'role.required' => 'Choose a role.',
             'role.in' => 'Choose Creator, Publisher, Approver, or Manager.',
+            ...$this->spaceMessages(),
         ];
     }
 
-    public function role(): OrganizationRole
+    public function role(): ?OrganizationRole
     {
-        return OrganizationRole::from($this->validated('role'));
+        return $this->safe()->has('role') ? OrganizationRole::from($this->validated('role')) : null;
     }
 }

@@ -182,7 +182,7 @@ id  account_id  status            scheduled_at
 
 Someone on your team reads the post and approves it, or asks for changes. A post that nobody approves never goes out. This is the setup we suggest for client accounts, and for any agent that runs while nobody is watching.
 
-There is one more thing to know. Zilfu has no read-only sign-in, and a team member can see every workspace in the organization.
+There is one more thing to know. Zilfu has no read-only sign-in. To keep an agent away from your other clients, give its team member access to only the workspaces it needs.
 
 ## Run it on a schedule
 

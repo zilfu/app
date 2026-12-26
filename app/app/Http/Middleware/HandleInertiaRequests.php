@@ -24,6 +24,7 @@ use App\Services\OAuth\OAuthManager;
 use App\Services\PlatformStatus;
 use App\Services\PostQuota;
 use App\Support\Branding;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Laravel\Pennant\Feature;
@@ -78,7 +79,7 @@ class HandleInertiaRequests extends Middleware
                         ->unique()
                         ->all();
 
-                    $permissionsByOrganization = $memberOrganizationIds === []
+                    $membershipByOrganization = $memberOrganizationIds === []
                         ? collect()
                         : OrganizationMember::query()
                             ->where('user_id', $user->id)
@@ -86,17 +87,20 @@ class HandleInertiaRequests extends Middleware
                             ->whereIn('organization_id', $memberOrganizationIds)
                             ->get()
                             ->mapWithKeys(fn (OrganizationMember $member): array => [
-                                $member->organization_id => $member->permissions?->pluck('value')->all() ?? [],
+                                $member->organization_id => [
+                                    'role' => $member->role(),
+                                    'permissions' => array_column($member->effectivePermissions(), 'value'),
+                                ],
                             ]);
 
-                    return $spaces->map(function ($space) use ($user, $permissionsByOrganization) {
+                    return $spaces->map(function ($space) use ($user, $membershipByOrganization) {
                         $isOwner = $space->user_id === $user->id || $space->organization?->user_id === $user->id;
                         $permissions = $isOwner
                             ? SpacePermission::values()
-                            : ($permissionsByOrganization[$space->organization_id] ?? []);
+                            : ($membershipByOrganization[$space->organization_id]['permissions'] ?? []);
                         $role = $isOwner
                             ? OrganizationRole::Owner
-                            : OrganizationRole::fromPermissions($permissions);
+                            : ($membershipByOrganization[$space->organization_id]['role'] ?? null);
 
                         return array_merge(
                             $space->only(['id', 'name', 'timezone', 'user_id', 'created_at', 'updated_at']),
@@ -126,6 +130,7 @@ class HandleInertiaRequests extends Middleware
                         ->where('user_id', $user->id)
                         ->whereNotNull('quota_suspended_at')
                         ->with([
+                            'spaces:id',
                             'organization:id,name',
                             'organization.spaces' => fn ($query) => $query
                                 ->orderBy('name')
@@ -138,6 +143,7 @@ class HandleInertiaRequests extends Middleware
                             'id' => $membership->organization_id,
                             'name' => $membership->organization->name,
                             'spaces' => $membership->organization->spaces
+                                ->filter(fn (Space $space): bool => $membership->reaches($space))
                                 ->map(fn ($space): array => $space->only(['id', 'name']))
                                 ->values(),
                         ])
@@ -182,9 +188,11 @@ class HandleInertiaRequests extends Middleware
              * `organization` for anything else.
              */
             'organization' => function () use ($request): ?array {
-                $organization = $request->attributes->get('space')?->organization;
+                $space = $request->attributes->get('space');
+                $organization = $space?->organization;
+                $user = $request->user();
 
-                if ($organization === null) {
+                if ($organization === null || $user === null) {
                     return null;
                 }
 
@@ -192,12 +200,16 @@ class HandleInertiaRequests extends Middleware
                  * The owner comes first, because the avatars only show the
                  * first few people. Every member receives this, so it holds
                  * names but no email addresses.
+                 *
+                 * Only people who reach this space are listed, so a client
+                 * limited to one doesn't learn about the others.
                  */
                 $people = User::query()
                     ->where('id', $organization->user_id)
                     ->orWhereIn('id', OrganizationMember::query()
                         ->where('organization_id', $organization->id)
                         ->whereNull('quota_suspended_at')
+                        ->where(fn (Builder $query) => OrganizationMember::whereReaches($query, $space->id))
                         ->select('user_id'))
                     ->get(['id', 'name'])
                     ->sortByDesc(fn (User $person): bool => $person->id === $organization->user_id)
@@ -209,7 +221,7 @@ class HandleInertiaRequests extends Middleware
                     'name' => $organization->name,
                     'logo_url' => Branding::urlFor($organization->branding['logo'] ?? null),
                     'people' => $people,
-                    'space_count' => $organization->spaces()->count(),
+                    'space_count' => $organization->spaces()->accessibleBy($user)->count(),
                 ];
             },
             /**

@@ -92,7 +92,7 @@ class PostReview extends Model
      */
     public function approvers(): Collection
     {
-        $space = $this->space()->with(['user', 'members'])->first();
+        $space = $this->space()->with('user')->first();
 
         if ($space === null) {
             return new Collection;
@@ -104,7 +104,7 @@ class PostReview extends Model
             $approvers->push($space->user);
         }
 
-        foreach ($space->members as $member) {
+        foreach ($space->reachableMembers() as $member) {
             if ($member->pivot->permissions?->contains(SpacePermission::ApprovePosts)) {
                 $approvers->push($member);
             }
@@ -115,7 +115,7 @@ class PostReview extends Model
 
     /**
      * Get who is told about new comments: the requester and every staff member
-     * who commented.
+     * who commented. People who can no longer open the space are left out.
      *
      * @return Collection<int, User>
      */
@@ -135,6 +135,8 @@ class PostReview extends Model
             }
         }
 
-        return $users->unique('id')->values();
+        return $users->unique('id')
+            ->filter(fn (User $user): bool => $this->space?->isAccessibleBy($user) ?? false)
+            ->values();
     }
 }

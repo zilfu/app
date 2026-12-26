@@ -1,27 +1,19 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Badge } from "@zilfu/design/badge";
 import { Button } from "@zilfu/design/button";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@zilfu/design/field";
-import { Input } from "@zilfu/design/input";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@zilfu/design/sheet";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
-import { MailIcon, Trash2Icon, UserPlusIcon, UsersIcon } from "lucide-react";
+import { Sheet, SheetContent, SheetTitle } from "@zilfu/design/sheet";
+import { UserPlusIcon } from "lucide-react";
 import { useState } from "react";
 import {
-  MemberPermissionsPopover,
-  PermissionBadges,
-  RolePermissionsEditor,
+  InvitationPanel,
+  InvitedAvatar,
+  InvitePanel,
+  MemberPanel,
+  PersonAvatar,
+  roleLabel,
   SettingsPage,
-  SettingsPanel,
-  useInviteMember,
+  spaceAccessLabel,
+  TeamList,
+  TeamListRow,
   useTeamActions,
 } from "@/features/settings";
 import type {
@@ -29,14 +21,14 @@ import type {
   OrganizationMember,
   OrganizationRoleKey,
   OrganizationRoleOption,
+  OrganizationSpace,
 } from "@/features/settings";
 import { settingsLayout } from "@/layouts/settings-layout";
-import { useFormSubmission } from "@/shared/hooks/use-form-submission";
+import { useMediaQuery } from "@/shared/hooks/use-media-query";
 import { formatDate } from "@/shared/lib/dates";
-import { cn } from "@/shared/lib/utils";
 
 interface Props {
-  spaces: { id: number; name: string }[];
+  spaces: OrganizationSpace[];
   is_owner: boolean;
   can_manage_team: boolean;
   can_invite_members: boolean;
@@ -47,14 +39,11 @@ interface Props {
   invitations: { data: OrganizationInvitation[] };
 }
 
-/** The same look as the table of posts. */
-const TABLE_CLASSES =
-  "table-fixed [&_tbody_tr]:h-12 [&_td]:px-3 [&_th]:px-3 @max-xl:[&_td:first-child]:pl-0 @max-xl:[&_td:last-child]:pr-0 @max-xl:[&_th:first-child]:pl-0 @max-xl:[&_th:last-child]:pr-0";
+/** What is open next to the list: the invite form, or someone in it. */
+type Selection = { type: "invite" } | { type: "member" | "invitation"; id: number };
 
-/** Hidden in a narrow panel, so the actions stay visible. */
-const WIDE_ONLY = "@max-xl:hidden";
-
-const TABLE_HEADER_CLASSES = "eyebrow text-muted-foreground [&_tr]:hover:bg-transparent";
+/** The width from which the open person fits next to the list. */
+const ASIDE_QUERY = "(min-width: 1280px)";
 
 /**
  * The organization comes from the shared props.
@@ -70,49 +59,128 @@ function TeamSettings(props: Props) {
 
 function TeamSettingsPage({
   organization,
-  spaces,
+  spaces: allSpaces,
   is_owner,
   can_manage_team,
   can_invite_members,
   owner,
   roles,
   default_role,
-  members,
-  invitations,
+  members: { data: members },
+  invitations: { data: invitations },
 }: Props & { organization: { id: number; name: string } }) {
-  const memberList = members.data;
-  const invitationList = invitations.data;
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const hasAside = useMediaQuery(ASIDE_QUERY);
+  const actions = useTeamActions(organization);
 
-  const {
-    setMemberRole: onRoleSave,
-    removeMember: onRemove,
-    leaveOrganization: onLeave,
-    revokeInvitation: onRevoke,
-    resendInvitation: onResend,
-  } = useTeamActions(organization, spaces.length);
+  /** With one workspace there is nothing to choose, unless someone was limited before. */
+  const choosesSpaces =
+    allSpaces.length > 1 ||
+    [...members, ...invitations].some((person) => {
+      return person.space_ids !== null;
+    });
 
-  /* Shown wherever someone gets access, because it covers every space. */
-  const workspaceReach =
-    spaces.length === 1
-      ? `They reach ${spaces[0]?.name ?? "the workspace"}.`
-      : `They reach all ${spaces.length} workspaces, including any added later.`;
+  const spaces = choosesSpaces ? allSpaces : [];
+
+  const close = () => {
+    return setSelection(null);
+  };
+
+  const panelFor = (open: Selection) => {
+    if (open.type === "invite") {
+      return can_invite_members ? (
+        <InvitePanel
+          organizationId={organization.id}
+          roles={roles}
+          defaultRole={default_role}
+          spaces={spaces}
+          onSent={close}
+        />
+      ) : null;
+    }
+
+    if (open.type === "member") {
+      const member = members.find(({ id }) => {
+        return id === open.id;
+      });
+
+      return member ? (
+        <MemberPanel
+          key={member.id}
+          member={member}
+          roles={roles}
+          spaces={spaces}
+          onUpdate={(changes, onError) => {
+            return actions.updateMember(member, changes, onError);
+          }}
+          onRemove={() => {
+            return actions.removeMember(member);
+          }}
+        />
+      ) : null;
+    }
+
+    const invitation = invitations.find(({ id }) => {
+      return id === open.id;
+    });
+
+    return invitation ? (
+      <InvitationPanel
+        invitation={invitation}
+        roles={roles}
+        spaces={spaces}
+        onResend={
+          can_invite_members
+            ? () => {
+                return actions.resendInvitation(invitation);
+              }
+            : undefined
+        }
+        onRevoke={() => {
+          return actions.revokeInvitation(invitation);
+        }}
+      />
+    ) : null;
+  };
+
+  /** Next to the list something is always open, so that its space is never empty. */
+  const first: Selection =
+    members.length > 0 ? { type: "member", id: members[0].id } : { type: "invite" };
+
+  const chosenPanel = can_manage_team && selection ? panelFor(selection) : null;
+  const open = chosenPanel ? selection : hasAside ? first : null;
+  const panel = chosenPanel ?? (can_manage_team && hasAside ? panelFor(first) : null);
+
+  const rowFor = (type: "member" | "invitation", id: number) => {
+    return {
+      selected: panel !== null && open?.type === type && open.id === id,
+      onSelect: can_manage_team
+        ? () => {
+            return setSelection({ type, id });
+          }
+        : undefined,
+    };
+  };
 
   return (
     <SettingsPage
       section="team"
       title="Team"
-      description={`Everyone who works in ${organization.name}. ${workspaceReach}`}
+      description={`Everyone who works in ${organization.name}.`}
+      aside={hasAside && panel}
       actions={
         can_manage_team &&
         (can_invite_members ? (
-          <InviteSheet
-            organizationId={organization.id}
-            workspaceReach={workspaceReach}
-            roles={roles}
-            defaultRole={default_role}
-          />
+          <Button
+            onClick={() => {
+              return setSelection({ type: "invite" });
+            }}
+          >
+            <UserPlusIcon />
+            Invite
+          </Button>
         ) : is_owner ? (
-          <Button asChild size="sm">
+          <Button asChild>
             <Link href="/settings/subscription">Upgrade to invite</Link>
           </Button>
         ) : (
@@ -122,277 +190,88 @@ function TeamSettingsPage({
         ))
       }
     >
-      <SettingsPanel
-        title="Members"
-        description="Roles apply everywhere the organization reaches, not per workspace."
-        actions={
-          <Badge variant="secondary" className="tabular-nums">
-            {memberList.length + 1} {memberList.length === 0 ? "person" : "people"}
-          </Badge>
-        }
-      >
-        <Table className={TABLE_CLASSES}>
-          <TableHeader className={TABLE_HEADER_CLASSES}>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead className="w-44 @max-xl:w-30">Role</TableHead>
-              <TableHead className={cn("w-32", WIDE_ONLY)}>Joined</TableHead>
-              <TableHead className="w-20 text-right @max-xl:w-14">
-                <span className="@max-xl:sr-only">Actions</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow>
-              <TableCell>
-                <Person name={owner.name} email={owner.email} />
-              </TableCell>
-              <TableCell>
-                <Badge variant="secondary">Owner</Badge>
-              </TableCell>
-              <TableCell className={cn("text-muted-foreground", WIDE_ONLY)}>—</TableCell>
-              <TableCell />
-            </TableRow>
-            {memberList.map((member) => {
+      <TeamList label="Members">
+        <TeamListRow
+          avatar={<PersonAvatar id={owner.id} name={owner.name} />}
+          title={owner.name}
+          subtitle={owner.email}
+          role="Owner"
+          access={choosesSpaces ? spaceAccessLabel(null, spaces) : undefined}
+        />
+        {members.map((member) => {
+          return (
+            <TeamListRow
+              key={member.id}
+              avatar={<PersonAvatar id={member.id} name={member.name} />}
+              title={member.name}
+              subtitle={member.email}
+              badge={member.is_suspended ? "Suspended" : undefined}
+              role={roleLabel(member.role, roles)}
+              access={choosesSpaces ? spaceAccessLabel(member.space_ids, spaces) : undefined}
+              {...rowFor("member", member.id)}
+            />
+          );
+        })}
+      </TeamList>
+
+      {can_manage_team && invitations.length > 0 && (
+        <section aria-labelledby="team-invited" className="flex flex-col gap-3">
+          <h2 id="team-invited" className="text-sm font-medium">
+            Invited
+          </h2>
+          <TeamList label="Invited">
+            {invitations.map((invitation) => {
               return (
-                <TableRow key={member.id}>
-                  <TableCell>
-                    <Person
-                      name={member.name}
-                      email={member.email}
-                      suspended={member.is_suspended}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    {can_manage_team ? (
-                      <MemberPermissionsPopover
-                        idPrefix={`member-${member.id}`}
-                        label={`Role for ${member.email}`}
-                        role={member.role}
-                        roles={roles}
-                        onSave={(role) => {
-                          return onRoleSave(member, role);
-                        }}
-                      />
+                <TeamListRow
+                  key={invitation.id}
+                  avatar={<InvitedAvatar />}
+                  title={invitation.email}
+                  subtitle={
+                    invitation.is_expired ? (
+                      <span className="text-destructive">Expired</span>
                     ) : (
-                      <PermissionBadges role={member.role} roles={roles} />
-                    )}
-                  </TableCell>
-                  <TableCell className={cn("text-muted-foreground tabular-nums", WIDE_ONLY)}>
-                    {formatDate(member.joined_at)}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {can_manage_team ? (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                          return onRemove(member);
-                        }}
-                        aria-label={`Remove ${member.email}`}
-                      >
-                        <Trash2Icon className="size-4" />
-                      </Button>
-                    ) : null}
-                  </TableCell>
-                </TableRow>
+                      `Expires ${formatDate(invitation.expires_at)}`
+                    )
+                  }
+                  role={roleLabel(invitation.role, roles)}
+                  access={
+                    choosesSpaces ? spaceAccessLabel(invitation.space_ids, spaces) : undefined
+                  }
+                  {...rowFor("invitation", invitation.id)}
+                />
               );
             })}
-          </TableBody>
-        </Table>
+          </TeamList>
+        </section>
+      )}
 
-        {memberList.length === 0 && (
-          <Empty className="border bg-muted/50">
-            <EmptyMedia variant="icon">
-              <UsersIcon />
-            </EmptyMedia>
-            <EmptyTitle>No teammates yet</EmptyTitle>
-            <EmptyDescription>
-              {can_invite_members
-                ? "Invite someone and they land in every workspace this organization holds."
-                : is_owner
-                  ? "Upgrade to a paid plan to invite teammates."
-                  : "Only the owner works here so far."}
-            </EmptyDescription>
-          </Empty>
-        )}
+      {!is_owner && (
+        <Button variant="outline" className="self-end" onClick={actions.leaveOrganization}>
+          Leave {organization.name}
+        </Button>
+      )}
 
-        {!is_owner && (
-          <div className="flex justify-end border-t pt-4">
-            <Button variant="outline" onClick={onLeave}>
-              Leave {organization.name}
-            </Button>
-          </div>
-        )}
-      </SettingsPanel>
-
-      {can_manage_team && invitationList.length > 0 && (
-        <SettingsPanel
-          title="Pending invitations"
-          description={
-            can_invite_members
-              ? "Sent, not yet accepted. Resending issues a fresh link and resets the expiry."
-              : "Stored until the owner upgrades. You can still revoke an invitation while it is paused."
-          }
+      {!hasAside && (
+        <Sheet
+          open={panel !== null}
+          onOpenChange={(isOpen) => {
+            if (!isOpen) {
+              close();
+            }
+          }}
         >
-          <Table className={TABLE_CLASSES}>
-            <TableHeader className={TABLE_HEADER_CLASSES}>
-              <TableRow>
-                <TableHead>Email</TableHead>
-                <TableHead className={cn("w-36", WIDE_ONLY)}>Role</TableHead>
-                <TableHead className={cn("w-32", WIDE_ONLY)}>Expires</TableHead>
-                <TableHead className="w-44 text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {invitationList.map((invitation) => {
-                return (
-                  <TableRow key={invitation.id}>
-                    <TableCell>
-                      <p className="truncate font-medium">{invitation.email}</p>
-                      <p
-                        className={cn(
-                          "text-xs @xl:hidden",
-                          invitation.is_expired ? "text-destructive" : "text-muted-foreground",
-                        )}
-                      >
-                        {invitation.is_expired
-                          ? "Expired"
-                          : `Expires ${formatDate(invitation.expires_at)}`}
-                      </p>
-                    </TableCell>
-                    <TableCell className={WIDE_ONLY}>
-                      <PermissionBadges role={invitation.role} roles={roles} />
-                    </TableCell>
-                    <TableCell className={cn("tabular-nums", WIDE_ONLY)}>
-                      {invitation.is_expired ? (
-                        <Badge variant="destructive">Expired</Badge>
-                      ) : (
-                        <span className="text-muted-foreground">
-                          {formatDate(invitation.expires_at)}
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell className="space-x-2 text-right">
-                      {can_invite_members ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            return onResend(invitation);
-                          }}
-                        >
-                          Resend
-                        </Button>
-                      ) : null}
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                          return onRevoke(invitation);
-                        }}
-                      >
-                        Revoke
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </SettingsPanel>
+          <SheetContent
+            aria-describedby={undefined}
+            className="gap-0 overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-md"
+          >
+            <SheetTitle className="sr-only">
+              {selection?.type === "invite" ? "Invite a teammate" : "Teammate"}
+            </SheetTitle>
+            {panel}
+          </SheetContent>
+        </Sheet>
       )}
     </SettingsPage>
-  );
-}
-
-function Person({
-  name,
-  email,
-  suspended = false,
-}: {
-  name: string;
-  email: string;
-  suspended?: boolean;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col py-1">
-      <span className="flex items-center gap-2 font-medium">
-        <span className="truncate">{name}</span>
-        {suspended && <Badge variant="outline">Suspended</Badge>}
-      </span>
-      <span className="truncate text-xs text-muted-foreground">{email}</span>
-    </div>
-  );
-}
-
-function InviteSheet({
-  organizationId,
-  workspaceReach,
-  roles,
-  defaultRole,
-}: {
-  organizationId: number;
-  workspaceReach: string;
-  roles: OrganizationRoleOption[];
-  defaultRole: OrganizationRoleKey;
-}) {
-  const [open, setOpen] = useState(false);
-
-  const { form, submit } = useInviteMember(organizationId, defaultRole, () => {
-    return setOpen(false);
-  });
-
-  const onInvite = useFormSubmission(submit);
-
-  return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button size="sm">
-          <UserPlusIcon className="size-4" />
-          Invite member
-        </Button>
-      </SheetTrigger>
-      <SheetContent side="right" className="gap-0">
-        <SheetHeader>
-          <SheetTitle>Invite a teammate</SheetTitle>
-          <SheetDescription>One invitation, one click. {workspaceReach}</SheetDescription>
-        </SheetHeader>
-        <form onSubmit={onInvite} className="flex flex-col gap-6 overflow-y-auto p-4">
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="invite-email">Email</FieldLabel>
-              <Input
-                id="invite-email"
-                type="email"
-                placeholder="teammate@example.com"
-                value={form.data.email}
-                onChange={(e) => {
-                  return form.setData("email", e.target.value);
-                }}
-              />
-              {form.errors.email && <FieldError>{form.errors.email}</FieldError>}
-            </Field>
-            <Field>
-              <FieldLabel>Role</FieldLabel>
-              <RolePermissionsEditor
-                idPrefix="invite"
-                role={form.data.role}
-                roles={roles}
-                onChange={(role) => {
-                  return form.setData("role", role);
-                }}
-              />
-              {form.errors.role && <FieldError>{form.errors.role}</FieldError>}
-            </Field>
-            <Button type="submit" disabled={form.processing} className="w-full">
-              <MailIcon className="size-4" />
-              Send invitation
-            </Button>
-          </FieldGroup>
-        </form>
-      </SheetContent>
-    </Sheet>
   );
 }
 

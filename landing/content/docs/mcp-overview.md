@@ -37,9 +37,9 @@ These actions are not available through MCP yet:
 
 ## What an assistant is allowed to do
 
-An assistant acts as you. It has your role in every workspace you can open, and there is no read-only or single-workspace access.
+An assistant acts as you. It has your role in every workspace you can open, and there is no read-only access.
 
-If your role cannot publish, the assistant's posts go to [approval](/docs/approvals), the same as posts you write yourself. To keep a person in control, invite a separate team member with the **Creator** role and connect the assistant with that person's account. Nothing it writes goes live until someone approves it.
+If your role cannot publish, the assistant's posts go to [approval](/docs/approvals), the same as posts you write yourself. To keep a person in control, invite a separate team member with the **Creator** role and connect the assistant with that person's account. You can [limit that person to some workspaces](/docs/team#limit-someone-to-some-workspaces), and the assistant is limited too. Nothing it writes goes live until someone approves it.
 
 > Without a draft or a time, a new post publishes immediately. Until you trust a setup, ask for drafts.
 
