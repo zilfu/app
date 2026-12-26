@@ -1,5 +1,6 @@
 import { matchRoutes, type RouteObject } from "react-router";
 import { describe, expect, it } from "vitest";
+import { appOrigin } from "~/data/docs";
 import { getBlogArticles } from "~/lib/blog.server";
 import routes from "~/routes";
 import { loader, redirects } from "~/routes/redirect";
@@ -32,6 +33,10 @@ describe("removed pages", () => {
     // No article may exist at the old address.
     expect(routeFile(from)).toBe("routes/redirect.ts");
     expect(articles).not.toContain(from);
+
+    if (to.startsWith(`${appOrigin}/`)) {
+      return;
+    }
 
     expect(routeFile(to)).toBeDefined();
     expect(routeFile(to)).not.toBe("routes/redirect.ts");
