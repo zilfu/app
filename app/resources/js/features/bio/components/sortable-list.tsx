@@ -3,7 +3,8 @@ import {
   DndContext,
   type DragEndEvent,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -32,8 +33,14 @@ interface SortableListProps {
 /** A list that can be sorted by dragging. The `ids` must be in the order of its rows. */
 export function SortableList({ ids, onReorder, className, children }: SortableListProps) {
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    // A long press, so that a swipe still scrolls.
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 8 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   const onDragEnd = (event: DragEndEvent) => {
@@ -62,35 +69,39 @@ export function SortableList({ ids, onReorder, className, children }: SortableLi
   );
 }
 
-interface SortableRowProps {
+interface SortableItemProps {
   id: SortableId;
   className?: string;
   children: React.ReactNode;
 }
 
-/** A row that is dragged by its handle. */
-export function SortableRow({ id, className, children }: SortableRowProps) {
+/**
+ * A row that is dragged by its whole surface, or with the keyboard by its handle. A press
+ * that doesn't move still clicks what is under it.
+ */
+export function SortableItem({ id, className, children }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
   });
 
-  const style: React.CSSProperties = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
-
   return (
     <div
       ref={setNodeRef}
-      style={style}
-      className={cn(isDragging && "relative z-10 opacity-80", className)}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={cn(
+        "relative flex touch-manipulation items-center bg-card select-none [-webkit-touch-callout:none]",
+        isDragging && "z-10 rounded-lg shadow-lg ring-1 ring-foreground/10",
+        className,
+      )}
+      onMouseDown={listeners?.onMouseDown as React.MouseEventHandler}
+      onTouchStart={listeners?.onTouchStart as React.TouchEventHandler}
     >
       <button
         type="button"
         aria-label="Drag to reorder"
-        className="-ml-1 flex shrink-0 cursor-grab touch-none items-center text-muted-foreground/50 transition-colors hover:text-muted-foreground focus-visible:outline-none active:cursor-grabbing"
+        className="z-10 flex h-8 w-5 shrink-0 cursor-grab items-center justify-center rounded-sm text-muted-foreground/50 outline-none hover:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing"
         {...attributes}
-        {...listeners}
+        onKeyDown={listeners?.onKeyDown as React.KeyboardEventHandler}
       >
         <GripVerticalIcon className="size-4" />
       </button>

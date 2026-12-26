@@ -50,6 +50,7 @@ use App\Http\Resources\AccountResource;
 use App\Http\Resources\BioBlockResource;
 use App\Http\Resources\BioPageResource;
 use App\Http\Resources\PostResource;
+use App\Models\BioPage;
 use App\Models\OrganizationMember;
 use App\Models\Post;
 use App\Services\AccountQuota;
@@ -59,6 +60,7 @@ use App\Support\ApiSettingsProps;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Laravel\Cashier\Http\Controllers\PaymentController;
 use Laravel\Cashier\Http\Controllers\WebhookController as CashierWebhookController;
@@ -492,10 +494,9 @@ Route::middleware(['auth', 'plan'])->group(function () {
 
         return inertia('bio/index', [
             'bioPage' => $bioPage ? (new BioPageResource($bioPage))->resolve() : null,
+            'addressPrefix' => Str::after(BioPage::urlFor(''), '://'),
             'accounts' => AccountResource::collection($accounts),
-            'blocks' => $bioPage
-                ? BioBlockResource::collection($bioPage->blocks()->get())
-                : [],
+            'blocks' => BioBlockResource::collection($bioPage?->blocks()->get() ?? []),
             'themes' => collect(BioTheme::cases())->map(fn (BioTheme $t) => [
                 'value' => $t->value,
                 'label' => $t->label(),

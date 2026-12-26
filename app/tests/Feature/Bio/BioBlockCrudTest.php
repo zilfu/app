@@ -166,6 +166,19 @@ it('creates an embed block for a supported provider', function () {
         ->assertJsonPath('data.embed.src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
 });
 
+it('names the fields as the editor does when it rejects a block', function () {
+    $this->actingAs($this->space->user)
+        ->postJson("/api/spaces/{$this->space->id}/bio/blocks", [
+            'type' => 'link',
+            'content' => ['label' => '', 'url' => 'not a link'],
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'content.label' => 'The text field is required.',
+            'content.url' => 'The link field must be a valid URL.',
+        ]);
+});
+
 it('rejects embed urls from unsupported providers', function () {
     $this->actingAs($this->space->user)
         ->postJson("/api/spaces/{$this->space->id}/bio/blocks", [

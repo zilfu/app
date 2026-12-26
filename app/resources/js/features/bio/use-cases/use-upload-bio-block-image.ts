@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { useSpace } from "@/shared/hooks/use-space";
 import { $fetch } from "@/shared/lib/api";
 
@@ -20,6 +21,7 @@ export function useUploadBioBlockImage() {
       });
     } catch (e) {
       console.error("Failed to upload image", e);
+      toast.error("Could not upload the image. Use a JPG, PNG or WebP up to 10 MB.");
 
       return null;
     } finally {

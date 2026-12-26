@@ -38,4 +38,10 @@ class UpdateBioPageRequest extends FormRequest
             'is_enabled' => ['sometimes', 'boolean'],
         ];
     }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['slug.unique' => 'This address is already taken.'];
+    }
 }

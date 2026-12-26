@@ -89,8 +89,13 @@ class BioPage extends Model
     protected function publicUrl(): Attribute
     {
         return Attribute::make(
-            get: fn () => rtrim(config('bio.url'), '/').'/u/'.$this->slug,
+            get: fn () => self::urlFor($this->slug),
         );
+    }
+
+    public static function urlFor(string $slug): string
+    {
+        return rtrim(config('bio.url'), '/').'/u/'.$slug;
     }
 
     public function space(): BelongsTo

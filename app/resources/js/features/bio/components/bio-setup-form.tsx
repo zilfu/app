@@ -1,97 +1,103 @@
 import { Button } from "@zilfu/design/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/design/card";
-import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@zilfu/design/field";
+import { Field, FieldError, FieldLabel } from "@zilfu/design/field";
 import { Input } from "@zilfu/design/input";
-import { Textarea } from "@zilfu/design/textarea";
 import { useFormSubmission } from "@/shared/hooks/use-form-submission";
-import type { BioThemeOption } from "../types";
+import { isAddress } from "../domain/address";
+import type { BioBlock, BioFontOption, BioThemeOption } from "../types";
 import { useCreateBioPage } from "../use-cases/use-create-bio-page";
-import { BioThemeSelector } from "./bio-theme-selector";
+import { AddressInput } from "./address-input";
+import { BioLayout, BioPanel, BioSectionHeader } from "./bio-layout";
+import { BioPreview } from "./bio-preview";
+import { BioThemePicker } from "./bio-theme-picker";
+
+const SAMPLE_BLOCKS = ["Your website", "Your shop", "Your latest post"].map(
+  (label, index): BioBlock => {
+    return {
+      id: index,
+      type: "link",
+      content: { label, url: "" },
+      sort_order: index,
+      is_visible: true,
+      media: [],
+    };
+  },
+);
 
 interface Props {
+  addressPrefix: string;
   themes: BioThemeOption[];
+  fonts: BioFontOption[];
 }
 
-export function BioSetupForm({ themes }: Props) {
-  const { form, submit } = useCreateBioPage(themes[0]?.value ?? "minimal");
+export function BioSetupForm({ addressPrefix, themes, fonts }: Props) {
+  const { form, submit } = useCreateBioPage(themes[0].value);
+  const { slug, title, theme: selected } = form.data;
+
+  const theme =
+    themes.find((option) => {
+      return option.value === selected;
+    }) ?? themes[0];
+
+  const content = {
+    title: title || "Your name or brand",
+    description: "All your links in one place.",
+    avatar: null,
+    blocks: SAMPLE_BLOCKS,
+    fonts,
+  };
 
   const onSubmit = useFormSubmission(submit);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Create your Bio Page</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={onSubmit} className="flex flex-col gap-6">
-          <FieldGroup>
-            <Field>
-              <FieldLabel>URL</FieldLabel>
-              <FieldContent>
-                <div className="flex items-center gap-0">
-                  <span className="flex h-9 items-center rounded-l-md border border-r-0 bg-muted px-3 text-sm text-muted-foreground">
-                    zilfu.app/u/
-                  </span>
-                  <Input
-                    className="rounded-l-none"
-                    placeholder="my-brand"
-                    value={form.data.slug}
-                    onChange={(e) => {
-                      return form.setData(
-                        "slug",
-                        e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
-                      );
-                    }}
-                  />
-                </div>
-                <FieldError>{form.errors.slug}</FieldError>
-              </FieldContent>
-            </Field>
-            <Field>
-              <FieldLabel>Title</FieldLabel>
-              <FieldContent>
-                <Input
-                  placeholder="Your name or brand"
-                  value={form.data.title}
-                  onChange={(e) => {
-                    return form.setData("title", e.target.value);
-                  }}
-                />
-                <FieldError>{form.errors.title}</FieldError>
-              </FieldContent>
-            </Field>
-            <Field>
-              <FieldLabel>Description</FieldLabel>
-              <FieldContent>
-                <Textarea
-                  placeholder="A short bio..."
-                  rows={3}
-                  value={form.data.description}
-                  onChange={(e) => {
-                    return form.setData("description", e.target.value);
-                  }}
-                />
-                <FieldError>{form.errors.description}</FieldError>
-              </FieldContent>
-            </Field>
-          </FieldGroup>
-
-          <div>
-            <p className="mb-3 text-sm font-medium">Theme</p>
-            <BioThemeSelector
-              themes={themes}
-              selected={form.data.theme}
-              onSelect={(theme) => {
-                return form.setData("theme", theme);
+    <BioLayout preview={<BioPreview {...content} settings={theme.settings} />}>
+      <form onSubmit={onSubmit} className="flex flex-col gap-6">
+        <BioSectionHeader
+          title="Make your link page"
+          description="One address for all your links. Nobody sees it until you publish it."
+        >
+          <Button type="submit" disabled={form.processing || !isAddress(slug)}>
+            Create page
+          </Button>
+        </BioSectionHeader>
+        <BioPanel className="flex flex-col gap-5 p-4 sm:p-5">
+          <Field data-invalid={form.errors.slug ? true : undefined}>
+            <FieldLabel htmlFor="bio-address">Address</FieldLabel>
+            <AddressInput
+              id="bio-address"
+              prefix={addressPrefix}
+              value={slug}
+              invalid={form.errors.slug !== undefined}
+              onChange={(value) => {
+                return form.setData("slug", value);
               }}
             />
-          </div>
-
-          <Button type="submit" disabled={form.processing || !form.data.slug}>
-            Create Bio Page
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+            <FieldError>{form.errors.slug}</FieldError>
+          </Field>
+          <Field data-invalid={form.errors.title ? true : undefined}>
+            <FieldLabel htmlFor="bio-title">Name</FieldLabel>
+            <Input
+              id="bio-title"
+              placeholder="Your name or brand"
+              maxLength={255}
+              value={title}
+              onChange={(e) => {
+                return form.setData("title", e.target.value);
+              }}
+            />
+            <FieldError>{form.errors.title}</FieldError>
+          </Field>
+        </BioPanel>
+        <BioPanel className="p-4 sm:p-5">
+          <BioThemePicker
+            content={content}
+            themes={themes}
+            selected={selected}
+            onSelect={(option) => {
+              return form.setData("theme", option.value);
+            }}
+          />
+        </BioPanel>
+      </form>
+    </BioLayout>
   );
 }

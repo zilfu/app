@@ -43,6 +43,21 @@ const LEGACY_ALIASES: Record<string, string> = {
   twitter: "x",
 };
 
+/** The background of each platform's icon in the editor. */
+const TILES: Record<string, string> = {
+  instagram: "bg-linear-to-tr from-amber-400 via-pink-500 to-violet-600",
+  facebook: "bg-[#1877F2]",
+  linkedin: "bg-[#0A66C2]",
+  youtube: "bg-[#FF0000]",
+  pinterest: "bg-[#E60023]",
+  twitch: "bg-[#9146FF]",
+  discord: "bg-[#5865F2]",
+  telegram: "bg-[#229ED9]",
+  behance: "bg-[#1769FF]",
+  email: "bg-sky-600",
+  website: "bg-slate-500",
+};
+
 function findPlatform(platform: string) {
   const id = LEGACY_ALIASES[platform] ?? platform;
 
@@ -57,4 +72,11 @@ export function platformIcon(platform: string): IconType {
 
 export function platformLabel(platform: string): string {
   return findPlatform(platform)?.label ?? platform;
+}
+
+/** The classes of the platform's colour. The brands without one are black. */
+export function platformTile(platform: string): string {
+  const known = findPlatform(platform);
+
+  return known ? (TILES[known.id] ?? "bg-black dark:bg-neutral-700") : TILES.website;
 }

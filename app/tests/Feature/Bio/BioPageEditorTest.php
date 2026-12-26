@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\BioBlock;
 use App\Models\BioPage;
 use App\Models\Space;
 use App\Models\User;
@@ -26,6 +27,27 @@ it('creates a bio page for a space', function () {
     ]);
 });
 
+it('opens the editor before and after the page exists', function () {
+    config(['bio.url' => 'https://app.example.com/']);
+
+    $this->actingAs($this->space->user)
+        ->get('/bio')
+        ->assertInertia(fn ($page) => $page
+            ->component('bio/index')
+            ->where('bioPage', null)
+            ->where('addressPrefix', 'app.example.com/u/')
+            ->has('blocks.data', 0));
+
+    $bioPage = BioPage::factory()->for($this->space)->create(['slug' => 'my-brand']);
+    BioBlock::factory()->for($bioPage)->create();
+
+    $this->actingAs($this->space->user)
+        ->get('/bio')
+        ->assertInertia(fn ($page) => $page
+            ->where('bioPage.public_url', 'https://app.example.com/u/my-brand')
+            ->has('blocks.data', 1));
+});
+
 it('rejects duplicate slugs', function () {
     BioPage::factory()->create(['slug' => 'taken-slug']);
 
@@ -35,7 +57,7 @@ it('rejects duplicate slugs', function () {
             'theme' => 'minimal',
         ])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['slug']);
+        ->assertJsonValidationErrors(['slug' => 'This address is already taken.']);
 });
 
 it('rejects invalid slug formats', function () {

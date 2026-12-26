@@ -1,189 +1,127 @@
-import { UserIcon } from "lucide-react";
+import { PlayIcon } from "lucide-react";
+import { contentBlocks, socialLinks } from "../domain/blocks";
 import { platformIcon } from "../domain/social-platforms";
 import type { BioBlock, BioFontOption, BioPageSettings } from "../types";
-import "../../../../css/bio-surface.css";
+import { BioSurface } from "./bio-surface";
 
-const BUTTON_RADIUS: Record<BioPageSettings["btn_radius"], string> = {
-  sharp: "0.25rem",
-  rounded: "0.75rem",
-  pill: "9999px",
-};
-
-interface Props {
+export interface PreviewContent {
   title: string;
   description: string;
   avatar: string | null;
-  settings: BioPageSettings;
   blocks: BioBlock[];
   fonts: BioFontOption[];
 }
 
-export function BioPreview({ title, description, avatar, settings, blocks, fonts }: Props) {
-  const { colors } = settings;
+interface Props extends PreviewContent {
+  settings: BioPageSettings;
+  /** Whether it is a small picture of the page, which leaves out what is slow to load. */
+  isThumbnail?: boolean;
+  className?: string;
+}
 
-  const font = fonts.find((f) => {
-    return f.value === settings.font;
+/** How many blocks fit in a small picture of the page. */
+const THUMBNAIL_BLOCKS = 5;
+
+/** The page as visitors see it. Mirrors resources/views/bio/show.blade.php. */
+export function BioPreview({
+  title,
+  description,
+  avatar,
+  blocks,
+  fonts,
+  settings,
+  isThumbnail = false,
+  className,
+}: Props) {
+  const visible = blocks.filter((block) => {
+    return block.is_visible;
   });
 
-  const style = {
-    "--bio-bg": colors.bg,
-    "--bio-text": colors.text,
-    "--bio-btn-bg": colors.btn_bg,
-    "--bio-btn-text": colors.btn_text,
-    "--bio-btn-border": colors.btn_border ? `1px solid ${colors.btn_border}` : "none",
-    "--bio-btn-radius": BUTTON_RADIUS[settings.btn_radius],
-    "--bio-font": font?.family ?? "'Inter', system-ui, sans-serif",
-  } as React.CSSProperties;
-
-  const visibleBlocks = [...blocks]
-    .filter((block) => {
-      return block.is_visible;
-    })
-    .toSorted((a, b) => {
-      return a.sort_order - b.sort_order;
-    });
-
-  const socialBlocks = visibleBlocks.filter((block) => {
-    return block.type === "social_icons";
-  });
-
-  const contentBlocks = visibleBlocks.filter((block) => {
-    return block.type !== "social_icons";
-  });
+  const links = socialLinks(visible);
+  const content = contentBlocks(visible);
 
   return (
-    <div className="mx-auto w-full max-w-lg overflow-hidden rounded-xl border shadow-sm">
-      <div className="bio-surface h-[calc(100vh-8rem)] overflow-y-auto" style={style}>
-        <div className="bio-container">
-          <div className="bio-profile">
-            {avatar ? (
-              <img src={avatar} alt="" className="bio-avatar" />
-            ) : (
-              <span className="bio-avatar flex items-center justify-center bg-current/10">
-                <UserIcon className="size-6 opacity-40" />
-              </span>
-            )}
-            {(title || description) && (
-              <div className="bio-profile-info">
-                {title && <h1 className="bio-title">{title}</h1>}
-                {description && <p className="bio-description">{description}</p>}
-              </div>
-            )}
-          </div>
+    // Inert, because its links would lead out of the editor.
+    <div inert className="h-full">
+      <BioSurface settings={settings} fonts={fonts} className={className}>
+        <div className="bio-profile">
+          {avatar && <img src={avatar} alt="" className="bio-avatar" />}
+          {(title || description) && (
+            <div className="bio-profile-info">
+              {title && <p className="bio-title">{title}</p>}
+              {description && <p className="bio-description">{description}</p>}
+            </div>
+          )}
+        </div>
+        {links.length > 0 && (
+          <div className="bio-social-icons">
+            {links.map((link, index) => {
+              const Icon = platformIcon(link.platform);
 
-          {socialBlocks.map((block) => {
-            return <PreviewBlock key={block.id} block={block} />;
-          })}
-
-          <div className="bio-blocks">
-            {contentBlocks.map((block) => {
-              return <PreviewBlock key={block.id} block={block} />;
+              return (
+                <span key={`${link.platform}-${index}`} className="bio-social-icon">
+                  <Icon />
+                </span>
+              );
             })}
           </div>
-
-          <footer className="bio-footer">
-            <a
-              href="https://zilfu.app"
-              onClick={(e) => {
-                return e.preventDefault();
-              }}
-            >
-              zilfu.app
-            </a>
-          </footer>
+        )}
+        <div className="bio-blocks">
+          {(isThumbnail ? content.slice(0, THUMBNAIL_BLOCKS) : content).map((block) => {
+            return <PreviewBlock key={block.id} block={block} isThumbnail={isThumbnail} />;
+          })}
         </div>
-      </div>
+      </BioSurface>
     </div>
   );
 }
 
-function PreviewBlock({ block }: { block: BioBlock }) {
-  switch (block.type) {
+function PreviewBlock({ block, isThumbnail }: { block: BioBlock; isThumbnail: boolean }) {
+  const { type, content, image_url, embed } = block;
+
+  switch (type) {
     case "link":
+      return <span className="bio-link">{content.label as string}</span>;
+    case "header":
       return (
-        <a
-          className="bio-link"
-          href="#"
-          onClick={(e) => {
-            return e.preventDefault();
-          }}
-        >
-          {(block.content.label as string) || "Untitled link"}
-        </a>
+        <div className={`bio-header bio-header--${content.size as string}`}>
+          {content.text as string}
+        </div>
       );
-    case "header": {
-      const size = (block.content.size as string) ?? "h2";
-
-      return <div className={`bio-header bio-header--${size}`}>{block.content.text as string}</div>;
-    }
-
     case "text":
-      return <div className="bio-text">{block.content.text as string}</div>;
-    case "image": {
-      if (!block.image_url) {
-        return null;
-      }
-
-      return (
+      return <div className="bio-text">{content.text as string}</div>;
+    case "image":
+      return image_url ? (
         <img
-          src={block.image_url}
-          alt={(block.content.alt as string) ?? ""}
+          src={image_url}
+          alt={(content.alt as string | null) ?? ""}
           className="bio-image"
           loading="lazy"
         />
-      );
-    }
-
-    case "embed": {
-      if (!block.embed) {
+      ) : null;
+    case "embed":
+      if (!embed) {
         return null;
       }
 
       return (
-        <div className={`bio-embed${block.embed.aspect ? " bio-embed-video" : ""}`}>
-          <iframe
-            src={block.embed.src}
-            height={block.embed.height ?? undefined}
-            title={`${block.embed.provider} embed`}
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
+        <div className={embed.aspect ? "bio-embed bio-embed-video" : "bio-embed"}>
+          {isThumbnail ? (
+            <span className="flex h-full min-h-20 items-center justify-center bg-black/80 text-white">
+              <PlayIcon className="size-8 fill-current" />
+            </span>
+          ) : (
+            <iframe
+              src={embed.src}
+              height={embed.height ?? undefined}
+              title={`${embed.provider} embed`}
+              loading="lazy"
+              allow="encrypted-media; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          )}
         </div>
       );
-    }
-
-    case "social_icons": {
-      const links = (block.content.links as { platform: string; url: string }[] | undefined) ?? [];
-
-      if (links.length === 0) {
-        return null;
-      }
-
-      return (
-        <div className="bio-social-icons">
-          {links.map((link, index) => {
-            const Icon = platformIcon(link.platform);
-
-            return (
-              <a
-                key={`${link.platform}-${index}`}
-                href="#"
-                onClick={(e) => {
-                  return e.preventDefault();
-                }}
-                className="bio-social-icon"
-                aria-label={link.platform}
-              >
-                <Icon />
-              </a>
-            );
-          })}
-        </div>
-      );
-    }
-
     default:
       return null;
   }
