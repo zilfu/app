@@ -44,7 +44,7 @@ class CheckoutCompleteController extends Controller
     public function __invoke(Request $request): RedirectResponse
     {
         $destination = $request->query('source') === 'paywall'
-            ? redirect()->intended(route('posts'))->getTargetUrl()
+            ? redirect()->intended(route('dashboard'))->getTargetUrl()
             : route('settings.subscription').'?checkout=success';
 
         $user = $request->user();

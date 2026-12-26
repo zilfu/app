@@ -4,7 +4,16 @@ import { appOrigin, appUrl } from "~/data/docs";
 import { siteOrigin } from "~/lib/meta";
 
 // Pages of the product itself; every other root-relative link is on this site.
-const appPaths = ["/accounts", "/analytics", "/approvals", "/bio", "/inbox", "/posts", "/settings"];
+const appPaths = [
+  "/accounts",
+  "/analytics",
+  "/approvals",
+  "/bio",
+  "/dashboard",
+  "/inbox",
+  "/posts",
+  "/settings",
+];
 
 function isAppPath(pathname: string) {
   return appPaths.some((appPath) => {

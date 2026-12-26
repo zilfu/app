@@ -150,6 +150,21 @@ it("groups product links and a single support menu in named navigation landmarks
   expect(within(support).getByRole("link", { name: "Feedback & Roadmap" })).toBeInTheDocument();
 });
 
+/** Whatever someone's role is, this is where signing in takes them. */
+it.each([
+  { isOwner: true },
+  { isOwner: false, permissions: ["approve_posts"] as SpacePermission[] },
+  { isOwner: false },
+])("puts the dashboard first in the menu", (viewer) => {
+  renderSidebar(viewer);
+
+  const menu = screen.getByRole("navigation", { name: "Workspace menu" });
+  const [first] = within(menu).getAllByRole("link");
+
+  expect(first).toHaveTextContent("Dashboard");
+  expect(first).toHaveAttribute("href", "/dashboard");
+});
+
 it("copies the workspace selector into the contextual panel header", () => {
   renderSidebar();
 

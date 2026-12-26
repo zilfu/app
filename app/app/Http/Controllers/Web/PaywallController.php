@@ -53,7 +53,7 @@ class PaywallController extends Controller
          * before sending the visitor to sign up.
          */
         if ($quota->mayUseApp($user) && ! $upgrading) {
-            return redirect()->intended(route('posts'));
+            return redirect()->intended(route('dashboard'));
         }
 
         if ($trial->mustVerifyForTrial($user)) {
@@ -70,7 +70,7 @@ class PaywallController extends Controller
          */
         $requested = Plan::tryFrom((string) $request->query('plan'));
 
-        return redirect()->route('posts', ['upgrade' => $requested?->isPaid() ? $requested->value : 'pro']);
+        return redirect()->route('dashboard', ['upgrade' => $requested?->isPaid() ? $requested->value : 'pro']);
     }
 
     /**
@@ -116,7 +116,7 @@ class PaywallController extends Controller
 
     private function onward(): SymfonyResponse
     {
-        return Inertia::location(redirect()->intended(route('posts'))->getTargetUrl());
+        return Inertia::location(redirect()->intended(route('dashboard'))->getTargetUrl());
     }
 
     /**

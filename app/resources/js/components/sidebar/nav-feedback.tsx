@@ -1,5 +1,6 @@
 import { NavItem, NavListItem } from "@zilfu/design/nav";
 import { LightbulbIcon } from "lucide-react";
+import { FEEDBACK_URL } from "@/shared/lib/feedback";
 
 /**
  * Standing invitation to the public roadmap.
@@ -19,7 +20,7 @@ export function NavFeedback() {
   return (
     <NavListItem>
       <NavItem asChild>
-        <a href="https://zilfu.featurebase.app/" target="_blank" rel="noopener noreferrer">
+        <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
           <LightbulbIcon />
           <span>Feedback &amp; Roadmap</span>
         </a>

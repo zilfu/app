@@ -16,9 +16,11 @@ This page takes you from sign-up to your first scheduled post. You can also [run
 
 Your first **workspace** is ready when you sign in. A workspace holds the social accounts and posts of one brand or client. You can add more later.
 
+Every time you sign in, you start on the [Dashboard](/dashboard). It shows the last 30 days of one account and the next posts to go out. Until you connect an account, it shows you where to begin.
+
 ## 2. Connect a social account
 
-1. Open [**Settings → Accounts**](/accounts).
+1. Select **Connect an account** on the [Dashboard](/dashboard), or open [**Settings → Accounts**](/accounts).
 2. Choose a network.
 3. Sign in on the network's own page and allow everything it asks for.
 

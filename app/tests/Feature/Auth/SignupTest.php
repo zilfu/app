@@ -109,7 +109,7 @@ it('fails with duplicate email', function () {
 it('redirects authenticated users away from sign-up', function () {
     $this->actingAs(User::factory()->create())
         ->get('/signup')
-        ->assertRedirect('/posts');
+        ->assertRedirect('/dashboard');
 });
 
 it('requires a name', function () {

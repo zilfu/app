@@ -25,11 +25,11 @@ class SigninController extends Controller
          * always the point of arriving here. A guest sent to /signin by the
          * OAuth consent screen — someone adding the Zilfu connector to Claude
          * on a device they were not signed in on — has to land back on
-         * /oauth/authorize to finish, and dropping them on the posts page
+         * /oauth/authorize to finish, and dropping them on the dashboard
          * strands the connector with no way to say so. Nothing sets an
          * intended URL unless a guard redirect did, so every other sign-in is
          * unchanged.
          */
-        return redirect()->intended(route('posts'));
+        return redirect()->intended(route('dashboard'));
     }
 }

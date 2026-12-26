@@ -25,7 +25,7 @@ it("reassures a suspended member and names every paused organization", () => {
   expect(screen.getByText(/You won’t need another invitation/)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Check access again" })).toHaveAttribute(
     "href",
-    "/posts",
+    "/dashboard",
   );
   expect(screen.getByRole("link", { name: "Sign out" })).toHaveAttribute("href", "/signout");
 });

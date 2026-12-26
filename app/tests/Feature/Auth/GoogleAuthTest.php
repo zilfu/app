@@ -122,7 +122,7 @@ it('logs in existing user by google_id', function () {
     ]));
 
     $this->get('/auth/google/callback')
-        ->assertRedirect('/posts');
+        ->assertRedirect('/dashboard');
 
     $this->assertAuthenticatedAs($user);
     expect($user->fresh()->last_activity_at)->not->toBeNull();
@@ -140,7 +140,7 @@ it('links google to existing email/password user', function () {
     ]));
 
     $this->get('/auth/google/callback')
-        ->assertRedirect('/posts');
+        ->assertRedirect('/dashboard');
 
     $this->assertAuthenticatedAs($user);
     expect($user->fresh()->google_id)->toBe('google-456');
@@ -158,7 +158,7 @@ it('marks email verified when linking google to an unverified user', function ()
     ]));
 
     $this->get('/auth/google/callback')
-        ->assertRedirect('/posts');
+        ->assertRedirect('/dashboard');
 
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
 });
@@ -204,7 +204,7 @@ it('strips every credential from an unverified account when google claims its em
         'email' => 'victim@example.com',
     ]));
 
-    $this->get('/auth/google/callback')->assertRedirect('/posts');
+    $this->get('/auth/google/callback')->assertRedirect('/dashboard');
 
     $this->assertAuthenticatedAs($user);
 
@@ -234,7 +234,7 @@ it('keeps the password of a verified account when linking google', function () {
         'email' => 'john@example.com',
     ]));
 
-    $this->get('/auth/google/callback')->assertRedirect('/posts');
+    $this->get('/auth/google/callback')->assertRedirect('/dashboard');
 
     $fresh = $user->fresh();
     expect($fresh->password)->not->toBeNull()

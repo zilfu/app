@@ -28,11 +28,14 @@ export function AccountPicker({
   accountId,
   from,
   to,
+  onChange,
 }: {
   accounts: Account[];
   accountId: number | null;
   from?: string;
   to?: string;
+  /** What choosing an account does outside the analytics page, which reloads itself. */
+  onChange?: (accountId: number) => void;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -101,7 +104,12 @@ export function AccountPicker({
                     value={`${account.display_name} ${account.handler} ${account.social} ${account.id}`}
                     data-checked={account.id === accountId}
                     onSelect={() => {
-                      select(String(account.id));
+                      if (onChange) {
+                        onChange(account.id);
+                      } else {
+                        select(String(account.id));
+                      }
+
                       setOpen(false);
                     }}
                   >

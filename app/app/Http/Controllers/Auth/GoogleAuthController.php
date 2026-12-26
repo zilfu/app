@@ -115,6 +115,6 @@ class GoogleAuthController extends Controller
          * new account picks a plan first; the paywall resumes the intended
          * authorization request once the subscription is live.
          */
-        return redirect()->intended('/posts');
+        return redirect()->intended('/dashboard');
     }
 }

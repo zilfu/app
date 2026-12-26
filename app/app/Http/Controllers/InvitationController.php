@@ -190,7 +190,7 @@ class InvitationController extends Controller
      */
     private function landOnSpace(array $joined, string $message): RedirectResponse
     {
-        $redirect = redirect()->route('posts')->with('success', $message);
+        $redirect = redirect()->route('dashboard')->with('success', $message);
 
         return $joined['space_id'] === null
             ? $redirect
