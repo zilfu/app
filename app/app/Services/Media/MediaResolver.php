@@ -56,14 +56,14 @@ class MediaResolver
         $resolved = [];
 
         /**
-         * The media and network pairs already checked, so each is only judged
-         * once.
+         * The media, network and carousel combinations already checked, so each is
+         * only judged once.
          *
          * @var array<string, true>
          */
         $asserted = [];
 
-        /** @var array<int, array{social: string|null, media: array<int, Media>}> */
+        /** @var array<int, array{social: string|null, media: array<int, Media>, in_carousel: bool}> */
         $pending = [];
 
         foreach ($items as $index => $item) {
@@ -77,23 +77,23 @@ class MediaResolver
 
             $social = $item['social'] ?? null;
 
-            $unjudged = [];
+            foreach ([$resolved[$index]['main'], ...array_values($resolved[$index]['children'])] as $list) {
+                $inCarousel = count($list) > 1;
+                $unjudged = [];
 
-            foreach ([
-                ...$resolved[$index]['main'],
-                ...array_merge(...array_values($resolved[$index]['children']) ?: [[]]),
-            ] as $media) {
-                $pair = $social.'|'.$media->id;
+                foreach ($list as $media) {
+                    $pair = $social.'|'.$media->id.'|'.($inCarousel ? 'carousel' : 'single');
 
-                if (isset($asserted[$pair])) {
-                    continue;
+                    if (isset($asserted[$pair])) {
+                        continue;
+                    }
+
+                    $asserted[$pair] = true;
+                    $unjudged[] = $media;
                 }
 
-                $asserted[$pair] = true;
-                $unjudged[] = $media;
+                $pending[] = ['social' => $social, 'media' => $unjudged, 'in_carousel' => $inCarousel];
             }
-
-            $pending[] = ['social' => $social, 'media' => $unjudged];
         }
 
         /**
@@ -101,7 +101,7 @@ class MediaResolver
          * leaves a later upload without a row in the library.
          */
         foreach ($pending as $batch) {
-            $this->limits->assert($batch['media'], $batch['social']);
+            $this->limits->assert($batch['media'], $batch['social'], $batch['in_carousel']);
         }
 
         return $resolved;

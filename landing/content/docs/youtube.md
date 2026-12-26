@@ -23,7 +23,7 @@ You connect one channel at a time.
 
 Exactly one video for each post:
 
-- Up to **180 seconds**, 1920 px wide, and 512 MB.
+- Up to **15 minutes**, 1920 px wide, and 1 GB.
 - A title is required, up to 100 characters.
 - The text becomes the description. It is optional, up to 5,000 characters.
 

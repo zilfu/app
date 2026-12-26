@@ -7,6 +7,7 @@ use App\Models\Media;
 use App\Models\Post;
 use App\Services\Publishing\Drivers\XPublishDriver;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 beforeEach(function () {
     config(['filesystems.disks.s3.url' => 'https://s3.test']);
@@ -158,4 +159,56 @@ it('uploads multiple images and includes all media ids', function () {
     Http::assertSent(fn ($request) => str_contains($request->url(), '/2/tweets')
         && ($request->data()['media']['media_ids'] ?? []) === ['media-a', 'media-b']
     );
+});
+
+it('uploads a video in parts read from disk, and clears the file up', function () {
+    $downloads = watchDownloadedFiles();
+
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+    $media = Media::factory()->video()->create(['post_id' => $post->id]);
+    $part = 4 * 1024 * 1024;
+    $bytes = str_repeat('a', $part).str_repeat('b', $part).'tail';
+
+    Http::fake([
+        $media->url => Http::response($bytes),
+        'api.x.com/2/media/upload/initialize' => Http::response(['data' => ['id' => 'media-vid']]),
+        'api.x.com/2/media/upload/media-vid/append' => Http::response(),
+        'api.x.com/2/media/upload/media-vid/finalize' => Http::response(['data' => ['id' => 'media-vid']]),
+        'api.x.com/2/tweets' => Http::response(['data' => ['id' => 'tweet-vid']]),
+    ]);
+
+    $this->driver->publish($this->account, ['content' => 'Long one', 'media' => collect([$media])]);
+
+    Http::assertSent(fn ($request) => str_ends_with($request->url(), '/initialize')
+        && $request->data()['total_bytes'] === strlen($bytes));
+
+    $parts = Http::recorded(fn ($request) => str_ends_with($request->url(), '/append'))
+        ->map(fn ($pair) => collect($pair[0]->data())->pluck('contents', 'name'));
+
+    expect($parts->pluck('segment_index')->map(fn ($index) => (int) $index)->all())->toBe([0, 1, 2])
+        ->and($parts->pluck('media')->implode('') === $bytes)->toBeTrue()
+        ->and($downloads)->toHaveCount(1)
+        ->and(file_exists($downloads[0]))->toBeFalse();
+});
+
+it('gives x minutes to process a long video', function () {
+    Sleep::fake();
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+    $media = Media::factory()->video()->create(['post_id' => $post->id]);
+    $polls = 0;
+
+    Http::fake([
+        $media->url => Http::response('fake-video-bytes'),
+        'api.x.com/2/media/upload/initialize' => Http::response(['data' => ['id' => 'media-vid']]),
+        'api.x.com/2/media/upload/media-vid/append' => Http::response(),
+        'api.x.com/2/media/upload/media-vid/finalize' => Http::response(['data' => ['processing_info' => ['state' => 'pending']]]),
+        'api.x.com/2/media/upload?*' => function () use (&$polls) {
+            return Http::response(['data' => ['processing_info' => ['state' => ++$polls > 45 ? 'succeeded' : 'in_progress']]]);
+        },
+        'api.x.com/2/tweets' => Http::response(['data' => ['id' => 'tweet-vid']]),
+    ]);
+
+    $result = $this->driver->publish($this->account, ['content' => 'Long one', 'media' => collect([$media])]);
+
+    expect($result['id'])->toBe('tweet-vid');
 });

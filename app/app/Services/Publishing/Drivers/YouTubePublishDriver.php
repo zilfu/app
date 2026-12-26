@@ -6,6 +6,7 @@ use App\Contracts\PublishDriver;
 use App\Enums\MediaType;
 use App\Exceptions\PostUnpublishableException;
 use App\Models\Account;
+use App\Services\Publishing\Drivers\Concerns\DownloadsVideos;
 use App\Services\Publishing\Drivers\Concerns\WithoutReplies;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -20,6 +21,7 @@ use Throwable;
  */
 class YouTubePublishDriver implements PublishDriver
 {
+    use DownloadsVideos;
     use WithoutReplies;
 
     /**
@@ -108,9 +110,7 @@ class YouTubePublishDriver implements PublishDriver
 
         $mime = $video->mime ?: 'video/mp4';
 
-        $file = $this->downloadToTemporaryFile($video->url);
-
-        try {
+        return $this->withDownloadedFile($video->url, self::DOWNLOAD_TIMEOUT, function (string $file) use ($account, $video, $token, $title, $description, $categoryId, $privacy, $madeForKids, $mime): array {
             $length = (int) filesize($file);
             $resumeKey = self::RESUME_PREFIX.$account->id.':'.$video->id;
 
@@ -141,9 +141,7 @@ class YouTubePublishDriver implements PublishDriver
             Cache::forget($resumeKey);
 
             return $published;
-        } finally {
-            @unlink($file);
-        }
+        });
     }
 
     /**
@@ -161,29 +159,6 @@ class YouTubePublishDriver implements PublishDriver
         }
 
         return $token;
-    }
-
-    /**
-     * Download the video to a temporary file, because it may not fit in the
-     * worker's memory.
-     */
-    private function downloadToTemporaryFile(string $url): string
-    {
-        $file = tempnam(sys_get_temp_dir(), 'youtube-upload-');
-
-        if ($file === false) {
-            throw new RuntimeException('Could not open a temporary file for the video.');
-        }
-
-        try {
-            Http::timeout(self::DOWNLOAD_TIMEOUT)->sink($file)->get($url)->throw();
-        } catch (Throwable $e) {
-            @unlink($file);
-
-            throw $e;
-        }
-
-        return $file;
     }
 
     /**
@@ -245,11 +220,7 @@ class YouTubePublishDriver implements PublishDriver
      */
     private function uploadBytes(string $token, string $sessionUri, string $file, string $mime): array
     {
-        $handle = fopen($file, 'rb');
-
-        if ($handle === false) {
-            throw new RuntimeException('Could not read the video that was downloaded for upload.');
-        }
+        $handle = $this->openDownloadedFile($file);
 
         $response = Http::withToken($token)
             ->withBody($handle, $mime)

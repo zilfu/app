@@ -146,14 +146,14 @@ it('files every upload in a cluster item before refusing the one that cannot pub
 it('files a later item\'s upload even when an earlier item is refused', function () {
     $user = User::factory()->create();
     $space = \App\Models\Space::factory()->for($user)->create();
-    Storage::disk('s3')->put("uploads/{$user->id}/long.mp4", fakeMp4(1080, 1920, seconds: 150));
+    Storage::disk('s3')->put("uploads/{$user->id}/long.mp4", fakeMp4(1080, 1920, seconds: 320));
     Storage::disk('s3')->put("uploads/{$user->id}/later.jpg", fakeJpeg(1080, 1080));
 
     /**
-     * 150 seconds is over X's limit and under YouTube's.
+     * 320 seconds is over Threads' limit and under YouTube's.
      */
     $items = [
-        ['social' => 'x', 'main' => ['media' => [
+        ['social' => 'threads', 'main' => ['media' => [
             ['url' => Storage::disk('s3')->url("uploads/{$user->id}/long.mp4"), 'type' => 'video'],
         ]]],
         ['social' => 'youtube', 'main' => ['media' => [
@@ -162,7 +162,7 @@ it('files a later item\'s upload even when an earlier item is refused', function
     ];
 
     expect(fn () => app(MediaResolver::class)->resolveItems($items, $user, $space))
-        ->toThrow(\Illuminate\Validation\ValidationException::class, 'runs 150s');
+        ->toThrow(\Illuminate\Validation\ValidationException::class, 'runs 5 min 20s');
 
     expect($space->media()->whereNull('post_id')->pluck('path')->all())
         ->toContain('media/long.mp4', 'media/later.jpg');
@@ -185,16 +185,32 @@ it('files an over-limit upload picked straight into the library', function () {
 
 it('judges a video against the ceiling of the network it is going to', function () {
     $user = User::factory()->create();
-    $sourcePath = "uploads/{$user->id}/short.mp4";
-    Storage::disk('s3')->put($sourcePath, fakeMp4(1080, 1920, seconds: 170));
+    $sourcePath = "uploads/{$user->id}/long.mp4";
+    Storage::disk('s3')->put($sourcePath, fakeMp4(1080, 1920, seconds: 600));
 
     $url = Storage::disk('s3')->url($sourcePath);
     $item = [['url' => $url, 'type' => 'video', 'mime' => 'video/mp4']];
 
-    expect(attachMedia($item, $user, null, 'youtube')->first()->metadata['duration'])->toEqual(170);
+    expect(attachMedia($item, $user, null, 'youtube')->first()->metadata['duration'])->toEqual(600);
 
-    expect(fn () => attachMedia($item, $user, null, 'x'))
+    expect(fn () => attachMedia($item, $user, null, 'threads'))
         ->toThrow(\Illuminate\Validation\ValidationException::class);
+});
+
+it('holds a video to the carousel limit only when the post has other files', function () {
+    $user = User::factory()->create();
+    Storage::disk('s3')->put("uploads/{$user->id}/clip.mp4", fakeMp4(1080, 1920, seconds: 90));
+    Storage::disk('s3')->put("uploads/{$user->id}/photo.jpg", fakeJpeg(1080, 1080));
+
+    $clip = ['url' => Storage::disk('s3')->url("uploads/{$user->id}/clip.mp4"), 'type' => 'video'];
+    $photo = ['url' => Storage::disk('s3')->url("uploads/{$user->id}/photo.jpg"), 'type' => 'image'];
+
+    expect(fn () => attachMedia([$clip, $photo], $user, null, 'instagram'))
+        ->toThrow(\Illuminate\Validation\ValidationException::class, 'the maximum in a carousel is 60s');
+
+    $clip['url'] = Storage::disk('s3')->url('media/clip.mp4');
+
+    expect(attachMedia([$clip], $user, null, 'instagram'))->toHaveCount(1);
 });
 
 it('keeps unparseable videos lenient', function () {
@@ -304,13 +320,13 @@ it('dedupes identical URLs across cluster items via resolveItems', function () {
 it('judges a shared video once per network rather than once per occurrence', function () {
     $user = User::factory()->create();
     $sourcePath = "uploads/{$user->id}/short.mp4";
-    Storage::disk('s3')->put($sourcePath, fakeMp4(1080, 1920, seconds: 150));
+    Storage::disk('s3')->put($sourcePath, fakeMp4(1080, 1920, seconds: 320));
     $url = Storage::disk('s3')->url($sourcePath);
 
     $media = [['url' => $url, 'type' => 'video']];
 
     /**
-     * 150 seconds is over X's limit and under YouTube's.
+     * 320 seconds is over Threads' limit and under YouTube's.
      */
     $items = [
         ['social' => 'youtube', 'main' => ['media' => $media], 'children' => [['media' => $media]]],
@@ -323,7 +339,7 @@ it('judges a shared video once per network rather than once per occurrence', fun
 
     expect(fn () => app(MediaResolver::class)->resolveItems([
         ['social' => 'youtube', 'main' => ['media' => $media]],
-        ['social' => 'x', 'main' => ['media' => $media]],
+        ['social' => 'threads', 'main' => ['media' => $media]],
     ], $user))->toThrow(\Illuminate\Validation\ValidationException::class);
 });
 

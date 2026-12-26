@@ -43,6 +43,11 @@ const faq = [
       "Yes. Videos and photo carousels go straight to your profile at the time you pick. No notification to tap, no draft to finish in the TikTok app.",
   },
   {
+    question: "How long can my TikTok videos be?",
+    answer:
+      "Up to 10 minutes and 1 GB. TikTok gives some accounts a lower limit, of 3 or 5 minutes.",
+  },
+  {
     question: "Can I set privacy, comments, duets and stitches?",
     answer:
       "Yes, for every post. Pick Public, Friends, Followers or Private, and turn comments, duets and stitches on or off. Duets and stitches apply to videos only.",

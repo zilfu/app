@@ -528,3 +528,55 @@ it('only resumes an unchanged legacy photo checkpoint across deployment', functi
         Http::assertSent(fn ($request) => str_contains($request->url(), '/content/init/'));
     }
 })->with(['none', 'caption', 'title', 'privacy', 'comments', 'media', 'missing fingerprint']);
+
+it('asks TikTok how long this account may post before sending a video over three minutes', function (float $duration, bool $asks) {
+    Http::fake([
+        '*/creator_info/query/' => Http::response(['data' => ['max_video_post_duration_sec' => 600]]),
+        '*/video/init/' => Http::response(['data' => ['publish_id' => 'long-1']]),
+        '*/status/fetch/' => Http::response(['data' => ['status' => 'PUBLISH_COMPLETE']]),
+    ]);
+
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+    $media = Media::factory()->video()->create(['post_id' => $post->id, 'metadata' => ['duration' => $duration]]);
+
+    $this->driver->publish($this->account, ['content' => 'Long', 'media' => collect([$media]), 'metadata' => []]);
+
+    Http::assertSentCount($asks ? 3 : 2);
+})->with([
+    'three minutes' => [180.0, false],
+    'six minutes' => [360.0, true],
+]);
+
+it('still sends a long video when TikTok does not say how long it may be', function () {
+    Http::fake([
+        '*/creator_info/query/' => Http::response(['error' => ['code' => 'internal_error']], 500),
+        '*/video/init/' => Http::response(['data' => ['publish_id' => 'long-1']]),
+        '*/status/fetch/' => Http::response(['data' => ['status' => 'PUBLISH_COMPLETE']]),
+    ]);
+
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+    $media = Media::factory()->video()->create(['post_id' => $post->id, 'metadata' => ['duration' => 360.0]]);
+
+    $this->driver->publish($this->account, ['content' => 'Long', 'media' => collect([$media]), 'metadata' => []]);
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/creator_info/query/') && $request->body() === '{}');
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/video/init/'));
+});
+
+it('refuses a video longer than TikTok allows this account', function () {
+    Http::fake(['*/creator_info/query/' => Http::response(['data' => ['max_video_post_duration_sec' => 300]])]);
+
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+    $media = Media::factory()->video()->create(['post_id' => $post->id, 'metadata' => ['duration' => 360.0]]);
+
+    expect(fn () => $this->driver->publish($this->account, [
+        'content' => 'Too long',
+        'media' => collect([$media]),
+        'metadata' => [],
+    ]))->toThrow(
+        App\Exceptions\PostUnpublishableException::class,
+        'This video runs 6 min, but TikTok only lets this account post videos of up to 5 min.',
+    );
+
+    Http::assertSentCount(1);
+});

@@ -3,7 +3,7 @@ title: Facebook
 description: Connect your Facebook Pages to Zilfu and publish text, images, and videos.
 section: Networks
 order: 320
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 Zilfu publishes text, images, and videos to Facebook **Pages**. It also collects comments and analytics. Personal profiles and groups are not supported.
@@ -25,7 +25,7 @@ You need a Facebook Page, and a Facebook login that can manage it.
 
 - **Text only**, up to 63,206 characters. A link in the text is fine.
 - **One or several images**, with text.
-- **One video**, with text. Up to 140 seconds, 1920 px wide, and 512 MB.
+- **One video**, with text. Up to 20 minutes, 1920 px wide, and 1 GB.
 
 Text is always required. Do not mix images and videos in one post. Stories are not possible.
 

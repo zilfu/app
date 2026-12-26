@@ -7,7 +7,7 @@ related:
   - how-to-post-to-multiple-social-media-accounts-at-once
 category: Guide
 published_at: 2026-12-22
-updated_at: 2026-12-22
+updated_at: 2026-12-26
 read_minutes: 7
 author:
   name: Maria
@@ -21,7 +21,7 @@ faq:
   - q: Can you schedule Pins on Pinterest for free?
     a: "Yes. Pinterest has its own scheduler, and it is free with a business account. You can schedule up to 10 Pins, up to 30 days ahead, one at a time."
   - q: Can you schedule video Pins on Pinterest?
-    a: "Yes. The steps are the same as for an image Pin. On Pinterest, the video can be 4 seconds to 5 minutes long. A scheduling tool may allow less. In Zilfu the limit is 140 seconds, and you add a cover image yourself."
+    a: "Yes. The steps are the same as for an image Pin. On Pinterest, the video can be 4 seconds to 5 minutes long. A scheduling tool may allow less. In Zilfu the limit is also 5 minutes, and you add a cover image yourself."
   - q: How far in advance can you schedule Pinterest Pins?
     a: "Up to 30 days with Pinterest's own scheduler, according to its help page about scheduling. Another Pinterest help page still says two weeks. If you need to plan further ahead, use a scheduling tool."
   - q: How many Pins can you schedule at once on Pinterest?
@@ -53,7 +53,7 @@ There are two ways to schedule Pinterest Pins. Pinterest's own scheduler is free
 | Account you need       | Business                  | Any account with a board        |
 | How far ahead          | 30 days                   | No set limit                    |
 | Pins waiting           | 10                        | No limit                        |
-| Video length           | 4 seconds to 5 minutes    | Up to 140 seconds               |
+| Video length           | 4 seconds to 5 minutes    | 4 seconds to 5 minutes          |
 | Change image or video  | No, create the Pin again  | Yes, until it is published      |
 | Post to other networks | No                        | Yes                             |
 | Someone else approves  | No                        | Yes                             |
@@ -147,7 +147,6 @@ It is not the best choice if:
 
 - **You only use Pinterest, and only a little.** The free scheduler does the job.
 - **You need Pinterest-only features.** Zilfu cannot create boards, and it does not design Pins or suggest keywords. A Pinterest specialist such as Tailwind may suit you better.
-- **Your videos are longer than 140 seconds.** Upload those on Pinterest.
 - **You want carousel Pins.** Zilfu publishes one image or one video for each Pin.
 
 ## Sources

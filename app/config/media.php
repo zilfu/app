@@ -29,8 +29,13 @@ return [
     | limit, so only raise `max_pixels` along with the memory of the queue
     | workers. It covers the largest photos that phones take.
     |
-    | The width of videos comes from Threads (1920 pixels), and their size and
-    | duration come from X (512 MB and 140 seconds). Verified in August 2026.
+    | The video limits are the most that any network accepts from us, and
+    | `publish_video` lists the networks that accept less. The width comes from
+    | Threads and Instagram, the size from Threads and Facebook, and the
+    | duration from X and Facebook. Verified in December 2026.
+    |
+    | A larger file also has to be downloaded, uploaded and processed within the
+    | time that a publish job has, so only raise `max_bytes` on a fast server.
     |
     */
 
@@ -58,9 +63,9 @@ return [
         ],
 
         'video' => [
-            'max_bytes' => (int) env('MEDIA_VIDEO_MAX_BYTES', 512 * 1024 * 1024),
+            'max_bytes' => (int) env('MEDIA_VIDEO_MAX_BYTES', 1024 * 1024 * 1024),
             'max_width' => (int) env('MEDIA_VIDEO_MAX_WIDTH', 1920),
-            'max_duration' => (int) env('MEDIA_VIDEO_MAX_DURATION', 140),
+            'max_duration' => (int) env('MEDIA_VIDEO_MAX_DURATION', 20 * 60),
         ],
 
     ],
@@ -96,17 +101,34 @@ return [
     | Per-network Video Limits
     |--------------------------------------------------------------------------
     |
-    | The networks that accept more than `limits.video`. Anything missing here
+    | The networks that accept less than `limits.video`. Anything missing here
     | falls back to those limits. A post for several networks must fit the
-    | strictest one.
+    | strictest one. Verified in December 2026.
     |
     */
 
     'publish_video' => [
 
-        // YouTube Shorts can last three minutes. Longer videos would exceed the
-        // upload limit and the time a publish job has.
-        'youtube' => ['max_duration' => 180],
+        // A video in a carousel is not a Reel, and Instagram refuses it when it
+        // is longer than a minute.
+        'instagram' => [
+            'max_bytes' => 300 * 1024 * 1024,
+            'max_duration' => 15 * 60,
+            'max_carousel_duration' => 60,
+        ],
+
+        'threads' => ['max_duration' => 5 * 60],
+
+        // The most that TikTok's API takes. Some accounts are allowed less, which
+        // only TikTokPublishDriver can check.
+        'tiktok' => ['max_duration' => 10 * 60],
+
+        'linkedin' => ['max_bytes' => 500 * 1024 * 1024],
+
+        'pinterest' => ['max_duration' => 5 * 60],
+
+        // Channels that never verified their phone number can't go above this.
+        'youtube' => ['max_duration' => 15 * 60],
 
     ],
 

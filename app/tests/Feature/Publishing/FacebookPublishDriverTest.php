@@ -184,3 +184,23 @@ it('succeeds even when permalink fetch fails', function () {
     expect($result['id'])->toBe('fb-post-2')
         ->and($result['permalink'])->toBeNull();
 });
+
+it('waits for facebook to fetch a large video instead of posting it again', function () {
+    $timeout = null;
+
+    Http::fake(function ($request, $options) use (&$timeout) {
+        if (str_ends_with($request->url(), '/videos')) {
+            $timeout = $options['timeout'];
+        }
+
+        return Http::response(['id' => 'fb-video-1']);
+    });
+
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+    $media = Media::factory()->video()->create(['post_id' => $post->id]);
+
+    $this->driver->publish($this->account, ['content' => 'Long one', 'media' => collect([$media])]);
+
+    expect($timeout)->toBeGreaterThanOrEqual(300)
+        ->and($timeout)->toBeLessThan((new App\Jobs\PublishPost($post))->timeout);
+});

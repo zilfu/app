@@ -452,6 +452,8 @@ it('refuses an account whose stored session holds no usable token', function () 
 });
 
 it('streams the video to a temporary file and clears it up afterwards', function () {
+    $downloads = watchDownloadedFiles();
+
     fakeYouTubeUpload();
     $media = youTubeVideoMedia($this->account);
 
@@ -465,10 +467,13 @@ it('streams the video to a temporary file and clears it up afterwards', function
         && ($request->toPsrRequest()->getBody()->getSize() ?? 0) === 0
     );
 
-    expect(glob(sys_get_temp_dir().'/youtube-upload-*'))->toBe([]);
+    expect($downloads)->toHaveCount(1)
+        ->and(file_exists($downloads[0]))->toBeFalse();
 });
 
 it('clears the temporary file when the upload fails', function () {
+    $downloads = watchDownloadedFiles();
+
     Http::fake([
         'https://videos.example.com/*' => Http::response('video-bytes'),
         'www.googleapis.com/upload/youtube/v3/videos*' => Http::response('', 200),
@@ -482,7 +487,8 @@ it('clears the temporary file when the upload fails', function () {
         'metadata' => ['title' => 'My video'],
     ]))->toThrow(RuntimeException::class);
 
-    expect(glob(sys_get_temp_dir().'/youtube-upload-*'))->toBe([]);
+    expect($downloads)->toHaveCount(1)
+        ->and(file_exists($downloads[0]))->toBeFalse();
 });
 
 it('claims a video an earlier attempt already finished uploading', function () {

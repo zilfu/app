@@ -9,6 +9,7 @@ use App\Models\Account;
 use App\Models\Media;
 use App\Services\LinkPreview\LinkCardResolver;
 use App\Services\LinkPreview\ThumbnailFetcher;
+use App\Services\Publishing\Drivers\Concerns\DownloadsVideos;
 use App\Support\PollStatus;
 use App\Support\ReplyTarget;
 use Illuminate\Support\Collection;
@@ -18,6 +19,10 @@ use Throwable;
 
 class LinkedInPublishDriver implements PublishDriver
 {
+    use DownloadsVideos;
+
+    private const DOWNLOAD_TIMEOUT = 120;
+
     public function __construct(
         private readonly LinkCardResolver $cards,
         private readonly ThumbnailFetcher $thumbnails,
@@ -236,14 +241,24 @@ class LinkedInPublishDriver implements PublishDriver
 
     private function uploadVideo(string $token, string $owner, Media $item): string
     {
-        $bytes = Http::get($item->url)->throw()->body();
-        $size = strlen($bytes);
+        $videoUrn = $this->withDownloadedFile(
+            $item->url,
+            self::DOWNLOAD_TIMEOUT,
+            fn (string $file): string => $this->uploadVideoFile($token, $owner, $file),
+        );
 
+        $this->waitUntilVideoReady($token, $videoUrn);
+
+        return $videoUrn;
+    }
+
+    private function uploadVideoFile(string $token, string $owner, string $file): string
+    {
         $init = $this->http($token)
             ->post('https://api.linkedin.com/rest/videos?action=initializeUpload', [
                 'initializeUploadRequest' => [
                     'owner' => $owner,
-                    'fileSizeBytes' => $size,
+                    'fileSizeBytes' => (int) filesize($file),
                     'uploadCaptions' => false,
                     'uploadThumbnail' => false,
                 ],
@@ -256,17 +271,22 @@ class LinkedInPublishDriver implements PublishDriver
         $instructions = $init['value']['uploadInstructions'] ?? [];
 
         $partIds = [];
+        $handle = $this->openDownloadedFile($file);
 
-        foreach ($instructions as $instruction) {
-            $first = (int) $instruction['firstByte'];
-            $last = (int) $instruction['lastByte'];
-            $chunk = substr($bytes, $first, $last - $first + 1);
+        try {
+            foreach ($instructions as $instruction) {
+                $first = (int) $instruction['firstByte'];
+                $last = (int) $instruction['lastByte'];
+                $chunk = (string) stream_get_contents($handle, $last - $first + 1, $first);
 
-            $response = Http::withBody($chunk, 'application/octet-stream')
-                ->put($instruction['uploadUrl'])
-                ->throw();
+                $response = Http::withBody($chunk, 'application/octet-stream')
+                    ->put($instruction['uploadUrl'])
+                    ->throw();
 
-            $partIds[] = trim((string) $response->header('etag'), '"');
+                $partIds[] = trim((string) $response->header('etag'), '"');
+            }
+        } finally {
+            fclose($handle);
         }
 
         $this->http($token)
@@ -278,8 +298,6 @@ class LinkedInPublishDriver implements PublishDriver
                 ],
             ])
             ->throw();
-
-        $this->waitUntilVideoReady($token, $videoUrn);
 
         return $videoUrn;
     }
@@ -298,8 +316,8 @@ class LinkedInPublishDriver implements PublishDriver
             ->onFail(fn (array $r) => throw new RuntimeException(
                 "LinkedIn video {$videoUrn} failed: ".($r['status'] ?? 'unknown')
             ))
-            ->every(3)
-            ->attempts(60)
+            ->every(5)
+            ->attempts(54)
             ->timeout(fn () => throw new RuntimeException(
                 "LinkedIn video {$videoUrn} timed out waiting for AVAILABLE status"
             ))

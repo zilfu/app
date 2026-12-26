@@ -5,6 +5,7 @@ namespace App\Services\Publishing\Drivers;
 use App\Contracts\PublishDriver;
 use App\Enums\MediaType;
 use App\Models\Account;
+use App\Services\Publishing\Drivers\Concerns\DownloadsVideos;
 use App\Services\Publishing\Drivers\Concerns\WithoutReplies;
 use App\Support\PollStatus;
 use Illuminate\Support\Facades\Http;
@@ -12,7 +13,12 @@ use RuntimeException;
 
 class PinterestPublishDriver implements PublishDriver
 {
+    use DownloadsVideos;
     use WithoutReplies;
+
+    private const DOWNLOAD_TIMEOUT = 120;
+
+    private const UPLOAD_TIMEOUT = 180;
 
     public function publish(Account $account, array $payload, ?string $replyToId = null): array
     {
@@ -98,9 +104,9 @@ class PinterestPublishDriver implements PublishDriver
         $uploadUrl = $registerResponse['upload_url'];
         $uploadParameters = $registerResponse['upload_parameters'] ?? [];
 
-        $videoContents = Http::get($videoUrl)->throw()->body();
-
-        Http::asMultipart()
+        // The HTTP client closes the file handle.
+        $this->withDownloadedFile($videoUrl, self::DOWNLOAD_TIMEOUT, fn (string $file) => Http::asMultipart()
+            ->timeout(self::UPLOAD_TIMEOUT)
             ->post($uploadUrl, [
                 ...collect($uploadParameters)->map(fn ($value, $key) => [
                     'name' => $key,
@@ -108,11 +114,11 @@ class PinterestPublishDriver implements PublishDriver
                 ])->values()->all(),
                 [
                     'name' => 'file',
-                    'contents' => $videoContents,
+                    'contents' => $this->openDownloadedFile($file),
                     'filename' => 'video.mp4',
                 ],
             ])
-            ->throw();
+            ->throw());
 
         $this->waitUntilUploaded($token, $mediaId);
 
@@ -171,7 +177,8 @@ class PinterestPublishDriver implements PublishDriver
             ->onFail(fn (array $r) => throw new RuntimeException(
                 "Pinterest media upload {$mediaId} failed: ".($r['failure_code'] ?? 'unknown')
             ))
-            ->every(3)
+            ->every(5)
+            ->attempts(54)
             ->timeout(fn () => throw new RuntimeException(
                 "Pinterest media upload {$mediaId} timed out waiting for succeeded status"
             ))

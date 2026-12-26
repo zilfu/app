@@ -155,26 +155,61 @@ it('shares the configured limits with the client', function () {
             'max_width' => (int) config('media.limits.video.max_width'),
             'max_duration' => (int) config('media.limits.video.max_duration'),
         ],
-        'video_overrides' => ['youtube' => ['max_duration' => 180]],
+        'video_overrides' => config('media.publish_video'),
         'image_shapes' => ['instagram' => ['min_aspect' => 0.8, 'max_aspect' => 1.91]],
     ]);
 });
 
-it('raises the video ceiling for a network that documents a longer one', function () {
-    $short = limitedMedia([
+function limitedVideo(float $duration, array $attributes = []): Media
+{
+    return limitedMedia([
         'type' => MediaType::Video,
         'mime' => 'video/mp4',
-        'name' => 'short.mp4',
+        'name' => 'clip.mp4',
         'width' => 1080,
         'height' => 1920,
-        'metadata' => ['duration' => 170.0],
+        'metadata' => ['duration' => $duration],
+        ...$attributes,
     ]);
+}
 
-    expect(app(MediaLimits::class)->violation($short, 'youtube'))->toBeNull()
-        ->and(app(MediaLimits::class)->violation($short, 'x'))
-        ->toBe('short.mp4 runs 170s; the maximum is 140s. Trim it and upload it again.')
-        ->and(app(MediaLimits::class)->violation($short))
-        ->toBe('short.mp4 runs 170s; the maximum is 140s. Trim it and upload it again.');
+it('holds a video to the longest each network takes', function (string $social, int $longest, string $label) {
+    $limits = app(MediaLimits::class);
+
+    expect($limits->violation(limitedVideo($longest), $social))->toBeNull()
+        ->and($limits->violation(limitedVideo($longest + 0.2), $social))
+        ->toBe("clip.mp4 runs {$label} 1s; the maximum is {$label}. Trim it and upload it again.");
+})->with([
+    'instagram' => ['instagram', 900, '15 min'],
+    'threads' => ['threads', 300, '5 min'],
+    'facebook' => ['facebook', 1200, '20 min'],
+    'x' => ['x', 1200, '20 min'],
+    'linkedin' => ['linkedin', 1200, '20 min'],
+    'tiktok' => ['tiktok', 600, '10 min'],
+    'pinterest' => ['pinterest', 300, '5 min'],
+    'youtube' => ['youtube', 900, '15 min'],
+]);
+
+it('holds a video to the largest file each network takes', function (string $social, int $megabytes) {
+    $limits = app(MediaLimits::class);
+    $bytes = $megabytes * 1024 * 1024;
+
+    expect($limits->violation(limitedVideo(30, ['size' => $bytes]), $social))->toBeNull()
+        ->and($limits->violation(limitedVideo(30, ['size' => $bytes + 1024 * 1024]), $social))
+        ->toContain("the maximum is {$megabytes}MB");
+})->with([
+    'instagram' => ['instagram', 300],
+    'linkedin' => ['linkedin', 500],
+]);
+
+it('holds a video in an instagram carousel to a minute', function () {
+    $limits = app(MediaLimits::class);
+
+    expect($limits->violation(limitedVideo(60), 'instagram', inCarousel: true))->toBeNull()
+        ->and($limits->violation(limitedVideo(90), 'instagram', inCarousel: true))
+        ->toBe('clip.mp4 runs 90s; the maximum in a carousel is 60s. Trim it and upload it again.')
+        ->and($limits->violation(limitedVideo(90), 'instagram'))->toBeNull()
+        ->and($limits->violation(limitedVideo(90), 'threads', inCarousel: true))->toBeNull();
 });
 
 it('still holds a youtube video to the limits nobody raised', function () {

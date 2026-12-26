@@ -363,3 +363,40 @@ it('leaves the link alone when the post carries media, since content holds one o
 
     Http::assertNotSent(fn ($request) => str_contains($request->url(), '93.184.216.34'));
 });
+
+it('uploads each part of a video from the range LinkedIn asked for', function () {
+    $downloads = watchDownloadedFiles();
+
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+    $media = Media::factory()->video()->create(['post_id' => $post->id]);
+
+    Http::fake([
+        $media->url => Http::response('first-part|second-part'),
+        'api.linkedin.com/rest/videos?action=initializeUpload' => Http::response([
+            'value' => [
+                'video' => 'urn:li:video:vid-1',
+                'uploadInstructions' => [
+                    ['uploadUrl' => 'https://www.linkedin.com/dms-uploads/video/0', 'firstByte' => 0, 'lastByte' => 10],
+                    ['uploadUrl' => 'https://www.linkedin.com/dms-uploads/video/1', 'firstByte' => 11, 'lastByte' => 21],
+                ],
+            ],
+        ]),
+        'www.linkedin.com/dms-uploads/video/0' => Http::response('', 201, ['etag' => '"one"']),
+        'www.linkedin.com/dms-uploads/video/1' => Http::response('', 201, ['etag' => '"two"']),
+        'api.linkedin.com/rest/videos?action=finalizeUpload' => Http::response(),
+        'api.linkedin.com/rest/videos/urn%3Ali%3Avideo%3Avid-1' => Http::response(['status' => 'AVAILABLE']),
+        'api.linkedin.com/rest/posts' => Http::response('', 201, ['x-restli-id' => 'urn:li:share:video']),
+    ]);
+
+    $this->driver->publish($this->account, ['content' => 'Two parts', 'media' => collect([$media])]);
+
+    Http::assertSent(fn ($request) => str_ends_with($request->url(), '/video/0') && $request->body() === 'first-part|');
+    Http::assertSent(fn ($request) => str_ends_with($request->url(), '/video/1') && $request->body() === 'second-part');
+    Http::assertSent(fn ($request) => str_contains($request->url(), 'initializeUpload')
+        && $request->data()['initializeUploadRequest']['fileSizeBytes'] === 22);
+    Http::assertSent(fn ($request) => str_contains($request->url(), 'finalizeUpload')
+        && $request->data()['finalizeUploadRequest']['uploadedPartIds'] === ['one', 'two']);
+
+    expect($downloads)->toHaveCount(1)
+        ->and(file_exists($downloads[0]))->toBeFalse();
+});

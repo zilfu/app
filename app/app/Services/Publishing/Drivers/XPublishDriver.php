@@ -6,6 +6,7 @@ use App\Contracts\PublishDriver;
 use App\Enums\MediaType;
 use App\Exceptions\PostUnpublishableException;
 use App\Models\Account;
+use App\Services\Publishing\Drivers\Concerns\DownloadsVideos;
 use App\Services\Publishing\Drivers\Concerns\WithoutReplies;
 use App\Support\PollStatus;
 use App\Support\XCharacterCounter;
@@ -14,9 +15,16 @@ use RuntimeException;
 
 class XPublishDriver implements PublishDriver
 {
+    use DownloadsVideos;
     use WithoutReplies;
 
-    private const CHUNK_SIZE = 1048576;
+    /**
+     * X takes parts of up to 8 MB. Large parts keep a long video within the time
+     * that the job has.
+     */
+    private const CHUNK_SIZE = 4 * 1024 * 1024;
+
+    private const DOWNLOAD_TIMEOUT = 120;
 
     public function publish(Account $account, array $payload, ?string $replyToId = null): array
     {
@@ -64,8 +72,16 @@ class XPublishDriver implements PublishDriver
 
     private function uploadMedia(string $token, $item): string
     {
-        $bytes = Http::get($item->url)->throw()->body();
-        $totalBytes = strlen($bytes);
+        return $this->withDownloadedFile(
+            $item->url,
+            self::DOWNLOAD_TIMEOUT,
+            fn (string $file): string => $this->uploadFile($token, $item, $file),
+        );
+    }
+
+    private function uploadFile(string $token, $item, string $file): string
+    {
+        $totalBytes = (int) filesize($file);
         $isVideo = $item->type === MediaType::Video;
         $mimeType = $isVideo ? 'video/mp4' : 'image/webp';
         $category = $isVideo ? 'tweet_video' : 'tweet_image';
@@ -84,19 +100,25 @@ class XPublishDriver implements PublishDriver
             ?? $initResponse['data']['media_id']
             ?? throw new RuntimeException('X media initialize did not return a media_id');
 
-        $segmentIndex = 0;
+        $handle = $this->openDownloadedFile($file);
 
-        for ($offset = 0; $offset < $totalBytes; $offset += self::CHUNK_SIZE) {
-            $chunk = substr($bytes, $offset, self::CHUNK_SIZE);
+        try {
+            $segmentIndex = 0;
 
-            Http::withToken($token)
-                ->attach('media', $chunk, "chunk-{$segmentIndex}")
-                ->post("https://api.x.com/2/media/upload/{$mediaId}/append", [
-                    'segment_index' => $segmentIndex,
-                ])
-                ->throw();
+            for ($offset = 0; $offset < $totalBytes; $offset += self::CHUNK_SIZE) {
+                $chunk = (string) stream_get_contents($handle, self::CHUNK_SIZE, $offset);
 
-            $segmentIndex++;
+                Http::withToken($token)
+                    ->attach('media', $chunk, "chunk-{$segmentIndex}")
+                    ->post("https://api.x.com/2/media/upload/{$mediaId}/append", [
+                        'segment_index' => $segmentIndex,
+                    ])
+                    ->throw();
+
+                $segmentIndex++;
+            }
+        } finally {
+            fclose($handle);
         }
 
         // X requires a JSON object, and an empty array would be encoded as [].
@@ -126,7 +148,8 @@ class XPublishDriver implements PublishDriver
             ->onFail(fn (array $r) => throw new RuntimeException(
                 "X media upload {$mediaId} failed: ".($r['data']['processing_info']['error']['message'] ?? 'unknown')
             ))
-            ->every(3)
+            ->every(5)
+            ->attempts(54)
             ->timeout(fn () => throw new RuntimeException(
                 "X media upload {$mediaId} timed out waiting for succeeded status"
             ))
