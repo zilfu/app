@@ -8,11 +8,7 @@ const BACKSPACE = String.fromCharCode(8);
 const SUBMIT = new Set(["\r", "\n", CTRL_D]);
 const DELETE = new Set([DEL, BACKSPACE]);
 
-/**
- * Reads a single line from a TTY without echoing it — for secrets like tokens.
- * Uses raw mode so keystrokes never reach the terminal. Callers should check
- * `process.stdin.isTTY` before using this for non-interactive input.
- */
+/** Read a line without showing it, for secrets. Only works in a terminal. */
 export function promptSecret(label: string): Promise<string> {
   return new Promise((resolve) => {
     const { stdin, stdout } = process;

@@ -33,8 +33,7 @@ const upload = defineCommand({
 
       const { upload_url: uploadUrl, url } = signed.data;
 
-      // The presigned PUT goes straight to S3, so it bypasses the SDK client
-      // and its bearer token entirely — the signature is the whole auth.
+      // The upload goes straight to S3. Its signature replaces the token.
       const res = await fetch(uploadUrl, {
         method: "PUT",
         headers: { "Content-Type": mime },

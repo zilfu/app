@@ -8,5 +8,5 @@ dist/
 .env.local
 .env.*.local
 
-# CodeGraph index (local, rebuilt on demand)
+# CodeGraph index
 /.codegraph

@@ -6,10 +6,7 @@ export type UploadMime =
   | "video/mp4"
   | "video/quicktime";
 
-/**
- * Anything outside this map is rejected server-side, so the CLI refuses it
- * before spending a round trip.
- */
+/** The API refuses any other type. */
 const MIME_BY_EXTENSION: Record<string, UploadMime> = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -28,7 +25,7 @@ function extensionOf(value: string): string {
   return lastDot === -1 ? "" : withoutQuery.slice(lastDot + 1).toLowerCase();
 }
 
-/** Maps a local file path to the MIME type the sign endpoint expects. */
+/** Get the MIME type of a file. */
 export function mimeForPath(path: string): UploadMime {
   const mime = MIME_BY_EXTENSION[extensionOf(path)];
 
@@ -46,11 +43,7 @@ export function mediaTypeForMime(mime: string): MediaType {
   return mime.startsWith("video/") ? "video" : "image";
 }
 
-/**
- * Infers whether a media URL is an image or a video from its extension. Upload
- * URLs minted by `zilfu media upload` always carry one of the known
- * extensions, so this only fails on hand-written URLs.
- */
+/** Get the type of a media URL from its extension. */
 export function mediaTypeForUrl(url: string): MediaType {
   const mime = MIME_BY_EXTENSION[extensionOf(url)];
 

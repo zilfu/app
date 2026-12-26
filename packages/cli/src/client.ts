@@ -1,7 +1,7 @@
 import { createZilfuClient, type ZilfuClient } from "@zilfu/sdk";
 import { readConfig } from "./config";
 
-/** Raised when a command needs auth but no token could be resolved. */
+/** Thrown when a command needs a token and there is none. */
 export class MissingTokenError extends Error {
   constructor() {
     super(
@@ -19,16 +19,19 @@ export interface GlobalFlags {
 }
 
 export interface ResolveOptions {
-  /** When false, build a client even without a token (e.g. `health`). */
+  /** False for commands that work without a token, such as `health`. */
   requireToken?: boolean;
 }
 
-/** Token precedence: explicit flag → env → stored config. */
+/** Get the token from the flag, the environment or the stored config, in that order. */
 export function resolveToken(flags: GlobalFlags): string | undefined {
   return flags.token ?? process.env.ZILFU_TOKEN ?? readConfig().token;
 }
 
-/** Base-URL precedence: flag → env → config (SDK default if all unset). */
+/**
+ * Get the API's address from the flag, the environment or the stored config, in that
+ * order.
+ */
 export function resolveBaseUrl(flags: GlobalFlags): string | undefined {
   return flags.baseUrl ?? process.env.ZILFU_BASE_URL ?? readConfig().baseUrl;
 }

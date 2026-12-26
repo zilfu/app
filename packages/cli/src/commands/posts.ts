@@ -32,10 +32,7 @@ const STATUS_LABELS: Record<number, string> = {
   5: "pending_approval",
 };
 
-/**
- * Per-platform content ceilings, mirroring the PlatformContentLength rule. The
- * API measures characters, not UTF-16 units, so `charCount` counts code points.
- */
+/** The most characters of a post. Mirrors PlatformContentLength. */
 const CONTENT_LIMITS: Record<string, number> = {
   threads: 500,
   x: 280,
@@ -46,10 +43,7 @@ const CONTENT_LIMITS: Record<string, number> = {
   pinterest: 500,
 };
 
-/**
- * CommentContentLength limits. A platform missing from this map has no comment
- * limit of its own — see `commentLimitAcross` for how the API treats it.
- */
+/** The most characters of a comment. Mirrors CommentContentLength. */
 const COMMENT_LIMITS: Record<string, number> = {
   threads: 500,
   instagram: 2200,
@@ -59,10 +53,10 @@ const COMMENT_LIMITS: Record<string, number> = {
 
 const COMMENT_FALLBACK_LIMIT = 500;
 
-/** Platforms whose publish driver can post a follow-up comment. */
+/** The platforms where a comment can follow the post. */
 const REPLY_CAPABLE = new Set(["threads", "instagram", "facebook", "linkedin"]);
 
-/** Platforms whose publish driver throws when the post carries no media. */
+/** The platforms that refuse a post without media. */
 const MEDIA_REQUIRED = new Set(["instagram", "tiktok", "pinterest"]);
 
 const PRIVACY_LEVELS = [
@@ -72,18 +66,18 @@ const PRIVACY_LEVELS = [
   "SELF_ONLY",
 ] as const;
 
-/** `comment.delay_minutes` is capped at 7 days server-side. */
+/** 7 days, as in the API. */
 const MAX_COMMENT_DELAY = 10080;
-/** `metadata.title` (the Pinterest pin title) is capped at 100 characters. */
+/** The most characters of a Pinterest title. */
 const PIN_TITLE_MAX = 100;
-/** `per_page` is silently clamped server-side; reject it loudly instead. */
+/** The API would silently use this for anything larger. */
 const MAX_PER_PAGE = 200;
 
 function statusLabel(status: number): string {
   return STATUS_LABELS[status] ?? String(status);
 }
 
-/** Counts characters the way the API's mb_strlen does, so emoji count once. */
+/** Count characters as the API does, where an emoji counts once. */
 function charCount(value: string): number {
   return [...value].length;
 }
@@ -115,11 +109,8 @@ function camelize(name: string): string {
 }
 
 /**
- * Recovers every occurrence of a repeatable flag from the raw argv. citty parses
- * declared string args through `node:util.parseArgs` without `multiple`, so it
- * keeps only the last value — `--media a.png --media b.png` would silently drop
- * the first. argv is the only place the repeats survive. Falls back to the
- * parsed value when argv carried at most one, so defaults still apply.
+ * Get every value of a repeated flag from the raw arguments, because citty only keeps the
+ * last one.
  */
 function repeatedValues(args: Args, rawArgs: string[], name: string): string[] {
   const names = new Set([name, camelize(name)]);
@@ -163,10 +154,7 @@ function repeatedValues(args: Args, rawArgs: string[], name: string): string[] {
     : toList(args[name]);
 }
 
-/**
- * Splits a repeatable `<key>=<value>` flag on its first `=` only, so the value
- * half may contain `=` (post copy regularly does).
- */
+/** Split `<key>=<value>` flags at the first `=`, because the value may contain others. */
 function parsePairs(entries: string[], flag: string, example: string): Array<[string, string]> {
   return entries.map((entry) => {
     const separator = entry.indexOf("=");
@@ -182,10 +170,7 @@ function parsePairs(entries: string[], flag: string, example: string): Array<[st
   });
 }
 
-/**
- * Resolves `--status` to the numeric PostStatus the API validates against. It
- * only accepts numbers, so a name like `scheduled` would 422; translate here.
- */
+/** Get the number of a `--status` name, because the API only accepts numbers. */
 function toStatus(value: string): PostStatus {
   const raw = value.trim().toLowerCase().replace(/-/g, "_");
 
@@ -209,13 +194,10 @@ function toStatus(value: string): PostStatus {
 
 type ListQuery = NonNullable<GetSpacesBySpacePostsData["query"]>;
 
-/**
- * `page` is missing from the spec — and so from the generated query type — but
- * Laravel's paginator reads it straight off the request, so it works.
- */
+/** `page` works, but is missing from the API contract. */
 type ListQueryWithPage = ListQuery & { page?: number };
 
-/** Validates a whole-number flag, used for the two paging arguments. */
+/** Parse a whole number. */
 function toCount(value: unknown, flag: string, max?: number): number {
   const count = Number(value);
 
@@ -272,9 +254,8 @@ const list = defineCommand({
 
       const query: ListQueryWithPage = {};
 
-      // `status` and `statuses[]` are separate WHERE clauses server-side, so
-      // sending both ANDs them into an empty result. Same for the account
-      // pair — pick exactly one form per filter.
+      // The API combines `status` and `statuses[]`, so only send one of them. The same
+      // applies to the accounts.
       if (statuses.length === 1) {
         query.status = statuses[0];
       } else if (statuses.length > 1) {
@@ -308,8 +289,7 @@ const list = defineCommand({
       const posts: PostResource[] = res.data?.data ?? [];
 
       if (wantsJson(args)) {
-        // The whole envelope, not just the rows: this endpoint paginates, and
-        // without `meta` a consumer cannot tell a full page from the last one.
+        // Include `meta`, which tells if there are more pages.
         print(res.data ?? { data: [] }, { json: true });
 
         return;
@@ -351,20 +331,15 @@ type PostMedia = NonNullable<NonNullable<PostItem["main"]>["media"]>;
 type PostChildren = NonNullable<PostItem["children"]>;
 type PostMetadata = NonNullable<PostItem["metadata"]>;
 
-/**
- * The generated `comment` type marks both fields optional, but the API makes
- * each `required_with` the other — so model it as all-or-nothing here.
- */
+/** The API needs both fields or neither, which the generated type doesn't say. */
 interface FirstComment {
   content: string;
   delay_minutes: number;
 }
 
 /**
- * The API wants the platform alongside each account id, but the caller only
- * knows the id. Resolving it here keeps `--account 7` as the whole interface
- * and turns a wrong id into a useful error instead of a 422 — the create
- * endpoint never checks that an account belongs to the space.
+ * Get the platform of each account, which the API requires. This also catches a wrong id
+ * early.
  */
 async function resolveAccounts(
   api: ReturnType<typeof clientFor>,
@@ -395,9 +370,7 @@ async function resolveAccounts(
     }
   }
 
-  // The space's account list is unfiltered, so a revoked connection resolves
-  // happily here and only fails once the publish job runs. Warn on stderr
-  // rather than refuse: a draft or a far-out schedule is still worth creating.
+  // Only a warning, because a draft or a later post may still work.
   const stale = accountIds
     .map((id) => {
       return accountById.get(id)!;
@@ -423,7 +396,7 @@ async function resolveAccounts(
   return accountById;
 }
 
-/** Parses `--account-text <accountId>=<text>` into per-account overrides. */
+/** Parse `--account-text <accountId>=<text>` flags. */
 function parseAccountTexts(entries: string[], accountIds: number[]): Map<number, string> {
   const texts = new Map<number, string>();
 
@@ -456,10 +429,8 @@ function parseAccountTexts(entries: string[], accountIds: number[]): Map<number,
 }
 
 /**
- * Parses `--reply-media <n>=<url>` where n is the 1-based position of the
- * `--reply` the file belongs to. Position beats order-of-appearance here: it is
- * the only rule that stays unambiguous when several replies carry media and
- * some carry none.
+ * Parse `--reply-media <n>=<url>` flags, where n is the position of the `--reply`,
+ * starting at 1.
  */
 function parseReplyMedia(entries: string[], replyCount: number): Map<number, PostMedia> {
   const byReply = new Map<number, PostMedia>();
@@ -498,9 +469,9 @@ const BOOLEAN_METADATA = [
 ] as const;
 
 /**
- * Collects the platform metadata flags. Absent flags must stay absent: the API
- * strips null/empty values and a stray `false` would silently turn a TikTok
- * toggle off, so booleans are read tri-state from the raw argv.
+ * Get the settings of the platforms.
+ *
+ * Flags that weren't used must be left out, because `false` would turn a setting off.
  */
 function buildMetadata(args: Args, rawArgs: string[]): PostMetadata | undefined {
   const metadata: PostMetadata = {};
@@ -575,7 +546,7 @@ function buildMetadata(args: Args, rawArgs: string[]): PostMetadata | undefined 
   return Object.keys(metadata).length > 0 ? metadata : undefined;
 }
 
-/** Builds the scheduled first comment, which is all-or-nothing server-side. */
+/** Get the first comment, which needs both a text and a delay. */
 function buildComment(args: Args): FirstComment | undefined {
   const content = readString(args["comment"]);
   const rawDelay = args["comment-delay"];
@@ -610,12 +581,9 @@ function buildComment(args: Args): FirstComment | undefined {
 }
 
 /**
- * The strictest comment limit across the call's platforms, mirroring
- * CommentContentLength::across. Platforms with no entry of their own are
- * *ignored* rather than floored to the fallback — the fallback only applies
- * when not one platform in the call has a comment limit. Flooring them instead
- * would reject a 900-character Instagram comment merely because a TikTok
- * account (which never gets a comment) shared the call.
+ * Get the lowest comment limit of the platforms. Mirrors CommentContentLength::across().
+ *
+ * Platforms without a limit are ignored. The fallback only applies when none has one.
  */
 function commentLimitAcross(socials: string[]): number {
   const limits = socials
@@ -629,11 +597,7 @@ function commentLimitAcross(socials: string[]): number {
   return limits.length > 0 ? Math.min(...limits) : COMMENT_FALLBACK_LIMIT;
 }
 
-/**
- * Per-platform rules the API only enforces at publish time, when the failure
- * surfaces as a post stuck in Error rather than as a response. Checking them
- * here turns a silent late failure into an immediate, fixable message.
- */
+/** Check the rules that the API only enforces when the post is published. */
 function preflight(
   accountId: number,
   social: string,
@@ -671,8 +635,7 @@ function preflight(
     );
   }
 
-  // Several files go out as a LinkedIn multi-image post, which the driver
-  // builds from the images only and rejects when there are none.
+  // LinkedIn only takes several files when they include an image.
   if (
     social === "linkedin" &&
     media.length > 1 &&
@@ -710,8 +673,7 @@ function preflight(
   }
 
   if (social === "tiktok") {
-    // The driver defaults an absent privacy level to SELF_ONLY, so the post
-    // publishes successfully and nobody can see it. Make the caller choose.
+    // Without a privacy level, TikTok would publish a post that nobody can see.
     const privacyLevel = metadata?.privacy_level;
 
     if (!privacyLevel) {
@@ -836,9 +798,7 @@ const create = defineCommand({
     return guard(async () => {
       const space = toSpaceId(args["space"]);
 
-      // De-duplicated: one item per entry becomes one post row per entry, so a
-      // repeated id would publish the same copy twice to the same account and
-      // charge the space's quota twice for it.
+      // A repeated id would publish the same post twice.
       const accountIds = [
         ...new Set(
           repeatedValues(args, rawArgs, "account").map((id) => {
@@ -861,9 +821,8 @@ const create = defineCommand({
       const at = rawAt === undefined ? null : toEpochMs(rawAt);
 
       if (at !== null) {
-        // The API takes epoch milliseconds, has no min/max and no past-date
-        // rule, so both classic mistakes below create a Scheduled post that no
-        // scheduler will ever pick up. Catch them while they are still fixable.
+        // The API accepts a date in the past, or in seconds, but would never publish the
+        // post.
         const raw = String(rawAt);
 
         if (/^\d+$/.test(raw) && at < 1e12) {
@@ -947,8 +906,7 @@ const create = defineCommand({
           return accountById.get(id)!.social;
         });
 
-        // The API applies the strictest platform limit to the single comment,
-        // not a per-account one.
+        // The lowest limit applies, because the accounts share one comment.
         const limit = commentLimitAcross(socials);
         const length = charCount(comment.content);
 
@@ -958,8 +916,7 @@ const create = defineCommand({
           );
         }
 
-        // Not fatal: the API drops the comment for these accounts and posts the
-        // rest. Warn on stderr so --json output stays pipeable.
+        // On stderr, to keep the `--json` output valid.
         const unsupported = [
           ...new Set(
             socials.filter((social) => {
@@ -986,9 +943,7 @@ const create = defineCommand({
         },
       });
 
-      // The spec types this response as an open map because the controller
-      // returns an Inertia-or-JSON union; at runtime it is a resource
-      // collection of the posts just created.
+      // The API contract doesn't describe this response, which is the list of new posts.
       const created = (res.data as { data?: PostResource[] } | undefined)?.data ?? [];
 
       if (wantsJson(args)) {
@@ -1033,7 +988,7 @@ const del = defineCommand({
       await api.posts.delete({ path: { space, post } });
 
       if (wantsJson(args)) {
-        // Synthesized, not echoed: the endpoint returns no body at all.
+        // The API returns nothing here.
         print({ deleted: true, id: post }, { json: true });
 
         return;

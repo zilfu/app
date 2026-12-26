@@ -9,22 +9,18 @@ import { clientFor, globalArgs, guard, toDate, toId, toSpaceId, wantsJson } from
 
 type Args = Record<string, unknown>;
 
-/** PostList::MIN_PER_PAGE / MAX_PER_PAGE. */
+/** Mirrors PostList::MIN_PER_PAGE and MAX_PER_PAGE. */
 const MIN_PER_PAGE = 10;
 const MAX_PER_PAGE = 100;
 
 const NUMBER = new Intl.NumberFormat("en-US");
 
-/**
- * A null metric means the API cannot vouch for the number, not that it is
- * zero — collection may be paused, a permission missing or the metric
- * deprecated. Printing `0` there would invent data, so blanks stay blank.
- */
+/** Format a metric. Null means that it couldn't be collected, so it isn't shown as 0. */
 function formatValue(value: number | null | undefined): string {
   return value === null || value === undefined ? "-" : NUMBER.format(value);
 }
 
-/** Same rule as `formatValue`, but a movement reads better signed. */
+/** Format an absolute change, with its sign. */
 function formatDelta(value: number | null | undefined): string {
   if (value === null || value === undefined) {
     return "-";
@@ -33,10 +29,7 @@ function formatDelta(value: number | null | undefined): string {
   return `${value > 0 ? "+" : ""}${NUMBER.format(value)}`;
 }
 
-/**
- * Movement carries its own unit: counts move in percent, rates move in
- * percentage points (2% to 3% is "+1 pp", never "+50%").
- */
+/** Format a change, in percent for counts and in percentage points for rates. */
 function formatChange(value: number | null, unit: string): string {
   if (value === null) {
     return "-";
@@ -55,10 +48,7 @@ function formatChange(value: number | null, unit: string): string {
   return `${sign}${value} ${unit}`;
 }
 
-/**
- * Rates arrive already multiplied by 100 (KpiBuilder::pooledRate), which is
- * also why their movement is quoted in percentage points.
- */
+/** Format a rate, which the API returns as a percentage. */
 function formatRate(value: number | null): string {
   return value === null ? "-" : `${value}%`;
 }
@@ -72,7 +62,7 @@ interface Collection {
   polling_window_days: number;
 }
 
-/** A health verdict is only readable next to the reason behind it. */
+/** Format a status, with its reason. */
 function formatStatus(status: string, reason: string | null): string {
   return reason ? `${status} (${reason})` : status;
 }
@@ -115,16 +105,12 @@ interface Range {
   days: number;
 }
 
-/**
- * The measured window, read back off the response — the API clamps `to` to the
- * space's today, falls back to the default week for an inverted or wholly
- * future range and caps the span at 365 days, all without a warning field.
- */
+/** Format the range from the response, because the API may have changed the requested one. */
 function formatRange(range: Range): string {
   return `${range.from} to ${range.to} (${range.days} days, ${range.timezone})`;
 }
 
-/** Post content is free text and can be multi-line, which a table cannot hold. */
+/** Shorten a text to a single line, for tables. */
 function oneLine(text: string, max: number): string {
   const flat = text.replace(/\s+/g, " ").trim();
 
@@ -135,7 +121,7 @@ function heading(title: string): void {
   process.stdout.write(`\n${title}\n\n`);
 }
 
-/** Builds the `from`/`to` query, leaving both out so the API applies its default. */
+/** Get the requested range. Without one, the API uses its default. */
 function windowQuery(args: Args): { from?: string; to?: string } {
   const query: { from?: string; to?: string } = {};
 
@@ -150,11 +136,7 @@ function windowQuery(args: Args): { from?: string; to?: string } {
   return query;
 }
 
-/**
- * Summary rows carry no `range` of their own, so the window has to be echoed
- * from the request — and since the API silently clamps it, this says what was
- * asked for rather than claiming it is what was measured.
- */
+/** Describe the requested range, because the summary doesn't return the one that was used. */
 function describeWindow(query: { from?: string; to?: string }): string {
   if (query.from && query.to) {
     return `${query.from} to ${query.to} (requested)`;
@@ -181,10 +163,7 @@ function toDir(value: unknown): "asc" | "desc" {
   return dir;
 }
 
-/**
- * The API rejects an out-of-band page size rather than clamping it, so the
- * bounds are worth naming here instead of spending a round trip on a 422.
- */
+/** Parse the page size, which the API refuses outside of its limits. */
 function toPerPage(value: unknown): number {
   const perPage = Number(value);
 
@@ -236,7 +215,6 @@ const overview = defineCommand({
       const api = clientFor(args);
 
       const res = await api.analytics.list({ path: { space }, query });
-      // Only the SDK's envelope is unwrapped; the rows go out as they came.
       const summaries: AccountReportSummaryResource[] = res.data?.data ?? [];
 
       if (wantsJson(args)) {
@@ -253,8 +231,7 @@ const overview = defineCommand({
         return;
       }
 
-      // Deliberately the only columns that mean the same thing on every
-      // platform. Everything below is printed per account with its own labels.
+      // Only these columns mean the same on every platform.
       print(
         summaries.map((row) => {
           return {
@@ -272,8 +249,8 @@ const overview = defineCommand({
         },
       );
 
-      // Each row names its account: the same key means different things on
-      // different platforms, so these are listed side by side, never pooled.
+      // Listed per account, because the same metric can mean something else on another
+      // platform.
       const totals = summaries.flatMap((row) => {
         return row.totals.map((total) => {
           return {
@@ -353,9 +330,7 @@ function printReport(report: AccountReportResource): void {
     print(
       report.totals.map((total) => {
         return {
-          // The platform's own wording, printed verbatim: Facebook's "Like
-          // reactions" and LinkedIn's "Reactions" count different things under
-          // the same `likes` key, and only the label says so.
+          // The platform's own name, because the same key can count different things.
           metric: total.label,
           unit: total.unit,
           value: formatValue(total.value),
@@ -378,8 +353,7 @@ function printReport(report: AccountReportResource): void {
       value: formatValue(interactions.value),
       previous: formatValue(interactions.previous),
       change: formatChange(interactions.change_pct, interactions.change_unit),
-      // At report scope `components` is a list of keys, not key/value pairs,
-      // and on a `mixed` source it is a union — adding it up double-counts.
+      // With a "mixed" source, adding up the components would count some of them twice.
       source: `${interactions.source}${interactions.native ? ", reported natively" : ""}`,
       components: interactions.components.join(", "),
       status: formatStatus(interactions.status, interactions.reason),
@@ -408,9 +382,7 @@ function printReport(report: AccountReportResource): void {
   }
 
   heading("Metrics");
-  // `scope` is a column rather than a filter because a key can legitimately
-  // appear twice — Facebook declares `likes` as a post reaction and as the
-  // Page fan count — so a row is only identified by (key, scope).
+  // A key can exist in two scopes, such as Facebook's `likes`.
   print(
     report.metrics.map((metric) => {
       return {
@@ -439,7 +411,7 @@ function printReport(report: AccountReportResource): void {
         return {
           metric: audience.labels?.[key] ?? key,
           value: formatValue(latest.values[key]),
-          // latest minus the first point in the window, so an absolute delta.
+          // The latest value minus the first one in the range.
           change: formatDelta(audience.change?.[key]),
         };
       }),
@@ -506,11 +478,7 @@ const account = defineCommand({
   },
 });
 
-/**
- * Headers come from the payload's own column descriptor. Labels can repeat
- * across scopes (and could collide with a fixed header), so a clashing one is
- * qualified with its key rather than silently overwriting another column.
- */
+/** Get the headers from the response. A label that exists twice gets its key added. */
 function postColumnHeaders(columns: AccountPostsResource["columns"], taken: string[]): string[] {
   const used = new Set(taken);
 
@@ -549,8 +517,7 @@ function printPosts(payload: AccountPostsResource): void {
     payload.data.map((post) => {
       const row: Record<string, string | number> = {
         post_id: post.post_id,
-        // Published timestamps are ISO instants while `range` dates are
-        // Y-m-d — two formats on purpose, so neither is reformatted here.
+        // Published dates include a time, while the ones of `range` don't.
         published_at: post.published_at ?? "-",
         excerpt: oneLine(post.excerpt, 48),
         interactions: formatValue(post.interactions.total),
@@ -571,8 +538,7 @@ function printPosts(payload: AccountPostsResource): void {
     );
   }
 
-  // Named by the header the table actually printed, since two columns can
-  // share a label and only the qualified header tells them apart.
+  // Use the header of the table, because two columns can have the same label.
   const unavailable = payload.columns
     .map((column, index) => {
       return { column, header: headers[index] ?? column.key };
@@ -588,8 +554,7 @@ function printPosts(payload: AccountPostsResource): void {
     }
   }
 
-  // The only place valid `--sort` keys are published: they are per account, so
-  // they are read back off the response rather than baked into the CLI.
+  // The keys that `--sort` accepts differ per account, so list them here.
   const sortable = payload.sort.options.filter((option) => {
     return option.sortable;
   });
@@ -652,8 +617,7 @@ const posts = defineCommand({
       } = windowQuery(args);
 
       if (args["sort"] !== undefined) {
-        // Sent verbatim on purpose: which keys are valid depends on the
-        // account's metric catalogue, and the 422 names them all.
+        // The API validates the key, because the valid ones differ per account.
         query.sort = String(args["sort"]);
       }
 
@@ -676,8 +640,7 @@ const posts = defineCommand({
         query,
       });
 
-      // This endpoint is not wrapped: `res.data` is the whole resource and
-      // `res.data.data` is only the rows, so sort/columns/meta live up here.
+      // This response isn't wrapped, so `res.data.data` is only the rows.
       const payload = res.data;
 
       if (!payload) {
