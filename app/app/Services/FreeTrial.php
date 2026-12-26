@@ -9,7 +9,10 @@ use App\Jobs\SendResendEvent;
 use App\Models\OrganizationMember;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Laravel\Cashier\Subscription;
 use RuntimeException;
+use Stripe\ErrorObject;
+use Stripe\Exception\InvalidRequestException;
 use Throwable;
 
 /**
@@ -127,13 +130,34 @@ class FreeTrial
             ->whereKeyNot($current->getKey())
             ->where('stripe_status', 'trialing')
             ->get()
-            ->each(function ($trial) use ($user): void {
-                $trial->cancelNow();
+            ->each(function (Subscription $trial) use ($user): void {
+                $this->cancelTrial($trial);
 
                 if (Cache::add("trial-converted:{$trial->stripe_id}", true, now()->addDays(30))) {
                     SendResendEvent::dispatch($user, ResendEvent::TrialConverted);
                 }
             });
+    }
+
+    /**
+     * Cancel a trial that Stripe may have already ended.
+     *
+     * The return from checkout and the webhook can both get here at once, and
+     * Stripe answers the second one that the subscription doesn't exist.
+     *
+     * @throws \Stripe\Exception\ApiErrorException when Stripe refuses for another reason
+     */
+    private function cancelTrial(Subscription $trial): void
+    {
+        try {
+            $trial->cancelNow();
+        } catch (InvalidRequestException $e) {
+            if ($e->getStripeCode() !== ErrorObject::CODE_RESOURCE_MISSING) {
+                throw $e;
+            }
+
+            $trial->markAsCanceled();
+        }
     }
 
     /**
