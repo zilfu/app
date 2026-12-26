@@ -16,8 +16,8 @@ concurrency:
 
 env:
   BRANCH: build/security-updates
-  # A pull request opened with the default token does not start CI. Set this secret to a token
-  # that can write contents and pull requests to have the checks run by themselves.
+  # Pull requests opened with the default token don't start CI. To start it, set this secret to
+  # a token that can write contents and pull requests.
   GH_TOKEN: ${{ secrets.SECURITY_UPDATES_TOKEN || secrets.GITHUB_TOKEN }}
 
 jobs:
@@ -37,9 +37,8 @@ jobs:
 
       - name: Update the lockfile
         run: |
-          # `pnpm audit --fix` writes overrides with no upper bound, which can jump major
-          # versions. They are used here only to move the lockfile and are then dropped, so
-          # the lockfile keeps just the patched versions that the parent packages allow.
+          # `pnpm audit --fix` adds overrides that can jump major versions. They only move the
+          # lockfile here and are then dropped, so it keeps what the parent packages allow.
           cp pnpm-workspace.yaml "$RUNNER_TEMP/pnpm-workspace.yaml"
           pnpm audit --fix
           pnpm install --lockfile-only --ignore-scripts

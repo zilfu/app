@@ -30,7 +30,6 @@ jobs:
             context: .
             file: landing/Dockerfile
             target: runtime
-          # Static Storybook of the design system, served at design.zilfu.app.
           - service: design
             context: .
             file: packages/design/Dockerfile
@@ -57,8 +56,7 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           SERVICE: ${{ matrix.service }}
         run: echo "name=ghcr.io/${OWNER,,}/$SERVICE" >> "$GITHUB_OUTPUT"
-      # Each image gets only the build args it declares. Both images read their
-      # telemetry keys at runtime, so one image serves every server.
+      # Each image gets only the build args it declares.
       - name: Build arguments
         id: args
         env:

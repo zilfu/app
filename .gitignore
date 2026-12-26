@@ -3,19 +3,19 @@
 /node_modules/
 .pnpm-store/
 
-# Local environment configuration (keep templates tracked)
+# Local environment files
 .env
 .env.*
 !.env.example
 !.env.*.example
 
-# Generated API contract (exported during builds)
+# Generated API contract
 /openapi.json
 
 # Runtime output
 *.log
 
-# OS / editor cruft
+# System and editor files
 .DS_Store
 Thumbs.db
 *.swp
@@ -27,8 +27,7 @@ Thumbs.db
 # Local tool configuration and indexes
 .codegraph/
 
-# Agent configs and runtime state are local; examples and skills are shared.
-# Copy examples to config.toml, settings.local.json, mcp.json or .mcp.json as needed.
+# Agent settings are local. Examples and skills are shared.
 **/.codex/*
 !**/.codex/config.example.toml
 !**/.codex/skills/
@@ -36,6 +35,6 @@ Thumbs.db
 !**/.claude/settings.example.json
 !**/.claude/skills/
 .mcp.json
-# Laravel Boost writes these from app/boost.json; they stay local.
+# Written by Laravel Boost
 /app/AGENTS.md
 /app/CLAUDE.md

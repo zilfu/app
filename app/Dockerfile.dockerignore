@@ -1,6 +1,5 @@
-# The context is the monorepo; include the app and its shared browser packages.
-# Allowlist: a negated directory re-includes its whole subtree, so never negate a
-# parent (e.g. !app/) or everything under it leaks into the context.
+# Only what is listed here is sent. Never add a whole parent folder such as !app/,
+# because everything in it would be sent too.
 **
 !package.json
 !pnpm-lock.yaml
@@ -26,7 +25,7 @@
 !app/resources
 !app/routes
 
-# Re-exclude generated and local files inside the allowed directories.
+# Generated and local files inside the folders above.
 app/bootstrap/cache/**
 app/public/build
 app/public/hot
@@ -37,6 +36,6 @@ app/database/*.sqlite*
 **/*.log
 **/*.key
 
-# Test-only edits must not invalidate production asset builds.
+# Changing a test must not rebuild the assets.
 app/resources/**/*.test.*
 app/resources/js/test
