@@ -317,7 +317,7 @@ export const llmsSections = {
       path: "/docs",
       label: "Documentation",
       blurb:
-        "Zilfu documentation — using the product, every social network, AI agents, the REST API, the CLI, and self-hosting.",
+        "Zilfu documentation — using the product, every social network, AI agents, n8n, Make and Zapier recipes, the REST API, the CLI, and self-hosting.",
     },
   ],
   Blog: [{ path: "/blog", label: "Blog index", blurb: "All articles." }],

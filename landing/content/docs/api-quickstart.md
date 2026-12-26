@@ -3,12 +3,12 @@ title: API quickstart
 description: Find your API key, make your first request, and schedule a post with the Zilfu API.
 section: Developers
 order: 600
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 The Zilfu API lets your own software do what you do in the app: schedule posts, upload media, read analytics, and manage posting times. It is a REST API that speaks JSON, and it is included in every plan.
 
-Using an AI assistant instead of writing code? Start with [Connect an assistant](/docs/mcp-connecting).
+Using an AI assistant instead of writing code? Start with [Connect an assistant](/docs/mcp-connecting). Using n8n, Make, or Zapier? Start with [Automations](/docs/automations).
 
 ## Get your API key
 

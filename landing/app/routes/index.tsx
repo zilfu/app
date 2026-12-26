@@ -761,7 +761,7 @@ const agents = [
     icon: Workflow,
     title: "Automate everything",
     body: "Every plan includes a documented REST API, so n8n, Make, Zapier or your own script can create and schedule posts.",
-    to: "/docs/api-quickstart",
+    to: "/docs/automations",
   },
 ];
 
