@@ -120,7 +120,7 @@ Add `comment` to the call to post a [first comment](/docs/first-comments) after 
 
 > `is_draft: false` without `at` **publishes the post immediately**.
 
-You can change a post only if you wrote it, and only while it is a draft, scheduled, or failed. A post that is published or waiting for a reviewer can't be changed. If your role cannot publish, you can edit your drafts but not schedule them.
+You can change a post if you wrote it, or if you are an owner or manager, and only while it is a draft, scheduled, or failed. A post that is published or waiting for a reviewer can't be changed. If your role cannot publish, you can edit your drafts but not schedule them.
 
 ## Delete a post
 
@@ -130,13 +130,13 @@ Your role needs permission to delete posts.
 
 ## Retry a failed post
 
-`retry-post-tool` takes `space_id` and `post_id`, and publishes the post again right away. It works on your own posts with the status `Error`. Replies that already went out are not sent twice.
+`retry-post-tool` takes `space_id` and `post_id`, and publishes the post again right away. It works on posts with the status `Error`: your own, or anyone's if you are an owner or manager. Replies that already went out are not sent twice.
 
 If the post failed because of its content or media, fix it with `update-post-tool` first. If the account is disconnected, reconnect it in Zilfu first.
 
 ## Add a comment to an existing post
 
-`set-post-comment-tool` adds a [first comment](/docs/first-comments) to a post you wrote, or changes the one it has:
+`set-post-comment-tool` adds a [first comment](/docs/first-comments) to a post, or changes the one it has. The post must be yours, unless you are an owner or manager:
 
 ```json
 { "space_id": 42, "post_id": 9001, "content": "Book here: https://example.com", "delay_minutes": 5 }

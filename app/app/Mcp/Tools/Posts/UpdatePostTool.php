@@ -22,7 +22,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-#[Description('Change a post that has not gone out yet: its content, media, thread replies, schedule, or per-platform metadata. Only the fields you send are changed. Works on drafts, scheduled posts, and posts that failed, and only for the person who wrote the post.')]
+#[Description('Change a post that has not gone out yet: its content, media, thread replies, schedule, or per-platform metadata. Only the fields you send are changed. Works on drafts, scheduled posts, and posts that failed, and only for the person who wrote the post, an owner or a manager.')]
 #[Title('Change a post')]
 #[IsDestructive]
 #[IsOpenWorld]
@@ -50,8 +50,8 @@ class UpdatePostTool extends Tool
 
         $user = $request->user();
 
-        if ($post->user_id !== $user->id) {
-            return Response::error('Only the person who wrote a post can change it.');
+        if (! $space->canChangeWorkOf($post->user_id, $user)) {
+            return Response::error('Only the person who wrote a post, an owner or a manager can change it.');
         }
 
         if (! UpdatePostRules::editable($post, $user)) {

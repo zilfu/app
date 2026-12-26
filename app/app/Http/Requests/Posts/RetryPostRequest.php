@@ -16,7 +16,7 @@ class RetryPostRequest extends FormRequest
             return false;
         }
 
-        if ($post->user_id !== $this->user()->id) {
+        if ($post->account?->space?->canChangeWorkOf($post->user_id, $this->user()) !== true) {
             return false;
         }
 

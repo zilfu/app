@@ -57,7 +57,7 @@ class ScheduledCommentController extends Controller
         Gate::authorize('editPosts', $space);
         $this->assertCommentInSpace($space, $scheduledComment);
 
-        abort_unless($scheduledComment->user_id === $request->user()->id, 403);
+        abort_unless($space->canChangeWorkOf($scheduledComment->user_id, $request->user()), 403);
 
         $comments->cancel($scheduledComment);
 
