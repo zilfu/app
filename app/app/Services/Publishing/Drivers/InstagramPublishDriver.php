@@ -7,10 +7,13 @@ use App\Enums\AccountCapability;
 use App\Enums\MediaType;
 use App\Enums\ReplyKind;
 use App\Enums\ReplyTargetType;
+use App\Exceptions\PostUnpublishableException;
 use App\Models\Account;
 use App\Services\OAuth\Concerns\DetectsScopeDenial;
 use App\Support\PollStatus;
 use App\Support\ReplyTarget;
+use App\Support\Story;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -19,10 +22,10 @@ class InstagramPublishDriver implements PublishDriver
     use DetectsScopeDenial;
 
     /**
-     * How long to wait for a Reel, in seconds. A long one can take minutes, and
+     * How long to wait for a video, in seconds. A long one can take minutes, and
      * this leaves the job time to publish it.
      */
-    private const REEL_WAIT = 480;
+    private const VIDEO_WAIT = 480;
 
     /**
      * How long to wait for anything else. A carousel waits for each of its
@@ -76,6 +79,10 @@ class InstagramPublishDriver implements PublishDriver
             throw new RuntimeException('Instagram requires at least one photo or video.');
         }
 
+        if (Story::requested($payload['metadata'] ?? null)) {
+            return $this->publishStory($sid, $token, $media);
+        }
+
         if ($media->count() === 1) {
             $item = $media->first();
             $isImage = $item->type === MediaType::Image;
@@ -110,12 +117,38 @@ class InstagramPublishDriver implements PublishDriver
 
         $isReel = $media->count() === 1 && $media->first()->type === MediaType::Video;
 
-        $this->waitUntilReady($token, $containerId, $isReel ? self::REEL_WAIT : self::DEFAULT_WAIT);
+        $this->waitUntilReady($token, $containerId, $isReel ? self::VIDEO_WAIT : self::DEFAULT_WAIT);
 
         $publishedId = $this->publishContainer($sid, $token, $containerId);
         $permalink = $this->fetchPermalink($token, $publishedId);
 
         return ['id' => $publishedId, 'permalink' => $permalink];
+    }
+
+    /**
+     * Publish a Story, which has no caption.
+     *
+     * @param  \Illuminate\Support\Collection<int, \App\Models\Media>  $media
+     * @return array{id: string, permalink: ?string}
+     */
+    private function publishStory(string $sid, string $token, Collection $media): array
+    {
+        if ($media->count() > 1) {
+            throw new PostUnpublishableException('A Story takes one image or video. Remove the others, then schedule the post again.');
+        }
+
+        $isImage = $media->first()->type === MediaType::Image;
+
+        $containerId = $this->createContainer($sid, $token, [
+            'media_type' => 'STORIES',
+            $isImage ? 'image_url' : 'video_url' => $media->first()->url,
+        ]);
+
+        $this->waitUntilReady($token, $containerId, $isImage ? self::DEFAULT_WAIT : self::VIDEO_WAIT);
+
+        $publishedId = $this->publishContainer($sid, $token, $containerId);
+
+        return ['id' => $publishedId, 'permalink' => $this->fetchPermalink($token, $publishedId)];
     }
 
     private function createContainer(string $sid, string $token, array $params): string
@@ -150,7 +183,7 @@ class InstagramPublishDriver implements PublishDriver
 
     private function waitUntilReady(string $token, string $containerId, int $wait = self::DEFAULT_WAIT): void
     {
-        $interval = $wait === self::REEL_WAIT ? 5 : 2;
+        $interval = $wait === self::VIDEO_WAIT ? 5 : 2;
 
         PollStatus::request(fn () => Http::get("https://graph.instagram.com/v22.0/{$containerId}", [
             'fields' => 'status_code,status',

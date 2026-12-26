@@ -25,6 +25,7 @@ import type { ComponentProps } from "react";
 import { AccountAvatar } from "@/components/account-avatar";
 import { VideoPreview } from "@/components/video-preview";
 import { useMediaImage } from "@/shared/hooks/use-media-image";
+import { isStory, livePermalink } from "@/shared/lib/stories";
 import { cn } from "@/shared/lib/utils";
 import { formatMetricValue, metricIcon } from "@/shared/platforms/metrics";
 import type { Media, Paginated, Post } from "@/shared/types";
@@ -185,8 +186,8 @@ function FeedPostCard({
   const iso = post.scheduled_at ?? post.published_at;
   const time = iso ? format(new Date(iso), "h:mm a") : null;
 
-  const permalink =
-    typeof post.metadata?.permalink === "string" ? (post.metadata.permalink as string) : null;
+  const permalink = livePermalink(post);
+  const story = isStory(post);
 
   const media = post.media ?? [];
   const hasActions = viewable || editable || canRetry || deletable || Boolean(permalink);
@@ -219,19 +220,23 @@ function FeedPostCard({
             </div>
           </div>
         </div>
-        <CardAction>
+        <CardAction className="flex items-center gap-1.5">
+          {story && <Badge variant="outline">Story</Badge>}
           <Badge variant={variant}>{label}</Badge>
         </CardAction>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-3">
-        <p className="line-clamp-6 text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">
-          {post.content?.trim() ? (
-            post.content
-          ) : (
-            <span className="text-muted-foreground italic">No text content</span>
-          )}
-        </p>
+        {/* A Story usually has no text, so don't point that out. */}
+        {(!story || Boolean(post.content?.trim())) && (
+          <p className="line-clamp-6 text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">
+            {post.content?.trim() ? (
+              post.content
+            ) : (
+              <span className="text-muted-foreground italic">No text content</span>
+            )}
+          </p>
+        )}
         {media.length > 0 && <MediaGrid media={media} />}
       </CardContent>
 

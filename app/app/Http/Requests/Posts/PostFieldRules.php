@@ -53,6 +53,7 @@ class PostFieldRules
         return [
             $key => $rootRules,
             "{$key}.topic_tag" => ['nullable', 'string'],
+            // `story` publishes to Instagram or Facebook as a Story. Any other value is only stored.
             "{$key}.post_type" => ['nullable', 'string'],
             "{$key}.link" => ['nullable', 'url'],
             "{$key}.privacy_level" => ['nullable', 'string', 'in:'.implode(',', self::PRIVACY_LEVELS)],

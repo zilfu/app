@@ -26,7 +26,7 @@ trait DescribesPostFields
     {
         return $schema->object([
             'topic_tag' => $schema->string()->description('Threads topic tag.'),
-            'post_type' => $schema->string()->description('Platform-specific post type.'),
+            'post_type' => $schema->string()->description('Set to "story" to publish to Instagram or Facebook as a Story, which is gone after 24 hours. A Story takes exactly one image or video (a video up to 60 seconds), shows no text, and cannot have children or a follow-up comment. Leave out for a normal post.'),
             'link' => $schema->string()->description('URL attached to the post.'),
             'privacy_level' => $schema->string()->enum(PostFieldRules::PRIVACY_LEVELS)->description('TikTok audience for the post. Defaults to SELF_ONLY.'),
             'allow_comments' => $schema->boolean(),

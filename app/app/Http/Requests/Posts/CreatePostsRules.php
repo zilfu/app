@@ -6,6 +6,8 @@ use App\Rules\AccountInSpace;
 use App\Rules\CommentContentLength;
 use App\Rules\MatchesAccountSocial;
 use App\Rules\PlatformContentLength;
+use App\Rules\PostText;
+use App\Rules\StoryShape;
 use App\Rules\SupportedSocial;
 use App\Rules\YouTubePostShape;
 use Illuminate\Validation\Rule;
@@ -15,9 +17,6 @@ class CreatePostsRules
     /**
      * Scramble publishes the comment above a rule as that field's description,
      * so those are written for API clients.
-     *
-     * YouTube needs no text, because a Short is usually posted with only a
-     * title.
      *
      * @return array<string, array<int, mixed>>
      */
@@ -33,9 +32,9 @@ class CreatePostsRules
                 // One entry per account to post to.
                 'items' => ['required', 'array', 'min:1'],
                 'items.*.account_id' => ['required', 'integer', 'exists:accounts,id', new AccountInSpace],
-                'items.*.social' => ['required', 'string', new SupportedSocial, new MatchesAccountSocial, new YouTubePostShape],
-                // The caption. Required on every network except YouTube, where it is the optional video description.
-                'items.*.main.content' => ['required_unless:items.*.social,youtube', 'nullable', 'string', new PlatformContentLength],
+                'items.*.social' => ['required', 'string', new SupportedSocial, new MatchesAccountSocial, new YouTubePostShape, new StoryShape],
+                // The caption. Required, except on YouTube, where it is the optional video description, and for a Story, which shows no text.
+                'items.*.main.content' => [new PostText, 'nullable', 'string', new PlatformContentLength],
                 // A follow-up comment, added after the post goes live.
                 'comment' => ['nullable', 'array'],
                 'comment.content' => ['required_with:comment', 'string', new CommentContentLength],
@@ -65,7 +64,6 @@ class CreatePostsRules
             'items.*.metadata.board_id.required_if' => 'A Pinterest post needs a board ID.',
             'items.required' => 'Select at least one account.',
             'items.*.account_id.exists' => 'Account not found.',
-            'items.*.main.content.required_unless' => 'Write something to post.',
             'items.*.metadata.title.max' => 'A title cannot be longer than 100 characters.',
             'items.*.metadata.link.url' => 'The link must be a full URL, starting with https://.',
             'items.*.metadata.cover_image_url.url' => 'The cover image must be a full URL, starting with https://.',

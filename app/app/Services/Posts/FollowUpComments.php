@@ -30,6 +30,10 @@ class FollowUpComments
             abort(422, "Scheduled comments aren't supported on {$post->account->social} yet.");
         }
 
+        if ($post->isStory()) {
+            abort(422, 'A Story cannot have a follow-up comment.');
+        }
+
         $exists = $post->scheduledComments()
             ->whereNotIn('status', [ScheduledCommentStatus::Cancelled, ScheduledCommentStatus::Error])
             ->exists();

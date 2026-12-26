@@ -3,6 +3,7 @@
 namespace App\Services\Posts;
 
 use App\Enums\PostStatus;
+use App\Enums\ScheduledCommentStatus;
 use App\Enums\WebhookEvent;
 use App\Http\Requests\Posts\PostFieldRules;
 use App\Jobs\PublishPost;
@@ -80,6 +81,7 @@ class PostUpdater
 
         $resolved = $this->resolver->resolveItems([[
             'social' => $post->account->social,
+            'metadata' => $hasMetadata ? ($validated['metadata'] ?? null) : $post->metadata,
             'main' => ['media' => $validated['media'] ?? []],
             'children' => $validated['children'] ?? [],
         ]], $user, $space)[0];
@@ -130,6 +132,15 @@ class PostUpdater
 
             if (! empty($updates)) {
                 $post->update($updates);
+            }
+
+            /**
+             * A post that became a Story can't be commented on anymore.
+             */
+            if ($hasMetadata && $post->isStory()) {
+                $post->scheduledComments()
+                    ->whereIn('status', [ScheduledCommentStatus::Pending, ScheduledCommentStatus::Skipped])
+                    ->update(['status' => ScheduledCommentStatus::Cancelled]);
             }
 
             $detached = [];

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PostCreatedWith;
 use App\Enums\PostStatus;
 use App\Services\Posts\FirstPostReporter;
+use App\Support\Story;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -87,6 +88,27 @@ class Post extends Model
     public function scopePublishedBetween(\Illuminate\Database\Eloquent\Builder $query, Carbon $from, Carbon $to): void
     {
         $query->whereBetween('published_at', [$from->copy()->utc(), $to->copy()->utc()]);
+    }
+
+    /**
+     * Posts that aren't Stories.
+     *
+     * A Story is gone after 24 hours, and the networks don't answer for its id
+     * the way they do for a post's.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<Post>  $query
+     */
+    public function scopeWithoutStories(\Illuminate\Database\Eloquent\Builder $query): void
+    {
+        $query->where(fn ($query) => $query
+            ->whereNull('metadata->post_type')
+            ->orWhere('metadata->post_type', '!=', Story::POST_TYPE)
+            ->orWhereRelation('account', fn ($account) => $account->whereNotIn('social', Story::SOCIALS)));
+    }
+
+    public function isStory(): bool
+    {
+        return Story::is($this->account?->social, $this->metadata);
     }
 
     public function user(): BelongsTo

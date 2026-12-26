@@ -82,7 +82,8 @@ class MediaLimits
      * Get why an asset can't be published, if it can't.
      *
      * Pass $social to apply that network's own video limits instead of the
-     * defaults, and $inCarousel when the post has other files too.
+     * defaults, and $inCarousel when the post has other files too. A Story has
+     * its own limits, named by Story::limitsKey().
      */
     public function violation(Media $media, ?string $social = null, bool $inCarousel = false): ?string
     {

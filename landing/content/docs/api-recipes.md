@@ -3,7 +3,7 @@ title: API recipes
 description: Copy-and-paste API requests for common jobs, such as posting with media, using the queue, and reading analytics.
 section: Developers
 order: 610
-updated_at: 2026-12-12
+updated_at: 2026-12-26
 ---
 
 Each recipe is a complete request. They assume your key is in `ZILFU_TOKEN`, your workspace id is `42`, and your account id is `310`. See the [API quickstart](/docs/api-quickstart) to find your own values.
@@ -126,6 +126,21 @@ Only the API and the [MCP server](/docs/mcp-tools) can publish a multi-part thre
 ```
 
 Use it only for Threads and X. Other networks publish each part as a separate post.
+
+## Publish a Story
+
+Set `post_type` to `story` for an Instagram or Facebook account, and send exactly one image or video. `content` is optional, because a Story does not show it:
+
+```json
+{
+  "account_id": 312,
+  "social": "instagram",
+  "main": { "media": [{ "url": "https://…/story.jpg", "type": "image" }] },
+  "metadata": { "post_type": "story" }
+}
+```
+
+See [Stories](/docs/stories) for the shape and length of the file. Any other `post_type` is stored but changes nothing.
 
 ## Pin to a Pinterest board
 

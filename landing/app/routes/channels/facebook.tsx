@@ -47,7 +47,7 @@ const faq = [
   {
     question: "What kinds of Facebook posts can I schedule?",
     answer:
-      "Text posts, a single photo, several photos in one post, and Reels. Each one publishes on its own at the time you pick.",
+      "Text posts, a single photo, several photos in one post, Reels, and Page Stories. Each one publishes on its own at the time you pick.",
   },
   {
     question: "How many Facebook Pages can I connect?",
@@ -483,8 +483,8 @@ const details = [
   },
   {
     icon: Images,
-    title: "Photos, albums and Reels",
-    body: "Post one photo, several in a single post, or a Reel.",
+    title: "Photos, Reels and Stories",
+    body: "Post one photo, several in a single post, a Reel, or a Story.",
   },
   {
     icon: Share2,

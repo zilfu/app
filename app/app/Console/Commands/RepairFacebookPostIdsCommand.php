@@ -148,6 +148,7 @@ class RepairFacebookPostIdsCommand extends Command
         return Post::query()
             ->with('account')
             ->whereNotNull('metadata->platform_id')
+            ->withoutStories()
             ->whereNull('platform_unavailable_at')
             ->whereRelation('account', 'social', 'facebook')
             ->when($this->option('account'), fn ($query, $account) => $query->where('account_id', $account))

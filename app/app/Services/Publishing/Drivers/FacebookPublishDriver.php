@@ -6,10 +6,15 @@ use App\Contracts\PublishDriver;
 use App\Enums\AccountCapability;
 use App\Enums\MediaType;
 use App\Enums\ReplyKind;
+use App\Exceptions\PostUnpublishableException;
 use App\Models\Account;
 use App\Services\OAuth\Concerns\DetectsScopeDenial;
+use App\Support\PollStatus;
 use App\Support\ReplyTarget;
+use App\Support\Story;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 
 class FacebookPublishDriver implements PublishDriver
 {
@@ -64,6 +69,10 @@ class FacebookPublishDriver implements PublishDriver
         $token = $session['access_token'];
         $pageId = $account->sid;
         $media = $payload['media'];
+
+        if (Story::requested($payload['metadata'] ?? null)) {
+            return $this->publishStory($pageId, $token, $media);
+        }
 
         if ($media->isEmpty()) {
             return $this->publishText($pageId, $token, $payload['content']);
@@ -169,6 +178,109 @@ class FacebookPublishDriver implements PublishDriver
             'id' => is_string($postId) ? $this->qualifyPostId($pageId, $postId) : $response['id'],
             'permalink' => $this->absolutePermalink($node['permalink_url'] ?? null),
         ];
+    }
+
+    /**
+     * Publish a Story, which has no text.
+     *
+     * @param  Collection<int, \App\Models\Media>  $media
+     * @return array{id: string, permalink: ?string}
+     */
+    private function publishStory(string $pageId, string $token, Collection $media): array
+    {
+        if ($media->count() !== 1) {
+            throw new PostUnpublishableException('A Story takes one image or video. Attach a single file, then schedule the post again.');
+        }
+
+        $item = $media->first();
+
+        $postId = $item->type === MediaType::Video
+            ? $this->publishVideoStory($pageId, $token, $item->url)
+            : $this->publishPhotoStory($pageId, $token, $item->url);
+
+        return ['id' => $postId, 'permalink' => $this->fetchStoryPermalink($pageId, $token, $postId)];
+    }
+
+    private function publishPhotoStory(string $pageId, string $token, string $imageUrl): string
+    {
+        $photo = Http::asForm()->post("https://graph.facebook.com/v22.0/{$pageId}/photos", [
+            'url' => $imageUrl,
+            'published' => 'false',
+            'access_token' => $token,
+        ])->throw()->json();
+
+        $response = Http::asForm()->post("https://graph.facebook.com/v22.0/{$pageId}/photo_stories", [
+            'photo_id' => $photo['id'],
+            'access_token' => $token,
+        ])->throw()->json();
+
+        return (string) $response['post_id'];
+    }
+
+    /**
+     * Facebook fetches the video from our storage, and only publishes it once
+     * it has the whole file.
+     */
+    private function publishVideoStory(string $pageId, string $token, string $videoUrl): string
+    {
+        $endpoint = "https://graph.facebook.com/v22.0/{$pageId}/video_stories";
+
+        $upload = Http::asForm()->post($endpoint, [
+            'upload_phase' => 'start',
+            'access_token' => $token,
+        ])->throw()->json();
+
+        Http::withHeaders(['Authorization' => "OAuth {$token}", 'file_url' => $videoUrl])
+            ->timeout(self::VIDEO_TIMEOUT)
+            ->post($upload['upload_url'])
+            ->throw();
+
+        $this->waitUntilUploaded($token, $upload['video_id']);
+
+        $response = Http::asForm()->post($endpoint, [
+            'upload_phase' => 'finish',
+            'video_id' => $upload['video_id'],
+            'access_token' => $token,
+        ])->throw()->json();
+
+        return (string) $response['post_id'];
+    }
+
+    private function waitUntilUploaded(string $token, string $videoId): void
+    {
+        PollStatus::request(fn () => Http::get("https://graph.facebook.com/v22.0/{$videoId}", [
+            'fields' => 'status',
+            'access_token' => $token,
+        ])->throw()->json('status') ?? [])
+            ->onResolve(fn (array $status) => match (true) {
+                in_array($status['video_status'] ?? null, ['error', 'expired'], true),
+                ($status['uploading_phase']['status'] ?? null) === 'error',
+                ($status['processing_phase']['status'] ?? null) === 'error' => 'failed',
+                ($status['video_status'] ?? null) === 'ready',
+                ($status['uploading_phase']['status'] ?? null) === 'complete' => 'success',
+                default => null,
+            })
+            ->onFail(fn (array $status) => throw new RuntimeException(
+                'Facebook could not process the video: '.($status['uploading_phase']['error']['message']
+                    ?? $status['processing_phase']['error']['message']
+                    ?? 'it gave no reason.')
+            ))
+            ->every(3)
+            ->attempts(40)
+            ->timeout(fn () => throw new RuntimeException('Facebook took too long to receive the video.'))
+            ->start();
+    }
+
+    /**
+     * A Story can't be read by its id, so find its link among the page's
+     * Stories.
+     */
+    private function fetchStoryPermalink(string $pageId, string $token, string $postId): ?string
+    {
+        $stories = $this->fetchNode($token, "{$pageId}/stories", 'post_id,url')['data'] ?? [];
+        $story = collect($stories)->first(fn ($story) => (string) ($story['post_id'] ?? '') === $postId);
+
+        return $this->absolutePermalink($story['url'] ?? null);
     }
 
     /**

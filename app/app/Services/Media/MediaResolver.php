@@ -6,6 +6,7 @@ use App\Enums\MediaType;
 use App\Models\Media;
 use App\Models\Space;
 use App\Models\User;
+use App\Support\Story;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -33,7 +34,7 @@ class MediaResolver
      * Resolve the media of several post items, so each unique URL becomes one
      * row.
      *
-     * @param  array<int, array{social?: string|null, main?: array{media?: array<int, array{url: string, type?: string, name?: string}>}, children?: array<int, array{media?: array<int, array{url: string, type?: string, name?: string}>}>}>  $items
+     * @param  array<int, array{social?: string|null, metadata?: array<string, mixed>|null, main?: array{media?: array<int, array{url: string, type?: string, name?: string}>}, children?: array<int, array{media?: array<int, array{url: string, type?: string, name?: string}>}>}>  $items
      * @return array<int, array{main: array<int, Media>, children: array<int, array<int, Media>>}>
      */
     public function resolveItems(array $items, User $user, ?Space $space = null): array
@@ -75,7 +76,7 @@ class MediaResolver
                 ),
             ];
 
-            $social = $item['social'] ?? null;
+            $social = Story::limitsKey($item['social'] ?? null, $item['metadata'] ?? null);
 
             foreach ([$resolved[$index]['main'], ...array_values($resolved[$index]['children'])] as $list) {
                 $inCarousel = count($list) > 1;

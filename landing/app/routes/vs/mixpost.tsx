@@ -39,7 +39,7 @@ const faq = [
   {
     question: "Is Zilfu a good Mixpost alternative?",
     answer:
-      "Yes, for teams. Zilfu includes approvals, unlimited people and an inbox for comments on every plan, from $19 a month. On Mixpost Cloud, teams and approvals start at $79 a month. Mixpost is the better choice if you need Bluesky, Mastodon, Google Business or Instagram Stories.",
+      "Yes, for teams. Zilfu includes approvals, unlimited people and an inbox for comments on every plan, from $19 a month. On Mixpost Cloud, teams and approvals start at $79 a month. Mixpost is the better choice if you need Bluesky, Mastodon or Google Business.",
   },
   {
     question: "How much does Mixpost cost?",
@@ -64,7 +64,7 @@ const faq = [
   {
     question: "What does Mixpost do that Zilfu doesn't?",
     answer:
-      "It posts to Bluesky, Mastodon, Pixelfed and Google Business. It publishes Instagram Stories, and it has an AI assistant that writes text and makes images. Its Enterprise version lets you sell the tool to your own customers. On Zilfu, you connect the AI assistant that you already use.",
+      "It posts to Bluesky, Mastodon, Pixelfed and Google Business. It has an AI assistant that writes text and makes images. Its Enterprise version lets you sell the tool to your own customers. On Zilfu, you connect the AI assistant that you already use.",
   },
   {
     question: "What do I need to host each one myself?",
@@ -99,7 +99,7 @@ export function meta() {
         isPartOf: { "@id": `${siteOrigin}/#website` },
         about: { "@id": `${siteOrigin}/#software` },
         datePublished: "2026-12-24T00:00:00Z",
-        dateModified: "2026-12-24T00:00:00Z",
+        dateModified: "2026-12-26T00:00:00Z",
         publisher: { "@id": `${siteOrigin}/#organization` },
       },
     },
@@ -216,7 +216,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
       ["X", "Every plan", "Self-hosted only", "zilfu"],
       ["YouTube", "Self-hosted only", "Yes", "mixpost"],
       ["Bluesky, Mastodon, Google Business", "Not yet", "Yes", "mixpost"],
-      ["Instagram Stories", "None", "Yes", "mixpost"],
+      ["Instagram Stories", "Yes", "Yes", null],
     ],
   },
   {
@@ -583,7 +583,7 @@ export default function Page() {
                 Zilfu vs Mixpost, <span className="text-muted-foreground">line by line.</span>
               </span>
             }
-            lead="Mixpost takes extra networks, Stories and AI writing. Zilfu takes teams, X and a free version with everything in it."
+            lead="Mixpost takes extra networks and AI writing. Zilfu takes teams, X and a free version with everything in it."
           />
           <div className="mt-14">
             <HeadToHead />

@@ -12,7 +12,7 @@ export function useMediaLimits() {
  * Get the problems of the attached media.
  *
  * The selected networks (`socials`) decide the limits, because one file must fit them
- * all.
+ * all. A Story has its own limits, named by `limitsKeyFor`.
  */
 export function useMediaIssues(media: Media[], socials: string[] = []) {
   const limits = useMediaLimits();

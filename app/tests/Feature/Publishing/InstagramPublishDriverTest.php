@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\MediaType;
+use App\Exceptions\PostUnpublishableException;
 use App\Models\Account;
 use App\Models\Media;
 use App\Models\Post;
@@ -69,6 +70,46 @@ it('publishes a single video as reel', function () {
         && ! str_contains($request->url(), '/media_publish')
         && ($request->data()['media_type'] ?? null) === 'REELS'
     );
+});
+
+it('publishes a story without its text', function (bool $video) {
+    Http::fake([
+        'graph.instagram.com/v22.0/*/media' => Http::response(['id' => 'container-story']),
+        'graph.instagram.com/v22.0/container-story*' => Http::response(['status_code' => 'FINISHED']),
+        'graph.instagram.com/v22.0/*/media_publish' => Http::response(['id' => 'published-story']),
+        'graph.instagram.com/v22.0/published-story*' => Http::response(['permalink' => 'https://instagram.com/stories/1']),
+    ]);
+
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+    $media = Media::factory()->create(['post_id' => $post->id, 'type' => $video ? MediaType::Video : MediaType::Image]);
+
+    $result = $this->driver->publish($this->account, [
+        'content' => 'Only kept in Zilfu',
+        'media' => collect([$media]),
+        'metadata' => ['post_type' => 'story'],
+    ]);
+
+    expect($result)->toBe(['id' => 'published-story', 'permalink' => 'https://instagram.com/stories/1']);
+
+    Http::assertSent(fn ($request) => str_ends_with($request->url(), '/media')
+        && $request->data()['media_type'] === 'STORIES'
+        && $request->data()[$video ? 'video_url' : 'image_url'] === $media->url
+        && ! array_key_exists('caption', $request->data())
+    );
+})->with(['image' => false, 'video' => true]);
+
+it('refuses a story with several files', function () {
+    Http::fake();
+
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+
+    expect(fn () => $this->driver->publish($this->account, [
+        'content' => '',
+        'media' => Media::factory()->count(2)->create(['post_id' => $post->id]),
+        'metadata' => ['post_type' => 'story'],
+    ]))->toThrow(PostUnpublishableException::class);
+
+    Http::assertNothingSent();
 });
 
 it('publishes a carousel post with multiple media', function () {

@@ -240,6 +240,122 @@ describe("PostComposer (create) payload", () => {
   });
 });
 
+/** Opens the version of an account, and makes it a story. */
+async function makeStory(name: string) {
+  await userEvent.click(screen.getByRole("button", { name: new RegExp(`^Edit for ${name}`) }));
+  await userEvent.click(screen.getByRole("radio", { name: "Story" }));
+}
+
+describe("PostComposer (create) stories", () => {
+  beforeEach(() => {
+    resetInertia();
+    request.mockReset();
+    request.mockResolvedValue({ data: [] });
+  });
+
+  const everyone = [
+    account({ id: 1, social: "instagram", display_name: "Insta", handler: "insta" }),
+    account({ id: 2, social: "facebook", display_name: "Page", handler: "page" }),
+    account({ id: 3, social: "threads", display_name: "Threads", handler: "threads" }),
+  ];
+
+  function compose(accounts: Account[]) {
+    render(
+      <PostComposer
+        intent="create"
+        open
+        onOpenChange={() => {}}
+        space={space}
+        accounts={accounts}
+      />,
+    );
+  }
+
+  it("offers the choice on an open instagram or facebook account only", async () => {
+    compose(everyone);
+
+    expect(screen.queryByRole("radio", { name: "Story" })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /^Edit for Insta/ }));
+    expect(screen.getByText("Publish on Instagram as")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /^Edit for Page/ }));
+    expect(screen.getByText("Publish on Facebook as")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /^Edit for Threads/ }));
+    expect(screen.queryByRole("radio", { name: "Story" })).not.toBeInTheDocument();
+  });
+
+  it("makes a story of one account and a post of the others", async () => {
+    compose(everyone);
+
+    await makeStory("Page");
+
+    expect(screen.getByLabelText("Story preview on Facebook")).toBeInTheDocument();
+    expect(screen.getByText("Story · Needs an image or a video")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Schedule" }));
+
+    const items = formRequests[0].data.items as { metadata?: unknown }[];
+
+    expect(
+      items.map((item) => {
+        return item.metadata;
+      }),
+    ).toEqual([undefined, { post_type: "story" }, undefined]);
+  });
+
+  it("drops the follow-up comment when there are only stories", async () => {
+    compose([everyone[0]]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Add follow-up comment" }));
+    await userEvent.type(screen.getByPlaceholderText("Add a comment with your link…"), "more");
+    await userEvent.click(screen.getByRole("radio", { name: "Story" }));
+
+    expect(screen.queryByPlaceholderText("Add a comment with your link…")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Schedule" }));
+
+    expect(formRequests[0].data).not.toHaveProperty("comment");
+  });
+
+  it("asks for the file instead of the text on a story", async () => {
+    compose(everyone);
+
+    await userEvent.type(screen.getByRole("textbox", { name: "Main post" }), "Winter menu");
+    await makeStory("Insta");
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add media" })).toHaveTextContent(
+      "Add an image or a video",
+    );
+
+    // The other accounts still show the text.
+    expect(screen.getByRole("heading", { name: "Create Post" })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /All accounts/ }));
+
+    expect(screen.getByRole("textbox", { name: "Main post" })).toHaveValue("Winter menu");
+  });
+
+  it("asks for the file in the shared version when every account is a story", async () => {
+    compose(everyone.slice(0, 2));
+
+    await makeStory("Insta");
+    await makeStory("Page");
+    await userEvent.click(screen.getByRole("button", { name: /All accounts/ }));
+
+    expect(screen.getByRole("heading", { name: "Create Story" })).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
+  it("offers no story on the other networks", () => {
+    compose([everyone[2]]);
+
+    expect(screen.queryByRole("radio", { name: "Story" })).not.toBeInTheDocument();
+  });
+});
+
 describe("PostComposer (create) schedule", () => {
   beforeEach(() => {
     resetInertia();

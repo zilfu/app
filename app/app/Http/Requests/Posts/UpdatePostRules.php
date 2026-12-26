@@ -7,7 +7,10 @@ use App\Enums\PostStatus;
 use App\Models\Post;
 use App\Models\User;
 use App\Rules\PlatformContentLength;
+use App\Rules\StoryShape;
 use App\Rules\TikTokPhotoTitle;
+use App\Services\Media\MediaLimits;
+use App\Support\Story;
 use Illuminate\Support\Facades\Validator as ValidatorFacade;
 use Illuminate\Validation\Validator;
 
@@ -37,6 +40,11 @@ class UpdatePostRules
         //
         // Don't turn this into a docblock, because Scramble would publish it.
         $content = ['sometimes', 'string', 'max:63206', new PlatformContentLength($social, $isPhoto)];
+
+        // A Story doesn't show its text, so it needs none and has no limit.
+        if (Story::is($social, self::metadata($post, $input))) {
+            $content = ['sometimes', 'nullable', 'string', 'max:63206'];
+        }
 
         $rules = array_merge(
             [
@@ -130,14 +138,20 @@ class UpdatePostRules
     }
 
     /**
-     * Switching a TikTok post between photo and video changes its limits, so
-     * check the stored fields again.
+     * Check what depends on both the update and the stored post.
+     *
+     * Switching a TikTok post between photo and video changes its limits, and
+     * so does turning a post into a Story or back.
      *
      * @param  array<string, mixed>  $input
      */
     public static function after(?Post $post, array $input): callable
     {
         return function (Validator $validator) use ($post, $input): void {
+            if ($post !== null) {
+                self::checkStory($validator, $post, $input);
+            }
+
             if ($post?->account?->social !== 'tiktok' || ! array_key_exists('media', $input)) {
                 return;
             }
@@ -157,6 +171,77 @@ class UpdatePostRules
                 }
             }
         };
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    private static function checkStory(Validator $validator, Post $post, array $input): void
+    {
+        $social = $post->account->social;
+        $metadata = self::metadata($post, $input);
+        $sendsMedia = array_key_exists('media', $input);
+
+        /**
+         * Older posts may hold any `post_type`, which must not stop an update
+         * that doesn't touch it.
+         */
+        if (array_key_exists('metadata', $input) || Story::is($social, $metadata)) {
+            $problems = StoryShape::problems(
+                $social,
+                $metadata,
+                $sendsMedia ? count((array) $input['media']) : $post->media->count(),
+                array_key_exists('children', $input) ? ! empty($input['children']) : $post->children->isNotEmpty(),
+            );
+
+            foreach ($problems as $field => $problem) {
+                if (! $validator->errors()->has($field)) {
+                    $validator->errors()->add($field, $problem);
+                }
+            }
+        }
+
+        if (Story::is($social, $metadata) === $post->isStory()) {
+            return;
+        }
+
+        /**
+         * MediaResolver checks the files that are sent, but not the ones that
+         * the post keeps.
+         */
+        if (! $sendsMedia && ! $validator->errors()->has('media')) {
+            foreach ($post->media as $media) {
+                $violation = app(MediaLimits::class)
+                    ->violation($media, Story::limitsKey($social, $metadata), $post->media->count() > 1);
+
+                if ($violation !== null) {
+                    $validator->errors()->add('media', $violation);
+
+                    break;
+                }
+            }
+        }
+
+        if ($post->isStory() && ! array_key_exists('content', $input)) {
+            $stored = ValidatorFacade::make(
+                ['content' => $post->content],
+                ['content' => ['nullable', new PlatformContentLength($social)]],
+            );
+
+            foreach ($stored->errors()->get('content') as $message) {
+                $validator->errors()->add('content', $message);
+            }
+        }
+    }
+
+    /**
+     * Get the settings the post will have, which an update replaces as a whole.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private static function metadata(?Post $post, array $input): mixed
+    {
+        return array_key_exists('metadata', $input) ? $input['metadata'] : $post?->metadata;
     }
 
     /**

@@ -2,6 +2,7 @@ import { Badge } from "@zilfu/design/badge";
 import { ExternalLinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { formatDateTime } from "@/shared/lib/dates";
+import { isStory, livePermalink } from "@/shared/lib/stories";
 import { PLATFORMS } from "@/shared/platforms/registry";
 import type { Post } from "@/shared/types";
 import { statusLabel, statusVariant } from "../domain/post-status";
@@ -27,7 +28,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export function ComposerDetails({ post }: { post: Post }) {
   const status = String(post.status);
   const label = statusLabel[status] ?? status;
-  const permalink = typeof post.metadata?.permalink === "string" ? post.metadata.permalink : null;
+  const permalink = livePermalink(post);
 
   const network =
     PLATFORMS.find((platform) => {
@@ -41,6 +42,7 @@ export function ComposerDetails({ post }: { post: Post }) {
         <Row label="Status">
           <Badge variant={statusVariant[label.toLowerCase()] ?? "secondary"}>{label}</Badge>
         </Row>
+        {isStory(post) && <Row label="Format">Story</Row>}
         {post.scheduled_at && <Row label="Scheduled">{formatDateTime(post.scheduled_at)}</Row>}
         {post.published_at && <Row label="Published">{formatDateTime(post.published_at)}</Row>}
         <Row label="Source">{post.created_with ? SOURCE[post.created_with] : "Unknown"}</Row>
