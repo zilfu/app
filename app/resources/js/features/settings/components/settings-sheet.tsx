@@ -53,7 +53,7 @@ const SETTINGS_GROUPS: Array<{ label: string; sections: SettingsSection[] }> = [
         id: "ai-agents",
         icon: BotIcon,
         label: "AI agents",
-        description: "Connect MCP clients and the command line to your Zilfu workspace.",
+        description: "Connect Claude, ChatGPT, coding agents and the command line.",
       },
       {
         id: "api",

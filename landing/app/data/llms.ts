@@ -216,7 +216,7 @@ export const llmsSections = {
       path: "/features/ai-assistant",
       label: "AI assistant (MCP)",
       blurb:
-        "Connect any MCP-compatible AI assistant, like Claude, to draft, schedule, and publish in your workspace through a personal access token, within your permissions and plan limits.",
+        "Connect any MCP-compatible AI assistant, like Claude or ChatGPT, to draft, schedule, and publish in your workspace. You approve it in the browser, and it works within your permissions and plan limits.",
     },
   ],
   "Supported channels": [

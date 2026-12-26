@@ -8,21 +8,30 @@ return [
     |--------------------------------------------------------------------------
     |
     | Which hosts a dynamically registered OAuth client may send users back to
-    | after they approve the connector. The package ships "*"; an allow-list is
-    | the point of the setting, since /oauth/register is unauthenticated by
+    | after they approve the connection. The package ships "*"; an allow-list
+    | is the point of the setting, since /oauth/register is unauthenticated by
     | design and anyone may create a client.
     |
-    | Both Claude hosts are listed on purpose. Anthropic's callback is
-    | https://claude.ai/api/mcp/auth_callback today and they have said it may
-    | move to claude.com, so dropping either one would break the connector on
-    | the day they switch. Add a host here only for a client we intend to
-    | support; a client registering any other redirect gets a 400.
+    | A client that registers several addresses is refused if one of them is
+    | missing here. Cursor sends its web and app addresses together, and VS
+    | Code sends vscode.dev next to its local one, so those hosts have to stay
+    | even though most sign-ins return to localhost.
+    |
+    | Localhost is a program on the person's own computer: Claude Code, Codex,
+    | Gemini CLI and most editors. The consent screen says so, because any
+    | program there can claim any name.
     |
     */
 
     'redirect_domains' => [
         'https://claude.ai',
         'https://claude.com',
+        'https://chatgpt.com',
+        'https://www.cursor.com',
+        'https://vscode.dev',
+        'https://insiders.vscode.dev',
+        'http://localhost',
+        'http://127.0.0.1',
     ],
 
     /*
@@ -30,21 +39,33 @@ return [
     | Allowed Custom Schemes
     |--------------------------------------------------------------------------
     |
-    | Native desktop OAuth clients like Cursor and VS Code use private-use URI
-    | schemes (RFC 8252) for redirect callbacks instead of standard schemes
-    | like HTTPS. Here, you may list which custom schemes you will allow.
-    |
-    | Deliberately empty: those clients already connect with a personal access
-    | token (see resources/js/features/settings/domain/mcp-clients.ts), so
-    | nothing needs a private-use scheme yet. A scheme listed here has no host
-    | to validate against, so add one only when a client actually requires it.
+    | Desktop apps that return through an address only they open (RFC 8252),
+    | such as cursor://anysphere.cursor-mcp/oauth/callback and
+    | warp://mcp/oauth2callback. A scheme has no host to check, so add one only
+    | for an app that needs it.
     |
     */
 
     'custom_schemes' => [
-        // 'claude',
-        // 'cursor',
-        // 'vscode',
+        'cursor',
+        'warp',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Allowed Origins
+    |--------------------------------------------------------------------------
+    |
+    | Sites whose own pages may call the MCP server. Requests that name any
+    | other origin get a 403. Programs and servers send no origin and always
+    | pass, and so do this app and localhost.
+    |
+    */
+
+    'allowed_origins' => [
+        'https://claude.ai',
+        'https://claude.com',
+        'https://chatgpt.com',
     ],
 
     /*

@@ -1,6 +1,6 @@
 {{--
-    The OAuth consent screen, shown when someone connects an MCP client — a
-    Claude connector, today — to their account.
+    The OAuth consent screen, shown when someone connects an MCP client, such
+    as Claude, ChatGPT or Claude Code, to their account.
 
     Published from laravel/mcp and then rewritten: the packaged version pulled
     Instrument Sans off fonts.bunny.net, which no other page in this app does,
@@ -8,7 +8,8 @@
     white screen. Both now follow the app shell (resources/views/app.blade.php)
     instead. Passport ships no view of its own, so this is the only thing
     standing between a person and granting access — it says what is being
-    granted, to whom, as whom.
+    granted, to whom, as whom. $assistant is the name we stand behind, and
+    $site where the answer goes, or null for a program on their computer.
 --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -18,7 +19,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
 
-    <title>Authorize {{ $client->name }} — {{ config('app.name') }}</title>
+    <title>Authorize {{ $assistant }} — {{ config('app.name') }}</title>
 
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
@@ -44,12 +45,12 @@
         <div class="w-full max-w-md rounded-xl border bg-card text-card-foreground shadow-sm">
             <div class="p-6 space-y-2">
                 <h1 class="text-xl font-semibold tracking-tight">
-                    Connect {{ $client->name }} to {{ config('app.name') }}?
+                    Connect {{ $assistant }} to {{ config('app.name') }}?
                 </h1>
 
                 <p class="text-sm text-muted-foreground">
-                    {{ $client->name }} is asking to use your {{ config('app.name') }} account
-                    through the MCP server. You can revoke this at any time.
+                    {{ $assistant }} is asking to use your {{ config('app.name') }} account.
+                    You can disconnect it at any time in Settings → AI agents.
                 </p>
             </div>
 
@@ -73,6 +74,17 @@
                         </ul>
                     </div>
                 @endif
+
+                {{-- A program on the computer can call itself anything, so the
+                     person who started it is the only one who can vouch. --}}
+                <p class="text-sm text-muted-foreground">
+                    @if ($site)
+                        You will return to <span class="font-medium text-foreground">{{ $site }}</span>.
+                    @else
+                        This request comes from <span class="font-medium text-foreground">a program on your
+                            computer</span>. Authorize it only if you just started connecting it yourself.
+                    @endif
+                </p>
             </div>
 
             <div class="flex items-center gap-3 border-t p-6">

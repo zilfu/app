@@ -3,8 +3,8 @@
 namespace App\Actions;
 
 use App\Models\User;
+use App\Services\ConnectedAssistants;
 use Illuminate\Support\Facades\DB;
-use Laravel\Passport\Passport;
 
 /**
  * Cut off every credential an account holds: password, remember-me cookie,
@@ -16,7 +16,7 @@ use Laravel\Passport\Passport;
  */
 class RevokeUserAccess
 {
-    public function __construct(private EndUserSessions $endSessions) {}
+    public function __construct(private EndUserSessions $endSessions, private ConnectedAssistants $assistants) {}
 
     public function handle(User $user): void
     {
@@ -25,21 +25,7 @@ class RevokeUserAccess
 
             $user->tokens()->delete();
 
-            $accessTokenIds = Passport::token()->newQuery()
-                ->where('user_id', $user->getKey())
-                ->pluck('id');
-
-            Passport::token()->newQuery()
-                ->whereIn('id', $accessTokenIds)
-                ->update(['revoked' => true]);
-
-            Passport::refreshToken()->newQuery()
-                ->whereIn('access_token_id', $accessTokenIds)
-                ->update(['revoked' => true]);
-
-            Passport::authCode()->newQuery()
-                ->where('user_id', $user->getKey())
-                ->update(['revoked' => true]);
+            $this->assistants->disconnect($user);
         });
 
         $this->endSessions->handle($user);

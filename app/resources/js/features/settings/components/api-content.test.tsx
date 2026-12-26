@@ -32,7 +32,10 @@ const APIKEY = {
   last_used_at: null,
 };
 
-function renderContent(tokens: Array<{ id: number; name: string }> = []) {
+function renderContent(
+  tokens: Array<{ id: number; name: string }> = [],
+  apiKey: typeof APIKEY | null = APIKEY,
+) {
   render(
     <ConfirmationContext.Provider
       value={() => {
@@ -40,7 +43,7 @@ function renderContent(tokens: Array<{ id: number; name: string }> = []) {
       }}
     >
       <ApiContent
-        apiKey={APIKEY}
+        apiKey={apiKey}
         tokens={tokens.map((token) => {
           return {
             ...token,
@@ -70,6 +73,67 @@ beforeEach(() => {
     created_at: "2026-08-01T10:00:00Z",
     last_used_at: null,
   });
+});
+
+it("keeps the key masked until it is asked for", async () => {
+  const user = renderContent();
+
+  expect(screen.getByTestId("api-key-value")).toHaveValue(MASKED);
+  expect($fetch).not.toHaveBeenCalled();
+
+  await user.click(screen.getByRole("button", { name: "Reveal" }));
+
+  expect($fetch).toHaveBeenCalledWith("/api-tokens/reveal", { method: "POST" });
+  expect(screen.getByTestId("api-key-value")).toHaveValue(KEY);
+
+  await user.click(screen.getByRole("button", { name: "Hide" }));
+
+  expect(screen.getByTestId("api-key-value")).toHaveValue(MASKED);
+});
+
+it("shows the new key straight after a rotate", async () => {
+  const user = renderContent();
+
+  $fetch.mockResolvedValue({
+    id: 8,
+    masked: "8|zlf_••••••••••••••••••••••••zzzzz",
+    value: "8|zlf_brandnewkey000000000000000000000000zzzzz",
+    created_at: "2026-08-21T10:00:00Z",
+    last_used_at: null,
+  });
+
+  await user.click(screen.getByRole("button", { name: "Rotate" }));
+
+  expect($fetch).toHaveBeenCalledWith("/api-tokens/rotate", { method: "POST" });
+  expect(screen.getByTestId("api-key-value")).toHaveValue(
+    "8|zlf_brandnewkey000000000000000000000000zzzzz",
+  );
+});
+
+/**
+ * Signup mints the key and a migration backfilled the rest, so an account with
+ * none is the case both missed. The screen has to stay usable anyway: reading
+ * the key is what mints it, so Reveal is the way back to a working state.
+ */
+it("stays usable for an account that has no key on record", async () => {
+  const user = renderContent([], null);
+
+  expect(screen.getByText(/No key yet/)).toBeInTheDocument();
+  expect($fetch).not.toHaveBeenCalled();
+
+  await user.click(screen.getByRole("button", { name: "Reveal" }));
+
+  expect($fetch).toHaveBeenCalledWith("/api-tokens/reveal", { method: "POST" });
+  expect(screen.getByTestId("api-key-value")).toHaveValue(KEY);
+  /** The record arrived with it, so the card stops saying there is none. */
+  expect(screen.queryByText(/No key yet/)).not.toBeInTheDocument();
+});
+
+/** Nothing to paste yet, so the field says what belongs there instead. */
+it("shows a placeholder when there is no key", () => {
+  renderContent([], null);
+
+  expect(screen.getByTestId("api-key-value")).toHaveValue("<your-api-key>");
 });
 
 it("copies a request that runs as pasted, key and all", async () => {

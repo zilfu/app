@@ -8,7 +8,7 @@ import type { ApiKeyState } from "../use-cases/use-api-key";
 
 /**
  * The key itself. It is the first thing on the screen because it is the only
- * thing most people came for — the API, MCP and the CLI all take this one
+ * thing most people came for — the API, the CLI and MCP all take this one
  * string, and there is nothing to create before using them.
  */
 export function ApiKeyCard({ apiKey }: { apiKey: ApiKeyState }) {
@@ -28,7 +28,8 @@ export function ApiKeyCard({ apiKey }: { apiKey: ApiKeyState }) {
       <CardHeader>
         <CardTitle>Your API key</CardTitle>
         <CardDescription>
-          One key for the REST API, MCP, and the CLI. It can do whatever you can do — no more.
+          One key for the REST API, scripts, and tools that can't sign in through the browser. It
+          can do whatever you can do — no more.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">

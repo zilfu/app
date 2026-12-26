@@ -1,13 +1,11 @@
 import { cn } from "@/shared/lib/utils";
-import type { ApiKey } from "../types";
-import { useApiKey } from "../use-cases/use-api-key";
-import { AgentSetupCard } from "./agent-setup-card";
-import { ApiKeyCard } from "./api-key-card";
+import type { ConnectedAssistant } from "../types";
 import { CliSetupCard } from "./cli-setup-card";
-import { ConnectorSetupCard } from "./connector-setup-card";
+import { ConnectAssistantCard } from "./connect-assistant-card";
+import { ConnectedAssistantsCard } from "./connected-assistants-card";
 
 export interface AiAgentsContentProps {
-  apiKey: ApiKey | null;
+  assistants: ConnectedAssistant[];
   mcpUrl: string;
   embedded?: boolean;
 }
@@ -16,24 +14,19 @@ export interface AiAgentsContentProps {
  * MCP and the CLI: the two ways something other than a browser drives the
  * queue.
  *
- * Claude leads because it is the only one that needs nothing — it signs in
- * through OAuth rather than carrying a key. Everything under it does need the
- * key, so the key card comes next and every snippet below is signed with it.
+ * Both sign in through the browser, so the API key is not on this screen. It
+ * lives with the REST API, for scripts and the few clients that need one.
  */
-export function AiAgentsContent({ apiKey, mcpUrl, embedded = false }: AiAgentsContentProps) {
-  const key = useApiKey(apiKey);
-
+export function AiAgentsContent({ assistants, mcpUrl, embedded = false }: AiAgentsContentProps) {
   return (
     <div
       className={cn("flex flex-col gap-6 pb-12", !embedded && "mx-auto max-w-2xl pt-4 md:pt-12")}
     >
-      <ConnectorSetupCard mcpUrl={mcpUrl} />
+      <ConnectAssistantCard mcpUrl={mcpUrl} />
 
-      <ApiKeyCard apiKey={key} />
+      <ConnectedAssistantsCard assistants={assistants} />
 
-      <AgentSetupCard mcpUrl={mcpUrl} apiKey={key} />
-
-      <CliSetupCard apiKey={key} />
+      <CliSetupCard />
 
       <p className="text-xs text-muted-foreground">
         Every tool an agent can call is listed at{" "}

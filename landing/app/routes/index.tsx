@@ -754,7 +754,7 @@ const agents = [
   {
     icon: MessageSquareQuote,
     title: "Via Codex, Cursor or Zed",
-    body: "The MCP server works with any client that speaks the protocol, with the same tools on the same token.",
+    body: "The MCP server works with any client that speaks the protocol, with the same tools and the same browser sign-in.",
     to: "/docs/mcp-connecting",
   },
   {

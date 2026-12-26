@@ -13,6 +13,7 @@ use App\Services\AccountParker;
 use App\Services\AccountQuota;
 use App\Services\Analytics\AnalyticsManager;
 use App\Services\Analytics\Metrics\MetricHealthRecorder;
+use App\Services\ConnectedAssistants;
 use App\Services\FreeTrial;
 use App\Services\OAuth\OAuthManager;
 use App\Services\Posts\FirstPostReporter;
@@ -479,9 +480,9 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Passport serves one caller: OAuth clients reaching the MCP server, which
-     * today means Claude's custom connectors. It is not the API's
-     * authentication — that is Sanctum, and stays Sanctum.
+     * Passport serves one caller: assistants reaching the MCP server, such as
+     * Claude, ChatGPT and Claude Code. It is not the API's authentication —
+     * that is Sanctum, and stays Sanctum.
      */
     private function configurePassport(): void
     {
@@ -504,15 +505,25 @@ class AppServiceProvider extends ServiceProvider
          * Passport ships no consent screen of its own; laravel/mcp does, and
          * `vendor:publish --tag=mcp-views` put it in resources/views/mcp.
          */
-        Passport::authorizationView('mcp.authorize');
+        Passport::authorizationView(function (array $parameters) {
+            $assistants = app(ConnectedAssistants::class);
+            $returnsTo = $parameters['request']->query('redirect_uri') ?? $parameters['client']->redirect_uris[0] ?? '';
+
+            return response()->view('mcp.authorize', [
+                ...$parameters,
+                'assistant' => $assistants->name($parameters['client'], $returnsTo),
+                'site' => $assistants->site($returnsTo),
+            ]);
+        });
 
         /**
-         * Short access token, long refresh. A connector refreshes unattended,
+         * Short access token, long refresh. An assistant refreshes unattended,
          * so the access token's life is only how long a stolen one is worth
          * something, while the refresh token's is how long someone can go
-         * without being asked to approve the connector again.
+         * without being asked to approve the assistant again. The settings
+         * list also takes the hourly refresh for "last used".
          */
-        Passport::tokensExpireIn(now()->addDays(15));
+        Passport::tokensExpireIn(now()->addHour());
         Passport::refreshTokensExpireIn(now()->addMonths(6));
     }
 }

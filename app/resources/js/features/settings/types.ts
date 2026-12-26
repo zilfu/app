@@ -45,3 +45,10 @@ export type Token = {
   created_at: string;
   last_used_at: string | null;
 };
+
+/** An assistant that signed in through the browser. The same one twice is two entries. */
+export type ConnectedAssistant = {
+  id: string;
+  name: string;
+  last_used_at: string;
+};

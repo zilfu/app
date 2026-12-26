@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\User;
+use App\Services\ConnectedAssistants;
 
 /**
  * The props behind the two developer screens — AI agents (MCP, CLI) and API
@@ -21,7 +22,7 @@ use App\Models\User;
 class ApiSettingsProps
 {
     /**
-     * @return array{apiKey: array<string, mixed>|null, tokens: \Illuminate\Support\Collection<int, \App\Models\PersonalAccessToken>, mcpUrl: string, apiUrl: string}
+     * @return array{apiKey: array<string, mixed>|null, tokens: \Illuminate\Support\Collection<int, \App\Models\PersonalAccessToken>, assistants: list<array{id: string, name: string, last_used_at: string}>, mcpUrl: string, apiUrl: string}
      */
     public static function for(User $user): array
     {
@@ -39,6 +40,8 @@ class ApiSettingsProps
                 ->where('is_primary', false)
                 ->latest()
                 ->get(['id', 'name', 'created_at', 'last_used_at']),
+            /** What signed in through the browser rather than with a key. */
+            'assistants' => app(ConnectedAssistants::class)->for($user),
             'mcpUrl' => url('/mcp/social-media'),
             'apiUrl' => url('/api'),
         ];

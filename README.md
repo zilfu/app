@@ -51,7 +51,7 @@ Plan, publish and analyze posts across every platform, from the browser, the ter
 
 ## Automate it
 
-Every workspace gets an API key that works across the REST API, SDK, CLI and MCP server.
+Every account gets an API key that works across the REST API, SDK, CLI and MCP server. Assistants and the CLI can also sign in through the browser.
 
 **CLI**
 
@@ -67,7 +67,7 @@ zilfu posts create --space 1 --account 12 --text "Hello from the terminal" --at 
 npm i @zilfu/sdk
 ```
 
-**MCP.** Point Claude, Claude Code, Cursor or any MCP client at `https://<your-host>/mcp/social-media` to list accounts, draft posts and manage posting slots from a conversation.
+**MCP.** Point Claude, ChatGPT, Claude Code, Cursor or any MCP client at `https://<your-host>/mcp/social-media` and approve it in the browser to list accounts, draft posts and manage posting slots from a conversation.
 
 **REST API.** Documented with [Scramble](https://scramble.dedoc.co): browse it at `/docs/api`, export the OpenAPI spec with `pnpm spec:export`.
 
