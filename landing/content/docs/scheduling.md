@@ -44,7 +44,7 @@ A day in the calendar shows up to six items. When there are more, select **+2 mo
 
 Drag a post to another day. It keeps its time. To change the time, open the post.
 
-You cannot drag a post to a day that has passed, and you can only move posts you wrote.
+You cannot drag a post to a day that has passed, and you can only move posts you wrote. Owners and managers can move everyone's.
 
 > Dragging a failed post changes its date but does not send it again. [Retry it](/docs/troubleshooting#retry-a-failed-post) instead.
 

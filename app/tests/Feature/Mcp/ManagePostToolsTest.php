@@ -246,7 +246,7 @@ describe('update-post-tool', function () {
                 'post_id' => $post->id,
                 'content' => 'After',
             ])
-            ->assertHasErrors(['Only the person who wrote a post can change it.']);
+            ->assertHasErrors(['Only the person who wrote a post, an owner or a manager can change it.']);
 
         expect($post->refresh()->content)->toBe('Before');
     });
@@ -451,7 +451,7 @@ describe('retry-post-tool', function () {
 
         SocialMediaServer::actingAs($member)
             ->tool(RetryPostTool::class, ['space_id' => $space->id, 'post_id' => $post->id])
-            ->assertHasErrors(['Only the person who wrote a post can retry it.']);
+            ->assertHasErrors(['Only the person who wrote a post, an owner or a manager can retry it.']);
 
         Queue::assertNotPushed(PublishPost::class);
     });

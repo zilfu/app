@@ -84,7 +84,7 @@ class PostUpdater
             'metadata' => $hasMetadata ? ($validated['metadata'] ?? null) : $post->metadata,
             'main' => ['media' => $validated['media'] ?? []],
             'children' => $validated['children'] ?? [],
-        ]], $user, $space)[0];
+        ]], $user, $space, $post)[0];
 
         DB::transaction(function () use ($post, $validated, $statusOverride, $scheduledAt, $isDraft, $hasAt, $hasIsDraft, $hasMetadata, $resolved) {
             // Lock the owner, so two conversions can't both slip past the cap.

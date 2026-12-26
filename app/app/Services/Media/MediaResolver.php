@@ -4,6 +4,7 @@ namespace App\Services\Media;
 
 use App\Enums\MediaType;
 use App\Models\Media;
+use App\Models\Post;
 use App\Models\Space;
 use App\Models\User;
 use App\Support\Story;
@@ -34,19 +35,22 @@ class MediaResolver
      * Resolve the media of several post items, so each unique URL becomes one
      * row.
      *
+     * Pass the post when editing one, so its own media can be kept whoever
+     * uploaded it.
+     *
      * @param  array<int, array{social?: string|null, metadata?: array<string, mixed>|null, main?: array{media?: array<int, array{url: string, type?: string, name?: string}>}, children?: array<int, array{media?: array<int, array{url: string, type?: string, name?: string}>}>}>  $items
      * @return array<int, array{main: array<int, Media>, children: array<int, array<int, Media>>}>
      */
-    public function resolveItems(array $items, User $user, ?Space $space = null): array
+    public function resolveItems(array $items, User $user, ?Space $space = null, ?Post $post = null): array
     {
         $byUrl = [];
 
-        $resolveList = function (array $mediaItems) use (&$byUrl, $user, $space): array {
+        $resolveList = function (array $mediaItems) use (&$byUrl, $user, $space, $post): array {
             $out = [];
             foreach ($mediaItems as $mediaItem) {
                 $url = $mediaItem['url'] ?? '';
                 if (! isset($byUrl[$url])) {
-                    $byUrl[$url] = $this->resolveOne($mediaItem, $user, $space);
+                    $byUrl[$url] = $this->resolveOne($mediaItem, $user, $space, $post);
                 }
                 $out[] = $byUrl[$url];
             }
@@ -108,7 +112,7 @@ class MediaResolver
         return $resolved;
     }
 
-    private function resolveOne(array $item, User $user, ?Space $space = null): Media
+    private function resolveOne(array $item, User $user, ?Space $space = null, ?Post $post = null): Media
     {
         $url = $item['url'] ?? null;
 
@@ -119,7 +123,7 @@ class MediaResolver
         $path = $this->extractPath($url);
 
         if (str_starts_with($path, 'media/')) {
-            return $this->resolveExisting($path, $user, $space);
+            return $this->resolveExisting($path, $user, $space, $post);
         }
 
         if (UploadKey::belongsTo($path, $user->id)) {
@@ -129,17 +133,21 @@ class MediaResolver
         throw ValidationException::withMessages(['media' => 'Media URL does not belong to the current user.']);
     }
 
-    private function resolveExisting(string $path, User $user, ?Space $space = null): Media
+    private function resolveExisting(string $path, User $user, ?Space $space = null, ?Post $post = null): Media
     {
         $media = Media::query()
             ->where('path', $path)
-            ->where(function ($query) use ($user, $space) {
+            ->where(function ($query) use ($user, $space, $post) {
                 $query->where('user_id', $user->id);
 
                 if ($space !== null) {
                     $query->orWhere(function ($libraryQuery) use ($space) {
                         $libraryQuery->whereNull('post_id')->where('space_id', $space->id);
                     });
+                }
+
+                if ($post !== null) {
+                    $query->orWhereIn('post_id', [$post->id, ...$post->children()->pluck('id')]);
                 }
             })
             ->first();

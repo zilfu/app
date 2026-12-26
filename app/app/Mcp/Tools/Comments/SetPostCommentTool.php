@@ -52,8 +52,8 @@ class SetPostCommentTool extends Tool
         ];
 
         if ($current !== null) {
-            if ($current->user_id !== $user->id) {
-                return Response::error('Only the person who wrote a comment can change it.');
+            if (! $space->canChangeWorkOf($current->user_id, $user)) {
+                return Response::error('Only the person who wrote a comment, an owner or a manager can change it.');
             }
 
             $changes = validator(array_filter($input, fn ($value) => $value !== null), [
@@ -68,8 +68,8 @@ class SetPostCommentTool extends Tool
             return $this->respond($comments->edit($current, $changes));
         }
 
-        if ($post->user_id !== $user->id) {
-            return Response::error('Only the person who wrote a post can add a comment to it.');
+        if (! $space->canChangeWorkOf($post->user_id, $user)) {
+            return Response::error('Only the person who wrote a post, an owner or a manager can add a comment to it.');
         }
 
         $validated = validator($input, [

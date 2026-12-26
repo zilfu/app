@@ -197,6 +197,17 @@ class Space extends Model
     }
 
     /**
+     * Determine if the user may change what this author wrote. Everyone may
+     * change their own work, and an owner or manager everyone's.
+     *
+     * Callers also check the permission for the action itself.
+     */
+    public function canChangeWorkOf(int $authorId, User $user): bool
+    {
+        return $authorId === $user->id || $this->canManageSettingsBy($user);
+    }
+
+    /**
      * Determine if the user holds at least one post permission.
      */
     public function canManageContentBy(User $user): bool

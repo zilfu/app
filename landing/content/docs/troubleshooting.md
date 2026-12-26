@@ -31,7 +31,7 @@ Messages that belong to one network are on its [network page](/docs/networks).
 
 To send it later, open the post and choose a new time.
 
-You can only retry posts you wrote, and your [role](/docs/team#roles) must be able to publish. Moving a failed post in the calendar does not send it again.
+You can retry posts you wrote. Owners and managers can retry everyone's. Either way, your [role](/docs/team#roles) must be able to publish. Moving a failed post in the calendar does not send it again.
 
 ## A post did not go out, and there is no error
 

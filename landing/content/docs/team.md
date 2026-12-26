@@ -22,7 +22,7 @@ Only the owner can also pay, delete workspaces, share reports, and change the or
 
 What a Creator writes goes to [approval](/docs/approvals) instead of being published.
 
-Everyone can edit and retry only the posts they wrote themselves, whatever their role.
+Creators and publishers can edit and retry only the posts they wrote themselves. Owners and managers can edit and retry everyone's, until a post is published.
 
 > A role covers **every** workspace in your organization, including ones you add later. You cannot give someone access to just one workspace.
 
@@ -45,7 +45,7 @@ In **Settings → Team**, select the role next to the person's name and choose a
 
 In **Settings → Team**, remove the person. They lose access to all workspaces at once. Their posts stay, and scheduled ones still go out.
 
-Nobody else can edit those posts. To change one, delete it and create it again.
+An owner or manager can still edit those posts.
 
 ## Work with several clients
 

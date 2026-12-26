@@ -13,7 +13,11 @@ class UpdateScheduledCommentRequest extends FormRequest
     {
         $comment = $this->route('scheduledComment');
 
-        if (! $comment instanceof ScheduledComment || $comment->user_id !== $this->user()?->id) {
+        if (! $comment instanceof ScheduledComment) {
+            return false;
+        }
+
+        if ($comment->account?->space?->canChangeWorkOf($comment->user_id, $this->user()) !== true) {
             return false;
         }
 

@@ -291,7 +291,7 @@ describe('set-post-comment-tool', function () {
                 'content' => 'Hello',
                 'delay_minutes' => 5,
             ])
-            ->assertHasErrors(['Only the person who wrote a post can add a comment to it.']);
+            ->assertHasErrors(['Only the person who wrote a post, an owner or a manager can add a comment to it.']);
 
         expect($post->scheduledComments()->count())->toBe(0);
     });
@@ -351,7 +351,7 @@ describe('delete-post-comment-tool', function () {
 
         SocialMediaServer::actingAs(mcpGuest($space, ['create_posts', 'edit_posts']))
             ->tool(DeletePostCommentTool::class, ['space_id' => $space->id, 'post_id' => $post->id])
-            ->assertHasErrors(['Only the person who wrote a comment can cancel it.']);
+            ->assertHasErrors(['Only the person who wrote a comment, an owner or a manager can cancel it.']);
 
         expect($comment->refresh()->status)->toBe(ScheduledCommentStatus::Pending);
     });

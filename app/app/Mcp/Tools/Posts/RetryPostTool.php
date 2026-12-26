@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-#[Description('Publish a failed post again, right away. Works on posts with the status Error, and only for the person who wrote the post. Thread replies that already went out are skipped.')]
+#[Description('Publish a failed post again, right away. Works on posts with the status Error, and only for the person who wrote the post, an owner or a manager. Thread replies that already went out are skipped.')]
 #[Title('Publish a failed post again')]
 #[IsDestructive(false)]
 #[IsOpenWorld]
@@ -43,8 +43,8 @@ class RetryPostTool extends Tool
             return Response::error('Post does not belong to this space.');
         }
 
-        if ($post->user_id !== $request->user()->id) {
-            return Response::error('Only the person who wrote a post can retry it.');
+        if (! $space->canChangeWorkOf($post->user_id, $request->user())) {
+            return Response::error('Only the person who wrote a post, an owner or a manager can retry it.');
         }
 
         if ($post->parent_id !== null) {

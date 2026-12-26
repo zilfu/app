@@ -245,12 +245,12 @@ class UpdatePostRules
     }
 
     /**
-     * Determine if this person may edit the post: it is theirs, and it isn't
-     * published yet.
+     * Determine if this person may edit the post: it is theirs or they manage
+     * the space, and it isn't published yet.
      */
     public static function editable(Post $post, User $user): bool
     {
-        if ($post->user_id !== $user->id) {
+        if ($post->account?->space?->canChangeWorkOf($post->user_id, $user) !== true) {
             return false;
         }
 

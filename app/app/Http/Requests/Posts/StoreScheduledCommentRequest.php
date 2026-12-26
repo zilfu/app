@@ -12,7 +12,8 @@ class StoreScheduledCommentRequest extends FormRequest
     {
         $post = $this->route('post');
 
-        return $post instanceof Post && $post->user_id === $this->user()?->id;
+        return $post instanceof Post
+            && $post->account?->space?->canChangeWorkOf($post->user_id, $this->user()) === true;
     }
 
     /**

@@ -3,7 +3,7 @@ title: Writing posts
 description: Write one post for several networks, change the text for each, and find, edit, or delete posts later.
 section: Using Zilfu
 order: 210
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 Select **New post** in the sidebar, or press `C` anywhere in the app.
@@ -61,7 +61,9 @@ Posts waiting for approval are on the [Approvals](/docs/approvals) page. They al
 
 ## Edit a post
 
-You can edit a draft, a scheduled post, or a failed post, but only if **you** wrote it. This is true for owners and managers too.
+You can edit a draft, a scheduled post, or a failed post, if you wrote it. Owners and managers can edit everyone's.
+
+A post that is waiting for approval is locked. [Ask for changes](/docs/approvals#ask-for-changes) first, then edit it.
 
 You cannot edit a post after it is published. Change it on the network itself.
 

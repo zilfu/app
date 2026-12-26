@@ -44,8 +44,8 @@ class DeletePostCommentTool extends Tool
             return Response::error('This post has no follow-up comment.');
         }
 
-        if ($comment->user_id !== $request->user()->id) {
-            return Response::error('Only the person who wrote a comment can cancel it.');
+        if (! $space->canChangeWorkOf($comment->user_id, $request->user())) {
+            return Response::error('Only the person who wrote a comment, an owner or a manager can cancel it.');
         }
 
         try {
