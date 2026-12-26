@@ -64,12 +64,11 @@ const faq = [
   {
     question: "What does Postiz do that Zilfu doesn't?",
     answer:
-      "It posts to more than 30 networks, including YouTube on its hosted version, Bluesky, Mastodon, Reddit, Discord and Google Business. It publishes Instagram Stories, and its plans include AI images, AI videos and video clipping. Postiz is also the older project with the larger community. Zilfu became public in December 2026.",
+      "It posts to more than 30 networks, including Bluesky, Mastodon, Reddit, Discord and Google Business. It publishes Instagram Stories, and its plans include AI images, AI videos and video clipping. Postiz is also the older project with the larger community. Zilfu became public in December 2026.",
   },
   {
     question: "Which networks does Zilfu support?",
-    answer:
-      "Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest and X. YouTube works when you run Zilfu on your own server, and isn't in the hosted version yet.",
+    answer: "Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest and X.",
   },
 ];
 

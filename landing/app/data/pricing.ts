@@ -56,9 +56,9 @@ export const featureGroups = [
         kind: "monthly_post_limit",
       },
       {
-        label: "Seven networks",
+        label: "Eight networks",
         description:
-          "Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook and X — connect and publish to every one of them.",
+          "Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook and X — connect and publish to every one of them.",
         kind: "included",
       },
     ],

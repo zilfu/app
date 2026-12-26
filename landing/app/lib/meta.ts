@@ -57,7 +57,7 @@ export function createMeta({
             email: "info@zilfu.app",
             sameAs: [repositoryUrl],
             description:
-              "Zilfu is an open-source social media scheduling and publishing platform for agencies, businesses, and creators — plan, schedule, approve, and publish to Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X from one workspace.",
+              "Zilfu is an open-source social media scheduling and publishing platform for agencies, businesses, and creators — plan, schedule, approve, and publish to Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X from one workspace.",
           },
           {
             "@type": "WebSite",

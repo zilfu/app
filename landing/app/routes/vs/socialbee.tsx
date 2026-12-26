@@ -213,7 +213,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest, X", "Yes", "Yes", null],
-      ["YouTube", "Coming soon", "Yes", "socialbee"],
+      ["YouTube", "Yes", "Yes", null],
       ["Google Business, Bluesky", "Not yet", "Yes", "socialbee"],
     ],
   },

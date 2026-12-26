@@ -63,7 +63,7 @@ const faq = [
   {
     question: "What does Vista Social do that Zilfu does not?",
     answer:
-      "Vista Social has a unified inbox with DM automation, review management, social listening, multi-stage approvals, white-labeling on its $349 Scale tier, a built-in AI assistant, and a longer network list: YouTube, Google Business Profile, Bluesky, Reddit, Snapchat and Tumblr. Zilfu doesn't do those, though it has a comment inbox for Threads, Instagram and Facebook and branded client report links on every plan. It focuses on scheduling, approvals, analytics and multi-account publishing at a flat price.",
+      "Vista Social has a unified inbox with DM automation, review management, social listening, multi-stage approvals, white-labeling on its $349 Scale tier, a built-in AI assistant, and a longer network list: Google Business Profile, Bluesky, Reddit, Snapchat and Tumblr. Zilfu doesn't do those, though it has a comment inbox for Threads, Instagram and Facebook and branded client report links on every plan. It focuses on scheduling, approvals, analytics and multi-account publishing at a flat price.",
   },
 ];
 
@@ -215,7 +215,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest", "Yes", "Yes", null],
-      ["YouTube", "Coming soon", "Yes", "vista"],
+      ["YouTube", "Yes", "Yes", null],
       ["Google Business, Bluesky, Reddit, Snapchat, Tumblr", "Not yet", "Yes", "vista"],
     ],
   },

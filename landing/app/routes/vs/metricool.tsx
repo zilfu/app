@@ -229,7 +229,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest", "Yes", "Yes", null],
       ["X", "Included", "Paid add-on", "zilfu"],
-      ["YouTube", "Coming soon", "Yes", "metricool"],
+      ["YouTube", "Yes", "Yes", null],
       ["Google Business, Bluesky, Twitch", "Not yet", "Yes", "metricool"],
     ],
   },

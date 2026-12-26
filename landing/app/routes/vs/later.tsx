@@ -76,7 +76,7 @@ const faq = [
   {
     question: "What does Zilfu not have that Later does?",
     answer:
-      "Honestly: Later's visual Instagram grid planner is best-in-class and Zilfu doesn't have one. Later publishes to Snapchat and YouTube today (Zilfu's YouTube support is in development, Snapchat isn't planned), its Linkin.bio is deeper than Zilfu's Link in Bio, and Later Influence plus the Mavely creator network have no Zilfu equivalent. If those are core to your workflow, Later may be worth it. If flat pricing, approvals, X and an API are, Zilfu does it for less.",
+      "Honestly: Later's visual Instagram grid planner is best-in-class and Zilfu doesn't have one. Later publishes to Snapchat, which Zilfu doesn't plan to add, its Linkin.bio is deeper than Zilfu's Link in Bio, and Later Influence plus the Mavely creator network have no Zilfu equivalent. If those are core to your workflow, Later may be worth it. If flat pricing, approvals, X and an API are, Zilfu does it for less.",
   },
 ];
 
@@ -229,7 +229,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest", "Yes", "Yes", null],
       ["X", "Yes", "Dropped Aug 2025", "zilfu"],
-      ["YouTube", "Coming soon", "Yes", "later"],
+      ["YouTube", "Yes", "Yes", null],
       ["Snapchat", "No", "Yes", "later"],
     ],
   },
@@ -628,7 +628,7 @@ export default function Page() {
                 Zilfu vs Later, <span className="text-muted-foreground">line by line.</span>
               </span>
             }
-            lead="Later takes visual planning and Snapchat and YouTube. Zilfu takes the account model, pricing, approvals and automation."
+            lead="Later takes visual planning and Snapchat. Zilfu takes the account model, pricing, approvals and automation."
           />
           <div className="mt-14">
             <HeadToHead />

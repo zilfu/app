@@ -156,12 +156,9 @@ class YouTubePublishDriver implements PublishDriver
          * into. Reading the default here means the cleared case and the never-set
          * case land on the same, safe value.
          *
-         * Private is that safe value, not public. While the YouTube API Services
-         * compliance audit is pending, YouTube locks every upload from this
-         * project to private anyway — silently, with no error and no appeal — so
-         * promising public would be a lie. And a wrongly-public video cannot be
-         * recalled from anyone's feed, while a wrongly-private one is one click
-         * to fix.
+         * Private is that safe value, not public: a wrongly-public video cannot
+         * be recalled from anyone's feed, while a wrongly-private one is one
+         * click to fix.
          */
         $privacy = $metadata['privacy_status'] ?? 'private';
         $madeForKids = (bool) ($metadata['made_for_kids'] ?? false);
@@ -292,8 +289,8 @@ class YouTubePublishDriver implements PublishDriver
      *
      * Without this, an attempt killed between YouTube taking the bytes and the
      * post being marked Published uploads the same video again on retry: a
-     * second, unlinked copy on the channel, and another 1600 units off a project
-     * quota that only affords about six uploads a day.
+     * second, unlinked copy on the channel, and another upload off a project
+     * quota of 100 a day, shared by every customer.
      *
      * Anything unexpected — an expired session, a refusal, a body with no id —
      * reads as "nothing to claim" rather than as a failure. The upload below is

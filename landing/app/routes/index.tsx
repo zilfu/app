@@ -39,7 +39,7 @@ import { openGraphImage, repositoryUrl, siteOrigin } from "~/lib/meta";
 const pageTitle = "Open-Source Social Media Scheduler, on Autopilot | Zilfu";
 
 const description =
-  "Open-source scheduler for Instagram, TikTok, LinkedIn and four more networks, with client approvals and analytics. Unlimited posts and teammates. From $19/month.";
+  "Open-source scheduler for Instagram, TikTok, LinkedIn and five more networks, with client approvals and analytics. Unlimited posts and teammates. From $19/month.";
 
 const image = openGraphImage("/");
 

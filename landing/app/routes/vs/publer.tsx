@@ -62,7 +62,7 @@ const faq = [
   {
     question: "Does Zilfu support Telegram, Mastodon, Bluesky or Google Business like Publer?",
     answer:
-      "No. Publer's network list is genuinely broader, and it also publishes to YouTube and WordPress today. Zilfu covers Instagram, Facebook, TikTok, Pinterest, X, LinkedIn and Threads, with YouTube coming soon, and focuses on flat pricing, approvals and multi-account publishing on those networks.",
+      "No. Publer's network list is genuinely broader, and it also publishes to WordPress. Zilfu covers Instagram, Facebook, TikTok, YouTube, Pinterest, X, LinkedIn and Threads, and focuses on flat pricing, approvals and multi-account publishing on those networks.",
   },
 ];
 
@@ -207,7 +207,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest", "Yes", "Yes", null],
       ["X", "Every plan", "Paid plans only", "zilfu"],
-      ["YouTube", "Coming soon", "Yes", "publer"],
+      ["YouTube", "Yes", "Yes", null],
       ["Bluesky, Mastodon, Telegram, WordPress, Google Business", "Not yet", "Yes", "publer"],
     ],
   },

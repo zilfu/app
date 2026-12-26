@@ -1,12 +1,23 @@
 ---
 title: YouTube
-description: What Zilfu can publish to YouTube, and why new channels cannot be connected yet.
+description: Connect a YouTube channel to Zilfu, publish videos, and see how they perform.
 section: Networks
 order: 370
-updated_at: 2026-12-22
+updated_at: 2026-12-26
 ---
 
-> **You cannot connect a YouTube channel yet.** YouTube has to review Zilfu first. This page describes how YouTube works for channels that are already connected, and on [your own server](/docs/self-hosting-networks).
+Zilfu publishes videos to your YouTube channel and collects analytics.
+
+## Before you connect
+
+Your Google account needs a YouTube channel. Create it on YouTube, because Zilfu cannot create channels.
+
+## Connect
+
+1. Open [**Settings → Accounts**](/accounts) and choose **YouTube**.
+2. Sign in with Google, choose your channel, and allow every permission.
+
+You connect one channel at a time.
 
 ## What you can post
 

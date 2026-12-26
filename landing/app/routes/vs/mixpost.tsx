@@ -64,7 +64,7 @@ const faq = [
   {
     question: "What does Mixpost do that Zilfu doesn't?",
     answer:
-      "It posts to Bluesky, Mastodon, Pixelfed and Google Business, and to YouTube on its hosted version. It publishes Instagram Stories, and it has an AI assistant that writes text and makes images. Its Enterprise version lets you sell the tool to your own customers. On Zilfu, you connect the AI assistant that you already use.",
+      "It posts to Bluesky, Mastodon, Pixelfed and Google Business. It publishes Instagram Stories, and it has an AI assistant that writes text and makes images. Its Enterprise version lets you sell the tool to your own customers. On Zilfu, you connect the AI assistant that you already use.",
   },
   {
     question: "What do I need to host each one myself?",
@@ -593,8 +593,7 @@ export default function Page() {
           <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-5 text-pretty text-muted-foreground">
             Published rates as of December 2026, billed monthly and before VAT: Spark $29, Momentum
             $49, Business $79 and Agency $149. Self-hosted licenses are paid once, for one domain.
-            Zilfu's self-hosted version also posts to YouTube. Accurate to the best of our
-            knowledge; verify on each provider's website.
+            Accurate to the best of our knowledge; verify on each provider's website.
           </p>
         </section>
 

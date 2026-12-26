@@ -62,7 +62,7 @@ const faq = [
   {
     question: "Which networks does each support?",
     answer:
-      "Zilfu supports Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook and X, with YouTube in development. Pallyy also covers Google Business Profile, YouTube and Bluesky.",
+      "Zilfu supports Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook and X. Pallyy also covers Google Business Profile and Bluesky.",
   },
 ];
 
@@ -211,7 +211,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest, X", "Yes", "Yes", null],
-      ["YouTube", "Coming soon", "Yes", "pallyy"],
+      ["YouTube", "Yes", "Yes", null],
       ["Google Business, Bluesky", "Not yet", "Yes", "pallyy"],
     ],
   },

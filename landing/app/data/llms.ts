@@ -46,7 +46,7 @@ export const llmsSections = {
       path: "/vs/buffer",
       label: "Buffer alternative",
       blurb:
-        "Zilfu vs Buffer — flat pricing from $19/month, full REST API, MCP server, and webhooks across Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X.",
+        "Zilfu vs Buffer — flat pricing from $19/month, full REST API, MCP server, and webhooks across Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X.",
     },
     {
       path: "/vs/hootsuite",
