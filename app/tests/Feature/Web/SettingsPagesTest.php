@@ -75,7 +75,7 @@ it('sends an old settings panel link to the page of that section', function (str
 })->with([
     ['/posts?panel=settings&settings=accounts', '/settings/accounts'],
     ['/analytics?range=30d&panel=settings&settings=posting-times', '/settings/posting-times'],
-    ['/posts?panel=settings&settings=ai-agents', '/ai-agents'],
+    ['/posts?panel=settings&settings=ai-agents', '/settings/ai-agents'],
     ['/posts?panel=settings&settings=api', '/settings/api'],
     ['/posts?panel=settings&settings=webhooks', '/settings/webhooks'],
     'retired section' => ['/posts?panel=settings&settings=general', '/settings/accounts'],
@@ -95,5 +95,4 @@ it('keeps the pages that moved reachable at their old address', function (string
     $this->actingAs($space->user)->get($path)->assertRedirect($target);
 })->with([
     ['/webhooks', '/settings/webhooks'],
-    ['/settings/ai-agents', '/ai-agents'],
 ]);

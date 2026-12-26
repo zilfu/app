@@ -476,7 +476,7 @@ it("offers AI agents to everyone, and says what is connected", () => {
 
   expect(screen.getByRole("link", { name: "AI agents — none connected" })).toHaveAttribute(
     "href",
-    "/ai-agents",
+    "/settings/ai-agents",
   );
   expect(screen.getByText("Connect")).toBeInTheDocument();
   unmount();

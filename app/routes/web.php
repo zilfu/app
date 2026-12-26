@@ -466,19 +466,15 @@ Route::middleware(['auth', 'plan'])->group(function () {
     Route::delete('/settings/organization/logo', [OrganizationSettingsController::class, 'destroyLogo'])->middleware('space')->name('settings.organization.logo.destroy');
 
     /**
-     * Two screens off one payload: MCP and the CLI on one, with a row of its
-     * own in the sidebar, and the REST API and the SDK on the other, in the
-     * settings. Both are signed with the same key.
+     * Two screens off one payload: MCP and the CLI on one, the REST API and
+     * the SDK on the other, both signed with the same key.
      *
      * A pure read: the key is minted when the account is created, and the
      * accounts that predate it were backfilled by migration.
      */
-    Route::get('/ai-agents', function (Request $request) {
-        return inertia('ai-agents', ApiSettingsProps::for($request->user()));
-    })->middleware('space')->name('ai-agents');
-    /** AI agents was a section of the settings until December 2026; the docs and old bookmarks use it. */
-    Route::get('/settings/ai-agents', fn () => redirect()->route('ai-agents'))
-        ->name('settings.ai-agents');
+    Route::get('/settings/ai-agents', function (Request $request) {
+        return inertia('settings/ai-agents', ApiSettingsProps::for($request->user()));
+    })->middleware('space')->name('settings.ai-agents');
 
     Route::get('/settings/api', function (Request $request) {
         return inertia('settings/api', ApiSettingsProps::for($request->user()));

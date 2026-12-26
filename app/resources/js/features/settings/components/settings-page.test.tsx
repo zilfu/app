@@ -56,6 +56,7 @@ it("lists every section beside the open one", () => {
     "General",
     "Accounts",
     "Posting times",
+    "AI agents",
     "Details",
     "Team",
     "Plan & billing",
@@ -71,7 +72,7 @@ it("lists every section beside the open one", () => {
 it("lists only what each role can open", () => {
   seed({ role: "creator", permissions: ["create_posts", "edit_posts"] });
   renderPage();
-  expect(sectionNames()).toEqual(["REST API"]);
+  expect(sectionNames()).toEqual(["AI agents", "REST API"]);
 });
 
 it("keeps the owner's sections from a manager", () => {
@@ -81,6 +82,7 @@ it("keeps the owner's sections from a manager", () => {
     "General",
     "Accounts",
     "Posting times",
+    "AI agents",
     "Team",
     "REST API",
     "Webhooks",
@@ -90,7 +92,7 @@ it("keeps the owner's sections from a manager", () => {
 it("keeps the accounts for legacy members with manage_accounts", () => {
   seed({ role: null, permissions: ["manage_accounts"] });
   renderPage();
-  expect(sectionNames()).toEqual(["Accounts", "REST API"]);
+  expect(sectionNames()).toEqual(["Accounts", "AI agents", "REST API"]);
 });
 
 it("has no billing on a self-hosted server", () => {
@@ -111,6 +113,7 @@ it("marks the accounts when one needs repairing", () => {
 it("says how each section stands in the list on its own page", () => {
   seed({
     account_alerts: { disconnected: ["17", "18"], degraded: [] },
+    connected_assistants: ["Claude", "ChatGPT"],
     organization: { id: 1, name: "Studio North", people: [{ id: 1 }, { id: 2 }], space_count: 1 },
     quota: { plan_label: "Business", is_gifted: false },
   });
@@ -120,6 +123,7 @@ it("says how each section stands in the list on its own page", () => {
     "GeneralHarbor",
     "Accounts2 to reconnect",
     "Posting times9 a week",
+    "AI agents2 connected",
     "DetailsStudio North",
     "Team2 people",
     "Plan & billingBusiness",

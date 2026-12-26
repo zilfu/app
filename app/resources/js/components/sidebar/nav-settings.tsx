@@ -13,9 +13,13 @@ export function NavSettings() {
   const hasRail = useSettingsRail();
   const path = url.split("?")[0];
 
+  // AI agents has a row of its own above this one, and one page lights one row.
+  const active =
+    (path === "/settings" || path.startsWith("/settings/")) && path !== "/settings/ai-agents";
+
   return (
     <NavListItem>
-      <NavItem asChild active={path === "/settings" || path.startsWith("/settings/")}>
+      <NavItem asChild active={active}>
         <Link href={hasRail ? groups[0].sections[0].href : "/settings"} data-tour="settings">
           <SettingsIcon />
           <span>Settings</span>

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ConfirmationContext } from "@/shared/hooks/use-confirmation";
@@ -50,7 +50,7 @@ it("offers Claude and ChatGPT the address and nothing else", async () => {
   expect(writeText).toHaveBeenCalledWith(URL);
   expect(screen.queryByRole("button", { name: "Copy Claude setup" })).not.toBeInTheDocument();
 
-  await user.click(screen.getByRole("tab", { name: "ChatGPT" }));
+  await user.click(screen.getByRole("button", { name: /^ChatGPT/ }));
 
   expect(screen.getByText(/keep OAuth/)).toBeInTheDocument();
 });
@@ -58,7 +58,7 @@ it("offers Claude and ChatGPT the address and nothing else", async () => {
 it("copies a setup that signs in instead of carrying a key", async () => {
   const user = renderContent();
 
-  await user.click(screen.getByRole("tab", { name: "Claude Code" }));
+  await user.click(screen.getByRole("button", { name: /^Claude Code/ }));
   await user.click(screen.getByRole("button", { name: "Copy Claude Code setup" }));
 
   expect(writeText).toHaveBeenCalledWith(
@@ -69,7 +69,7 @@ it("copies a setup that signs in instead of carrying a key", async () => {
 it("signs the CLI in through the browser", async () => {
   const user = renderContent();
 
-  await user.click(screen.getByRole("tab", { name: "Zilfu CLI" }));
+  await user.click(screen.getByRole("button", { name: /^Zilfu CLI/ }));
   await user.click(screen.getByRole("button", { name: "Copy CLI" }));
 
   expect(writeText).toHaveBeenCalledWith("npx @zilfu/cli login --web");
@@ -80,6 +80,8 @@ it("disconnects one assistant once the person confirms", async () => {
     { id: "client-1", name: "Claude", last_used_at: "2026-12-26T10:00:00Z" },
     { id: "client-2", name: "ChatGPT", last_used_at: "2026-12-25T10:00:00Z" },
   ]);
+
+  await user.click(screen.getByRole("button", { name: /^ChatGPT/ }));
 
   confirm.mockResolvedValueOnce(false);
   await user.click(screen.getByRole("button", { name: "Disconnect ChatGPT" }));
@@ -93,18 +95,53 @@ it("disconnects one assistant once the person confirms", async () => {
   });
 });
 
-/** Setting one up is what a person with nothing connected came for; after that it is what they have. */
-it("leads with the setup until something is connected", () => {
+function rows() {
+  return within(screen.getByRole("list", { name: "Assistants" }))
+    .getAllByRole("button", { expanded: false })
+    .map((row) => {
+      return row.textContent;
+    });
+}
+
+/** Setting one up is what a person with nothing connected came for. */
+it("opens on the first setup until something is connected", () => {
   const { unmount } = render(<AiAgentsContent assistants={[]} mcpUrl={URL} />);
 
-  expect(screen.getByRole("heading", { name: "Where do you work?" })).toBeInTheDocument();
-  expect(screen.queryByText("Connected")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Copy address" })).toBeInTheDocument();
 
   unmount();
   renderContent([{ id: "client-1", name: "Claude", last_used_at: "2026-12-26T10:00:00Z" }]);
 
-  expect(screen.getByText("Connected")).toBeInTheDocument();
-  expect(screen.getByRole("heading", { name: "Add another" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Copy address" })).not.toBeInTheDocument();
+});
+
+it("lists each assistant once, the connected ones first", () => {
+  renderContent([
+    { id: "client-1", name: "Claude Code (zilfu)", last_used_at: "2026-12-26T10:00:00Z" },
+    { id: "client-2", name: "Claude Code (zilfu)", last_used_at: "2026-12-25T10:00:00Z" },
+    { id: "client-3", name: "Raycast", last_used_at: "2026-12-24T10:00:00Z" },
+  ]);
+
+  const names = rows();
+
+  expect(names).toHaveLength(9);
+  expect(names[0]).toMatch(/^Claude CodeTerminalConnected/);
+  expect(names[1]).toMatch(/^RaycastConnected/);
+  expect(names[2]).toBe("ClaudeWeb, desktop and phoneConnect");
+});
+
+it("disconnects each computer of one assistant on its own", async () => {
+  const user = renderContent([
+    { id: "client-1", name: "Claude Code (zilfu)", last_used_at: "2026-12-26T10:00:00Z" },
+    { id: "client-2", name: "Claude Code (zilfu)", last_used_at: "2026-12-25T10:00:00Z" },
+  ]);
+
+  await user.click(screen.getByRole("button", { name: /^Claude Code/ }));
+  await user.click(screen.getAllByRole("button", { name: /^Disconnect/ })[1]);
+
+  expect(router.delete).toHaveBeenCalledWith("/connected-assistants/client-2", {
+    preserveScroll: true,
+  });
 });
 
 it("copies a prompt to start with", async () => {

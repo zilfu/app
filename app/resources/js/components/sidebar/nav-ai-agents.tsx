@@ -8,7 +8,8 @@ import { AssistantLogo } from "@/components/assistant-logo";
 const MAX_LOGOS = 3;
 
 /**
- * The way in to using Zilfu from an assistant. The end of the row says whether
+ * A shortcut to one section of the settings, because using Zilfu from an
+ * assistant is worth finding without knowing it is a setting. The end of the row says whether
  * one is connected: its logo when it is, an invitation when nothing is.
  */
 export function NavAiAgents() {
@@ -17,9 +18,9 @@ export function NavAiAgents() {
 
   return (
     <NavListItem>
-      <NavItem asChild active={url.split("?")[0] === "/ai-agents"}>
+      <NavItem asChild active={url.split("?")[0] === "/settings/ai-agents"}>
         <Link
-          href="/ai-agents"
+          href="/settings/ai-agents"
           data-tour="nav-ai-agents"
           aria-label={
             assistants.length > 0

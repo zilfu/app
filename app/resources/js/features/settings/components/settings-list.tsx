@@ -78,7 +78,9 @@ function useHints({
   slot_count,
   webhook_count,
 }: SettingsListProps): Partial<Record<SettingsSectionId, Hint>> {
-  const { account_alerts, organization, quota, sidebar_accounts } = usePage().props;
+  const { account_alerts, connected_assistants, organization, quota, sidebar_accounts } =
+    usePage().props;
+
   const { space } = useSpace();
   const alert = useAccountAlert();
   const people = organization?.people.length ?? 0;
@@ -94,6 +96,12 @@ function useHints({
     ...(slot_count !== null && {
       "posting-times": { text: slot_count === 0 ? "None yet" : `${slot_count} a week` },
     }),
+    "ai-agents": {
+      text:
+        connected_assistants.length === 0
+          ? "None connected"
+          : `${connected_assistants.length} connected`,
+    },
     ...(organization && {
       organization: { text: organization.name },
       team: { text: `${people} ${people === 1 ? "person" : "people"}` },

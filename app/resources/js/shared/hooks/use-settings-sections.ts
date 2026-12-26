@@ -1,6 +1,7 @@
 import { usePage } from "@inertiajs/react";
 import {
   AtSignIcon,
+  BotIcon,
   Building2Icon,
   ClockIcon,
   CodeIcon,
@@ -17,6 +18,7 @@ export type SettingsSectionId =
   | "general"
   | "accounts"
   | "posting-times"
+  | "ai-agents"
   | "organization"
   | "team"
   | "billing"
@@ -52,6 +54,7 @@ const GROUPS: SettingsGroup[] = [
         href: "/settings/posting-times",
         icon: ClockIcon,
       },
+      { id: "ai-agents", label: "AI agents", href: "/settings/ai-agents", icon: BotIcon },
     ],
   },
   {
@@ -78,7 +81,8 @@ const GROUPS: SettingsGroup[] = [
 
 /**
  * The settings sections this person can open in the current workspace, grouped.
- * Never empty: the REST API is about the person, so everyone has it.
+ * Never empty: AI agents and the REST API are about the person, so everyone
+ * has them.
  */
 export function useSettingsSections(): SettingsGroup[] {
   const { self_hosted: selfHosted } = usePage().props;
@@ -91,6 +95,7 @@ export function useSettingsSections(): SettingsGroup[] {
     organization: isOwner,
     team: canManageTeam,
     billing: isOwner && !selfHosted,
+    "ai-agents": true,
     api: true,
     webhooks: canManageSettings,
   };

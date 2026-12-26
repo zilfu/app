@@ -16,7 +16,7 @@ class RedirectSettingsPanelLinks
     private const ROUTES = [
         'accounts' => 'settings.accounts',
         'posting-times' => 'settings.posting-times',
-        'ai-agents' => 'ai-agents',
+        'ai-agents' => 'settings.ai-agents',
         'api' => 'settings.api',
         'webhooks' => 'settings.webhooks',
     ];

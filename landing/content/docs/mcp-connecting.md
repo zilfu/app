@@ -14,7 +14,7 @@ https://app.zilfu.app/mcp/social-media
 
 You add the address, sign in to Zilfu in the browser, and approve the assistant. There is no key to copy.
 
-You need a Zilfu account with an active plan or trial. The same steps, with the address filled in, are in [**AI agents**](/ai-agents) in the sidebar.
+You need a Zilfu account with an active plan or trial. The same steps, with the address filled in, are in [Settings → AI agents](/settings/ai-agents).
 
 ## Claude (web, desktop, and mobile)
 
@@ -143,7 +143,7 @@ Clients you connected with a key before keep working. To move one to the browser
 
 ## Disconnect an assistant
 
-Open [**AI agents**](/ai-agents) in the sidebar. **Connected** lists everything you approved in the browser, and when each was last used. Choose **Disconnect** and it loses access right away.
+Open [Settings → AI agents](/settings/ai-agents). Everything you approved in the browser is at the top of the list, with when it was last used. Select one and choose **Disconnect**, and it loses access right away.
 
 Clients that use your API key are not in the list. To stop those, rotate the key.
 
