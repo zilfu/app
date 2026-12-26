@@ -1,3 +1,19 @@
+## [1.35.0](https://github.com/zilfu/app/compare/v1.34.2...v1.35.0) (2026-12-26)
+
+### Features
+
+* **app:** connect chatgpt, claude code and other assistants by signing in ([eb67d2f](https://github.com/zilfu/app/commit/eb67d2fa8ecc3b06124c0850cacdd7510db08be3))
+* **app:** tell assistants what each tool does and when to ask first ([#106](https://github.com/zilfu/app/issues/106)) ([14c79d3](https://github.com/zilfu/app/commit/14c79d339b8d9f3c0c1be103f0c8d14e5c4f98da))
+* **landing:** add n8n, make and zapier recipes to the docs ([#104](https://github.com/zilfu/app/issues/104)) ([d18c8c4](https://github.com/zilfu/app/commit/d18c8c4f08239af9b24bf09623f8089c08089e8c))
+
+### Bug Fixes
+
+* **app:** open the approval page on its own after sign-in ([d2dec8c](https://github.com/zilfu/app/commit/d2dec8c29dfcc30176a68cb4ab2e5d23c83b016c))
+
+### Dependencies
+
+* **deps:** update passport to 13.14 ([e13524e](https://github.com/zilfu/app/commit/e13524e8f32f961fbf57a08a44e6e13750c8abcc))
+
 ## [1.34.2](https://github.com/zilfu/app/compare/v1.34.1...v1.34.2) (2026-12-26)
 
 ### Bug Fixes
