@@ -2,6 +2,7 @@
 
 use App\Models\BioBlock;
 use App\Models\BioPage;
+use Illuminate\Support\Facades\Storage;
 
 const BIO_DOMAIN = 'https://zilfu.app';
 
@@ -138,6 +139,23 @@ it('renders image blocks', function () {
         ->assertOk()
         ->assertSee('photo-abc.jpg')
         ->assertSee('My product shot');
+});
+
+it('renders image blocks from the server\'s own storage', function () {
+    config(['filesystems.media' => 'public']);
+
+    $bioPage = BioPage::factory()->create([
+        'slug' => 'local-image-test',
+        'is_enabled' => true,
+    ]);
+
+    $path = "bio-blocks/{$bioPage->space_id}/photo-abc.jpg";
+
+    BioBlock::factory()->image($path)->for($bioPage)->create();
+
+    $this->get(BIO_DOMAIN.'/u/local-image-test')
+        ->assertOk()
+        ->assertSee(Storage::disk('public')->url($path));
 });
 
 it('renders embed blocks with a whitelisted iframe src', function () {
