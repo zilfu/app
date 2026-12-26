@@ -22,7 +22,6 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Standalone calendars sit on the canvas, so they carry the card surface. */
 const panel = "rounded-xl shadow-xs ring-1 ring-foreground/10";
 
 const today = startOfToday();

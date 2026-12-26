@@ -34,13 +34,11 @@ function CommandDialog({
   return (
     <Dialog {...props}>
       <DialogContent
-        // Held high on the screen rather than centred, so the box stays put
-        // while the list under the input grows and shrinks.
+        // Near the top, so the dialog stays in place when the list changes.
         className={cn("my-[15vh] max-w-lg overflow-hidden rounded-xl! p-0", className)}
         showCloseButton={showCloseButton}
       >
-        {/* Inside the content, so the dialog is named by it and nothing of
-            it sits on the page while closed. */}
+        {/* Inside the content, so the title belongs to the dialog. */}
         <DialogHeader className="sr-only">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

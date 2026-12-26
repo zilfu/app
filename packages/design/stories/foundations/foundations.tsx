@@ -3,13 +3,11 @@ import { Button } from "../../src/components/button";
 import { Input } from "../../src/components/input";
 import { cn } from "../../src/lib/utils";
 
-/* ------------------------------------------------------------------------ */
 /* Colors                                                                    */
-/* ------------------------------------------------------------------------ */
 
 type Token = { name: string; utility: string; usage: string };
 
-/** Reads a token's resolved value inside a light or dark subtree. */
+/** Get a token's value in the light or the dark theme. */
 function useTokenValue(name: string) {
   const ref = React.useRef<HTMLSpanElement>(null);
   const [value, setValue] = React.useState("");
@@ -28,7 +26,7 @@ function Swatch({ name, theme }: { name: string; theme: "light" | "dark" }) {
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", theme === "dark" && "dark")}>
-      {/* Each swatch sits on its own theme's canvas, so translucent tokens read true. */}
+      {/* On the theme's own background, because some colors are transparent. */}
       <span className="p-1 rounded-[10px] bg-background ring-1 ring-foreground/10">
         <span
           ref={ref}
@@ -114,9 +112,7 @@ export function ChartRamp() {
   );
 }
 
-/* ------------------------------------------------------------------------ */
 /* Typography                                                                */
-/* ------------------------------------------------------------------------ */
 
 const typeScale = [
   {
@@ -235,9 +231,7 @@ export function Weights() {
   );
 }
 
-/* ------------------------------------------------------------------------ */
 /* Radius                                                                    */
-/* ------------------------------------------------------------------------ */
 
 export function RadiusRoles() {
   const roles = [
@@ -336,9 +330,7 @@ export function RadiusScale() {
   );
 }
 
-/* ------------------------------------------------------------------------ */
 /* Elevation                                                                 */
-/* ------------------------------------------------------------------------ */
 
 export function ElevationLevels() {
   const levels = [

@@ -1,4 +1,4 @@
-# Serves the static Storybook. TLS and hostnames are handled by production ingress.
+# Serves the static Storybook over plain HTTP, behind a proxy that handles TLS.
 {
 	admin off
 	auto_https off

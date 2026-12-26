@@ -91,7 +91,7 @@ export const Default: Story = {
           </Button>
         </DialogTrigger>
         <DialogContent
-          // Showcase only: keep focus off the first field so the story loads clean.
+          // Without the focus, the story looks the same every time.
           onOpenAutoFocus={(event) => {
             return event.preventDefault();
           }}

@@ -55,8 +55,6 @@ function SheetContent({
         className={cn(
           [
             "fixed z-50 flex flex-col gap-4 bg-popover text-sm text-popover-foreground shadow-xl ring-1 ring-foreground/10 duration-300 ease-out",
-            // Left and right float a few pixels off the edge as a rounded panel
-            // on wider screens; top and bottom run edge to edge.
             "data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:w-3/4 data-[side=left]:sm:inset-y-2 data-[side=left]:sm:left-2 data-[side=left]:sm:max-w-sm data-[side=left]:sm:rounded-xl",
             "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:w-3/4 data-[side=right]:sm:inset-y-2 data-[side=right]:sm:right-2 data-[side=right]:sm:max-w-sm data-[side=right]:sm:rounded-xl",
             "data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:rounded-b-xl",

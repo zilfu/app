@@ -5,7 +5,6 @@ const config: StorybookConfig = {
   stories: ["../stories/**/*.mdx", "../stories/**/*.stories.@(ts|tsx)"],
   addons: ["@storybook/addon-docs", "@storybook/addon-themes"],
   framework: "@storybook/react-vite",
-  // Sidebar order: foundations first, then components grouped by job.
   storySorts: [
     {
       order: [

@@ -16,13 +16,8 @@ function Avatar({
       data-slot="avatar"
       data-size={size}
       className={cn(
-        // The outline used to blend (`mix-blend-darken`, lighten in dark) so it
-        // sat correctly on any photo. Blending puts every avatar on its own
-        // compositing layer, and Blink corrupts the composite when a
-        // `backdrop-filter` is laid over many of them — which is what the
-        // Settings sheet does over a calendar full of them, painting itself in
-        // bands with stale page showing through the gaps. A low-opacity border
-        // draws the same edge on light and dark alike, and composites plainly.
+        // A plain border instead of a blended one, which Chrome renders wrong behind a
+        // `backdrop-filter`.
         "group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-black/10 data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:border-white/15",
         className,
       )}
@@ -62,8 +57,7 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="avatar-group"
       className={cn(
-        // The ring is the surface colour, not the canvas: groups sit on cards, and a
-        // grey ring around grey initials left neighbours running into each other.
+        // The ring has the color of the card that the group sits on.
         "group/avatar-group flex -space-x-1.5 has-data-[size=sm]:-space-x-1 has-data-[size=lg]:-space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-card",
         className,
       )}
@@ -73,7 +67,6 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) {
-  // Same hairline as Avatar, so the count reads as one more face in the stack.
   return (
     <div
       data-slot="avatar-group-count"

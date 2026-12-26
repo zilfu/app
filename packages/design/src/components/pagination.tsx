@@ -31,15 +31,11 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 
 type PaginationLinkProps = React.ComponentProps<typeof Button> & { isActive?: boolean };
 
-/**
- * A page step. A button by default; pass `asChild` with your router's link to
- * render an anchor. The current page is the outline button, the rest are ghost.
- */
+/** A page number. Use `asChild` for a link. */
 function PaginationLink({ isActive, size = "icon", className, ...props }: PaginationLinkProps) {
   return (
     <Button
-      // Icon sizes set no type size, so a page number would inherit the page's 16px;
-      // give it the default button's 13px.
+      // The icon sizes set no font size.
       className={cn("text-[0.8125rem] tabular-nums data-[active=true]:selected", className)}
       type={props.asChild ? undefined : "button"}
       variant="ghost"
@@ -55,8 +51,7 @@ function PaginationLink({ isActive, size = "icon", className, ...props }: Pagina
 type PaginationDirectionProps = Omit<PaginationLinkProps, "size"> & { text?: string };
 
 /*
- * With `asChild`, the link passed in is the element and the icon and label are put
- * inside it, so callers write `<PaginationNext asChild><Link href=… /></PaginationNext>`.
+ * With `asChild`, the icon and the label are placed inside the link.
  */
 function PaginationPrevious({ text = "Previous", children, ...props }: PaginationDirectionProps) {
   return (

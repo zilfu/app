@@ -8,9 +8,9 @@ import {
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 /**
- * Sonner styled as a level-2 surface: a white popover with the shared
- * hairline, `rounded-xl` and `shadow-lg`. Sonner injects its own CSS with
- * attribute selectors, so the overrides below are marked important.
+ * Sonner's toasts in our own style.
+ *
+ * Its CSS uses attribute selectors, so the overrides must be important.
  */
 const Toaster = ({ theme = "light", ...props }: ToasterProps) => {
   return (

@@ -32,7 +32,7 @@ function Calendar({
       locale={locale}
       formatters={{
         formatMonthDropdown: (date) => {
-          // DayPicker defaults to en-US; without a code the dropdown took the browser's language instead.
+          // Without a code, the browser's language would be used instead.
           return date.toLocaleString(locale?.code ?? "en-US", { month: "short" });
         },
         ...formatters,

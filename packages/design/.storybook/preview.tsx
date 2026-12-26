@@ -4,7 +4,7 @@ import { TooltipProvider } from "../src/components/tooltip";
 import "./preview.css";
 
 const preview: Preview = {
-  // Every component gets a generated Docs page from its stories and props.
+  // Generate a docs page for every component.
   tags: ["autodocs"],
   parameters: {
     layout: "centered",

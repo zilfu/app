@@ -19,18 +19,13 @@ export type SelectOption = {
   icon?: React.ReactNode;
 };
 
-/** Past this many options the list gets a search box. */
+/** More options than this get a search field. */
 const SEARCH_THRESHOLD = 8;
 
 /**
- * The app's one dropdown: a button that opens a short list, with a check on
- * the current choice and a search box once the list is long enough to need
- * one — the same picker as the analytics account switcher.
+ * A dropdown for a single choice, with a search field for long lists.
  *
- * It replaces the Radix select, whose full-height native-style menu sat apart
- * from every other popover in the app. Inside a sheet or dialog the list
- * portals into that modal on its own: portalled to the body it would sit
- * outside the modal's scroll lock, and a long list could not scroll.
+ * Inside a Sheet or a Dialog, the list renders within it, so that it can scroll.
  */
 function Select({
   value,
@@ -60,13 +55,13 @@ function Select({
   size?: "sm" | "default" | "lg";
   className?: string;
   contentClassName?: string;
-  /** Force the search box on or off; by default it appears for long lists. */
+  /** Whether to show the search field. Defaults to long lists only. */
   searchable?: boolean;
   searchPlaceholder?: string;
-  /** What the trigger shows for the current choice, when not icon + label. */
+  /** Replaces the icon and the label on the trigger. */
   renderValue?: (option: SelectOption) => React.ReactNode;
   align?: "start" | "center" | "end";
-  /** Render with the list already open, for docs and tests. */
+  /** Whether the list starts open, for docs and tests. */
   defaultOpen?: boolean;
   "aria-label"?: string;
   "aria-invalid"?: boolean;
@@ -108,8 +103,6 @@ function Select({
           disabled={disabled}
           data-slot="select-trigger"
           className={cn(
-            // An outline button sized like a field: it opens a menu, so it is raised (ledge,
-            // press) like every button, with field type, at the same heights and corners as Input.
             "justify-between gap-2 font-normal h-7 px-2.5 text-sm data-[size=sm]:h-6 data-[size=sm]:px-2 data-[size=sm]:text-xs data-[size=lg]:h-8 data-[size=lg]:px-3 [&_svg:not([class*='size-'])]:size-3.5 data-[size=sm]:[&_svg:not([class*='size-'])]:size-3 aria-expanded:translate-y-[2px] aria-expanded:shadow-none aria-invalid:shadow-ledge aria-invalid:focus-visible:shadow-[var(--ledge),var(--invalid-in)]",
             className,
           )}
@@ -139,8 +132,7 @@ function Select({
           contentClassName,
         )}
       >
-        {/* Panel radius matches the 10px trigger; options are inset 4px, so their radius is
-            10 - 4 = 6px and their corners run parallel to the panel's. */}
+        {/* 6px corners run parallel to the panel's 10px, with a 4px gap. */}
         <Command className="rounded-lg!">
           {withSearch && <CommandInput placeholder={searchPlaceholder} />}
           <CommandList className="max-h-64">

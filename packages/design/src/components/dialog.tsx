@@ -47,8 +47,7 @@ function DialogContent({
   return (
     <DialogPortal>
       <DialogOverlay />
-      {/* Radix only waits for an exit animation on this element, so it fades
-          too: without it the card below would vanish before animating out. */}
+      {/* Radix only waits for the animation of this element, so it must fade out too. */}
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className="group/dialog inset-0 p-4 fixed z-50 flex items-start justify-center overflow-y-auto duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none"

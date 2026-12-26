@@ -18,9 +18,8 @@ function PopoverContent({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content> & {
   /**
-   * Where to portal the content. Inside a modal (a Sheet, a Dialog) pass an
-   * element within it: the modal's scroll lock swallows wheel events outside
-   * its own tree, so content portalled to the body cannot scroll.
+   * The element to render in. Inside a Sheet or a Dialog, pass an element of it, or the
+   * content can't scroll.
    */
   container?: HTMLElement | null;
 }) {
@@ -44,18 +43,12 @@ function PopoverAnchor({ ...props }: React.ComponentProps<typeof PopoverPrimitiv
   return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />;
 }
 
-/**
- * Only worth rendering when the popover appeared on its own and has to point at
- * whatever it is about. A popover the user opened themselves needs no arrow to
- * explain where it came from.
- */
+/** An arrow, for a popover that opens by itself. */
 function PopoverArrow({
   className,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Arrow>) {
-  // A rotated square instead of Radix's SVG triangle, so it can carry the
-  // panel's hairline on its two outer edges. Its inner half sits over the
-  // panel's edge and hides the ring there, so panel and arrow read as one shape.
+  // A rotated square instead of Radix's triangle, so it can have the panel's border.
   return (
     <PopoverPrimitive.Arrow data-slot="popover-arrow" asChild {...props}>
       <span

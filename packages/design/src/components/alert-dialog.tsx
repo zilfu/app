@@ -33,10 +33,7 @@ function AlertDialogOverlay({
   );
 }
 
-/**
- * Same card as `DialogContent`, minus the dismiss affordance: an alert dialog
- * asks a question, and the only ways out are the two answers in its footer.
- */
+/** Like `DialogContent`, but it can only be closed with one of its answers. */
 function AlertDialogContent({
   className,
   children,
@@ -45,8 +42,7 @@ function AlertDialogContent({
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
-      {/* Radix only waits for an exit animation on this element, so it fades
-          too: without it the card below would vanish before animating out. */}
+      {/* Radix only waits for the animation of this element, so it must fade out too. */}
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         className="group/alert-dialog inset-0 p-4 fixed z-50 flex items-start justify-center overflow-y-auto duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none"
@@ -54,9 +50,6 @@ function AlertDialogContent({
       >
         <div
           className={cn(
-            // Narrower and tighter than `DialogContent`: this holds a question
-            // and two answers, never a form, so the roomier card just made the
-            // words look lost in it.
             "relative my-auto grid w-full max-w-[calc(100%-2rem)] gap-4 rounded-xl bg-popover text-popover-foreground shadow-xl p-4 text-sm ring-1 ring-foreground/10 duration-200 ease-out sm:max-w-sm group-data-[state=open]/alert-dialog:animate-in group-data-[state=open]/alert-dialog:fade-in-0 group-data-[state=open]/alert-dialog:zoom-in-95 group-data-[state=closed]/alert-dialog:animate-out group-data-[state=closed]/alert-dialog:fade-out-0 group-data-[state=closed]/alert-dialog:zoom-out-95 motion-reduce:animate-none motion-reduce:transition-none",
             className,
           )}
@@ -114,7 +107,7 @@ function AlertDialogDescription({
   );
 }
 
-/** The answer that does the thing. `variant` so a destructive one can look it. */
+/** The confirm button. `variant` can make it look dangerous. */
 function AlertDialogAction({
   variant = "default",
   size = "sm",

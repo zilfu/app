@@ -1,11 +1,7 @@
 import type * as React from "react";
 import { cn } from "../../src/lib/utils";
 
-/**
- * Layout helpers for stories that show a set of variants side by side.
- * Every specimen row gets the same quiet caption on the left, so a story
- * reads as a reference sheet rather than a loose row of components.
- */
+/** A list of variants, each with a label. */
 export function Specimens({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("flex flex-col gap-5", className)} {...props} />;
 }
@@ -18,7 +14,7 @@ export function Specimen({
   ...props
 }: React.ComponentProps<"div"> & {
   label: string;
-  /** Use "start" for tall rows, so the caption lines up with the top of the content. */
+  /** Use "start" for tall rows, to align the label with the top. */
   align?: "center" | "start";
 }) {
   return (
@@ -37,7 +33,6 @@ export function Specimen({
   );
 }
 
-/** A white panel on the grey canvas, for examples that live inside a page. */
 export function Surface({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

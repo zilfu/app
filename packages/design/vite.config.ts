@@ -1,18 +1,18 @@
 import { defineConfig } from "vite-plus";
 
-// Formatting and linting come from the repository root, so this only configures the library build.
+// Linting and formatting are configured in the repository's root.
 export default defineConfig({
   pack: {
     entry: ["src/components/*.tsx", "src/lib/*.ts"],
-    // One output file per source file, so `@zilfu/design/button` loads only the button.
+    // A file per component, so that an import only loads that component.
     unbundle: true,
     platform: "browser",
     format: "esm",
     dts: true,
     sourcemap: true,
-    // The stylesheet's `@source "./"` then points Tailwind at the built components.
+    // The stylesheet's `@source "./"` then finds the built components.
     copy: ["src/styles.css"],
-    // Each file stays its own module, so the "use client" lines are kept as they are.
+    // Keep the "use client" lines.
     inputOptions: { checks: { moduleLevelDirective: false } },
   },
 });

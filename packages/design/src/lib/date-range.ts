@@ -1,9 +1,9 @@
-/** Today, as the requested timezone sees it. */
+/** Get today's date in the timezone. */
 export function todayIn(timezone: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(new Date());
 }
 
-/** Calendar arithmetic in UTC keeps the browser's timezone and DST out of date-only values. */
+/** Add days to a date. In UTC, so the browser's timezone doesn't matter. */
 export function shiftDays(day: string, delta: number): string {
   const date = new Date(`${day}T00:00:00Z`);
 
@@ -12,26 +12,26 @@ export function shiftDays(day: string, delta: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** An inclusive rolling window ending today in the requested timezone. */
+/** Get the range of the last days, including today. */
 export function presetRange(days: number, timezone: string): { from: string; to: string } {
   const to = todayIn(timezone);
 
   return { from: shiftDays(to, -(days - 1)), to };
 }
 
-/** An inclusive rolling window starting today in the requested timezone. */
+/** Get the range of the next days, including today. */
 export function upcomingRange(days: number, timezone: string): { from: string; to: string } {
   const from = todayIn(timezone);
 
   return { from, to: shiftDays(from, days - 1) };
 }
 
-/** A `YYYY-MM-DD` as the local midnight `react-day-picker` selects in. */
+/** Convert `YYYY-MM-DD` to local midnight, as `react-day-picker` expects. */
 export function parseDay(day: string): Date {
   return new Date(`${day}T00:00:00`);
 }
 
-/** The current Monday-first calendar week through today. */
+/** Get the range from Monday until today. */
 export function weekToDate(timezone: string): { from: string; to: string } {
   const to = todayIn(timezone);
   const weekday = new Date(`${to}T00:00:00Z`).getUTCDay();
@@ -39,7 +39,7 @@ export function weekToDate(timezone: string): { from: string; to: string } {
   return { from: shiftDays(to, -((weekday + 6) % 7)), to };
 }
 
-/** The current calendar month through today. */
+/** Get the range from the first of the month until today. */
 export function monthToDate(timezone: string): { from: string; to: string } {
   const to = todayIn(timezone);
 

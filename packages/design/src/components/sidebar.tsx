@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 
 const MOBILE_BREAKPOINT = 768;
 
-/** Below md the sidebar becomes a sheet. */
+/** Determine if the sidebar is a sheet. */
 function useIsMobile() {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined);
 
@@ -35,7 +35,7 @@ const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const SIDEBAR_WIDTH = "17.5rem";
 const SIDEBAR_WIDTH_MOBILE = "18rem";
-// 8px group padding either side of a 32px row, so icons sit centred in the rail.
+// A 32px row with 8px on each side.
 const SIDEBAR_WIDTH_ICON = "3rem";
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
@@ -149,11 +149,9 @@ function SidebarProvider({
           {
             "--sidebar-width": SIDEBAR_WIDTH,
             "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
-            // Height of whatever the shell has pinned across the top of the
-            // window, zero when there is nothing. Declared here because this
-            // wrapper is the common ancestor: the sidebar is `fixed` and every
-            // in-page `sticky` header is viewport-relative, so neither can be
-            // pushed down by padding — they each have to read the offset.
+            // The height of the banners at the top.
+            //
+            // Set here, because fixed and sticky elements must read it themselves.
             "--app-banner-h": "0px",
             ...style,
           } as React.CSSProperties
@@ -264,8 +262,6 @@ function Sidebar({
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          // Floating is a raised card flush with the window edge: a ring and a large
-          // shadow lift it over the page instead of a border beside it.
           className="min-h-0 group-data-[variant=floating]:shadow-lg flex size-full flex-col overflow-hidden bg-sidebar group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border"
         >
           {children}
@@ -390,9 +386,8 @@ function SidebarContent({
 }
 
 /**
- * The 48px row that opens a menu from the sidebar's header or footer: the
- * workspace switcher and the user menu. Put an avatar or mark, then a two-line
- * label; the up-down chevron is added at the end.
+ * The row that opens a menu in the sidebar's header or footer. Its chevron is added
+ * automatically.
  */
 function SidebarSwitcher({ className, children, ...props }: React.ComponentProps<"button">) {
   return (

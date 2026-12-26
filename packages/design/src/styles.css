@@ -6,14 +6,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Light mode is elevation-inverted from dark: the canvas is the recessed
-       colour and every floating panel (the sidebar, the page shell in
-       posts.tsx, sheets, cards) sits *above* it in white. Keeping
-       `--background` at pure white — the shadcn default — left those panels
-       1.5% darker than the page they float on, so `shadow-lg ring-1` was
-       doing all the work and the whole shell read as one flat sheet.
-       Neutrals carry a little chroma on the primary's hue (265) so the greys
-       read as a deliberate palette rather than an unstyled default. */
+  /* The page is slightly gray, so that the white panels stand out. */
   --background: oklch(0.968 0.004 265);
   --foreground: oklch(0.17 0.006 270);
   --card: oklch(1 0 0);
@@ -30,9 +23,8 @@
   --accent-foreground: oklch(0.25 0.008 268);
   --destructive: oklch(0.58 0.22 27);
   --border: oklch(0.906 0.005 265);
-  /* Field borders use the same 15% ink as outline buttons, so both read as one family. */
+  /* The same as the border of outline buttons. */
   --input: oklch(0.17 0.006 270 / 15%);
-  /* Focus is the brand blue: one 2px outline on controls, a soft halo on fields. */
   --ring: oklch(0.546 0.245 262.881);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
@@ -45,27 +37,21 @@
   --sidebar-foreground: oklch(0.17 0.006 270);
   --sidebar-primary: oklch(0.546 0.245 262.881);
   --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
-  /* Hovering or selecting a sidebar row lands on the same surface as hovering
-       a tab (`hover:bg-muted`), so the two rails read as one control set. Held
-       as a reference rather than a copied value so they can't drift apart. */
+  /* The same as a hovered tab. */
   --sidebar-accent: var(--muted);
   --sidebar-accent-foreground: oklch(0.25 0.008 268);
   --sidebar-border: oklch(0.9 0.006 265);
   --sidebar-ring: oklch(0.708 0.012 265);
   --scrollbar-thumb: oklch(0.17 0.006 270 / 22%);
-  /* Buttons stand on a 2px "ledge": a darker shade of themselves just below, and sink
-       onto it when pressed. Neutral buttons (secondary, outline, hovered ghost) share
-       --ledge; primary and destructive take a deeper shade of their own fill. */
+  /* The 2px edge below a button, in a darker shade of its color. */
   --ledge: 0 2px 0 oklch(0.17 0.006 270 / 15%);
   --ledge-primary: 0 2px 0 color-mix(in oklch, var(--primary), black 35%);
   --ledge-destructive: 0 2px 0 color-mix(in oklch, var(--destructive), black 35%);
-  /* 16px controls (Checkbox, Radio) take a 1px ledge: 2px is heavy at that size. */
+  /* A thinner ledge for checkboxes and radio buttons. */
   --ledge-sm: 0 1px 0 oklch(0.17 0.006 270 / 15%);
   --ledge-sm-primary: 0 1px 0 color-mix(in oklch, var(--primary), black 35%);
-  /* Fields are the opposite of buttons: you type into them, not press them, so instead
-       of standing on a ledge they sit slightly recessed, a faint shade along the inside top. */
-  /* Focus lives inside the control: the border turns blue and a 1px blue line runs just
-       inside it, so the silhouette and ledge never change. On a blue fill the line is white. */
+  /* Fields are slightly recessed, unlike buttons. */
+  /* The focus is drawn inside the control, so its shape never changes. */
   --focus-in: inset 0 0 0 1px var(--ring);
   --focus-in-fill: inset 0 0 0 1.5px rgb(255 255 255 / 0.75);
   --invalid-in: inset 0 0 0 1px var(--destructive);
@@ -78,10 +64,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  /* Dark uses blue-500 with a white label. Blue-400 only gave white 2.7:1,
-       which had forced a near-black label; blue-500 brings white to ~3.7:1
-       and still reads as `text-primary` on the dark background. Every
-       `bg-primary`/`text-primary-foreground` pair follows this. */
+  /* Blue-500, because white text has too little contrast on blue-400. */
   --primary: oklch(0.623 0.214 259.815);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.274 0.006 286.033);
@@ -109,17 +92,16 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
   --scrollbar-thumb: oklch(1 0 0 / 25%);
-  /* On a near-black page a darker ledge disappears, so neutral ledges go light. */
+  /* A darker ledge wouldn't be visible on a dark page. */
   --ledge: 0 2px 0 rgb(255 255 255 / 0.1);
   --ledge-sm: 0 1px 0 rgb(255 255 255 / 0.1);
 }
 
 @theme inline {
   --font-sans: "Outfit Variable", sans-serif;
-  /* Below text-xs: badges, keyboard hints and the eyebrow. */
+  /* For badges, keyboard hints and the eyebrow. */
   --text-2xs: 0.625rem;
-  /* The one neutral "this is the current one" fill: tabs, toggles, the current
-     page, a highlighted row. Translucent, so it reads the same on any surface. */
+  /* The background of the selected item, transparent so that it works on any surface. */
   --color-selected: color-mix(in oklch, var(--foreground) 7%, transparent);
   --color-selected-hover: color-mix(in oklch, var(--foreground) 9%, transparent);
   --text-2xs--line-height: 1rem;
@@ -160,8 +142,7 @@
   --shadow-ledge-destructive: var(--ledge-destructive);
   --shadow-ledge-sm: var(--ledge-sm);
   --shadow-ledge-sm-primary: var(--ledge-sm-primary);
-  /* One radius for controls, panels and surfaces. Only items nested inside a
-     panel step down, by the panel's 3px inset, so their corners run parallel. */
+  /* One radius for everything. Only items inside a panel subtract its 3px of padding. */
   --radius-sm: calc(var(--radius) - 3px);
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
@@ -182,10 +163,8 @@
     @apply font-sans;
   }
 
-  /* A scroll region should read as a hairline, not as a chunk of chrome next
-       to the content. `scrollbar-width` is what Chrome, Firefox and Safari 18.2+
-       honour — and setting it makes them ignore the ::-webkit rules below, which
-       are only left in for older Safari. */
+  /* Thin scrollbars. Browsers that know `scrollbar-width` ignore the ::-webkit rules,
+     which are for older Safari. */
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) transparent;
@@ -204,8 +183,7 @@
   }
 }
 
-/* The small uppercase label over a group, a table head or a section. Colour is left
-   to the caller (usually text-muted-foreground). */
+/* The small uppercase label above a group, a table or a section. */
 @utility eyebrow {
   font-size: var(--text-2xs);
   line-height: var(--text-2xs--line-height);
@@ -214,14 +192,12 @@
   text-transform: uppercase;
 }
 
-/* The selected segment of a joined control: the shared tint, a faint edge, flat. It still sinks on click like any control (lib/press).
-   Apply it under the control's own state variant, e.g. `data-[state=on]:selected`. */
+/* The selected part of a joined control. Use it with the control's own state, such as
+   `data-[state=on]:selected`. */
 @utility selected {
   border-color: color-mix(in oklch, var(--foreground) 10%, transparent);
-  /* Read --foreground directly: a --color-* alias resolves where it is declared,
-     so it would keep the light ink under a nested .dark. */
-  /* A layer over the control's own fill rather than a replacement, so a segment
-     with a card fill stays opaque and tints the same as one on the page. */
+  /* Not a --color-* alias, which would keep its light value inside a nested .dark. */
+  /* A layer on top of the control's own color, so an opaque control stays opaque. */
   background-image: linear-gradient(
     color-mix(in oklch, var(--foreground) 7%, transparent),
     color-mix(in oklch, var(--foreground) 7%, transparent)
@@ -236,8 +212,7 @@
   }
 }
 
-/* Used where the scroll region has its own affordance and the bar is only
-   noise — the command list, the sidebar. */
+/* For areas where a scrollbar only distracts, such as the sidebar. */
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {

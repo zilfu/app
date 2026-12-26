@@ -59,7 +59,6 @@ function formatCompact(value: number) {
   return compact.format(value);
 }
 
-/** Axis defaults shared by every chart: no tick marks, no axis line, quiet labels. */
 const xAxis = { tickLine: false, axisLine: false, tickMargin: 10, minTickGap: 24 } as const;
 
 const yAxis = {
