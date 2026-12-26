@@ -1,61 +1,51 @@
-import { Field, FieldLabel } from "@zilfu/design/field";
+import { Field, FieldDescription, FieldLabel } from "@zilfu/design/field";
 import { ToggleGroup, ToggleGroupItem } from "@zilfu/design/toggle-group";
 import { CircleDashedIcon, SquareIcon } from "lucide-react";
+import { STORY_POST_TYPE } from "@/shared/lib/stories";
 
-export type PostFormat = "post" | "story";
-
-/** Chooses between a post and a Story, for the accounts that have both. */
+/** Chooses between a post and a Story, for an account that has both. */
 export function PostFormatField({
-  value,
+  network,
+  postType,
   onChange,
-  networks,
   cancelsComment = false,
 }: {
-  /** Null when the accounts don't all have the same format. */
-  value: PostFormat | null;
-  onChange: (format: PostFormat) => void;
-  /** The networks the choice applies to, such as "Instagram and Facebook". */
-  networks: string;
+  /** The name of the account's network, such as "Instagram". */
+  network: string;
+  postType: string;
+  onChange: (postType: string) => void;
   /** Whether saving a Story cancels the follow-up comment that the post has. */
   cancelsComment?: boolean;
 }) {
+  const story = postType === STORY_POST_TYPE;
+
   return (
     <Field>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <FieldLabel>Publish on {networks} as</FieldLabel>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          aria-label={`Publish on ${networks} as`}
-          value={value ?? ""}
-          onValueChange={(next) => {
-            // Pressing the chosen format again sends an empty value.
-            if (next === "post" || next === "story") {
-              onChange(next);
-            }
-          }}
-        >
-          <ToggleGroupItem value="post">
-            <SquareIcon />
-            Post
-          </ToggleGroupItem>
-          <ToggleGroupItem value="story">
-            <CircleDashedIcon />
-            Story
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </div>
-      {value === "story" && (
-        <p className="text-xs text-muted-foreground">
-          A Story shows one image or video, up to 60 seconds long, for 24 hours. Your text is not
-          shown on it, and it can't have a follow-up comment.
-          {cancelsComment && " Saving cancels the comment this post has now."}
-        </p>
-      )}
-      {value === null && (
-        <p className="text-xs text-muted-foreground">
-          Your accounts are set differently. Open one on the right to see its own.
-        </p>
+      <FieldLabel>Publish on {network} as</FieldLabel>
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        className="w-full"
+        aria-label={`Publish on ${network} as`}
+        value={story ? "story" : "post"}
+        onValueChange={(next) => {
+          // Pressing the chosen format again sends an empty value.
+          if (next) {
+            onChange(next === "story" ? STORY_POST_TYPE : "");
+          }
+        }}
+      >
+        <ToggleGroupItem value="post" className="flex-1">
+          <SquareIcon />
+          Post
+        </ToggleGroupItem>
+        <ToggleGroupItem value="story" className="flex-1">
+          <CircleDashedIcon />
+          Story
+        </ToggleGroupItem>
+      </ToggleGroup>
+      {story && cancelsComment && (
+        <FieldDescription>Saving cancels the comment this post has now.</FieldDescription>
       )}
     </Field>
   );

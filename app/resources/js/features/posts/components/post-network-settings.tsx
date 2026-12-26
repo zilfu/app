@@ -5,9 +5,12 @@ import { Input } from "@zilfu/design/input";
 import { Label } from "@zilfu/design/label";
 import { Select } from "@zilfu/design/select";
 import { InfoIcon } from "lucide-react";
+import { supportsStories } from "@/shared/lib/stories";
 import { cn } from "@/shared/lib/utils";
+import { platformNetworkName } from "@/shared/platforms/registry";
 import type { Account } from "@/shared/types";
 import type { PostMetadata } from "../domain/post-composer";
+import { PostFormatField } from "./post-format-field";
 
 /** The settings of each platform, such as Pinterest's board or YouTube's title. */
 export function NetworkSettings({
@@ -23,6 +26,7 @@ export function NetworkSettings({
   topicTagMark,
   titleMark,
   linkMark,
+  cancelsComment,
 }: {
   account: Account;
   meta: PostMetadata;
@@ -37,7 +41,23 @@ export function NetworkSettings({
   topicTagMark?: string;
   titleMark?: string;
   linkMark?: string;
+  /** Whether saving a Story cancels the follow-up comment that the post has. */
+  cancelsComment?: boolean;
 }) {
+  if (supportsStories(account.social)) {
+    // The details of a post that can't be edited show its format.
+    return readOnly ? null : (
+      <PostFormatField
+        network={platformNetworkName(account.social)}
+        postType={meta.post_type}
+        onChange={(postType) => {
+          return onPatch({ post_type: postType });
+        }}
+        cancelsComment={cancelsComment}
+      />
+    );
+  }
+
   if (account.social === "threads") {
     return (
       <Field data-invalid={topicTagMark !== undefined}>

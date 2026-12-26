@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Post } from "@/shared/types";
-import { isStory, livePermalink } from "./stories";
+import { fillsStory, isStory, livePermalink } from "./stories";
 
 const LINK = "https://instagram.com/stories/1";
 const PUBLISHED_AT = "2026-08-20T10:00:00Z";
@@ -14,6 +14,14 @@ describe("isStory", () => {
     expect(isStory(post("instagram", { post_type: "story" }))).toBe(true);
     expect(isStory(post("instagram", { post_type: "campaign" }))).toBe(false);
     expect(isStory(post("threads", { post_type: "story" }))).toBe(false);
+  });
+});
+
+describe("fillsStory", () => {
+  it("wants the 9:16 shape, and says nothing about a file without a known size", () => {
+    expect(fillsStory({ width: 1080, height: 1920 })).toBe(true);
+    expect(fillsStory({ width: 1080, height: 1350 })).toBe(false);
+    expect(fillsStory({ width: null, height: null })).toBe(true);
   });
 });
 

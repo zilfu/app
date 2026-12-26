@@ -121,6 +121,8 @@ describe("PostComposer (edit)", () => {
     );
 
     expect(screen.getByRole("radio", { name: "Story" })).toBeChecked();
+    expect(screen.getByRole("heading", { name: "Edit Story" })).toBeInTheDocument();
+    expect(screen.getByText(/This file isn't 9:16\. Instagram may crop it/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("radio", { name: "Post" }));
     await userEvent.click(screen.getByRole("button", { name: "Update Schedule" }));

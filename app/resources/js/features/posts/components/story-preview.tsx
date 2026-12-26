@@ -1,15 +1,30 @@
 import { AccountAvatar } from "@/components/account-avatar";
+import { fillsStory } from "@/shared/lib/stories";
 import { platformNetworkName } from "@/shared/platforms/registry";
 import type { Account, Media } from "@/shared/types";
 
 /**
  * A rough preview of a Story, in the 9:16 frame of a phone.
  *
- * The media is never cropped, so a file with another shape shows its empty space.
+ * The media is never cropped, so a file with another shape shows its empty space, with a hint.
  */
 export function StoryPreview({ account, media }: { account: Account; media: Media[] }) {
   const item = media[0];
 
+  return (
+    <div className="flex flex-col gap-2">
+      <StoryFrame account={account} item={item} />
+      {item && !fillsStory(item) && (
+        <p className="mx-auto max-w-60 text-center text-xs text-muted-foreground">
+          This file isn't 9:16. {platformNetworkName(account.social)} may crop it or leave empty
+          space around it.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function StoryFrame({ account, item }: { account: Account; item?: Media }) {
   return (
     <article
       aria-label={`Story preview on ${platformNetworkName(account.social)}`}

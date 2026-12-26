@@ -281,7 +281,11 @@ export function ComposerPreviewColumn({
                           All accounts
                         </span>
                         <span className="truncate text-xs text-muted-foreground">
-                          The main post everyone uses
+                          {checks.every((check) => {
+                            return check.story;
+                          })
+                            ? "The Story everyone uses"
+                            : "The main post everyone uses"}
                         </span>
                       </span>
                     </button>

@@ -11,15 +11,16 @@ Zilfu can publish a **Story** to Instagram and to a Facebook Page. A Story fills
 ## Schedule a Story
 
 1. Open the composer and select an Instagram or Facebook account.
-2. Add one image or one video.
-3. Under **Publish on … as**, select **Story**.
-4. Schedule it like any other post.
+2. If you selected several accounts, open the one you want in the list on the right.
+3. At the bottom, under **Publish on Instagram as** or **Publish on Facebook as**, select **Story**.
+4. Add one image or one video.
+5. Schedule it like any other post.
 
-The preview shows how the file fits the screen. Text is optional. The Story does not show it, but your team sees it in Zilfu, so you can use it as a note.
+The preview shows how the file fits the screen, and tells you when its shape does not. A Story shows no text, so the composer asks only for the file.
 
 ## Post a Story and a normal post together
 
-One post can be a Story on one account and a normal post on another. Select the account in the list on the right, then choose **Post** or **Story** for it. Every account uses the same file.
+Each account has its own choice, so one post can be a Story on Instagram and a normal post on Threads. Every account uses the same file.
 
 ## Which files work?
 

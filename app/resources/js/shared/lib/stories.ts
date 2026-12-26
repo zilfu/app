@@ -1,10 +1,15 @@
-import type { Post } from "@/shared/types";
+import type { Media, Post } from "@/shared/types";
 
 /** The networks that have Stories. Mirrors App\Support\Story. */
 const STORY_SOCIALS = new Set(["instagram", "facebook"]);
 
 /** The `post_type` setting that publishes a post as a Story. */
 export const STORY_POST_TYPE = "story";
+
+/** The longest video that a Story takes. */
+export const STORY_VIDEO_SECONDS = 60;
+
+const STORY_SHAPE = 9 / 16;
 
 const STORY_LIFETIME_MS = 24 * 60 * 60 * 1000;
 
@@ -15,6 +20,15 @@ export function supportsStories(social: string): boolean {
 /** Get the name of the network's media limits, because a Story has its own. */
 export function limitsKeyFor(social: string, story: boolean): string {
   return story ? `${social}_story` : social;
+}
+
+/**
+ * Whether the file has the 9:16 shape of a phone screen.
+ *
+ * Also true for a file without a known size, because there is nothing to say about it.
+ */
+export function fillsStory({ width, height }: Pick<Media, "width" | "height">): boolean {
+  return !width || !height || Math.abs(width / height - STORY_SHAPE) < 0.01;
 }
 
 type PostLike = Pick<Post, "metadata" | "published_at"> & { account?: { social: string } | null };

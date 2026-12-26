@@ -7,14 +7,13 @@ import { useFormSubmission } from "@/shared/hooks/use-form-submission";
 import { useMediaIssues } from "@/shared/hooks/use-media-issues";
 import { useMediaUpload } from "@/shared/hooks/use-media-upload";
 import { formatDateTime } from "@/shared/lib/dates";
-import { limitsKeyFor, STORY_POST_TYPE, supportsStories } from "@/shared/lib/stories";
+import { limitsKeyFor } from "@/shared/lib/stories";
 import {
   characterCountForSocial,
   characterLimitForSocial,
   commentLimitAcrossSocials,
   supportsScheduledComment,
 } from "@/shared/platforms/capabilities";
-import { platformNetworkName } from "@/shared/platforms/registry";
 import { useSocials } from "@/shared/platforms/use-socials";
 import type { Account, Post, Slot, Space } from "@/shared/types";
 import { composerMarks, visibleComposerIssues } from "../domain/composer-errors";
@@ -48,8 +47,8 @@ import { ComposerRequestedChanges } from "./composer-review";
 import { ComposerSendButton } from "./composer-schedule-fields";
 import { ComposerIssues, ComposerSheet, ComposerSheetPlaceholder } from "./composer-sheet";
 import { MediaPickerDialog } from "./media-picker-dialog";
-import { PostFormatField } from "./post-format-field";
 import { NetworkSettings } from "./post-network-settings";
+import { StoryContentField } from "./story-content-field";
 
 type ComposerCommon = {
   open: boolean;
@@ -320,30 +319,10 @@ export function PostComposer({
       : (selectedAccounts[0] ?? null)
     : null;
 
-  /**
-   * The accounts that the choice between a post and a Story applies to: the open one, or
-   * all of them in the shared version.
-   */
-  const formatAccounts = (channelAccount ? [channelAccount] : selectedAccounts).filter((a) => {
-    return supportsStories(a.social);
-  });
+  /** Whether the open version is only a Story, which has a file and no text. */
+  const showsStory = channelAccount ? isStoryFor(channelAccount) : storyOnly;
 
-  const formatStories = formatAccounts.filter(isStoryFor);
-
-  const format =
-    formatStories.length === 0
-      ? "post"
-      : formatStories.length === formatAccounts.length
-        ? "story"
-        : null;
-
-  const formatNetworks = [
-    ...new Set(
-      formatAccounts.map((a) => {
-        return platformNetworkName(a.social);
-      }),
-    ),
-  ].join(" and ");
+  const noun = storyOnly ? "Story" : "Post";
 
   /** The status of each selected account, with the most urgent problem first. */
   const checks: ChannelCheck[] = selectedAccounts.map((selected) => {
@@ -377,7 +356,12 @@ export function PostComposer({
 
     if (story) {
       return media.media.length === 1
-        ? { account: selected, state: "ok", detail: "Story · Text not shown", story }
+        ? {
+            account: selected,
+            state: "ok",
+            detail: storyOnly ? "Story" : "Story · Text not shown",
+            story,
+          }
         : {
             account: selected,
             state: "setup",
@@ -605,90 +589,89 @@ export function PostComposer({
 
       {requestedChanges && <ComposerRequestedChanges review={requestedChanges} />}
 
-      <ComposerContentField
-        grow
-        onReset={
-          channelCustomized
-            ? () => {
-                return perAccount.resetOverride(channelId!);
-              }
-            : undefined
-        }
-        value={channelId ? (perAccount.overrides[channelId] ?? content) : content}
-        onChange={(next) => {
-          clearIssues();
-
-          if (channelId) {
-            perAccount.setOverride(channelId, next);
-          } else {
-            setContent(next);
-          }
-        }}
-        ariaLabel={
-          channelAccount
-            ? `Text for ${channelAccount.display_name} (@${channelAccount.handler})`
-            : undefined
-        }
-        readOnly={readOnly}
-        autoFocus={!readOnly}
-        media={media.media}
-        mediaIssues={mediaIssues}
-        mediaError={mediaIssue ?? undefined}
-        mediaWarnings={mediaWarnings}
-        mediaWarning={mediaWarning ?? undefined}
-        onRemoveMedia={readOnly ? undefined : media.remove}
-        onReorderMedia={readOnly ? undefined : media.reorder}
-        onAddMedia={
-          readOnly
-            ? undefined
-            : () => {
-                return setMediaPickerOpen(true);
-              }
-        }
-        uploading={media.uploading}
-        linkPreview={linkPreview}
-        // An account's error marks that account's tab only.
-        mark={
-          channelId
-            ? marks.byAccount[channelId]?.content
-            : fanOut
-              ? marks.shared.content
-              : marks.any.content
-        }
-        social={channelAccount?.social ?? strictest?.social ?? contentSocial}
-        limit={
-          channelAccount
-            ? isStoryFor(channelAccount)
+      {showsStory ? (
+        <StoryContentField
+          media={media.media}
+          mediaIssues={mediaIssues}
+          mediaError={mediaIssue ?? undefined}
+          mediaWarnings={mediaWarnings}
+          mediaWarning={mediaWarning ?? undefined}
+          onRemoveMedia={readOnly ? undefined : media.remove}
+          onReorderMedia={readOnly ? undefined : media.reorder}
+          onAddMedia={
+            readOnly
               ? undefined
-              : characterLimitForSocial(channelAccount.social, media.media)
-            : strictest?.limit
-        }
-        limitLabel={channelAccount ? undefined : strictestName}
-        onAddComment={
-          canScheduleComment && !showComment && !readOnly
-            ? () => {
-                return comment.setOpen(true);
-              }
-            : undefined
-        }
-      />
-
-      {!readOnly && formatAccounts.length > 0 && (
-        <PostFormatField
-          value={format}
-          networks={formatNetworks}
-          cancelsComment={
-            comment.existing !== null && isScheduledCommentEditable(comment.existing.status)
+              : () => {
+                  return setMediaPickerOpen(true);
+                }
           }
+          uploading={media.uploading}
+        />
+      ) : (
+        <ComposerContentField
+          grow
+          onReset={
+            channelCustomized
+              ? () => {
+                  return perAccount.resetOverride(channelId!);
+                }
+              : undefined
+          }
+          value={channelId ? (perAccount.overrides[channelId] ?? content) : content}
           onChange={(next) => {
             clearIssues();
 
-            for (const a of formatAccounts) {
-              perAccount.patchMeta(String(a.id), {
-                post_type: next === "story" ? STORY_POST_TYPE : "",
-              });
+            if (channelId) {
+              perAccount.setOverride(channelId, next);
+            } else {
+              setContent(next);
             }
           }}
+          ariaLabel={
+            channelAccount
+              ? `Text for ${channelAccount.display_name} (@${channelAccount.handler})`
+              : undefined
+          }
+          readOnly={readOnly}
+          autoFocus={!readOnly}
+          media={media.media}
+          mediaIssues={mediaIssues}
+          mediaError={mediaIssue ?? undefined}
+          mediaWarnings={mediaWarnings}
+          mediaWarning={mediaWarning ?? undefined}
+          onRemoveMedia={readOnly ? undefined : media.remove}
+          onReorderMedia={readOnly ? undefined : media.reorder}
+          onAddMedia={
+            readOnly
+              ? undefined
+              : () => {
+                  return setMediaPickerOpen(true);
+                }
+          }
+          uploading={media.uploading}
+          linkPreview={linkPreview}
+          // An account's error marks that account's tab only.
+          mark={
+            channelId
+              ? marks.byAccount[channelId]?.content
+              : fanOut
+                ? marks.shared.content
+                : marks.any.content
+          }
+          social={channelAccount?.social ?? strictest?.social ?? contentSocial}
+          limit={
+            channelAccount
+              ? characterLimitForSocial(channelAccount.social, media.media)
+              : strictest?.limit
+          }
+          limitLabel={channelAccount ? undefined : strictestName}
+          onAddComment={
+            canScheduleComment && !showComment && !readOnly
+              ? () => {
+                  return comment.setOpen(true);
+                }
+              : undefined
+          }
         />
       )}
 
@@ -756,6 +739,9 @@ export function PostComposer({
           topicTagMark={marks.any.topicTag}
           titleMark={marks.any.title}
           linkMark={marks.any.link}
+          cancelsComment={
+            comment.existing !== null && isScheduledCommentEditable(comment.existing.status)
+          }
         />
       )}
     </>
@@ -765,7 +751,7 @@ export function PostComposer({
     <ComposerSheet
       open={open}
       onOpenChange={onOpenChange}
-      title={creating ? "Create Post" : readOnly ? "View Post" : "Edit Post"}
+      title={creating ? `Create ${noun}` : readOnly ? `View ${noun}` : `Edit ${noun}`}
       widthClassName="data-[side=right]:sm:max-w-4xl"
       onSubmit={onSubmit}
       overlays={
