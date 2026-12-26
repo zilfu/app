@@ -1,3 +1,13 @@
+## [1.38.0](https://github.com/zilfu/app/compare/v1.37.0...v1.38.0) (2026-12-26)
+
+### Features
+
+* **app:** open on a dashboard with your results and next posts ([#111](https://github.com/zilfu/app/issues/111)) ([0bc43df](https://github.com/zilfu/app/commit/0bc43df17148aa6e9a826c9e5ed9103b6b51dfb3))
+
+### Refactors
+
+* **app:** open settings only from the settings row in the sidebar ([#110](https://github.com/zilfu/app/issues/110)) ([06e3be1](https://github.com/zilfu/app/commit/06e3be125a25dd8acd984d9ae9c5ef1594c59395))
+
 ## [1.37.0](https://github.com/zilfu/app/compare/v1.36.0...v1.37.0) (2026-12-26)
 
 ### Features
