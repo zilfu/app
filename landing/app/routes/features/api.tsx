@@ -24,7 +24,7 @@ const faq = [
   {
     question: "How do I authenticate?",
     answer:
-      "Your account already has a key under Settings → REST APIs. Send it as a Bearer token. Add extra tokens, one per machine or CI job, and revoke them one at a time. The same key works for the MCP server and the CLI.",
+      "Your account already has a key under Settings → REST API. Send it as a Bearer token. Add extra tokens, one per machine or CI job, and revoke them one at a time. The same key works for the MCP server and the CLI.",
   },
   {
     question: "What can the API do?",

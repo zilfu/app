@@ -1,7 +1,6 @@
-import { Link, usePage } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
 import { TriangleAlertIcon } from "lucide-react";
 import { useAccountAlert } from "@/shared/hooks/use-account-alert";
-import { SETTINGS_PANEL_PROPS, settingsPanelSectionUrl } from "@/shared/lib/settings-panel-url";
 import { cn } from "@/shared/lib/utils";
 
 /**
@@ -16,7 +15,6 @@ import { cn } from "@/shared/lib/utils";
  * repair one; `useAccountAlert` owns both of those calls.
  */
 export function AccountsAlert({ className }: { className?: string }) {
-  const { url } = usePage();
   const alert = useAccountAlert();
 
   if (!alert) {
@@ -25,10 +23,7 @@ export function AccountsAlert({ className }: { className?: string }) {
 
   return (
     <Link
-      href={settingsPanelSectionUrl(url, "accounts")}
-      only={SETTINGS_PANEL_PROPS}
-      preserveScroll
-      preserveState
+      href="/settings/accounts"
       className={cn(
         "flex items-start gap-2 rounded-lg border px-2.5 py-2 text-xs leading-4 transition-colors",
         alert.tone === "error"

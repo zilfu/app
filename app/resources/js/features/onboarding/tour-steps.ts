@@ -16,7 +16,7 @@ export type TourStep = {
 
 /**
  * The tour, in the order the week runs: connect, write, schedule, reply,
- * measure, then where the setup lives. A step whose element is not on screen
+ * measure, hand some of it to an assistant, then where the setup lives. A step whose element is not on screen
  * for this user (no permission for it) is dropped when the tour starts.
  */
 export const TOUR_STEPS: TourStep[] = [
@@ -55,9 +55,16 @@ export const TOUR_STEPS: TourStep[] = [
     via: "nav-analytics",
   },
   {
+    target: "nav-ai-agents",
+    title: "Work from your AI assistant",
+    body: "Connect Claude, ChatGPT or a coding agent, and ask it to plan, write and schedule posts for you.",
+    side: "right",
+    via: "nav-ai-agents",
+  },
+  {
     target: "settings",
     title: "Settings",
-    body: "Manage your accounts, set your posting times, and connect AI agents or the API.",
+    body: "Manage your accounts, posting times, team and plan, and find your API key.",
     side: "right",
   },
 ];

@@ -15,7 +15,7 @@ use Laravel\Passport\Passport;
  * Each one registers itself as an OAuth client when it connects, so the same
  * assistant on two computers is two clients, and each can be disconnected on
  * its own. API keys are not listed here: they are Sanctum tokens, managed on
- * the REST APIs screen.
+ * the REST API screen.
  */
 class ConnectedAssistants
 {

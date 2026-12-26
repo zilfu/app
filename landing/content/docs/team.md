@@ -3,7 +3,7 @@ title: Team and roles
 description: Invite people to your organization and choose who can write, approve, and publish posts.
 section: Using Zilfu
 order: 290
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 Every plan includes unlimited team members. They do not need a plan of their own.
@@ -30,7 +30,7 @@ Everyone can edit and retry only the posts they wrote themselves, whatever their
 
 You need to be an owner or manager.
 
-1. Open [**Team**](/settings/organization/team) from the menu at the bottom of the sidebar.
+1. Open [**Settings → Team**](/settings/organization/team).
 2. Select **Invite member**.
 3. Enter an email address and choose a role. **Creator** is selected at first.
 4. Select **Send invitation**.
@@ -39,11 +39,11 @@ The invitation works for 7 days. The person must sign in with the address you in
 
 ## Change a role
 
-In **Team**, select the role next to the person's name and choose another one.
+In **Settings → Team**, select the role next to the person's name and choose another one.
 
 ## Remove someone
 
-In **Team**, remove the person. They lose access to all workspaces at once. Their posts stay, and scheduled ones still go out.
+In **Settings → Team**, remove the person. They lose access to all workspaces at once. Their posts stay, and scheduled ones still go out.
 
 Nobody else can edit those posts. To change one, delete it and create it again.
 

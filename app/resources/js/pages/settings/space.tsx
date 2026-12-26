@@ -1,9 +1,8 @@
 import { router, useForm, usePage } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@zilfu/design/field";
 import { Input } from "@zilfu/design/input";
-import { AppLayout } from "@/layouts/app-layout";
+import { SettingsPage, SettingsPanel, SettingsRow, SettingsRows } from "@/features/settings";
+import { settingsLayout } from "@/layouts/settings-layout";
 import { useConfirmation } from "@/shared/hooks/use-confirmation";
 import { useFormSubmission } from "@/shared/hooks/use-form-submission";
 import { useSpace } from "@/shared/hooks/use-space";
@@ -28,7 +27,7 @@ function SpaceSettings({ space, can_delete_space }: Props) {
     if (
       await confirm({
         message: `Delete "${space.name}"?`,
-        description: "The space is deleted along with its accounts, posts and schedule.",
+        description: "The workspace is deleted along with its accounts, posts and schedule.",
         confirmLabel: "Delete",
         destructive: true,
       })
@@ -46,58 +45,60 @@ function SpaceSettings({ space, can_delete_space }: Props) {
   };
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6 pt-4 pb-12 md:pt-12">
-      <Card>
-        <CardHeader>
-          <CardTitle>Space Settings</CardTitle>
-          <CardDescription>Manage your space details.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={onUpdateSpace}>
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="space-name">Name</FieldLabel>
-                <Input
-                  id="space-name"
-                  type="text"
-                  placeholder="e.g. My Brand"
-                  value={spaceForm.data.name}
-                  onChange={(e) => {
-                    return spaceForm.setData("name", e.target.value);
-                  }}
-                />
-                {spaceForm.errors.name && <FieldError>{spaceForm.errors.name}</FieldError>}
-              </Field>
-              <Button type="submit" disabled={spaceForm.processing}>
-                Save
-              </Button>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
+    <SettingsPage
+      section="general"
+      title="General"
+      description="The name of this workspace, and deleting it."
+    >
+      <form onSubmit={onUpdateSpace} className="flex flex-col gap-6">
+        <SettingsPanel title="Workspace">
+          <SettingsRows>
+            <SettingsRow
+              label="Name"
+              htmlFor="space-name"
+              description="Shown in the sidebar and to everyone in it."
+              error={spaceForm.errors.name}
+            >
+              <Input
+                id="space-name"
+                type="text"
+                placeholder="e.g. My Brand"
+                className="@md/field-group:w-65"
+                value={spaceForm.data.name}
+                onChange={(e) => {
+                  return spaceForm.setData("name", e.target.value);
+                }}
+              />
+            </SettingsRow>
+          </SettingsRows>
+        </SettingsPanel>
+        <div className="flex items-center gap-3">
+          <Button type="submit" disabled={spaceForm.processing}>
+            Save changes
+          </Button>
+          {spaceForm.isDirty && (
+            <span className="text-xs text-muted-foreground">Unsaved changes</span>
+          )}
+        </div>
+      </form>
 
       {can_delete_space && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Delete Space</CardTitle>
-            <CardDescription>Permanently delete this space and all its data.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-3">
-              <Button type="button" onClick={onDeleteSpace}>
-                Delete Space
-              </Button>
-              {errors.space && <p className="text-sm text-destructive">{errors.space}</p>}
-            </div>
-          </CardContent>
-        </Card>
+        <SettingsPanel
+          title="Delete workspace"
+          description="Deletes it for good, with its accounts, posts and schedule."
+          actions={
+            <Button type="button" variant="destructive" onClick={onDeleteSpace}>
+              Delete workspace
+            </Button>
+          }
+        >
+          {errors.space && <p className="text-sm text-destructive">{errors.space}</p>}
+        </SettingsPanel>
       )}
-    </div>
+    </SettingsPage>
   );
 }
 
-SpaceSettings.layout = (page: React.ReactNode) => {
-  return <AppLayout title="Space Settings">{page}</AppLayout>;
-};
+SpaceSettings.layout = settingsLayout;
 
 export default SpaceSettings;

@@ -1,4 +1,3 @@
-import { cn } from "@/shared/lib/utils";
 import type { ApiKey, Token } from "../types";
 import { useApiKey } from "../use-cases/use-api-key";
 import { AdditionalTokens } from "./additional-tokens";
@@ -10,20 +9,17 @@ export interface ApiContentProps {
   apiKey: ApiKey | null;
   tokens: Token[];
   apiUrl: string;
-  embedded?: boolean;
 }
 
 /**
  * The API surface: the key, then the two ways to call the API with it, and the
  * extra tokens for the machines you want to revoke one at a time.
  */
-export function ApiContent({ apiKey, tokens, apiUrl, embedded = false }: ApiContentProps) {
+export function ApiContent({ apiKey, tokens, apiUrl }: ApiContentProps) {
   const key = useApiKey(apiKey);
 
   return (
-    <div
-      className={cn("flex flex-col gap-6 pb-12", !embedded && "mx-auto max-w-2xl pt-4 md:pt-12")}
-    >
+    <div className="flex flex-col gap-6">
       <ApiKeyCard apiKey={key} />
 
       <RestApiCard apiUrl={apiUrl} apiKey={key} />

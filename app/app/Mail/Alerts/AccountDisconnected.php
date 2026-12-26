@@ -3,7 +3,6 @@
 namespace App\Mail\Alerts;
 
 use App\Models\Account;
-use App\Support\SettingsPanel;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -26,7 +25,7 @@ class AccountDisconnected extends Mailable implements ShouldQueue
             markdown: 'mail.account-disconnected',
             with: [
                 'account' => $this->account,
-                'url' => url(SettingsPanel::accounts()),
+                'url' => route('settings.accounts'),
             ],
         );
     }

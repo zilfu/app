@@ -134,7 +134,7 @@ A website other than Claude, ChatGPT, Cursor, and VS Code can't sign in through 
 
 Some clients can't open a browser, such as an agent on a server. Give those your API key:
 
-1. Open [Settings → REST APIs](/settings/api) and copy the key.
+1. Open [Settings → REST API](/settings/api) and copy the key.
 2. In the client, add the header `Authorization: Bearer YOUR_KEY` next to the address.
 
 > Treat the key like a password. Anyone who has it can act as you in every workspace. If it leaks, choose **Rotate** on the same screen to replace it at once.
@@ -143,7 +143,7 @@ Clients you connected with a key before keep working. To move one to the browser
 
 ## Disconnect an assistant
 
-Open [Settings → AI agents](/settings/ai-agents). **Connected assistants** lists everything you approved in the browser, and when each was last used. Choose **Disconnect** and it loses access right away.
+Open [Settings → AI agents](/settings/ai-agents). Everything you approved in the browser is at the top of the list, with when it was last used. Select one and choose **Disconnect**, and it loses access right away.
 
 Clients that use your API key are not in the list. To stop those, rotate the key.
 
@@ -157,12 +157,12 @@ It should reply with the workspaces in your account. Then try one of the [exampl
 
 ## Fix a connection problem
 
-| What you see                      | What to do                                                                                                        |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `401 Unauthorized`                | Sign in again from the client. If it uses a key, copy the current one from [Settings → REST APIs](/settings/api). |
-| `402`, or "Choose a plan"         | The account has no active plan or trial. See [Plans and billing](/docs/billing).                                  |
-| `404`, or the connector won't add | Check that the address starts with `app.zilfu.app` and has no slash at the end.                                   |
-| "Not a permitted redirect domain" | The client is a website Zilfu doesn't know. [Use a key](#use-a-key-instead).                                      |
-| Tools don't appear                | Restart the client after editing its settings.                                                                    |
-| The assistant doesn't use Zilfu   | Allow tool use in that conversation. Some clients ask every time.                                                 |
-| "Space not found"                 | The assistant guessed an ID. Ask it to list your workspaces first. Zilfu's tools call a workspace a "space".      |
+| What you see                      | What to do                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `401 Unauthorized`                | Sign in again from the client. If it uses a key, copy the current one from [Settings → REST API](/settings/api). |
+| `402`, or "Choose a plan"         | The account has no active plan or trial. See [Plans and billing](/docs/billing).                                 |
+| `404`, or the connector won't add | Check that the address starts with `app.zilfu.app` and has no slash at the end.                                  |
+| "Not a permitted redirect domain" | The client is a website Zilfu doesn't know. [Use a key](#use-a-key-instead).                                     |
+| Tools don't appear                | Restart the client after editing its settings.                                                                   |
+| The assistant doesn't use Zilfu   | Allow tool use in that conversation. Some clients ask every time.                                                |
+| "Space not found"                 | The assistant guessed an ID. Ask it to list your workspaces first. Zilfu's tools call a workspace a "space".     |

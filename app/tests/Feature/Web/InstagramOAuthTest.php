@@ -3,7 +3,6 @@
 use App\Models\Account;
 use App\Models\Space;
 use App\Services\OAuth\OAuthState;
-use App\Support\SettingsPanel;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -47,7 +46,7 @@ it('creates instagram account on callback', function () {
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     $this->assertDatabaseHas('accounts', [
@@ -87,7 +86,7 @@ it('explains that personal instagram accounts cannot connect', function () {
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas(
             'oauth_error',
             'Instagram requires a Business or Creator account. Switch your account type in Instagram, then connect it again.',

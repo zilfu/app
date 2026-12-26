@@ -7,14 +7,12 @@ use App\Services\ConnectedAssistants;
 
 /**
  * The props behind the two developer screens — AI agents (MCP, CLI) and API
- * (REST, SDK, extra tokens) — each of which renders in two places: its own
- * page and the settings sheet. One payload serves all four, because the key
- * they are all signed with is one key.
+ * (REST, SDK, extra tokens). One payload serves both, because the key they are
+ * signed with is one key.
  *
  * They only read. The key is minted when the account is created and backfilled
  * for accounts that predate it, so nothing here writes: a GET that provisions a
- * credential cannot be served from a read replica and is not safe to replay,
- * and this closure runs on any page carrying `?panel=settings&settings=api`.
+ * credential cannot be served from a read replica and is not safe to replay.
  *
  * `apiKey` is nullable for the account those two paths somehow both missed —
  * one created without model events, say. Revealing or rotating mints it.

@@ -31,7 +31,6 @@ import { AccountsAlert } from "@/components/sidebar/accounts-alert";
 import { useDeleteAccount } from "@/shared/hooks/use-delete-account";
 import { useSpace } from "@/shared/hooks/use-space";
 import { degradedCapabilitiesFor } from "@/shared/lib/account-alerts";
-import { SETTINGS_PANEL_PROPS, settingsPanelSectionUrl } from "@/shared/lib/settings-panel-url";
 import { cn } from "@/shared/lib/utils";
 import { platformNetworkName } from "@/shared/platforms/registry";
 import type { SidebarAccount } from "@/shared/types";
@@ -65,9 +64,6 @@ export function SidebarAccountsPanel({
   const { space } = useSpace();
   const { remove } = useDeleteAccount(space?.id ?? 0);
   const selectedAccountIds = new URLSearchParams(url.split("?")[1] ?? "").getAll("account_ids[]");
-  // The roster lives in the Settings sheet now, which is addressed by query
-  // string — so every "take me to the accounts" affordance is this one link.
-  const accountsPanelUrl = settingsPanelSectionUrl(url, "accounts");
 
   return (
     // `min-h-0` lets this column shrink past its content when the viewport is
@@ -96,17 +92,14 @@ export function SidebarAccountsPanel({
               {accounts.length}
             </span>
           </h3>
-          {/* Opens the Accounts panel rather than a connect sheet of its own:
-              that panel already carries the same platform grid under "Add an
-              account", and a second sheet holding a copy of it meant two places
-              to keep the list of networks right. */}
+          {/* Opens the accounts settings rather than a connect sheet of its own:
+              that page already carries the same platform grid under "Add an
+              account", and a sheet holding a copy of it meant two places to
+              keep the list of networks right. */}
           {canManageAccounts && (
             <Button variant="outline" size="sm" className="group/connect" asChild>
               <Link
-                href={accountsPanelUrl}
-                only={SETTINGS_PANEL_PROPS}
-                preserveScroll
-                preserveState
+                href="/settings/accounts"
                 aria-label="Connect account"
                 title="Connect account"
                 data-tour="connect"
@@ -142,14 +135,7 @@ export function SidebarAccountsPanel({
               {canManageAccounts && (
                 <EmptyContent>
                   <Button size="sm" asChild>
-                    <Link
-                      href={accountsPanelUrl}
-                      only={SETTINGS_PANEL_PROPS}
-                      preserveScroll
-                      preserveState
-                    >
-                      Connect an account
-                    </Link>
+                    <Link href="/settings/accounts">Connect an account</Link>
                   </Button>
                 </EmptyContent>
               )}
@@ -167,7 +153,6 @@ export function SidebarAccountsPanel({
                     isSelected={selectedAccountIds.includes(String(account.id))}
                     degraded={degradedCapabilitiesFor(props.account_alerts, account.id).length > 0}
                     canManageAccounts={canManageAccounts}
-                    accountsPanelUrl={accountsPanelUrl}
                     onRemove={() => {
                       return remove(account);
                     }}
@@ -197,7 +182,6 @@ function AccountRow({
   isSelected,
   degraded,
   canManageAccounts,
-  accountsPanelUrl,
   onRemove,
 }: {
   account: SidebarAccount;
@@ -205,7 +189,6 @@ function AccountRow({
   isSelected: boolean;
   degraded: boolean;
   canManageAccounts: boolean;
-  accountsPanelUrl: string;
   onRemove: () => void;
 }) {
   const network = platformNetworkName(account.social);
@@ -299,12 +282,7 @@ function AccountRow({
               </DropdownMenuItem>
             )}
             <DropdownMenuItem asChild>
-              <Link
-                href={accountsPanelUrl}
-                only={SETTINGS_PANEL_PROPS}
-                preserveScroll
-                preserveState
-              >
+              <Link href="/settings/accounts">
                 <SettingsIcon />
                 Manage accounts
               </Link>

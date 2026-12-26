@@ -3,7 +3,7 @@ title: Plans and billing
 description: What each Zilfu plan includes, how the free trial works, and what happens when a plan ends.
 section: Get started
 order: 120
-updated_at: 2026-12-24
+updated_at: 2026-12-26
 ---
 
 Plans differ in one thing: how many social accounts you can connect. Everything else is included in all of them.
@@ -37,14 +37,14 @@ To free up room, [delete an account](/docs/accounts#delete-an-account). Pausing 
 
 ## Change your plan
 
-Open the menu at the bottom of the sidebar, then **Organization → Plan & billing**. Only the owner can see it.
+Open [**Settings → Plan & billing**](/settings/subscription). Only the owner can see it.
 
 - **To a larger plan:** it applies right away, and the price is adjusted for the rest of the month.
 - **To a smaller plan:** you must have no more accounts than it allows. Delete the extra ones first.
 
 ## Update your card or download invoices
 
-In [Plan & billing](/settings/subscription), select **Open billing portal**.
+In [**Settings → Plan & billing**](/settings/subscription), select **Open billing portal**.
 
 ## Cancel
 

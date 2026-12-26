@@ -23,7 +23,6 @@ use App\Services\OAuth\ConnectContext;
 use App\Services\OAuth\OAuthManager;
 use App\Services\OAuth\OAuthState;
 use App\Services\WebhookDispatcher;
-use App\Support\SettingsPanel;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -66,7 +65,7 @@ class OAuthController extends Controller
         if (! $manager->isEnabled($social)) {
             $this->recordConnectFailure($social, 'redirect', 'not_enabled');
 
-            return redirect()->to(SettingsPanel::accounts())
+            return redirect()->route('settings.accounts')
                 ->with('oauth_error', $this->platformName($social).' is not available yet.');
         }
 
@@ -157,7 +156,7 @@ class OAuthController extends Controller
              * have landed in a browser with no session at all.
              */
             return $request->user() !== null
-                ? redirect()->to(SettingsPanel::accounts())->with('oauth_error', $message)
+                ? redirect()->route('settings.accounts')->with('oauth_error', $message)
                 : redirect()->route('connect.done')->with('connect_error', $message);
         }
 
@@ -494,7 +493,7 @@ class OAuthController extends Controller
         if ($stateData['user_id'] !== $user->id) {
             $this->recordConnectFailure($social, 'callback', 'session_mismatch');
 
-            return redirect()->to(SettingsPanel::accounts())->with('oauth_error', 'Session mismatch.');
+            return redirect()->route('settings.accounts')->with('oauth_error', 'Session mismatch.');
         }
 
         $space = Space::find($stateData['space_id']);
@@ -502,7 +501,7 @@ class OAuthController extends Controller
         if (! $space || ! $space->isAccessibleBy($user)) {
             $this->recordConnectFailure($social, 'callback', 'space_not_found');
 
-            return redirect()->to(SettingsPanel::accounts())->with('oauth_error', 'Space not found.');
+            return redirect()->route('settings.accounts')->with('oauth_error', 'Space not found.');
         }
 
         if (! $space->hasPermission($user, SpacePermission::ManageAccounts)) {

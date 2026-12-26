@@ -1,6 +1,7 @@
+import { Link } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
 import { useSidebar } from "@zilfu/design/sidebar";
-import { PanelLeftIcon } from "lucide-react";
+import { ChevronLeftIcon, PanelLeftIcon } from "lucide-react";
 
 /**
  * The shell's bar below `md`, where the sidebar becomes a sheet and this is the
@@ -15,9 +16,31 @@ import { PanelLeftIcon } from "lucide-react";
  *
  * Its `h-12` (3rem) is mirrored in PageShell's card variant, which subtracts
  * it from the viewport to size itself.
+ *
+ * A page one level down gives `back`, and the button leads there instead: the
+ * page it returns to has the sidebar's button.
  */
-export function MobileBar({ title }: { title?: string }) {
+export function MobileBar({
+  title,
+  back,
+}: {
+  title?: string;
+  back?: { href: string; label: string };
+}) {
   const { toggleSidebar } = useSidebar();
+
+  if (back) {
+    return (
+      <header className="flex h-12 shrink-0 items-center px-3 md:hidden">
+        <Button variant="outline" asChild>
+          <Link href={back.href}>
+            <ChevronLeftIcon data-icon="inline-start" className="text-muted-foreground" />
+            {back.label}
+          </Link>
+        </Button>
+      </header>
+    );
+  }
 
   return (
     <header className="flex h-12 shrink-0 items-center px-3 md:hidden">

@@ -9,57 +9,42 @@ beforeEach(function () {
     Http::fake(['*' => Http::response(['success' => true])]);
 });
 
-it('serves the channel roster into the settings panel', function () {
+it('serves the channel roster', function () {
     $space = Space::factory()->create();
     Account::factory()->count(2)->for($space)->create();
 
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
-        ->get('/posts?panel=settings&settings=accounts')
+        ->get('/settings/accounts')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('settings_panel.section', 'accounts')
-            ->where('settings_panel.props.space.id', $space->id)
-            ->has('settings_panel.props.accounts.data', 2)
+            ->component('settings/accounts')
+            ->where('space.id', $space->id)
+            ->has('accounts.data', 2)
         );
-});
-
-it('leaves the roster off a response that did not ask for the panel', function () {
-    $space = Space::factory()->create();
-    Account::factory()->for($space)->create();
-
-    $this->actingAs($space->user)
-        ->withCookie('space_id', (string) $space->id)
-        ->get('/posts')
-        ->assertOk()
-        ->assertInertia(fn ($page) => $page->where('settings_panel', null));
 });
 
 it('falls back to first space when cookie missing', function () {
     $space = Space::factory()->create();
 
     $this->actingAs($space->user)
-        ->get('/posts?panel=settings&settings=accounts')
+        ->get('/settings/accounts')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('settings_panel.props.space.id', $space->id)
+            ->where('space.id', $space->id)
         )
         ->assertPlainCookie('space_id', (string) $space->id);
 });
 
-it('falls back to personal settings for a read-only member', function () {
+it('sends a read-only member to the sections they can open', function () {
     $space = Space::factory()->create();
     $member = User::factory()->create();
     $space->members()->attach($member->id, ['permissions' => [], 'joined_at' => now()]);
 
     $this->actingAs($member)
         ->withCookie('space_id', (string) $space->id)
-        ->get('/posts?panel=settings&settings=accounts')
-        ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->where('settings_panel.section', 'ai-agents')
-            ->missing('settings_panel.props.accounts')
-        );
+        ->get('/settings/accounts')
+        ->assertRedirect('/settings');
 });
 
 it('keeps /accounts pointing at the roster it used to be', function () {
@@ -68,17 +53,17 @@ it('keeps /accounts pointing at the roster it used to be', function () {
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->get('/accounts')
-        ->assertRedirect('/posts?panel=settings&settings=accounts');
+        ->assertRedirect('/settings/accounts');
 });
 
-it('carries a failed connect through the redirect to the panel', function () {
+it('carries a failed connect through the redirect to the roster', function () {
     $space = Space::factory()->create();
 
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->withSession(['oauth_error' => 'Session mismatch.'])
         ->get('/accounts')
-        ->assertRedirect('/posts?panel=settings&settings=accounts')
+        ->assertRedirect('/settings/accounts')
         ->assertSessionHas('oauth_error', 'Session mismatch.');
 });
 

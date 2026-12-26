@@ -17,9 +17,9 @@ import { MailIcon, Trash2Icon, UserPlusIcon, UsersIcon } from "lucide-react";
 import { useState } from "react";
 import {
   MemberPermissionsPopover,
-  OrganizationSettingsPage,
   PermissionBadges,
   RolePermissionsEditor,
+  SettingsPage,
   SettingsPanel,
   useInviteMember,
   useTeamActions,
@@ -30,17 +30,16 @@ import type {
   OrganizationRoleKey,
   OrganizationRoleOption,
 } from "@/features/settings";
-import { AppLayout } from "@/layouts/app-layout";
+import { settingsLayout } from "@/layouts/settings-layout";
 import { useFormSubmission } from "@/shared/hooks/use-form-submission";
 import { formatDate } from "@/shared/lib/dates";
+import { cn } from "@/shared/lib/utils";
 
 interface Props {
   spaces: { id: number; name: string }[];
   is_owner: boolean;
   can_manage_team: boolean;
   can_invite_members: boolean;
-  can_manage_organization: boolean;
-  can_view_members: boolean;
   owner: { id: number; name: string; email: string };
   roles: OrganizationRoleOption[];
   default_role: OrganizationRoleKey;
@@ -54,7 +53,11 @@ interface Props {
  * because a table of people and a table of posts are the same kind of thing to
  * whoever is scanning one.
  */
-const TABLE_CLASSES = "min-w-[48rem] table-fixed [&_tbody_tr]:h-12 [&_td]:px-3 [&_th]:px-3";
+const TABLE_CLASSES =
+  "table-fixed [&_tbody_tr]:h-12 [&_td]:px-3 [&_th]:px-3 @max-xl:[&_td:first-child]:pl-0 @max-xl:[&_td:last-child]:pr-0 @max-xl:[&_th:first-child]:pl-0 @max-xl:[&_th:last-child]:pr-0";
+
+/** A column a narrow panel drops, so the actions stay on screen instead of scrolling out of it. */
+const WIDE_ONLY = "@max-xl:hidden";
 
 const TABLE_HEADER_CLASSES = "eyebrow text-muted-foreground [&_tr]:hover:bg-transparent";
 
@@ -80,8 +83,6 @@ function TeamSettingsPage({
   is_owner,
   can_manage_team,
   can_invite_members,
-  can_manage_organization,
-  can_view_members,
   owner,
   roles,
   default_role,
@@ -108,11 +109,10 @@ function TeamSettingsPage({
       : `They reach all ${spaces.length} workspaces, including any added later.`;
 
   return (
-    <OrganizationSettingsPage
-      active="team"
+    <SettingsPage
+      section="team"
+      title="Team"
       description={`Everyone who works in ${organization.name}. ${workspaceReach}`}
-      canManageOrganization={can_manage_organization}
-      canViewMembers={can_view_members}
       actions={
         can_manage_team &&
         (can_invite_members ? (
@@ -145,35 +145,35 @@ function TeamSettingsPage({
         <Table className={TABLE_CLASSES}>
           <TableHeader className={TABLE_HEADER_CLASSES}>
             <TableRow>
-              <TableHead className="w-48">Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead className="w-72">Role</TableHead>
-              <TableHead className="w-32">Joined</TableHead>
-              <TableHead className="w-16 text-right">Actions</TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead className="w-44 @max-xl:w-30">Role</TableHead>
+              <TableHead className={cn("w-32", WIDE_ONLY)}>Joined</TableHead>
+              <TableHead className="w-20 text-right @max-xl:w-14">
+                <span className="@max-xl:sr-only">Actions</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <TableRow>
-              <TableCell className="truncate font-medium">{owner.name}</TableCell>
-              <TableCell className="truncate text-muted-foreground">{owner.email}</TableCell>
+              <TableCell>
+                <Person name={owner.name} email={owner.email} />
+              </TableCell>
               <TableCell>
                 <Badge variant="secondary">Owner</Badge>
               </TableCell>
-              <TableCell className="text-muted-foreground">—</TableCell>
+              <TableCell className={cn("text-muted-foreground", WIDE_ONLY)}>—</TableCell>
               <TableCell />
             </TableRow>
             {memberList.map((member) => {
               return (
                 <TableRow key={member.id}>
-                  <TableCell className="truncate font-medium">
-                    <span>{member.name}</span>
-                    {member.is_suspended ? (
-                      <Badge variant="outline" className="ml-2">
-                        Suspended
-                      </Badge>
-                    ) : null}
+                  <TableCell>
+                    <Person
+                      name={member.name}
+                      email={member.email}
+                      suspended={member.is_suspended}
+                    />
                   </TableCell>
-                  <TableCell className="truncate text-muted-foreground">{member.email}</TableCell>
                   <TableCell>
                     {can_manage_team ? (
                       <MemberPermissionsPopover
@@ -189,7 +189,7 @@ function TeamSettingsPage({
                       <PermissionBadges role={member.role} roles={roles} />
                     )}
                   </TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums">
+                  <TableCell className={cn("text-muted-foreground tabular-nums", WIDE_ONLY)}>
                     {formatDate(member.joined_at)}
                   </TableCell>
                   <TableCell className="text-right">
@@ -250,8 +250,8 @@ function TeamSettingsPage({
             <TableHeader className={TABLE_HEADER_CLASSES}>
               <TableRow>
                 <TableHead>Email</TableHead>
-                <TableHead className="w-72">Role</TableHead>
-                <TableHead className="w-32">Expires</TableHead>
+                <TableHead className={cn("w-36", WIDE_ONLY)}>Role</TableHead>
+                <TableHead className={cn("w-32", WIDE_ONLY)}>Expires</TableHead>
                 <TableHead className="w-44 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -259,11 +259,23 @@ function TeamSettingsPage({
               {invitationList.map((invitation) => {
                 return (
                   <TableRow key={invitation.id}>
-                    <TableCell className="truncate font-medium">{invitation.email}</TableCell>
                     <TableCell>
+                      <p className="truncate font-medium">{invitation.email}</p>
+                      <p
+                        className={cn(
+                          "text-xs @xl:hidden",
+                          invitation.is_expired ? "text-destructive" : "text-muted-foreground",
+                        )}
+                      >
+                        {invitation.is_expired
+                          ? "Expired"
+                          : `Expires ${formatDate(invitation.expires_at)}`}
+                      </p>
+                    </TableCell>
+                    <TableCell className={WIDE_ONLY}>
                       <PermissionBadges role={invitation.role} roles={roles} />
                     </TableCell>
-                    <TableCell className="tabular-nums">
+                    <TableCell className={cn("tabular-nums", WIDE_ONLY)}>
                       {invitation.is_expired ? (
                         <Badge variant="destructive">Expired</Badge>
                       ) : (
@@ -301,7 +313,28 @@ function TeamSettingsPage({
           </Table>
         </SettingsPanel>
       )}
-    </OrganizationSettingsPage>
+    </SettingsPage>
+  );
+}
+
+/** Name over address, in one cell: a column each left neither enough room beside the settings list. */
+function Person({
+  name,
+  email,
+  suspended = false,
+}: {
+  name: string;
+  email: string;
+  suspended?: boolean;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col py-1">
+      <span className="flex items-center gap-2 font-medium">
+        <span className="truncate">{name}</span>
+        {suspended && <Badge variant="outline">Suspended</Badge>}
+      </span>
+      <span className="truncate text-xs text-muted-foreground">{email}</span>
+    </div>
   );
 }
 
@@ -380,8 +413,6 @@ function InviteSheet({
   );
 }
 
-TeamSettings.layout = (page: React.ReactNode) => {
-  return <AppLayout title="Team">{page}</AppLayout>;
-};
+TeamSettings.layout = settingsLayout;
 
 export default TeamSettings;

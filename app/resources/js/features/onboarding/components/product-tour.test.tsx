@@ -283,6 +283,27 @@ it("picks up after a connect's round trip at the step after it", async () => {
   expect(screen.queryByText("Connect your accounts")).toBeNull();
 });
 
+/** Connecting goes through the platform's own sign-in, and comes back as a full page load. */
+it("counts a step as done once its link is followed", async () => {
+  sessionStorage.setItem(
+    "zilfu.product-tour",
+    JSON.stringify({ user: 7, step: "settings", acted: false }),
+  );
+  setPageProps({ product_tour: true, auth: AUTH });
+  renderShell();
+
+  const body = await screen.findByText(/^Manage your accounts/, undefined, WAIT);
+
+  expect(body).toBeInTheDocument();
+  await user.click(screen.getByRole("link", { name: "Settings" }));
+
+  expect(JSON.parse(sessionStorage.getItem("zilfu.product-tour") ?? "null")).toEqual({
+    user: 7,
+    step: "settings",
+    acted: true,
+  });
+});
+
 it("starts its own tour for whoever signs in next in the tab", async () => {
   sessionStorage.setItem(
     "zilfu.product-tour",

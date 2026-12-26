@@ -3,7 +3,7 @@ title: Social accounts
 description: Connect, reconnect, pause, and delete social accounts, and send clients a link to connect their own.
 section: Using Zilfu
 order: 200
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 Your social accounts live in [**Settings → Accounts**](/accounts). Only an owner or manager can open it.
@@ -40,7 +40,7 @@ Use the same kind of link when a client's account needs reconnecting.
 
 Networks end a connection now and then, for example after a password change. The account then shows **Reconnect required**, and the workspace owner gets an email. Posts to it fail until you reconnect.
 
-1. Select the **Reconnect** icon next to the account.
+1. Select **Reconnect** next to the account.
 2. Sign in with the **same** social account, and allow every permission.
 3. [Retry the posts that failed](/docs/troubleshooting#retry-a-failed-post).
 
@@ -52,7 +52,7 @@ An orange label such as **Inbox** or **Follow-up comments** means the account st
 
 ## Pause an account
 
-Select the power icon next to the account. It stays connected, but it publishes nothing and is hidden when you write a post. Select the icon again to switch it back on.
+Open the **⋮** menu next to the account and select **Pause publishing**. It stays connected, but it publishes nothing and is hidden when you write a post. Select **Resume** to switch it back on.
 
 > Scheduled posts do not wait. If their time comes while the account is paused, they fail. Move them first, or retry them later.
 

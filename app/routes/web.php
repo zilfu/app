@@ -40,6 +40,7 @@ use App\Http\Controllers\Web\PaywallController;
 use App\Http\Controllers\Web\PostReviewController;
 use App\Http\Controllers\Web\ProductTourController;
 use App\Http\Controllers\Web\ReceiveMediaController;
+use App\Http\Controllers\Web\SettingsController;
 use App\Http\Controllers\Web\SharedReportController;
 use App\Http\Controllers\Web\WeeklyDigestUnsubscribeController;
 use App\Http\Controllers\Webhooks\CommentWebhookController;
@@ -47,14 +48,12 @@ use App\Http\Resources\AccountResource;
 use App\Http\Resources\BioBlockResource;
 use App\Http\Resources\BioPageResource;
 use App\Http\Resources\PostResource;
-use App\Http\Resources\WebhookResource;
 use App\Models\OrganizationMember;
 use App\Models\Post;
 use App\Services\AccountQuota;
 use App\Services\PlatformStatus;
 use App\Services\Registration;
 use App\Support\ApiSettingsProps;
-use App\Support\SettingsPanel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -415,6 +414,11 @@ Route::middleware(['auth', 'plan'])->group(function () {
     Route::post('/reports/{sharedReport}/rotate', [SharedReportController::class, 'rotate'])->whereNumber('sharedReport')->name('reports.rotate');
     Route::delete('/reports/{sharedReport}', [SharedReportController::class, 'destroy'])->whereNumber('sharedReport')->name('reports.destroy');
 
+    Route::get('/settings', [SettingsController::class, 'index'])->middleware('space')->name('settings.index');
+    Route::get('/settings/accounts', [SettingsController::class, 'accounts'])->middleware('space')->name('settings.accounts');
+    Route::get('/settings/posting-times', [SettingsController::class, 'postingTimes'])->middleware('space')->name('settings.posting-times');
+    Route::get('/settings/webhooks', [SettingsController::class, 'webhooks'])->middleware('space')->name('settings.webhooks');
+
     Route::get('/settings/space', function (Request $request) {
         $space = $request->attributes->get('space');
 
@@ -435,8 +439,8 @@ Route::middleware(['auth', 'plan'])->group(function () {
      */
     Route::get('/settings/organization', [OrganizationSettingsController::class, 'show'])->middleware('space')->name('settings.organization');
     /**
-     * The team, as the organization's second tab. It belongs to the
-     * organization rather than to one space — a member reaches every space the
+     * The team, a section of its own beside the organization's. It belongs to
+     * the organization rather than to one space — a member reaches every space the
      * organization holds — so it sits beside the brand that is scoped the same
      * way rather than on a page of its own.
      */
@@ -503,15 +507,8 @@ Route::middleware(['auth', 'plan'])->group(function () {
         ]);
     })->middleware(['billing', 'space'])->name('settings.subscription');
 
-    Route::get('/webhooks', function (Request $request) {
-        $space = $request->attributes->get('space');
-        Gate::authorize('manageSettings', $space);
-
-        return inertia('webhooks', [
-            'space' => $space->only('id', 'name'),
-            'webhooks' => WebhookResource::collection($space->webhooks),
-        ]);
-    })->middleware(['space', 'writer'])->name('webhooks');
+    /** Webhooks had this page to themselves until December 2026. */
+    Route::get('/webhooks', fn () => redirect()->route('settings.webhooks'))->name('webhooks');
 
     Route::get('/bio', function (Request $request) {
         $space = $request->attributes->get('space');
@@ -542,14 +539,13 @@ Route::middleware(['auth', 'plan'])->group(function () {
     })->middleware(['space', 'writer'])->name('bio');
 
     /**
-     * The account roster moved into the Settings sheet, which is addressed by
-     * query string. This stays as its permanent address because plenty of
-     * things outside the app point here — the Stripe checkout return, the
-     * customer docs, old bookmarks — and a 404 would strand all of them.
+     * The account roster is a section of the settings. This stays as its
+     * permanent address because plenty of things outside the app point here —
+     * the customer docs, old bookmarks — and a 404 would strand all of them.
      *
      * The flash is reflashed across the hop: an OAuth failure redirects here
      * carrying the reason it failed, and flash data is aged out after one
-     * request, so without this the panel would open with nothing to say.
+     * request, so without this the roster would open with nothing to say.
      */
     Route::get('/accounts', function (Request $request) {
         $space = $request->attributes->get('space');
@@ -557,7 +553,7 @@ Route::middleware(['auth', 'plan'])->group(function () {
 
         $request->session()->reflash();
 
-        return redirect()->to(SettingsPanel::accounts());
+        return redirect()->route('settings.accounts');
     })->middleware(['space', 'writer'])->name('accounts.page');
 
     /** Approvals */

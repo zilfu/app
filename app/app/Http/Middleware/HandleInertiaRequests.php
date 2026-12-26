@@ -9,25 +9,20 @@ use App\Enums\Plan;
 use App\Enums\PostStatus;
 use App\Enums\SpacePermission;
 use App\Features\AssistantChat;
-use App\Http\Resources\AccountResource;
-use App\Http\Resources\SlotResource;
-use App\Http\Resources\WebhookResource;
 use App\Models\Account;
-use App\Models\ConnectLink;
 use App\Models\InboxComment;
 use App\Models\OrganizationMember;
 use App\Models\PostReview;
 use App\Models\Space;
 use App\Models\User;
 use App\Services\AccountQuota;
+use App\Services\ConnectedAssistants;
 use App\Services\FreeTrial;
 use App\Services\Media\MediaLimits;
 use App\Services\OAuth\AccountScopes;
 use App\Services\OAuth\OAuthManager;
 use App\Services\PlatformStatus;
 use App\Services\PostQuota;
-use App\Services\Posts\FreeSlots;
-use App\Support\ApiSettingsProps;
 use App\Support\Branding;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -187,13 +182,6 @@ class HandleInertiaRequests extends Middleware
                 return $user->accessibleSpaces()->value('id');
             },
             /**
-             * The open Settings section rides the current page response. This
-             * keeps the page pathname stable while still giving the sheet the
-             * real data formerly loaded by /slots, /settings/api, and
-             * /webhooks. The closure costs nothing while Settings is closed.
-             */
-            'settings_panel' => fn (): ?array => $this->settingsPanel($request),
-            /**
              * The organization the current space belongs to, for everyone in it.
              *
              * Read off the space rather than off the viewer, so a member sees
@@ -318,6 +306,14 @@ class HandleInertiaRequests extends Middleware
             'features' => fn (): array => [
                 'assistant' => $request->user() !== null && Feature::for($request->user())->active(AssistantChat::class),
             ],
+            /**
+             * The assistants this person let in, for the logos on the sidebar's
+             * AI agents row. Names only, once each: two computers signed in to
+             * the same assistant are two connections and one logo.
+             */
+            'connected_assistants' => fn (): array => $request->user() !== null
+                ? collect(app(ConnectedAssistants::class)->for($request->user()))->pluck('name')->unique()->values()->all()
+                : [],
             /** No billing and no plans on such a server, so nothing should offer them. */
             'self_hosted' => (bool) config('app.self_hosted'),
             'impersonating' => $request->session()->has('impersonate_admin_id'),
@@ -484,142 +480,6 @@ class HandleInertiaRequests extends Middleware
             ->conversationLeads()
             ->where('status', InboxCommentStatus::Open)
             ->count();
-    }
-
-    /**
-     * Data for the real screens embedded in the Settings sheet.
-     *
-     * @return array{section: string, props: array<string, mixed>}|null
-     */
-    private function settingsPanel(Request $request): ?array
-    {
-        if ($request->query('panel') !== 'settings') {
-            return null;
-        }
-
-        $user = $request->user();
-
-        if ($user === null) {
-            return null;
-        }
-
-        /**
-         * Unknown sections, including the retired `general` (the timezone now
-         * lives in organization settings), open the default instead of an
-         * empty sheet.
-         */
-        $section = $request->query('settings');
-        $section = in_array($section, ['accounts', 'posting-times', 'ai-agents', 'api', 'webhooks'], true)
-            ? $section
-            : 'accounts';
-
-        if (in_array($section, ['ai-agents', 'api'], true)) {
-            return [
-                'section' => $section,
-                'props' => ApiSettingsProps::for($user),
-            ];
-        }
-
-        $space = $request->attributes->get('space');
-
-        if (! $space instanceof Space) {
-            $spaceId = $request->cookie('space_id');
-            $space = $spaceId
-                ? Space::query()->whereKey($spaceId)->accessibleBy($user)->first()
-                : null;
-            $space ??= $user->accessibleSpaces()->first();
-        }
-
-        if (! $space instanceof Space) {
-            return null;
-        }
-
-        if ($section === 'accounts' && ! $space->hasPermission($user, SpacePermission::ManageAccounts)) {
-            return [
-                'section' => 'ai-agents',
-                'props' => ApiSettingsProps::for($user),
-            ];
-        }
-
-        if (in_array($section, ['posting-times', 'webhooks'], true)
-            && ! $space->canManageSettingsBy($user)) {
-            return [
-                'section' => 'ai-agents',
-                'props' => ApiSettingsProps::for($user),
-            ];
-        }
-
-        if ($section === 'accounts') {
-            /**
-             * AccountResource rather than the lean `sidebar_accounts` beside
-             * it: this is the management surface, so it needs the profile URLs
-             * and capability gaps the roster acts on.
-             */
-            return [
-                'section' => $section,
-                'props' => [
-                    'space' => $space->only('id', 'name'),
-                    'accounts' => [
-                        'data' => AccountResource::collection($space->accounts)->resolve($request),
-                    ],
-                    /**
-                     * Accounts whose login the client holds, so the roster can
-                     * mark them: only the client can reconnect them, through
-                     * the link. Kept out of AccountResource, which is the
-                     * public API's shape.
-                     */
-                    'client_account_ids' => $space->accounts
-                        ->whereNotNull('client_connected_at')
-                        ->pluck('id')
-                        ->values()
-                        ->all(),
-                    'connect_links' => [
-                        'available' => app(AccountQuota::class)->allowsConnectLinks($space->user),
-                        /** The plan is the owner's, so only they can act on an upgrade prompt. */
-                        'can_upgrade' => $space->isOwnedBy($user),
-                        /**
-                         * Usable, not merely live: a link whose creator lost
-                         * access is dead to the client, and showing it as
-                         * active would hide the button that makes a new one.
-                         */
-                        'active' => ($active = ConnectLink::query()
-                            ->where('space_id', $space->id)
-                            ->live()
-                            ->latest('id')
-                            ->first()) && $active->isUsable() ? [
-                                'id' => $active->id,
-                                'url' => $active->url(),
-                                'expires_at' => $active->expires_at->toIso8601String(),
-                            ] : null,
-                    ],
-                ],
-            ];
-        }
-
-        if ($section === 'posting-times') {
-            return [
-                'section' => $section,
-                'props' => [
-                    'space' => $space->only('id', 'name', 'timezone'),
-                    'slots' => [
-                        'data' => SlotResource::collection(
-                            $space->slots()->orderBy('day_of_week')->orderBy('time')->get()
-                        )->resolve($request),
-                    ],
-                    'availableSlots' => app(FreeSlots::class)->upcoming($space),
-                ],
-            ];
-        }
-
-        return [
-            'section' => $section,
-            'props' => [
-                'space' => $space->only('id', 'name'),
-                'webhooks' => [
-                    'data' => WebhookResource::collection($space->webhooks)->resolve($request),
-                ],
-            ],
-        ];
     }
 
     /**

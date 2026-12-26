@@ -12,8 +12,7 @@ import {
   ExternalLinkIcon,
   LockIcon,
   MoreVerticalIcon,
-  PowerIcon,
-  PowerOffIcon,
+  PauseIcon,
   RefreshCwIcon,
   SparklesIcon,
   Trash2Icon,
@@ -42,11 +41,8 @@ export interface AccountsContentProps {
 /**
  * The account roster, connect grid and connection health for one space.
  *
- * This is the landing surface for the OAuth round-trip, which is why it lives
- * behind a URL (the Settings sheet's `?panel=settings&settings=accounts`)
- * rather than behind a piece of React state: coming back from LinkedIn is a
- * full page load, and a sheet opened by `useState` would be shut by the time
- * its error arrived.
+ * This is the landing surface for the OAuth round-trip, so what went wrong on
+ * the platform's side is said here, above the roster.
  */
 export function AccountsContent({
   space,
@@ -124,7 +120,7 @@ export function AccountsContent({
         // grid only stays flush while they all agree on that.
         onError: (errors) => {
           return toast.error(
-            account.is_active ? "Couldn't pause that account" : "Couldn't activate that account",
+            account.is_active ? "Couldn't pause that account" : "Couldn't resume that account",
             {
               description:
                 Object.values(errors)[0] ??
@@ -178,7 +174,7 @@ export function AccountsContent({
       {accounts.data.length === 0 ? (
         <>
           <ConnectAccountsEmpty />
-          {clientLink && <div className="rounded-xl border border-input p-4">{clientLink}</div>}
+          {clientLink && <div className="rounded-xl border bg-card p-4">{clientLink}</div>}
         </>
       ) : (
         <>
@@ -220,13 +216,11 @@ export function AccountsContent({
                 Connect one you can log in to, or ask a client to connect theirs.
               </p>
             </div>
-            <div className="overflow-hidden rounded-xl border border-input">
+            <div className="overflow-hidden rounded-xl border bg-card">
               <div className="p-4">
                 <ConnectSocials />
               </div>
-              {clientLink && (
-                <div className="border-t border-input bg-muted/30 p-4">{clientLink}</div>
-              )}
+              {clientLink && <div className="border-t bg-muted/30 p-4">{clientLink}</div>}
             </div>
           </section>
         </>
@@ -270,14 +264,14 @@ function statusFor(account: Account, clientHeld: boolean) {
       // grid, which is where the fix is.
       detail:
         "Your plan covers fewer accounts than you have connected, so this one was paused. Upgrade, or pause another account to make room for it.",
-      card: "border-primary/40 bg-primary/5",
+      card: "border-primary/40 bg-linear-to-r from-primary/5 to-primary/5",
       text: "text-primary",
     };
   }
 
   if (!account.is_active) {
     return {
-      icon: PowerOffIcon,
+      icon: PauseIcon,
       lead: "Paused",
       // Every other state here is something the reader would want repaired, so
       // the sr-only lead calls it unavailable. This one they chose, and
@@ -288,7 +282,7 @@ function statusFor(account: Account, clientHeld: boolean) {
       // asked for, and a card that alarms about a switch they threw themselves
       // is just noise.
       detail: "You switched this account off. It stays connected but publishes nothing.",
-      card: "border-input",
+      card: "",
       text: "text-muted-foreground",
     };
   }
@@ -302,7 +296,7 @@ function statusFor(account: Account, clientHeld: boolean) {
       detail: clientHeld
         ? "Publishing is paused until this account is reconnected. Your client holds this login, so send them your client link."
         : "Publishing is paused until this account is reconnected.",
-      card: "border-destructive/40 bg-destructive/5",
+      card: "border-destructive/40 bg-linear-to-r from-destructive/5 to-destructive/5",
       text: "text-destructive",
     };
   }
@@ -324,7 +318,7 @@ function statusFor(account: Account, clientHeld: boolean) {
     // someone who can see them, hence the spoken prefix below.
     lead: named,
     detail: `Unavailable on this connection: ${named}.`,
-    card: "border-amber-500/40 bg-amber-500/5",
+    card: "border-amber-500/40 bg-linear-to-r from-amber-500/5 to-amber-500/5",
     text: "text-amber-700 dark:text-amber-500",
   };
 }
@@ -347,21 +341,21 @@ function AccountCard({
 }) {
   const status = statusFor(account, clientHeld);
   const StatusIcon = status?.icon;
-  // State, not action, matching the eye on a hidden bio block: the roster is
-  // read far more often than it is clicked, and a row of icons that all showed
-  // what would happen next would say nothing about what is true now.
-  const ToggleIcon = account.is_active ? PowerIcon : PowerOffIcon;
-  const toggleAction = `${account.is_active ? "Pause" : "Activate"} ${account.display_name}`;
 
   const blockedReason =
     "Your plan has no room for another active account. Pause one to make space.";
+
+  const reconnectUrl = `/oauth/redirect?social=${account.social}&reconnect=${account.id}`;
+
+  // Only their client can sign in again, so the button would lead nowhere useful.
+  const needsReconnect = account.is_active && status !== null && !clientHeld;
 
   return (
     <div
       // The handle is what the status displaces, so it is the first thing the
       // tooltip puts back.
       title={status ? `${account.handler} — ${status.detail}` : undefined}
-      className={cn("rounded-xl border p-3", status ? status.card : "border-input")}
+      className={cn("rounded-xl border bg-card p-3", status?.card)}
     >
       <div className="flex items-center gap-3">
         <AccountAvatar
@@ -394,38 +388,34 @@ function AccountCard({
             <p className="truncate text-xs text-muted-foreground">{account.handler}</p>
           )}
         </div>
-        <div className="flex shrink-0 items-center">
-          {/* `disabled:pointer-events-none` means a blocked button never sees a
-              hover, so the reason rides a wrapper that can — otherwise the one
-              state with something to explain is the one that cannot be hovered
-              for the explanation. It is repeated into the label rather than
-              left there, since nothing reads a span's title aloud. */}
-          <span className="flex" title={activationBlocked ? blockedReason : toggleAction}>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onToggleActive}
-              disabled={pending || activationBlocked}
-              // The state is carried by the icon, which a screen reader cannot
-              // see, so the label names the account and what the click does to
-              // it — and changes when it does.
-              aria-label={activationBlocked ? `${toggleAction} — ${blockedReason}` : toggleAction}
-            >
-              <ToggleIcon
-                className={cn("size-3.5", status ? status.text : "text-muted-foreground")}
-              />
+        <div className="flex shrink-0 items-center gap-1">
+          {/* One worded button, and only on a card that needs something: a row
+              of icons on every healthy card had to be learned before it could
+              be read. Everything else is in the menu, in words too.
+
+              `disabled:pointer-events-none` means a blocked button never sees a
+              hover, so the reason rides a wrapper that can. It is repeated into
+              the label, since nothing reads a span's title aloud. */}
+          {!account.is_active && (
+            <span className="flex" title={activationBlocked ? blockedReason : undefined}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onToggleActive}
+                disabled={pending || activationBlocked}
+                aria-label={`Resume ${account.display_name}${activationBlocked ? ` — ${blockedReason}` : ""}`}
+              >
+                Resume
+              </Button>
+            </span>
+          )}
+          {needsReconnect && (
+            <Button variant="outline" size="sm" asChild>
+              <a href={reconnectUrl} aria-label={`Reconnect ${account.display_name}`}>
+                Reconnect
+              </a>
             </Button>
-          </span>
-          <Button variant="ghost" size="icon" asChild>
-            <a
-              href={`/oauth/redirect?social=${account.social}&reconnect=${account.id}`}
-              title="Reconnect"
-            >
-              <RefreshCwIcon
-                className={cn("size-3.5", status ? status.text : "text-muted-foreground")}
-              />
-            </a>
-          </Button>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -434,10 +424,24 @@ function AccountCard({
                 className="text-muted-foreground"
                 aria-label={`Actions for ${account.display_name}`}
               >
-                <MoreVerticalIcon className="size-3.5" />
+                <MoreVerticalIcon className="size-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
+              {account.is_active && (
+                <DropdownMenuItem onClick={onToggleActive} disabled={pending}>
+                  <PauseIcon />
+                  Pause publishing
+                </DropdownMenuItem>
+              )}
+              {!needsReconnect && (
+                <DropdownMenuItem asChild>
+                  <a href={reconnectUrl}>
+                    <RefreshCwIcon />
+                    Reconnect
+                  </a>
+                </DropdownMenuItem>
+              )}
               {/* Platforms that give us no addressable profile (a LinkedIn
                 personal profile, a TikTok account with no username) offer
                 nothing to open, so the item is left out rather than dead. */}

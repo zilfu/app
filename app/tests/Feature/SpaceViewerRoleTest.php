@@ -100,7 +100,7 @@ it('redirects a read-only member away from management pages', function (string $
         ->withCookie('space_id', (string) $space->id)
         ->get($path)
         ->assertRedirect('/posts');
-})->with(['/accounts', '/bio', '/webhooks', '/settings/organization/team']);
+})->with(['/accounts', '/bio', '/settings/organization/team']);
 
 it('forbids a read-only member from management api endpoints', function () {
     [$space, $member] = spaceWithReadOnlyMember();
@@ -128,7 +128,7 @@ it('limits content pages to creators, publishers, and managers', function (Organ
     'manager' => [OrganizationRole::Manager, true],
 ]);
 
-it('limits management pages and settings payloads to managers and owners', function (OrganizationRole $role, bool $allowed) {
+it('limits management pages and settings sections to managers and owners', function (OrganizationRole $role, bool $allowed) {
     $space = Space::factory()->create();
     $member = roleMember($space, $role);
 
@@ -141,13 +141,8 @@ it('limits management pages and settings payloads to managers and owners', funct
         ->withCookie('space_id', (string) $space->id)
         ->get('/accounts');
     $allowed
-        ? $accounts->assertRedirect('/posts?panel=settings&settings=accounts')
+        ? $accounts->assertRedirect('/settings/accounts')
         : $accounts->assertForbidden();
-
-    $webhooks = $this->actingAs($member)
-        ->withCookie('space_id', (string) $space->id)
-        ->get('/webhooks');
-    $allowed ? $webhooks->assertSuccessful() : $webhooks->assertForbidden();
 
     $spaceSettings = $this->actingAs($member)
         ->withCookie('space_id', (string) $space->id)
@@ -157,13 +152,10 @@ it('limits management pages and settings payloads to managers and owners', funct
         : $spaceSettings->assertRedirect('/posts');
 
     foreach (['accounts', 'posting-times', 'webhooks'] as $section) {
-        $this->actingAs($member)
+        $page = $this->actingAs($member)
             ->withCookie('space_id', (string) $space->id)
-            ->get("/posts?panel=settings&settings={$section}")
-            ->assertSuccessful()
-            ->assertInertia(fn ($page) => $allowed
-                ? $page->where('settings_panel.section', $section)
-                : $page->where('settings_panel.section', 'ai-agents'));
+            ->get("/settings/{$section}");
+        $allowed ? $page->assertSuccessful() : $page->assertRedirect('/settings');
     }
 })->with([
     'creator' => [OrganizationRole::Creator, false],

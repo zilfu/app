@@ -3,7 +3,7 @@ title: Install the CLI
 description: Install the Zilfu command-line tool, sign in, and run your first command.
 section: CLI
 order: 700
-updated_at: 2026-12-22
+updated_at: 2026-12-26
 ---
 
 The Zilfu CLI lets you schedule posts and read analytics from a terminal. It suits scripts, automated builds, and coding agents such as Claude Code and Codex that can run commands.
@@ -46,7 +46,7 @@ Set your API key as an environment variable. This is the best way for servers an
 export ZILFU_TOKEN="your-api-key"
 ```
 
-Copy the key from [**Settings → REST APIs**](/settings/api). Keep the quotes, because the key contains a `|` character.
+Copy the key from [**Settings → REST API**](/settings/api). Keep the quotes, because the key contains a `|` character.
 
 You can also run `zilfu login` and paste the key. Nothing appears while you paste. That is normal.
 
@@ -86,7 +86,7 @@ Install the CLI on the machine where the agent runs, sign in, and point the agen
 zilfu logout
 ```
 
-This removes the key from your computer, but the key itself still works. To turn it off, delete it under **Additional tokens** in [Settings → REST APIs](/settings/api).
+This removes the key from your computer, but the key itself still works. To turn it off, delete it under **Additional tokens** in [Settings → REST API](/settings/api).
 
 ## Use your own server
 

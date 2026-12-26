@@ -34,14 +34,7 @@ export interface SlotsContentProps {
   availableSlots?: AvailableSlot[];
 }
 
-/**
- * Posting times, as the Settings sheet shows them.
- *
- * There used to be a standalone `/slots` page too, and an `embedded` flag to
- * tell the two apart — it dropped the page's own centred column and skipped the
- * `Deferred` wrapper, since the sheet's props arrive resolved. The page is gone
- * and the sheet is the only caller, so the flag was a constant.
- */
+/** The weekly posting times of one workspace, and the free ones coming up. */
 export function SlotsContent({ space, slots, availableSlots }: SlotsContentProps) {
   const { flash } = usePage().props;
   const [selectedDays, setSelectedDays] = useState<string[]>([]);
@@ -70,7 +63,7 @@ export function SlotsContent({ space, slots, availableSlots }: SlotsContentProps
   });
 
   return (
-    <div className="flex flex-col gap-6 pb-12">
+    <div className="flex flex-col gap-6">
       {flash.success && (
         <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
           {flash.success}

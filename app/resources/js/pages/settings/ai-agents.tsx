@@ -1,13 +1,19 @@
-import { AiAgentsContent } from "@/features/settings";
+import { AiAgentsContent, SettingsPage } from "@/features/settings";
 import type { AiAgentsContentProps } from "@/features/settings";
-import { AppLayout } from "@/layouts/app-layout";
+import { settingsLayout } from "@/layouts/settings-layout";
 
 function AiAgents(props: AiAgentsContentProps) {
-  return <AiAgentsContent {...props} />;
+  return (
+    <SettingsPage
+      section="ai-agents"
+      title="AI agents"
+      description="Plan, schedule and check your posts from the assistant you already use."
+    >
+      <AiAgentsContent {...props} />
+    </SettingsPage>
+  );
 }
 
-AiAgents.layout = (page: React.ReactNode) => {
-  return <AppLayout title="AI agents">{page}</AppLayout>;
-};
+AiAgents.layout = settingsLayout;
 
 export default AiAgents;

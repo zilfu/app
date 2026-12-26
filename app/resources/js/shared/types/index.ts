@@ -213,66 +213,6 @@ export type Slot = {
   time: string;
 };
 
-export type SettingsPanelPayload =
-  | {
-      section: "accounts";
-      props: {
-        space: Pick<Space, "id" | "name">;
-        accounts: { data: Account[] };
-        client_account_ids: number[];
-        connect_links: {
-          available: boolean;
-          can_upgrade: boolean;
-          active: { id: number; url: string; expires_at: string } | null;
-        };
-      };
-    }
-  | {
-      section: "posting-times";
-      props: {
-        space: Pick<Space, "id" | "name" | "timezone">;
-        slots: { data: Slot[] };
-        availableSlots: Array<{ datetime: string; timestamp_ms: number; label: string }>;
-      };
-    }
-  | {
-      /** Both developer sections read the same payload — see ApiSettingsProps. */
-      section: "ai-agents" | "api";
-      props: {
-        apiKey: {
-          id: number;
-          masked: string;
-          created_at: string;
-          last_used_at: string | null;
-        };
-        tokens: Array<{
-          id: number;
-          name: string;
-          created_at: string;
-          last_used_at: string | null;
-        }>;
-        assistants: Array<{ id: string; name: string; last_used_at: string }>;
-        mcpUrl: string;
-        apiUrl: string;
-      };
-    }
-  | {
-      section: "webhooks";
-      props: {
-        space: Pick<Space, "id" | "name">;
-        webhooks: {
-          data: Array<{
-            id: number;
-            url: string;
-            events: string[];
-            is_active: boolean;
-            created_at: string;
-            updated_at: string;
-          }>;
-        };
-      };
-    };
-
 export type PlanKey = "free" | "pro" | "business" | "scale";
 
 /** The plan an account is on: a catalog plan, or "none" when it has no plan at all. */

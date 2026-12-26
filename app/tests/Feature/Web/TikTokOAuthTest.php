@@ -3,7 +3,6 @@
 use App\Models\Account;
 use App\Models\Space;
 use App\Services\OAuth\OAuthState;
-use App\Support\SettingsPanel;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -30,7 +29,7 @@ it('redirects with error when user denies authorization', function () {
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?error=access_denied&error_reason=user_denied&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', 'Connection was cancelled or not authorized.');
 
     Log::shouldHaveReceived('warning')->once()->with('OAuth connect failed', [
@@ -65,7 +64,7 @@ it('rejects the connection when the user deselects scopes on the consent screen'
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=auth-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', [
             'title' => "TikTok didn't grant every permission Zilfu needs.",
             'description' => 'Missing permissions: Read your username, Publish videos. Reconnect and keep every permission checked on the TikTok screen.',
@@ -113,7 +112,7 @@ it('creates tiktok account on callback', function () {
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     $this->assertDatabaseHas('accounts', [
@@ -161,12 +160,12 @@ it('ignores a replayed callback instead of re-exchanging a spent code', function
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionMissing('oauth_error')
         ->assertSessionMissing('oauth_success');
 
@@ -219,7 +218,7 @@ it('leaves the code spendable when the callback is refused before the exchange',
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', 'Workspace is at capacity. Upgrade to connect more.');
 
     Http::assertNothingSent();
@@ -228,7 +227,7 @@ it('leaves the code spendable when the callback is refused before the exchange',
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     $this->assertDatabaseHas('accounts', [

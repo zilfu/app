@@ -6,7 +6,6 @@ use App\Models\Account;
 use App\Models\ConnectLink;
 use App\Models\Space;
 use App\Models\User;
-use App\Support\SettingsPanel;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -62,7 +61,7 @@ final class ConnectContext
                 ->with('connect_accounts', array_map(fn (Account $account): int => $account->id, $accounts));
         }
 
-        return redirect($redirectTo ?: SettingsPanel::accounts())->with('oauth_success', $message);
+        return redirect($redirectTo ?: route('settings.accounts'))->with('oauth_success', $message);
     }
 
     /**
@@ -74,6 +73,6 @@ final class ConnectContext
     {
         return $this->isGuest()
             ? redirect()->to($this->link->url())
-            : redirect()->to(SettingsPanel::accounts());
+            : redirect()->route('settings.accounts');
     }
 }

@@ -3,7 +3,7 @@ title: Scheduling
 description: Schedule posts for a date and time, set up weekly posting times, and move posts in the calendar.
 section: Using Zilfu
 order: 220
-updated_at: 2026-12-22
+updated_at: 2026-12-26
 ---
 
 You can give a post an exact date and time, or let it take the next free time in a weekly schedule.
@@ -18,7 +18,7 @@ In the composer, open the arrow next to the main button and select **Pick date &
 
 Posting times are the weekly times when you like to publish, such as Tuesday at 09:00. With them you can line up a week of posts without thinking about the clock.
 
-1. Open [**Settings → Posting times**](/posts?panel=settings&settings=posting-times). You need to be an owner or manager.
+1. Open [**Settings → Posting times**](/settings/posting-times). You need to be an owner or manager.
 2. Choose the days and a time.
 3. Select **Add**.
 
@@ -32,7 +32,7 @@ Deleting a posting time does not move posts that already use it.
 
 ## Set the timezone
 
-Posting times use the timezone of your **organization**. The owner can change it in [Organization settings](/settings/organization). It applies to every workspace, and posts already scheduled keep their time.
+Posting times use the timezone of your **organization**. The owner can change it in [**Settings → Details**](/settings/organization). It applies to every workspace, and posts already scheduled keep their time.
 
 The calendar and the date picker use the timezone of **your computer**. If your computer and your organization are in different timezones, check the time on the post before you save.
 

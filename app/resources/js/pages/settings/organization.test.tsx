@@ -13,8 +13,6 @@ const props = {
   branding: { name: "Agency", logo_url: null, accent: null, footer: null, hide_zilfu: false },
   timezone: "Europe/Rome",
   weekly_digest_enabled: true,
-  can_manage_organization: true,
-  can_view_members: true,
 };
 
 beforeEach(resetInertia);

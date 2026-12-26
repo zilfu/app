@@ -3,7 +3,6 @@
 use App\Models\Account;
 use App\Models\Space;
 use App\Services\OAuth\OAuthState;
-use App\Support\SettingsPanel;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -98,7 +97,7 @@ it('auto-imports the single page when falling back to /v2/me', function () {
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     $this->assertDatabaseHas('accounts', [
@@ -131,7 +130,7 @@ it('auto-imports personal-only page when org admin scope is missing', function (
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     $this->assertDatabaseHas('accounts', [
@@ -176,7 +175,7 @@ it('rebinds a disconnected personal profile to its new app-scoped id during app 
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     $account->refresh();
@@ -249,7 +248,7 @@ it('carries a rebound personal profile through the organization import screen', 
         ->post("/oauth/import/{$token}", [
             'selected_sids' => ['urn:li:person:new-app-person-id'],
         ])
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     expect($account->fresh()->disconnected_at)->toBeNull()
@@ -289,7 +288,7 @@ it('keeps rejecting a different linkedin member while app migration mode is enab
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error');
 
     expect($account->fresh()->sid)->toBe('urn:li:person:old-app-person-id')
@@ -330,7 +329,7 @@ it('keeps app-scoped linkedin person rebinding disabled outside migration mode',
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error');
 
     expect($account->fresh()->sid)->toBe('urn:li:person:old-app-person-id')

@@ -5,7 +5,7 @@
       "parameters": {
         "width": 380,
         "height": 420,
-        "content": "## Post to Instagram, LinkedIn and TikTok\n\nFill in the form with a file, a caption and the networks. The workflow uploads the file to Zilfu and creates one post for each account.\n\n### Setup\n1. Connect your accounts in [Zilfu](https://zilfu.app).\n2. Copy your API key in Zilfu, under **Settings → REST APIs**.\n3. Open **Get workspace** and create a **Bearer Auth** credential with that key.\n4. Pick the same credential in the four other nodes that ask for one.\n\nTry it with **Save as a draft** first. Nothing is published."
+        "content": "## Post to Instagram, LinkedIn and TikTok\n\nFill in the form with a file, a caption and the networks. The workflow uploads the file to Zilfu and creates one post for each account.\n\n### Setup\n1. Connect your accounts in [Zilfu](https://zilfu.app).\n2. Copy your API key in Zilfu, under **Settings → REST API**.\n3. Open **Get workspace** and create a **Bearer Auth** credential with that key.\n4. Pick the same credential in the four other nodes that ask for one.\n\nTry it with **Save as a draft** first. Nothing is published."
       },
       "id": "f1745e2b-fb2c-57be-b0e0-d814ce9c29d6",
       "name": "About this workflow",

@@ -33,7 +33,7 @@ Zilfu is not in the app lists of these tools. The recipes use the general steps 
 ## Before you start
 
 1. **Connect your social accounts** in Zilfu. See [Social accounts](/docs/accounts).
-2. **Copy your API key.** Open [**Settings → REST APIs**](/settings/api). Under **Additional tokens**, create a token for the automation, so that you can revoke it later without touching anything else.
+2. **Copy your API key.** Open [**Settings → REST API**](/settings/api). Under **Additional tokens**, create a token for the automation, so that you can revoke it later without touching anything else.
 3. **Start with drafts.** Every recipe can save drafts, so you can check the first posts in Zilfu before anything goes out.
 
 > Treat the key like a password. Anyone who has it can post to your accounts.
@@ -53,7 +53,7 @@ This works the other way round: Zilfu sends a message to your tool, and the tool
    | Zapier | **Webhooks by Zapier → Catch Hook**   |
 
 2. Copy the address that the step shows. In n8n, use the **Production URL**.
-3. In Zilfu, open [**Settings → Webhooks**](/posts?panel=settings&settings=webhooks) and select **Add Webhook**.
+3. In Zilfu, open [**Settings → Webhooks**](/settings/webhooks) and select **Add Webhook**.
 4. Paste the address, tick `post.failed`, and select **Create Webhook**.
 5. Add a second step that sends you the message. The reason is in `error`, inside `data`.
 6. Turn the automation on.

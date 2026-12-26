@@ -3,7 +3,6 @@
 use App\Models\Account;
 use App\Models\Space;
 use App\Services\OAuth\OAuthState;
-use App\Support\SettingsPanel;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -33,7 +32,7 @@ it('logs the step and reason on an unusable oauth state', function () {
 
     $this->actingAs($space->user)
         ->get('/oauth/callback?code=test-code&state=garbage')
-        ->assertRedirect(SettingsPanel::accounts());
+        ->assertRedirect(route('settings.accounts'));
 
     Log::shouldHaveReceived('warning')->once()->with('OAuth connect failed', [
         'social' => null,
@@ -53,7 +52,7 @@ it('reports a refused authorization instead of crashing on a missing state', fun
 
     $this->actingAs($space->user)
         ->get('/oauth/callback?error=access_denied&error_description=User+denied&state=')
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', 'Connection was cancelled or not authorized.');
 
     Log::shouldHaveReceived('warning')->once()->with('OAuth connect failed', [
@@ -70,7 +69,7 @@ it('does not crash when the callback arrives with no state parameter at all', fu
 
     $this->actingAs($space->user)
         ->get('/oauth/callback')
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', 'Invalid OAuth state.');
 });
 
@@ -79,7 +78,7 @@ it('logs the step and reason when the import session expired', function () {
 
     $this->actingAs($space->user)
         ->get('/oauth/import/gone')
-        ->assertRedirect(SettingsPanel::accounts());
+        ->assertRedirect(route('settings.accounts'));
 
     Log::shouldHaveReceived('warning')->once()->with('OAuth connect failed', [
         'social' => null,
@@ -128,7 +127,7 @@ it('logs the step and reason when a social is switched off', function () {
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->get('/oauth/redirect?social=youtube')
-        ->assertRedirect(SettingsPanel::accounts());
+        ->assertRedirect(route('settings.accounts'));
 
     Log::shouldHaveReceived('warning')->once()->with('OAuth connect failed', [
         'social' => 'youtube',
@@ -144,7 +143,7 @@ it('logs the same refusal when a minted state is replayed at the callback', func
 
     $this->actingAs($space->user)
         ->get('/oauth/callback?code=test-code&state='.urlencode(OAuthState::encode('youtube', $space->id, $space->user->id)))
-        ->assertRedirect(SettingsPanel::accounts());
+        ->assertRedirect(route('settings.accounts'));
 
     Log::shouldHaveReceived('warning')->once()->with('OAuth connect failed', [
         'social' => 'youtube',

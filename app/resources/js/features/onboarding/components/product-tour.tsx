@@ -190,10 +190,10 @@ function useHeld(active: boolean): boolean {
  *
  * Nothing is dimmed or blocked: the app stays usable around the card. When a
  * dialog or sheet opens, the tour steps aside until it closes. Opened by
- * pressing the step's own target (Connect, New post, Settings), that is the
- * user doing the step, so the tour carries on from the next one; any other
- * dialog brings the same step back. Leaving a step's page does the same: the
- * tour waits for its target to come back rather than pulling the user there.
+ * pressing the step's own target (New post), that is the user doing the step,
+ * so the tour carries on from the next one; any other dialog brings the same
+ * step back. Leaving a step's page does the same: the tour waits for its
+ * target to come back rather than pulling the user there.
  *
  * Not on phones: the sidebar is a sheet there, and the tour doesn't run.
  */
@@ -367,6 +367,12 @@ export function ProductTour() {
 
     const onPointerDown = (event: Event) => {
       pressedRef.current = card.element.contains(event.target as Node);
+
+      // A link leads to where the step gets done, and from there it can leave the
+      // app: connecting an account goes through the platform's own sign-in.
+      if (pressedRef.current && card.element instanceof HTMLAnchorElement) {
+        saveTourProgress({ user: userId, step: card.step.target, acted: true });
+      }
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -382,7 +388,7 @@ export function ProductTour() {
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [card, showCard]);
+  }, [card, showCard, userId]);
 
   // A dialog opened from the step's own target is the user doing that step.
   // Declared ahead of the step effect, which hides the card in this same commit.

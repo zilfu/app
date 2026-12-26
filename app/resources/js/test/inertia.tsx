@@ -81,7 +81,7 @@ const defaultPageProps = {
   self_hosted: false,
   impersonating: false,
   current_space_id: null,
-  settings_panel: null,
+  connected_assistants: [],
   sidebar_accounts: [],
   account_alerts: { disconnected: [], degraded: [] },
   platform_incidents: [],

@@ -5,16 +5,7 @@ import { CheckIcon, SparklesIcon } from "lucide-react";
 import { AccountAvatar } from "@/components/account-avatar";
 import { OAuthFlash, useImportAccounts } from "@/features/accounts";
 import { AppLayout } from "@/layouts/app-layout";
-import { settingsPanelSectionUrl } from "@/shared/lib/settings-panel-url";
 import { useSocials } from "@/shared/platforms/use-socials";
-
-/**
- * Where cancelling lands. A fixed address rather than the current URL, because
- * this page is a detour inside the connect flow — its own URL is a one-shot
- * import token, and reopening the panel over that would be reopening the
- * detour.
- */
-const SETTINGS_ACCOUNTS_URL = settingsPanelSectionUrl("/posts", "accounts");
 
 interface ImportablePage {
   sid: string;
@@ -157,7 +148,7 @@ function AccountsImport({
 
       <div className="flex items-center justify-end gap-2">
         <Button asChild variant="ghost" type="button">
-          <a href={SETTINGS_ACCOUNTS_URL}>Cancel</a>
+          <a href="/settings/accounts">Cancel</a>
         </Button>
         <Button type="submit" disabled={processing || selectedSids.length === 0}>
           Import selected

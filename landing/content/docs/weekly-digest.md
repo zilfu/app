@@ -3,7 +3,7 @@ title: Weekly digest
 description: A short email every Saturday with what your organization published and how each account did.
 section: Using Zilfu
 order: 275
-updated_at: 2026-12-14
+updated_at: 2026-12-26
 ---
 
 Every Saturday morning, Zilfu sends the owner of each organization a short email called the weekly digest. It covers the 7 days before Saturday, in your organization's timezone.
@@ -28,6 +28,6 @@ You get no digest in a week when nothing was published and nothing failed. Only 
 ## Turn it off
 
 - Click **Turn off the weekly digest** at the bottom of any digest, then confirm.
-- Or open [Organization settings](/settings/organization), turn off **Send the weekly digest**, and save.
+- Or open [**Settings → Details**](/settings/organization), turn off **Weekly digest**, and save.
 
 Turning the digest off does not stop other emails, such as alerts about failed posts or billing.

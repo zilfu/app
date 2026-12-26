@@ -12,7 +12,7 @@ Using an AI assistant instead of writing code? Start with [Connect an assistant]
 
 ## Get your API key
 
-1. Open [**Settings → REST APIs**](/settings/api).
+1. Open [**Settings → REST API**](/settings/api).
 2. Select **Copy**.
 
 Your key works for the API, the [CLI](/docs/cli-getting-started), and the [MCP server](/docs/mcp-connecting).

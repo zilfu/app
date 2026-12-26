@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Space;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -71,6 +72,21 @@ it('lists what is connected, the last used first', function () {
     $this->actingAs(User::factory()->create())
         ->get('/settings/ai-agents')
         ->assertInertia(fn ($page) => $page->where('assistants', []));
+});
+
+it('names each connected assistant once for the sidebar', function () {
+    $user = User::factory()->create();
+    Space::factory()->create(['user_id' => $user->id]);
+
+    $this->actingAs($user)->get('/posts')
+        ->assertInertia(fn ($page) => $page->where('connected_assistants', []));
+
+    connectAssistant($user);
+    connectAssistant($user);
+    connectAssistant($user, 'https://chatgpt.com/connector/oauth/abc', 'ChatGPT');
+
+    $this->actingAs($user)->get('/posts')
+        ->assertInertia(fn ($page) => $page->has('connected_assistants', 2));
 });
 
 it('ends one assistant\'s access at once and leaves the others', function () {

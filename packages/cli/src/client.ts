@@ -7,7 +7,7 @@ export class MissingTokenError extends Error {
     super(
       "No API token found.\n" +
         "Run `zilfu login`, set ZILFU_TOKEN, or pass --token <token>.\n" +
-        "Copy your API key from Settings → REST APIs.",
+        "Copy your API key from Settings → REST API.",
     );
     this.name = "MissingTokenError";
   }

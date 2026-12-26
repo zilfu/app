@@ -2,7 +2,6 @@
 
 use App\Models\Space;
 use App\Services\OAuth\OAuthState;
-use App\Support\SettingsPanel;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -120,7 +119,7 @@ it('skips the import page and connects directly when only one page is returned',
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     $this->assertDatabaseHas('accounts', [
@@ -152,7 +151,7 @@ it('does not auto-import a single page connected to another space', function () 
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error');
 
     $this->assertDatabaseMissing('accounts', [
@@ -179,7 +178,7 @@ it('tells the user to tick their pages when none were granted', function () {
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', [
             'title' => 'No Facebook Pages were shared with Zilfu.',
             'description' => 'Reconnect and tick every Facebook Page you want to manage.',
@@ -208,7 +207,7 @@ it('rejects the connection when a facebook permission was declined', function ()
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', [
             'title' => "Facebook didn't grant every permission Zilfu needs.",
             'description' => 'Missing permission: Read comments and shares. Reconnect and keep every permission checked on the Facebook screen.',
@@ -279,7 +278,7 @@ it('rejects a reconnect when the authorized login does not include the expected 
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error');
 
     expect(\App\Models\Account::where('sid', 'page-111')->exists())->toBeFalse()

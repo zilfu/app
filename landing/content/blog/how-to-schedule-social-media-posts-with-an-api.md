@@ -55,7 +55,7 @@ Calling the networks directly still makes sense when you only post to one of the
 
 - An account on a scheduling tool with an API. For Zilfu, the [free trial](/pricing) is enough.
 - At least one connected social account. You do this in the app, not with the API.
-- Your API key. In Zilfu, open **Settings → REST APIs** and select **Copy**.
+- Your API key. In Zilfu, open **Settings → REST API** and select **Copy**.
 - `curl` for the first steps, then Node.js 18 or newer, or Python 3.11 or newer.
 
 Keep the key out of your code. Put it in an environment variable:

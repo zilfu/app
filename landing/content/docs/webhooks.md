@@ -14,7 +14,7 @@ Each webhook belongs to one workspace. If you manage five workspaces, create fiv
 
 ## Create a webhook
 
-1. Open [**Settings → Webhooks**](/posts?panel=settings&settings=webhooks).
+1. Open [**Settings → Webhooks**](/settings/webhooks).
 2. Select **Add Webhook**.
 3. Enter your **Endpoint URL** and tick the events you want.
 4. Select **Create Webhook**, then copy the signing secret.
