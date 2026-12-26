@@ -163,6 +163,25 @@ it('marks email verified when linking google to an unverified user', function ()
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
 });
 
+it('sends people back to sign in when the google sign-in did not finish', function (array $query) {
+    config([
+        'services.google.client_id' => 'client-id',
+        'services.google.client_secret' => 'client-secret',
+        'services.google.redirect' => 'https://example.com/auth/google/callback',
+    ]);
+
+    $this->withSession(['state' => 'started-state'])
+        ->get(route('auth.google.callback', $query))
+        ->assertRedirect(route('login'))
+        ->assertSessionHas('error', 'Your Google sign-in did not finish. Please try again.');
+
+    $this->assertGuest();
+})->with([
+    'the state is from another session' => [['code' => 'code', 'state' => 'other-state']],
+    'the state is missing' => [[]],
+    'the person cancelled at google' => [['error' => 'access_denied', 'state' => 'started-state']],
+]);
+
 it('blocks authenticated users from google auth routes', function () {
     $user = User::factory()->create();
 

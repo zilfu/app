@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 
 class GoogleAuthController extends Controller
@@ -34,7 +35,23 @@ class GoogleAuthController extends Controller
 
     public function callback(Request $request, RecordSignup $recordSignup, EnsurePersonalSpace $personalSpace, RevokeUserAccess $revokeAccess, Registration $registration): RedirectResponse
     {
-        $googleUser = Socialite::driver('google')->user();
+        /**
+         * Google sends people back without a code when they cancel.
+         */
+        if ($request->filled('error')) {
+            return $this->unfinished();
+        }
+
+        try {
+            $googleUser = Socialite::driver('google')->user();
+        } catch (InvalidStateException) {
+            /**
+             * The session that started the sign-in is gone. It expired, the
+             * callback was opened twice, or it was opened in another browser.
+             */
+            return $this->unfinished();
+        }
+
         $providerEmail = $googleUser->getEmail();
 
         if (! is_string($providerEmail) || trim($providerEmail) === '') {
@@ -114,5 +131,11 @@ class GoogleAuthController extends Controller
          * them back to it.
          */
         return redirect()->intended('/dashboard');
+    }
+
+    private function unfinished(): RedirectResponse
+    {
+        return redirect()->route('login')
+            ->with('error', 'Your Google sign-in did not finish. Please try again.');
     }
 }
