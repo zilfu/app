@@ -268,6 +268,27 @@ it('accepts a content-only update of a youtube post, leaving the stored title al
         ->and($post->fresh()->metadata['title'])->toBe('Winter menu');
 });
 
+it('saves a youtube post again without a description', function (?string $description) {
+    $post = youtubePostOnTheCalendar();
+
+    putYouTubePost($post, ['content' => $description, 'metadata' => ['title' => 'Winter menu']])
+        ->assertSessionHasNoErrors();
+
+    expect($post->fresh()->content)->toBe('');
+})->with(['empty' => '', 'null' => null]);
+
+it('still requires text on the update path of any other network', function () {
+    $threads = Account::factory()->for($this->space)->threads()->create();
+    $post = Post::factory()->for($this->space->user)->for($threads)->create([
+        'content' => 'Hello',
+        'status' => App\Enums\PostStatus::Scheduled,
+    ]);
+
+    putYouTubePost($post, ['content' => ''])->assertSessionHasErrors('content');
+
+    expect($post->fresh()->content)->toBe('Hello');
+});
+
 it('still refuses the characters youtube forbids on the update path', function () {
     $post = youtubePostOnTheCalendar();
 
