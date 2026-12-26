@@ -19,12 +19,15 @@ export function SettingsPage({
   title,
   description,
   actions,
+  aside,
   children,
 }: {
   section: SettingsSectionId;
   title: string;
   description: string;
   actions?: ReactNode;
+  /** A column on the right, for what is open in the page. */
+  aside?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -55,6 +58,12 @@ export function SettingsPage({
           {children}
         </div>
       </div>
+
+      {aside && (
+        <aside className="w-[38%] max-w-md min-w-80 shrink-0 overflow-y-auto overscroll-contain border-l bg-card">
+          {aside}
+        </aside>
+      )}
     </div>
   );
 }

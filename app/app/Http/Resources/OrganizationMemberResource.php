@@ -21,6 +21,8 @@ class OrganizationMemberResource extends JsonResource
             'email' => $this->email,
             'role' => $this->whenPivotLoaded('organization_members', fn () => $this->pivot->role()?->value),
             'permissions' => $this->whenPivotLoaded('organization_members', fn () => $this->pivot->permissions?->pluck('value')->all() ?? []),
+            // The spaces this member can reach, or null for every space.
+            'space_ids' => $this->whenPivotLoaded('organization_members', fn () => $this->pivot->spaceIds()),
             'joined_at' => $this->whenPivotLoaded('organization_members', fn () => $this->pivot->joined_at),
             'is_suspended' => $this->whenPivotLoaded('organization_members', fn () => $this->pivot->quota_suspended_at !== null),
         ];

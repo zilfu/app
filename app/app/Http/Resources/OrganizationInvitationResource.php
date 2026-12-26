@@ -20,6 +20,8 @@ class OrganizationInvitationResource extends JsonResource
             'email' => $this->email,
             'role' => $this->role()?->value,
             'permissions' => $this->permissions?->pluck('value')->all() ?? [],
+            // The spaces this invitation gives access to, or null for every space.
+            'space_ids' => $this->space_ids,
             'expires_at' => $this->expires_at,
             'accepted_at' => $this->accepted_at,
             'created_at' => $this->created_at,

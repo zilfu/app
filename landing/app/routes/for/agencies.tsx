@@ -74,7 +74,7 @@ const faq = [
   {
     question: "Will a client reviewer see my other clients?",
     answer:
-      "Membership covers your whole team, so an invited reviewer can see every workspace you own. Tick only Approve posts and they can't create, edit, publish or delete anything, and billing stays hidden. If a client mustn't see the others, keep them in a separate Zilfu account.",
+      "No, if you limit them to their own workspace when you invite them. Tick only Approve posts and they can't create, edit, publish or delete anything, and billing stays hidden.",
   },
   {
     question: "My client has multiple accounts on the same network. Is that extra?",
@@ -750,8 +750,8 @@ export default function Page() {
             })}
           </div>
           <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-pretty text-muted-foreground">
-            Membership covers your whole team, so a reviewer can see every workspace you own. Keep a
-            client who mustn't see the others in a separate account. How permissions work:{" "}
+            Limit a client to their own workspace and they never see the others. How permissions
+            work:{" "}
             <Link to="/features/team" className={link}>
               team & roles
             </Link>

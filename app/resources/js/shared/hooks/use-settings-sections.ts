@@ -11,7 +11,7 @@ import {
   WebhookIcon,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useMediaQuery } from "./use-media-query";
 import { usePermissions } from "./use-permissions";
 
 export type SettingsSectionId =
@@ -114,19 +114,7 @@ export function useSettingsSections(): SettingsGroup[] {
  */
 const RAIL_QUERY = "(min-width: 1100px)";
 
-function subscribe(onChange: () => void) {
-  const query = window.matchMedia?.(RAIL_QUERY);
-
-  query?.addEventListener("change", onChange);
-
-  return () => {
-    query?.removeEventListener("change", onChange);
-  };
-}
-
 /** Determine if the list is shown next to the section. */
 export function useSettingsRail(): boolean {
-  return useSyncExternalStore(subscribe, () => {
-    return window.matchMedia?.(RAIL_QUERY).matches ?? false;
-  });
+  return useMediaQuery(RAIL_QUERY);
 }

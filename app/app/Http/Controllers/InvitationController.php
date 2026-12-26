@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Organizations\AcceptInvitationSignupRequest;
 use App\Models\OrganizationInvitation;
+use App\Models\OrganizationMember;
 use App\Models\User;
 use App\Services\TeamMemberQuota;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +38,11 @@ class InvitationController extends Controller
             'invitation' => $invitation ? [
                 'email' => $canSeeEmail ? $invitation->email : null,
                 'organization_name' => $invitation->organization->name,
-                'space_count' => $invitation->organization->spaces()->count(),
+                'space_count' => $invitation->spaces()->count(),
+                // Named only when the invitation is for chosen spaces.
+                'space_names' => $invitation->space_ids === null
+                    ? null
+                    : $invitation->spaces()->orderBy('name')->pluck('name'),
                 'inviter_name' => $invitation->inviter->name ?: $invitation->inviter->email,
                 'expires_at' => $invitation->expires_at,
             ] : null,
@@ -154,7 +159,7 @@ class InvitationController extends Controller
 
     private function holdsSpaces(OrganizationInvitation $invitation): bool
     {
-        return $invitation->organization->spaces()->exists();
+        return $invitation->spaces()->exists();
     }
 
     /**
@@ -173,7 +178,15 @@ class InvitationController extends Controller
             ],
         ]);
 
-        $landing = ['space_id' => $organization->spaces()->oldest('id')->value('id'), 'organization_name' => $organization->name];
+        $spaceIds = $invitation->space_ids === null ? null : $invitation->spaces()->pluck('id')->all();
+
+        OrganizationMember::query()
+            ->where('organization_id', $organization->id)
+            ->where('user_id', $user->id)
+            ->firstOrFail()
+            ->limitToSpaces($spaceIds);
+
+        $landing = ['space_id' => $invitation->spaces()->oldest('id')->value('id'), 'organization_name' => $organization->name];
 
         $invitation->delete();
 

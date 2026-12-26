@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Organizations\UpdateOrganizationMemberRequest;
 use App\Http\Resources\OrganizationMemberResource;
 use App\Models\Organization;
+use App\Models\OrganizationMember;
 use App\Models\User;
 use App\Traits\RespondsToInertia;
 use Illuminate\Http\JsonResponse;
@@ -13,11 +14,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
  * The members of an organization. Each has one role, which applies to every
- * space.
+ * space they can reach.
  */
 class OrganizationMemberController extends Controller
 {
@@ -31,12 +33,12 @@ class OrganizationMemberController extends Controller
         Gate::authorize('manageTeam', $organization);
 
         return OrganizationMemberResource::collection(
-            $organization->allMembers()->orderBy('users.name')->get()
+            $organization->team()
         );
     }
 
     /**
-     * Update a member's role across the organization.
+     * Update a member's role, and the spaces it covers.
      */
     public function update(UpdateOrganizationMemberRequest $request, Organization $organization, User $user): Response|RedirectResponse|JsonResponse
     {
@@ -48,15 +50,26 @@ class OrganizationMemberController extends Controller
             );
         }
 
-        abort_unless($organization->allMembers()->where('users.id', $user->id)->exists(), 404);
+        $membership = OrganizationMember::query()
+            ->where('organization_id', $organization->id)
+            ->where('user_id', $user->id)
+            ->firstOrFail();
 
-        $organization->allMembers()->updateExistingPivot($user->id, [
-            'permissions' => $request->role()->permissionValues(),
-        ]);
+        DB::transaction(function () use ($request, $organization, $user, $membership): void {
+            if ($request->role() !== null) {
+                $organization->allMembers()->updateExistingPivot($user->id, [
+                    'permissions' => $request->role()->permissionValues(),
+                ]);
+            }
+
+            if ($request->has('space_ids')) {
+                $membership->limitToSpaces($request->spaceIds());
+            }
+        });
 
         return $this->inertiaOr(
             $request,
-            fn () => redirect()->back()->with('success', 'Member role updated.'),
+            fn () => redirect()->back()->with('success', 'Member updated.'),
             fn () => response()->noContent(),
         );
     }

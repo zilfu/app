@@ -3,6 +3,7 @@
 use App\Models\Space;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Replay the migration on rows from before it.
@@ -16,10 +17,14 @@ function replayTeamMembershipMigration(callable $seedLegacyRows): void
     $migration->up();
 
     /**
-     * A later migration changes the same table.
+     * Later migrations change the same tables.
      */
     $planMigration = require database_path('migrations/2026_09_14_130000_gate_team_members_to_paid_plans.php');
     $planMigration->up();
+
+    Schema::dropIfExists('organization_member_spaces');
+    $accessMigration = require database_path('migrations/2026_12_26_120000_add_space_access_to_organization_members.php');
+    $accessMigration->up();
 }
 
 function legacySpaceMember(Space $space, User $user, array $permissions = []): void

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\OrganizationRole;
 use App\Enums\SpacePermission;
 use DateTimeZone;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,11 +34,8 @@ class Organization extends Model
         'weekly_digest_enabled' => true,
     ];
 
-    /** @var array<int, bool> */
+    /** @var array<int, OrganizationMember|null> */
     private array $membershipCache = [];
-
-    /** @var array<int, array<int, SpacePermission>> */
-    private array $permissionsCache = [];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -60,7 +58,7 @@ class Organization extends Model
     }
 
     /**
-     * The team. Each member reaches every space the organization holds.
+     * The team. A member reaches every space, or only the chosen ones.
      */
     public function members(): BelongsToMany
     {
@@ -74,8 +72,22 @@ class Organization extends Model
     {
         return $this->belongsToMany(User::class, 'organization_members')
             ->using(OrganizationMember::class)
-            ->withPivot('permissions', 'joined_at', 'free_plan_grandfathered_at', 'quota_suspended_at')
+            ->withPivot('id', 'permissions', 'all_spaces', 'joined_at', 'free_plan_grandfathered_at', 'quota_suspended_at')
             ->withTimestamps();
+    }
+
+    /**
+     * Get the whole team by name, with the spaces each member is limited to.
+     *
+     * @return Collection<int, User>
+     */
+    public function team(): Collection
+    {
+        $members = $this->allMembers()->orderBy('users.name')->get();
+
+        Collection::make($members->pluck('pivot')->all())->load('spaces');
+
+        return $members;
     }
 
     public function invitations(): HasMany
@@ -131,13 +143,29 @@ class Organization extends Model
                 ->exists();
     }
 
-    public function isMemberedBy(User $user): bool
+    /**
+     * Get the user's active membership. The owner has none.
+     */
+    public function membershipOf(User $user): ?OrganizationMember
     {
         if ($this->relationLoaded('members')) {
-            return $this->members->contains('id', $user->id);
+            return $this->members->firstWhere('id', $user->id)?->pivot;
         }
 
-        return $this->membershipCache[$user->id] ??= $this->members()->where('users.id', $user->id)->exists();
+        if (! array_key_exists($user->id, $this->membershipCache)) {
+            $this->membershipCache[$user->id] = OrganizationMember::query()
+                ->where('organization_id', $this->id)
+                ->where('user_id', $user->id)
+                ->whereNull('quota_suspended_at')
+                ->first();
+        }
+
+        return $this->membershipCache[$user->id];
+    }
+
+    public function isMemberedBy(User $user): bool
+    {
+        return $this->membershipOf($user) !== null;
     }
 
     public function isAccessibleBy(User $user): bool
@@ -149,6 +177,9 @@ class Organization extends Model
      * Get the user's permissions in this organization. The owner has all of
      * them, and a stranger none.
      *
+     * They say nothing about which spaces the user can reach. Ask the space for
+     * that.
+     *
      * @return array<int, SpacePermission>
      */
     public function permissionsFor(User $user): array
@@ -157,22 +188,7 @@ class Organization extends Model
             return SpacePermission::all();
         }
 
-        if ($this->relationLoaded('members')) {
-            $permissions = $this->members->firstWhere('id', $user->id)?->pivot->permissions;
-
-            return $permissions !== null ? $permissions->all() : [];
-        }
-
-        if (! array_key_exists($user->id, $this->permissionsCache)) {
-            $raw = $this->members()->where('users.id', $user->id)->value('organization_members.permissions');
-            $values = $raw !== null ? (json_decode($raw, true) ?: []) : [];
-            $this->permissionsCache[$user->id] = array_values(array_filter(array_map(
-                fn ($value) => SpacePermission::tryFrom($value),
-                $values
-            )));
-        }
-
-        return $this->permissionsCache[$user->id];
+        return $this->membershipOf($user)?->effectivePermissions() ?? [];
     }
 
     public function hasPermission(User $user, SpacePermission $permission): bool
@@ -190,6 +206,6 @@ class Organization extends Model
             return OrganizationRole::Owner;
         }
 
-        return OrganizationRole::fromPermissions($this->permissionsFor($user));
+        return $this->membershipOf($user)?->role();
     }
 }

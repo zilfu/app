@@ -69,7 +69,7 @@ class OrganizationSettingsController extends Controller
             'default_role' => OrganizationRole::default()->value,
             'owner' => $organization->user->only('id', 'name', 'email'),
             'members' => OrganizationMemberResource::collection(
-                $organization->allMembers()->orderBy('users.name')->get()
+                $organization->team()
             ),
             'invitations' => OrganizationInvitationResource::collection(
                 $canManageTeam

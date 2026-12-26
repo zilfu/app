@@ -7,6 +7,7 @@ use App\Enums\SpacePermission;
 use App\Support\Branding;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -84,10 +85,11 @@ class Space extends Model
     }
 
     /**
-     * The people who can reach this space: the organization's whole team.
+     * The organization's team.
      *
-     * Attaching someone here adds them to the organization, not to this space
-     * alone.
+     * Some of them may be limited to other spaces, so use reachableMembers() to
+     * decide who sees this one. Attaching someone here adds them to the
+     * organization, not to this space alone.
      */
     public function members(): BelongsToMany
     {
@@ -100,9 +102,21 @@ class Space extends Model
             'id'
         )
             ->using(OrganizationMember::class)
-            ->withPivot('permissions', 'joined_at', 'free_plan_grandfathered_at', 'quota_suspended_at')
+            ->withPivot('id', 'permissions', 'all_spaces', 'joined_at', 'free_plan_grandfathered_at', 'quota_suspended_at')
             ->wherePivotNull('quota_suspended_at')
             ->withTimestamps();
+    }
+
+    /**
+     * Get the members who can reach this space. Its owner isn't one of them.
+     *
+     * @return Collection<int, User>
+     */
+    public function reachableMembers(): Collection
+    {
+        return $this->members()
+            ->where(fn (Builder $query) => OrganizationMember::whereReaches($query, $this->getKey()))
+            ->get();
     }
 
     public function isOwnedBy(User $user): bool
@@ -118,13 +132,14 @@ class Space extends Model
      */
     public function isMemberedBy(User $user): bool
     {
-        return (bool) $this->organization?->isMemberedBy($user);
+        return (bool) $this->organization?->membershipOf($user)?->reaches($this);
     }
 
     public function isAccessibleBy(User $user): bool
     {
         return ($this->isOwnedBy($user) && ! $this->organization?->hasSuspendedMembership($user))
-            || (bool) $this->organization?->isAccessibleBy($user);
+            || (bool) $this->organization?->isOwnedBy($user)
+            || $this->isMemberedBy($user);
     }
 
     /**
@@ -138,7 +153,9 @@ class Space extends Model
         $query->where(function (Builder $query) use ($user) {
             $query->where('spaces.user_id', $user->id)
                 ->orWhereHas('organization', fn (Builder $query) => $query->where('organizations.user_id', $user->id))
-                ->orWhereHas('members', fn (Builder $query) => $query->where('users.id', $user->id));
+                ->orWhereHas('members', fn (Builder $query) => $query
+                    ->where('users.id', $user->id)
+                    ->where(fn (Builder $query) => OrganizationMember::whereReaches($query, 'spaces.id')));
         })->where(function (Builder $query) use ($user) {
             /**
              * An organization's owner can never be suspended.
@@ -164,7 +181,9 @@ class Space extends Model
                 : SpacePermission::all();
         }
 
-        return $this->organization?->permissionsFor($user) ?? [];
+        return $this->organization?->isOwnedBy($user) || $this->isMemberedBy($user)
+            ? $this->organization->permissionsFor($user)
+            : [];
     }
 
     public function hasPermission(User $user, SpacePermission $permission): bool
@@ -184,7 +203,9 @@ class Space extends Model
                 : OrganizationRole::Owner;
         }
 
-        return $this->organization?->roleFor($user);
+        return $this->organization?->isOwnedBy($user) || $this->isMemberedBy($user)
+            ? $this->organization->roleFor($user)
+            : null;
     }
 
     /**

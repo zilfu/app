@@ -13,7 +13,6 @@ use App\Services\EmailVerificationCode;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -134,25 +133,6 @@ class User extends Authenticatable
     public function spaces(): HasMany
     {
         return $this->hasMany(Space::class);
-    }
-
-    /**
-     * The spaces reached through a membership of their organization.
-     */
-    public function memberSpaces(): BelongsToMany
-    {
-        return $this->belongsToMany(
-            Space::class,
-            'organization_members',
-            'user_id',
-            'organization_id',
-            'id',
-            'organization_id'
-        )
-            ->using(OrganizationMember::class)
-            ->withPivot('joined_at', 'free_plan_grandfathered_at', 'quota_suspended_at')
-            ->wherePivotNull('quota_suspended_at')
-            ->withTimestamps();
     }
 
     /**

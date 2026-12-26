@@ -12,6 +12,8 @@ use Illuminate\Validation\Rule;
 
 class StoreOrganizationInvitationRequest extends FormRequest
 {
+    use ChoosesSpaces;
+
     protected function prepareForValidation(): void
     {
         if (is_string($this->input('email'))) {
@@ -59,6 +61,7 @@ class StoreOrganizationInvitationRequest extends FormRequest
                     ->where(fn ($q) => $q->where('organization_id', $organization?->id)->whereNull('accepted_at')),
             ],
             'role' => ['required', Rule::in(OrganizationRole::assignableValues())],
+            ...$this->spaceRules(),
         ];
     }
 
@@ -71,6 +74,7 @@ class StoreOrganizationInvitationRequest extends FormRequest
             'email.unique' => 'An invitation has already been sent to this email.',
             'role.required' => 'Choose a role.',
             'role.in' => 'Choose Creator, Publisher, Approver, or Manager.',
+            ...$this->spaceMessages(),
         ];
     }
 

@@ -22,9 +22,15 @@ interface Props {
     email: string | null;
     organization_name: string;
     space_count: number;
+    /** Null when the invitation is for every workspace. */
+    space_names: string[] | null;
     inviter_name: string;
     expires_at: string;
   } | null;
+}
+
+function listNames(names: string[]): string {
+  return new Intl.ListFormat("en", { type: "conjunction" }).format(names);
 }
 
 export default function ShowInvitation({ status, token, has_existing_account, invitation }: Props) {
@@ -43,9 +49,11 @@ export default function ShowInvitation({ status, token, has_existing_account, in
               <CardDescription>
                 {status === "valid" && invitation
                   ? `${invitation.inviter_name} has invited you to join ${invitation.organization_name}.` +
-                    (invitation.space_count > 1
-                      ? ` You get access to all ${invitation.space_count} of their workspaces.`
-                      : "")
+                    (invitation.space_names
+                      ? ` You get access to ${listNames(invitation.space_names)}.`
+                      : invitation.space_count > 1
+                        ? ` You get access to all ${invitation.space_count} of their workspaces.`
+                        : "")
                   : "About this invitation"}
               </CardDescription>
             </CardHeader>

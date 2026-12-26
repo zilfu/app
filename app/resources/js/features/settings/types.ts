@@ -8,12 +8,18 @@ export type OrganizationRoleOption = {
   description: string;
 };
 
+/** The workspaces that someone can open, or null for all of them. */
+export type SpaceIds = number[] | null;
+
+export type OrganizationSpace = { id: number; name: string };
+
 export type OrganizationMember = {
   id: number;
   name: string;
   email: string;
   role: OrganizationRoleKey | null;
   permissions: SpacePermission[];
+  space_ids: SpaceIds;
   joined_at?: string | null;
   is_suspended: boolean;
 };
@@ -23,6 +29,7 @@ export type OrganizationInvitation = {
   email: string;
   role: OrganizationRoleKey | null;
   permissions: SpacePermission[];
+  space_ids: SpaceIds;
   expires_at: string;
   accepted_at: string | null;
   created_at: string;
