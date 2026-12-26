@@ -69,6 +69,7 @@ it("copies a setup that signs in instead of carrying a key", async () => {
 it("signs the CLI in through the browser", async () => {
   const user = renderContent();
 
+  await user.click(screen.getByRole("tab", { name: "Zilfu CLI" }));
   await user.click(screen.getByRole("button", { name: "Copy CLI" }));
 
   expect(writeText).toHaveBeenCalledWith("npx @zilfu/cli login --web");
@@ -92,8 +93,26 @@ it("disconnects one assistant once the person confirms", async () => {
   });
 });
 
-it("says so when nothing is connected", () => {
-  renderContent();
+/** Setting one up is what a person with nothing connected came for; after that it is what they have. */
+it("leads with the setup until something is connected", () => {
+  const { unmount } = render(<AiAgentsContent assistants={[]} mcpUrl={URL} />);
 
-  expect(screen.getByText("Nothing is connected yet.")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Where do you work?" })).toBeInTheDocument();
+  expect(screen.queryByText("Connected")).not.toBeInTheDocument();
+
+  unmount();
+  renderContent([{ id: "client-1", name: "Claude", last_used_at: "2026-12-26T10:00:00Z" }]);
+
+  expect(screen.getByText("Connected")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Add another" })).toBeInTheDocument();
+});
+
+it("copies a prompt to start with", async () => {
+  const user = renderContent();
+
+  await user.click(screen.getByRole("button", { name: /^Copy: What goes out this week/ }));
+
+  expect(writeText).toHaveBeenCalledWith(
+    "What goes out this week, and which posting times are still free?",
+  );
 });

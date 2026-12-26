@@ -68,7 +68,7 @@ Make a Google Sheet with these columns in the first row:
 
 Instagram [cuts every image to the shape of the first one](https://developers.facebook.com/docs/instagram-platform/content-publishing). Use the same size for all of them, for example 1080 × 1350 pixels.
 
-You also need your Zilfu API key. Open [**Settings → REST APIs**](/settings/api) and select **Copy**. The [free trial](/pricing) is enough to test.
+You also need your Zilfu API key. Open [**Settings → REST API**](/settings/api) and select **Copy**. The [free trial](/pricing) is enough to test.
 
 ## With n8n: import the workflow
 

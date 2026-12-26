@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            \App\Http\Middleware\RedirectSettingsPanelLinks::class,
             \App\Http\Middleware\HandleInertiaRequests::class,
             \App\Http\Middleware\RecordUserActivity::class,
             \App\Http\Middleware\ForgetRefusedAdAttribution::class,

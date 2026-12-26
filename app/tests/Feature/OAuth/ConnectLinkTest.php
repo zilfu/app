@@ -6,7 +6,6 @@ use App\Models\ConnectLink;
 use App\Models\Space;
 use App\Models\User;
 use App\Services\OAuth\OAuthState;
-use App\Support\SettingsPanel;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -106,10 +105,10 @@ describe('minting', function () {
 
         $this->actingAs($space->user)
             ->withUnencryptedCookie('space_id', (string) $space->id)
-            ->get(App\Support\SettingsPanel::accounts())
+            ->get(route('settings.accounts'))
             ->assertInertia(fn ($page) => $page
-                ->where('settings_panel.props.connect_links.active.url', route('connect.show', $token))
-                ->where('settings_panel.props.client_account_ids', [$clientAccount->id]));
+                ->where('connect_links.active.url', route('connect.show', $token))
+                ->where('client_account_ids', [$clientAccount->id]));
 
         expect(ConnectLink::first()->getRawOriginal('token'))->not->toBe($token);
     });
@@ -123,8 +122,8 @@ describe('minting', function () {
 
         $this->actingAs($space->user)
             ->withUnencryptedCookie('space_id', (string) $space->id)
-            ->get(App\Support\SettingsPanel::accounts())
-            ->assertInertia(fn ($page) => $page->where('settings_panel.props.connect_links.active', null));
+            ->get(route('settings.accounts'))
+            ->assertInertia(fn ($page) => $page->where('connect_links.active', null));
     });
 
     it('revokes', function () {
@@ -360,7 +359,7 @@ describe('the provider round trip', function () {
 
         $this->actingAs(User::factory()->create())
             ->get('/oauth/callback?error=access_denied&state=garbage')
-            ->assertRedirect(App\Support\SettingsPanel::accounts())
+            ->assertRedirect(route('settings.accounts'))
             ->assertSessionHas('oauth_error');
     });
 });
@@ -499,11 +498,11 @@ describe('the client page picker', function () {
         $this->get('/oauth/redirect?social=threads')->assertRedirect();
 
         $this->get('/oauth/callback?error=access_denied&state=garbage')
-            ->assertRedirect(SettingsPanel::accounts())
+            ->assertRedirect(route('settings.accounts'))
             ->assertSessionHas('oauth_error');
 
         $this->get('/oauth/import/gone')
-            ->assertRedirect(SettingsPanel::accounts());
+            ->assertRedirect(route('settings.accounts'));
     });
 
     it('imports once and emails once on a double submit', function () {

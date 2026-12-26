@@ -55,7 +55,7 @@ This scenario has five modules. It watches a Drive folder, copies each new file 
 
 You need three things from Zilfu. The [free trial](/pricing) is enough to test, and you don't need a card.
 
-**1. Your API key.** Open [**Settings → REST APIs**](/settings/api) and select **Copy**.
+**1. Your API key.** Open [**Settings → REST API**](/settings/api) and select **Copy**.
 
 **2. The id of your workspace.** In a new Make scenario, add **HTTP → Make a request**:
 

@@ -51,6 +51,7 @@ function renderSidebar({
   approvalWaiting = 0,
   showTrigger = false,
   assistant = false,
+  connectedAssistants = [],
 }: {
   isOwner?: boolean;
   role?: OrganizationRole | null;
@@ -60,6 +61,7 @@ function renderSidebar({
   approvalWaiting?: number;
   showTrigger?: boolean;
   assistant?: boolean;
+  connectedAssistants?: string[];
   accounts?: Array<{
     id: number;
     social: string;
@@ -89,6 +91,7 @@ function renderSidebar({
     failed_posts: failedPosts,
     approval_waiting: approvalWaiting,
     features: { assistant },
+    connected_assistants: connectedAssistants,
   });
 
   return render(
@@ -233,14 +236,14 @@ it("shows the current workspace accounts in a separate navigation panel", () => 
 
 /**
  * Both used to open a sheet of their own holding a second copy of the platform
- * grid. The Accounts panel already has that grid, so they point at it instead.
+ * grid. The accounts page already has that grid, so they point at it instead.
  */
-it("sends the accounts action to the panel that already connects accounts", () => {
+it("sends the accounts action to the page that already connects accounts", () => {
   renderSidebar();
 
   expect(screen.getByRole("link", { name: "Connect account" })).toHaveAttribute(
     "href",
-    "/?panel=settings&settings=accounts",
+    "/settings/accounts",
   );
 });
 
@@ -331,12 +334,12 @@ it("offers an account's repairs from the row rather than a page", async () => {
   );
   expect(within(menu).getByRole("menuitem", { name: "Manage accounts" })).toHaveAttribute(
     "href",
-    "/?panel=settings&settings=accounts",
+    "/settings/accounts",
   );
   expect(within(menu).getByRole("menuitem", { name: "Remove account" })).toBeInTheDocument();
 });
 
-it("names a dead connection on its own row and points at the panel that repairs it", () => {
+it("names a dead connection on its own row and points at the page that repairs it", () => {
   renderSidebar({
     accounts: [
       {
@@ -359,7 +362,7 @@ it("names a dead connection on its own row and points at the panel that repairs 
   ).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /1 account needs to be reconnected/ })).toHaveAttribute(
     "href",
-    "/?panel=settings&settings=accounts",
+    "/settings/accounts",
   );
 });
 
@@ -444,7 +447,7 @@ it("uses the panel menu and account roster in the mobile drawer", async () => {
   expect(screen.getByRole("button", { name: "Actions for Atlas Coffee" })).toBeEnabled();
   expect(screen.getByRole("link", { name: /1 account needs to be reconnected/ })).toHaveAttribute(
     "href",
-    "/?panel=settings&settings=accounts",
+    "/settings/accounts",
   );
   expect(screen.getByRole("navigation", { name: "Contextual support" })).toBeInTheDocument();
 
@@ -465,4 +468,43 @@ it("lists the assistant only when its feature flag is on", () => {
 
   renderSidebar({ assistant: true });
   expect(screen.getByRole("link", { name: "Assistant" }).getAttribute("href")).toBe("/assistant");
+});
+
+/** It is what Zilfu is promoted on, so everyone gets the row, whatever their role. */
+it("offers AI agents to everyone, and says what is connected", () => {
+  const { unmount } = renderSidebar({ isOwner: false });
+
+  expect(screen.getByRole("link", { name: "AI agents — none connected" })).toHaveAttribute(
+    "href",
+    "/ai-agents",
+  );
+  expect(screen.getByText("Connect")).toBeInTheDocument();
+  unmount();
+
+  renderSidebar({ isOwner: false, connectedAssistants: ["Claude", "ChatGPT"] });
+
+  expect(
+    screen.getByRole("link", { name: "AI agents — connected to Claude, ChatGPT" }),
+  ).toBeInTheDocument();
+  expect(screen.queryByText("Connect")).not.toBeInTheDocument();
+});
+
+/** The list of sections is beside the section where it fits, and a page of its own where not. */
+it("opens the settings on a section only where the list fits beside it", () => {
+  const { unmount } = renderSidebar();
+
+  expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
+  unmount();
+
+  vi.stubGlobal("matchMedia", (query: string) => {
+    return {
+      matches: query === "(min-width: 1100px)",
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+  });
+  renderSidebar();
+
+  expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings/space");
 });

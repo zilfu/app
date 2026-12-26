@@ -1,7 +1,6 @@
 import type {
   FlashMessage,
   Quota,
-  SettingsPanelPayload,
   SidebarAccount,
   Space,
   PlatformIncident,
@@ -48,7 +47,6 @@ declare module "@inertiajs/core" {
       /** Local development only: mounts the dev command menu (⌘K). */
       dev_tools: boolean;
       current_space_id: number | null;
-      settings_panel: SettingsPanelPayload | null;
       /** The organization the current space belongs to, shown to members too. */
       organization: {
         id: number;
@@ -80,6 +78,8 @@ declare module "@inertiajs/core" {
       failed_posts: boolean;
       /** Feature flags that are on for the signed-in person. */
       features: { assistant: boolean };
+      /** Names of the assistants the signed-in person let in, the last used first. */
+      connected_assistants: string[];
       /** Posts currently waiting for a decision in the active space. */
       approval_waiting: number;
       /** Conversations still waiting on a reply — the same set as the inbox's "Needs reply" tab. */

@@ -4,7 +4,6 @@ use App\Enums\OrganizationRole;
 use App\Models\Account;
 use App\Models\Space;
 use App\Models\User;
-use App\Support\SettingsPanel;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -109,7 +108,7 @@ it('does not import pages connected to another space', function () {
         ->post("/oauth/import/{$token}", [
             'selected_sids' => ['page-aaa', 'page-bbb'],
         ])
-        ->assertRedirect(SettingsPanel::accounts());
+        ->assertRedirect(route('settings.accounts'));
 
     $this->assertDatabaseMissing('accounts', [
         'sid' => 'page-aaa',
@@ -128,7 +127,7 @@ it('rejects import page for another user', function () {
 
     $this->actingAs($other)
         ->get("/oauth/import/{$token}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error');
 });
 
@@ -137,7 +136,7 @@ it('redirects when token expired', function () {
 
     $this->actingAs($space->user)
         ->get('/oauth/import/missing-token')
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error');
 });
 
@@ -152,7 +151,7 @@ it('imports only selected pages on store', function () {
         ->post("/oauth/import/{$token}", [
             'selected_sids' => ['page-aaa'],
         ])
-        ->assertRedirect(SettingsPanel::accounts());
+        ->assertRedirect(route('settings.accounts'));
 
     $this->assertDatabaseHas('accounts', [
         'sid' => 'page-aaa',
@@ -234,7 +233,7 @@ it('rejects import store for another user', function () {
         ->post("/oauth/import/{$token}", [
             'selected_sids' => ['page-aaa'],
         ])
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error');
 
     $this->assertDatabaseCount('accounts', 0);
@@ -271,12 +270,12 @@ it('rejects a cached import after the member loses access to a directly owned sp
 
     $this->actingAs($member)
         ->get("/oauth/import/{$token}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error');
 
     $this->post("/oauth/import/{$token}", [
         'selected_sids' => ['page-aaa'],
-    ])->assertRedirect(SettingsPanel::accounts());
+    ])->assertRedirect(route('settings.accounts'));
 
     $this->assertDatabaseCount('accounts', 0);
 });
@@ -319,7 +318,7 @@ it('re-importing existing accounts consumes no quota', function () {
         ->post("/oauth/import/{$token}", [
             'selected_sids' => ['page-aaa', 'page-bbb'],
         ])
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     $this->assertDatabaseCount('accounts', 2);

@@ -5,7 +5,7 @@
       "parameters": {
         "width": 380,
         "height": 520,
-        "content": "## Post new Google Drive files to Instagram, LinkedIn and TikTok\n\nPut a photo or video in a Google Drive folder. The workflow copies it to Zilfu and creates one post for each account. The caption is the file's **description** in Google Drive.\n\n### Setup\n1. Connect your accounts in [Zilfu](https://zilfu.app).\n2. Connect Google Drive in the first two nodes and pick your folder.\n3. Copy your API key in Zilfu, under **Settings → REST APIs**.\n4. Open **Get workspace** and create a **Bearer Auth** credential with that key.\n5. Pick the same credential in the four other nodes that ask for one.\n6. Choose your networks in **Caption and networks**.\n\nPosts are saved as drafts until you change **When** in **Caption and networks**."
+        "content": "## Post new Google Drive files to Instagram, LinkedIn and TikTok\n\nPut a photo or video in a Google Drive folder. The workflow copies it to Zilfu and creates one post for each account. The caption is the file's **description** in Google Drive.\n\n### Setup\n1. Connect your accounts in [Zilfu](https://zilfu.app).\n2. Connect Google Drive in the first two nodes and pick your folder.\n3. Copy your API key in Zilfu, under **Settings → REST API**.\n4. Open **Get workspace** and create a **Bearer Auth** credential with that key.\n5. Pick the same credential in the four other nodes that ask for one.\n6. Choose your networks in **Caption and networks**.\n\nPosts are saved as drafts until you change **When** in **Caption and networks**."
       },
       "id": "f1745e2b-fb2c-57be-b0e0-d814ce9c29d6",
       "name": "About this workflow",

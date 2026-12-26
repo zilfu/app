@@ -5,7 +5,7 @@
       "parameters": {
         "width": 380,
         "height": 560,
-        "content": "## Post Instagram carousels from a Google Sheet\n\nEach row of the sheet is one post. Once an hour, the workflow takes the first row with the status **Ready**, copies its images to Zilfu and creates the carousel.\n\n### Setup\n1. Make a sheet with these columns: **Caption**, **Images**, **Networks**, **Date**, **Status**.\n2. Connect your accounts in [Zilfu](https://zilfu.app).\n3. Connect Google and pick your sheet in **Get next ready row** and **Mark row as done**. Connect Google Drive in **Download image**.\n4. Copy your API key in Zilfu, under **Settings → REST APIs**.\n5. Open **Get workspace** and create a **Bearer Auth** credential with that key. Pick it in the three other nodes that ask for one.\n\nA row without a date is saved as a draft."
+        "content": "## Post Instagram carousels from a Google Sheet\n\nEach row of the sheet is one post. Once an hour, the workflow takes the first row with the status **Ready**, copies its images to Zilfu and creates the carousel.\n\n### Setup\n1. Make a sheet with these columns: **Caption**, **Images**, **Networks**, **Date**, **Status**.\n2. Connect your accounts in [Zilfu](https://zilfu.app).\n3. Connect Google and pick your sheet in **Get next ready row** and **Mark row as done**. Connect Google Drive in **Download image**.\n4. Copy your API key in Zilfu, under **Settings → REST API**.\n5. Open **Get workspace** and create a **Bearer Auth** credential with that key. Pick it in the three other nodes that ask for one.\n\nA row without a date is saved as a draft."
       },
       "id": "f1745e2b-fb2c-57be-b0e0-d814ce9c29d6",
       "name": "About this workflow",

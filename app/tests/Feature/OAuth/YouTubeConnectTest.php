@@ -4,7 +4,6 @@ use App\Models\Space;
 use App\Models\User;
 use App\Services\OAuth\OAuthManager;
 use App\Services\OAuth\OAuthState;
-use App\Support\SettingsPanel;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -36,7 +35,7 @@ it('refuses a youtube connect while its keys are unset, even for an administrato
             ->withCookie('space_id', (string) $space->id)
             ->get('/oauth/redirect?social=youtube');
 
-        $response->assertRedirect(SettingsPanel::accounts())
+        $response->assertRedirect(route('settings.accounts'))
             ->assertSessionHas('oauth_error', 'YouTube is not available yet.');
 
         expect($response->headers->get('Location'))->not->toContain('accounts.google.com');
@@ -75,7 +74,7 @@ it('refuses a youtube callback replayed after its keys were unset', function () 
 
     $this->actingAs($space->user)
         ->get('/oauth/callback?code=test-code&state='.urlencode($state))
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', 'YouTube is not available yet.');
 
     expect($space->accounts()->where('social', 'youtube')->exists())->toBeFalse();
@@ -105,7 +104,7 @@ it('shows why the connect was refused rather than a generic failure', function (
 
     $this->actingAs($owner)
         ->get('/oauth/callback?code=test-code&state='.urlencode($state))
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', 'This Google account has no YouTube channel. Create one on YouTube, then connect it here.');
 
     expect($space->accounts()->where('social', 'youtube')->exists())->toBeFalse();

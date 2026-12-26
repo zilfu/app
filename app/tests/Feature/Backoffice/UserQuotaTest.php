@@ -113,8 +113,9 @@ test('users listing counts the pools for the whole page without an N+1', functio
 
     $queries = collect(DB::getQueryLog())->pluck('query');
 
-    // One grouped count for the monthly pool, however many rows there are.
-    expect($queries->filter(fn ($query) => str_contains($query, 'group by'))->count())->toBe(1)
+    // One grouped count for the monthly pool, however many rows there are. The
+    // other one is the shell's: which assistants the admin looking connected.
+    expect($queries->filter(fn ($query) => str_contains($query, 'group by') && ! str_contains($query, 'oauth_access_tokens'))->count())->toBe(1)
         // The plan behind it is one eager load for the page, plus the one the
         // sidebar's own quota prop makes for the admin looking at it.
         ->and($queries->filter(fn ($query) => str_contains($query, 'from "subscriptions"'))->count())->toBe(2);

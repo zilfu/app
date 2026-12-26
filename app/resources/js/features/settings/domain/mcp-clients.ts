@@ -9,6 +9,8 @@
 export type McpClient = {
   id: string;
   label: string;
+  /** Where it runs, for telling two products of one company apart. */
+  place: string;
   steps: string[];
   /** What to run or paste, when there is more to it than the address. */
   snippet?: (url: string) => string;
@@ -18,6 +20,7 @@ export const MCP_CLIENTS: McpClient[] = [
   {
     id: "claude",
     label: "Claude",
+    place: "Web, desktop and phone",
     steps: [
       "In Claude, open Settings → Connectors → Add custom connector.",
       "Paste the address above and add it.",
@@ -27,6 +30,7 @@ export const MCP_CLIENTS: McpClient[] = [
   {
     id: "chatgpt",
     label: "ChatGPT",
+    place: "Web",
     steps: [
       "In ChatGPT on the web, open Plugins, click the plus, then Add custom MCP server. If you can't see it, your plan or workspace may not allow it.",
       "Name it Zilfu, paste the address above and keep OAuth.",
@@ -36,6 +40,7 @@ export const MCP_CLIENTS: McpClient[] = [
   {
     id: "claude-code",
     label: "Claude Code",
+    place: "Terminal",
     steps: ["Run this in your terminal.", "Approve on the Zilfu screen that opens."],
     snippet: (url) => {
       return `claude mcp add --transport http zilfu ${url}\nclaude mcp login zilfu`;
@@ -44,6 +49,7 @@ export const MCP_CLIENTS: McpClient[] = [
   {
     id: "codex",
     label: "Codex",
+    place: "Terminal",
     steps: ["Run this in your terminal.", "Approve on the Zilfu screen that opens."],
     snippet: (url) => {
       return `codex mcp add zilfu --url ${url}`;
@@ -52,6 +58,7 @@ export const MCP_CLIENTS: McpClient[] = [
   {
     id: "cursor",
     label: "Cursor",
+    place: "Editor",
     steps: [
       "Add this to ~/.cursor/mcp.json, or .cursor/mcp.json for one project.",
       "Sign in when Cursor asks, then approve on the Zilfu screen that opens.",
@@ -63,6 +70,7 @@ export const MCP_CLIENTS: McpClient[] = [
   {
     id: "vs-code",
     label: "VS Code",
+    place: "Editor",
     steps: [
       "Add this to .vscode/mcp.json.",
       "Start the server and allow the sign-in, then approve on the Zilfu screen that opens.",
@@ -74,6 +82,7 @@ export const MCP_CLIENTS: McpClient[] = [
   {
     id: "gemini-cli",
     label: "Gemini CLI",
+    place: "Terminal",
     steps: [
       "Run this in your terminal.",
       "Start gemini, type /mcp auth zilfu, then approve on the Zilfu screen that opens.",

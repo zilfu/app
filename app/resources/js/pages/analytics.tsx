@@ -1,4 +1,4 @@
-import { Deferred, Link, usePage } from "@inertiajs/react";
+import { Deferred, Link } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
 import {
   Empty,
@@ -25,7 +25,6 @@ import {
 import type { AccountPosts, AccountReport, SharedReport } from "@/features/analytics";
 import { AppLayout } from "@/layouts/app-layout";
 import { formatShortDateTime } from "@/shared/lib/dates";
-import { SETTINGS_PANEL_PROPS, settingsPanelSectionUrl } from "@/shared/lib/settings-panel-url";
 import type { Account } from "@/shared/types";
 
 interface Props {
@@ -118,8 +117,6 @@ function Report({ report }: { report: AccountReport }) {
 }
 
 function NoAccounts() {
-  const { url } = usePage();
-
   return (
     <Empty className="flex-1 border bg-muted/50">
       <EmptyHeader>
@@ -134,14 +131,7 @@ function NoAccounts() {
       </EmptyHeader>
       <EmptyContent>
         <Button asChild>
-          <Link
-            href={settingsPanelSectionUrl(url, "accounts")}
-            only={SETTINGS_PANEL_PROPS}
-            preserveScroll
-            preserveState
-          >
-            Connect an account
-          </Link>
+          <Link href="/settings/accounts">Connect an account</Link>
         </Button>
       </EmptyContent>
     </Empty>

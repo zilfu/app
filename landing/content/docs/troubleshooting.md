@@ -3,7 +3,7 @@ title: Troubleshooting
 description: Find out why a post failed, fix it, and send it again. Also covers connections, sign-in, and missing posts.
 section: Using Zilfu
 order: 295
-updated_at: 2026-12-24
+updated_at: 2026-12-26
 ---
 
 ## A post failed
@@ -72,7 +72,7 @@ After 5 wrong codes, wait an hour or open the link instead.
 
 The link works once, for one hour. If no email arrives, look in your spam folder, and check that you used the address of your account.
 
-A new password signs you out on every device. Your API keys keep working, unless you had never confirmed your email address. In that case, copy the new key from [Settings → REST APIs](/settings/api).
+A new password signs you out on every device. Your API keys keep working, unless you had never confirmed your email address. In that case, copy the new key from [Settings → REST API](/settings/api).
 
 ## I can't see a button or a page
 
@@ -84,11 +84,11 @@ You can only edit your own posts, and only before they are published. Delete the
 
 ## My assistant or script stopped working
 
-| Error | Why                                 | What to do                                                      |
-| ----- | ----------------------------------- | --------------------------------------------------------------- |
-| `401` | The API key was replaced or deleted | Copy the current key from [Settings → REST APIs](/settings/api) |
-| `402` | There is no active plan             | The owner [chooses a plan](/docs/billing)                       |
-| `403` | Your role does not allow it         | Ask an owner or manager                                         |
+| Error | Why                                 | What to do                                                     |
+| ----- | ----------------------------------- | -------------------------------------------------------------- |
+| `401` | The API key was replaced or deleted | Copy the current key from [Settings → REST API](/settings/api) |
+| `402` | There is no active plan             | The owner [chooses a plan](/docs/billing)                      |
+| `403` | Your role does not allow it         | Ask an owner or manager                                        |
 
 See [API errors](/docs/api-errors) for more.
 

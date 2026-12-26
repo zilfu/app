@@ -1,8 +1,15 @@
 import { usePage } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@zilfu/design/card";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { cn } from "@/shared/lib/utils";
 import type { Space } from "@/shared/types";
 import type { Webhook } from "../types";
 import { useDeleteWebhook } from "../use-cases/use-delete-webhook";
@@ -11,15 +18,14 @@ import { useToggleWebhook } from "../use-cases/use-toggle-webhook";
 import { CreateWebhookDialog } from "./create-webhook-dialog";
 import { WebhookSecretAlert } from "./webhook-secret-alert";
 import { WebhooksEmpty } from "./webhooks-empty";
-import { WebhooksTable } from "./webhooks-table";
+import { WebhooksList } from "./webhooks-list";
 
 export interface WebhooksContentProps {
   space: Pick<Space, "id" | "name">;
   webhooks: { data: Webhook[] };
-  embedded?: boolean;
 }
 
-export function WebhooksContent({ space, webhooks, embedded = false }: WebhooksContentProps) {
+export function WebhooksContent({ space, webhooks }: WebhooksContentProps) {
   const { flash } = usePage().props;
   const [open, setOpen] = useState(false);
   const { toggle: onToggleActive } = useToggleWebhook(space.id);
@@ -27,45 +33,40 @@ export function WebhooksContent({ space, webhooks, embedded = false }: WebhooksC
   const { remove: onDelete } = useDeleteWebhook(space.id);
 
   return (
-    <div
-      className={cn(
-        "flex w-full flex-col gap-6 pb-12",
-        !embedded && "mx-auto max-w-6xl pt-4 md:pt-12",
-      )}
-    >
-      <div className="flex items-center justify-between gap-4">
-        {!embedded && (
-          <div className="hidden md:block">
-            <h1 className="text-lg font-semibold">Webhooks</h1>
-            <p className="text-sm text-muted-foreground">
-              Send HTTP POST requests when events occur in your space.
-            </p>
-          </div>
-        )}
-        <Button
-          size="sm"
-          className="ml-auto"
-          onClick={() => {
-            return setOpen(true);
-          }}
-        >
-          <PlusIcon />
-          Add Webhook
-        </Button>
-      </div>
-
+    <div className="flex w-full flex-col gap-6">
       {flash.new_webhook_secret && <WebhookSecretAlert secret={flash.new_webhook_secret} />}
 
-      {webhooks.data.length === 0 ? (
-        <WebhooksEmpty />
-      ) : (
-        <WebhooksTable
-          webhooks={webhooks.data}
-          onToggleActive={onToggleActive}
-          onRotate={onRotate}
-          onDelete={onDelete}
-        />
-      )}
+      <Card>
+        <CardHeader>
+          <CardTitle>Endpoints</CardTitle>
+          <CardDescription>
+            Each address gets a signed request when one of its events happens.
+          </CardDescription>
+          <CardAction>
+            <Button
+              size="sm"
+              onClick={() => {
+                return setOpen(true);
+              }}
+            >
+              <PlusIcon />
+              Add Webhook
+            </Button>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          {webhooks.data.length === 0 ? (
+            <WebhooksEmpty />
+          ) : (
+            <WebhooksList
+              webhooks={webhooks.data}
+              onToggleActive={onToggleActive}
+              onRotate={onRotate}
+              onDelete={onDelete}
+            />
+          )}
+        </CardContent>
+      </Card>
 
       <CreateWebhookDialog spaceId={space.id} open={open} onOpenChange={setOpen} />
     </div>

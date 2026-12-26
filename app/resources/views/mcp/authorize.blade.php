@@ -50,7 +50,7 @@
 
                 <p class="text-sm text-muted-foreground">
                     {{ $assistant }} is asking to use your {{ config('app.name') }} account.
-                    You can disconnect it at any time in Settings → AI agents.
+                    You can disconnect it at any time under AI agents in the sidebar.
                 </p>
             </div>
 

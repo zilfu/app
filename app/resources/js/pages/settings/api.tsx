@@ -1,13 +1,19 @@
-import { ApiContent } from "@/features/settings";
+import { ApiContent, SettingsPage } from "@/features/settings";
 import type { ApiContentProps } from "@/features/settings";
-import { AppLayout } from "@/layouts/app-layout";
+import { settingsLayout } from "@/layouts/settings-layout";
 
 function Api(props: ApiContentProps) {
-  return <ApiContent {...props} />;
+  return (
+    <SettingsPage
+      section="api"
+      title="REST API"
+      description="Build on Zilfu with your key, the SDK and the reference."
+    >
+      <ApiContent {...props} />
+    </SettingsPage>
+  );
 }
 
-Api.layout = (page: React.ReactNode) => {
-  return <AppLayout title="REST APIs">{page}</AppLayout>;
-};
+Api.layout = settingsLayout;
 
 export default Api;

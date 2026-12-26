@@ -1,18 +1,20 @@
 import { router, useForm } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
-import { Field, FieldError, FieldLabel } from "@zilfu/design/field";
 import { Input } from "@zilfu/design/input";
 import { Switch } from "@zilfu/design/switch";
-import { ImageIcon, Trash2Icon, UploadIcon } from "lucide-react";
+import { UploadIcon } from "lucide-react";
 import { useRef } from "react";
 import {
-  OrganizationSettingsPage,
   ReportBrandPreview,
+  SettingsPage,
   SettingsPanel,
+  SettingsRow,
+  SettingsRows,
   TimezonePicker,
 } from "@/features/settings";
-import { AppLayout } from "@/layouts/app-layout";
+import { settingsLayout } from "@/layouts/settings-layout";
 import { useFormSubmission } from "@/shared/hooks/use-form-submission";
+import { cn } from "@/shared/lib/utils";
 
 interface Branding {
   name: string;
@@ -26,8 +28,6 @@ interface Props {
   branding: Branding;
   timezone: string;
   weekly_digest_enabled: boolean;
-  can_manage_organization: boolean;
-  can_view_members: boolean;
 }
 
 const DEFAULT_ACCENT = "#4f46e5";
@@ -55,13 +55,7 @@ const onPickLogo = (file: File | undefined) => {
   );
 };
 
-function OrganizationSettings({
-  branding,
-  timezone,
-  weekly_digest_enabled,
-  can_manage_organization,
-  can_view_members,
-}: Props) {
+function OrganizationSettings({ branding, timezone, weekly_digest_enabled }: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
 
   /* One form for the whole page. The name is a column and the rest is a jsonb
@@ -81,100 +75,106 @@ function OrganizationSettings({
   });
 
   return (
-    <OrganizationSettingsPage
-      active="details"
-      description="Your agency or company, and the brand every client report is presented under."
-      canManageOrganization={can_manage_organization}
-      canViewMembers={can_view_members}
+    <SettingsPage
+      section="organization"
+      title="Organization"
+      description="Your agency or company, and the brand on every client report."
     >
       {/**
-       * Forms on the left, a live preview of what they produce on the right —
-       * the same split the bio editor uses, for the same reason: this page
-       * configures something the reader never otherwise sees, because the one
-       * artefact it shapes goes to a client.
+       * One form wraps every panel. The logo inside it uploads on its own — a
+       * file cannot wait for a Save that might never come — so its controls are
+       * type="button" and post separately.
        */}
-      {/* No `items-start`: it collapses the preview column to its own height,
-          which leaves `sticky` nothing to travel within. */}
-      <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
-        {/**
-         * One form wraps every section. The logo block inside it uploads on its
-         * own — a file cannot wait for a Save that might never come — so its
-         * controls are type="button" and post separately.
-         */}
-        <form onSubmit={onSubmit} className="flex min-w-0 flex-1 flex-col gap-6">
-          {/* Two short panels on one row where there is room for them, so the
-              brand controls below start above the fold rather than under a
-              column of half-empty boxes. */}
-          <div className="grid gap-6 xl:grid-cols-2">
-            <SettingsPanel
-              title="Details"
-              description="Every workspace you own belongs to this organization, and reports fall back to its name when nothing else is set."
+      <form onSubmit={onSubmit} className="flex flex-col gap-6">
+        <SettingsPanel title="Details" description="Every workspace you own belongs to it.">
+          <SettingsRows>
+            <SettingsRow
+              label="Name"
+              htmlFor="organization-name"
+              description="Used on reports when nothing else is set."
+              error={form.errors.name}
             >
-              <Field>
-                <FieldLabel htmlFor="organization-name">Name</FieldLabel>
-                <Input
-                  id="organization-name"
-                  type="text"
-                  placeholder="e.g. Acme Social"
-                  value={form.data.name}
-                  onChange={(e) => {
-                    return form.setData("name", e.target.value);
+              <Input
+                id="organization-name"
+                type="text"
+                placeholder="e.g. Acme Social"
+                className="@md/field-group:w-65"
+                value={form.data.name}
+                onChange={(e) => {
+                  return form.setData("name", e.target.value);
+                }}
+              />
+            </SettingsRow>
+            <SettingsRow
+              label="Timezone"
+              description="For scheduling, calendars and analytics in every workspace. Posts already scheduled keep their time."
+              error={form.errors.timezone}
+            >
+              <div className="@md/field-group:w-65">
+                <TimezonePicker
+                  value={form.data.timezone}
+                  onChange={(value) => {
+                    return form.setData("timezone", value);
                   }}
                 />
-                {form.errors.name && <FieldError>{form.errors.name}</FieldError>}
-              </Field>
-            </SettingsPanel>
-
-            <SettingsPanel
-              title="Logo"
-              description="Sits at the top of every shared report, cropped to a square. A PNG with a transparent background works best."
+              </div>
+            </SettingsRow>
+            <SettingsRow
+              inline
+              label="Weekly digest"
+              description="An email every Saturday with what you published and how each account did. Skipped in weeks with nothing to say."
             >
-              <div className="flex items-center gap-4">
-                <div
-                  className={
-                    "flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted/40 " +
-                    (branding.logo_url ? "border" : "border border-dashed")
-                  }
-                >
-                  {branding.logo_url ? (
+              <Switch
+                checked={form.data.weekly_digest_enabled}
+                onCheckedChange={(checked) => {
+                  return form.setData("weekly_digest_enabled", checked);
+                }}
+                aria-label="Send the weekly digest"
+              />
+            </SettingsRow>
+          </SettingsRows>
+        </SettingsPanel>
+
+        <SettingsPanel
+          title="Report branding"
+          description="Your logo, colour and footer on every report a client opens."
+        >
+          <SettingsRows>
+            <SettingsRow
+              label="Logo"
+              description="PNG, JPG or WebP, up to 5 MB. It is cropped to a square."
+            >
+              <div className="flex items-center gap-2">
+                {branding.logo_url && (
+                  <>
                     <img
                       src={branding.logo_url}
                       alt="Your logo"
-                      className="size-full object-cover"
+                      className="mr-1 size-9 rounded-md border object-cover"
                     />
-                  ) : (
-                    <ImageIcon className="size-5 text-muted-foreground" />
-                  )}
-                </div>
-                <div className="flex flex-col items-start gap-2">
-                  <div className="flex gap-2">
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="ghost"
                       onClick={() => {
-                        return fileInput.current?.click();
+                        return router.delete("/settings/organization/logo", {
+                          preserveScroll: true,
+                        });
                       }}
                     >
-                      <UploadIcon className="size-4" />
-                      {branding.logo_url ? "Replace" : "Upload"}
+                      Remove
                     </Button>
-                    {branding.logo_url && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => {
-                          return router.delete("/settings/organization/logo", {
-                            preserveScroll: true,
-                          });
-                        }}
-                      >
-                        <Trash2Icon className="size-4" />
-                        Remove
-                      </Button>
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground">PNG, JPG or WebP. Up to 5 MB.</p>
-                </div>
+                  </>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    return fileInput.current?.click();
+                  }}
+                >
+                  <UploadIcon data-icon="inline-start" />
+                  {branding.logo_url ? "Replace" : "Upload"}
+                </Button>
                 <input
                   ref={fileInput}
                   type="file"
@@ -186,163 +186,120 @@ function OrganizationSettings({
                   }}
                 />
               </div>
-            </SettingsPanel>
-          </div>
+            </SettingsRow>
+            <SettingsRow
+              label="Accent colour"
+              htmlFor="brand-accent"
+              description="Used for headings and charts."
+              error={form.errors.accent}
+            >
+              <div className="flex flex-col gap-2 @md/field-group:items-end">
+                <div className="flex flex-wrap items-center gap-2">
+                  {PRESET_ACCENTS.map((preset) => {
+                    const selected = form.data.accent.toLowerCase() === preset;
 
-          <SettingsPanel
-            title="Timezone"
-            description="Used for scheduling, calendars, and analytics across every workspace in this organization. Already scheduled posts keep their publish times."
-          >
-            <TimezonePicker
-              value={form.data.timezone}
-              onChange={(value) => {
-                return form.setData("timezone", value);
-              }}
-            />
-            {form.errors.timezone && <FieldError>{form.errors.timezone}</FieldError>}
-          </SettingsPanel>
-
-          <SettingsPanel
-            title="Weekly digest"
-            description="Every Saturday morning, an email to you with the posts this organization published and how each account did."
-          >
-            <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-sm font-medium">Send the weekly digest</span>
-                <span className="text-xs text-muted-foreground">
-                  Skipped in weeks with nothing published and nothing failed.
-                </span>
-              </div>
-              <Switch
-                checked={form.data.weekly_digest_enabled}
-                onCheckedChange={(checked) => {
-                  return form.setData("weekly_digest_enabled", checked);
-                }}
-                aria-label="Send the weekly digest"
-              />
-            </div>
-          </SettingsPanel>
-
-          <SettingsPanel
-            title="Report branding"
-            description="Applies to every workspace you own. A single workspace can override it from its own settings."
-          >
-            <div className="flex flex-col gap-5">
-              <div className="grid gap-5 2xl:grid-cols-2">
-                <Field>
-                  <FieldLabel htmlFor="brand-accent">Accent colour</FieldLabel>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {PRESET_ACCENTS.map((preset) => {
-                      return (
-                        <button
-                          key={preset}
-                          type="button"
-                          aria-label={`Use ${preset}`}
-                          aria-pressed={form.data.accent.toLowerCase() === preset}
-                          onClick={() => {
-                            return form.setData("accent", preset);
-                          }}
-                          className={
-                            "size-7 rounded-full border-2 transition " +
-                            (form.data.accent.toLowerCase() === preset
-                              ? "border-foreground"
-                              : "border-transparent hover:border-border")
-                          }
-                          style={{ backgroundColor: preset }}
-                        />
-                      );
-                    })}
-                    <div className="ml-1 flex items-center gap-2">
-                      <Input
-                        id="brand-accent"
-                        type="color"
-                        aria-label="Custom accent colour"
-                        className="h-8 w-10 p-1"
-                        value={form.data.accent}
-                        onChange={(e) => {
-                          return form.setData("accent", e.target.value);
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        aria-label={`Use ${preset}`}
+                        aria-pressed={selected}
+                        onClick={() => {
+                          return form.setData("accent", preset);
                         }}
+                        className={cn(
+                          "size-6 rounded-full ring-offset-2 ring-offset-card transition outline-none hover:ring-2 hover:ring-border focus-visible:ring-2 focus-visible:ring-ring",
+                          selected && "ring-2 ring-foreground hover:ring-foreground",
+                        )}
+                        style={{ backgroundColor: preset }}
                       />
-                      <Input
-                        aria-label="Accent hex value"
-                        type="text"
-                        className="w-28 font-mono"
-                        value={form.data.accent}
-                        onChange={(e) => {
-                          return form.setData("accent", e.target.value);
-                        }}
-                      />
-                    </div>
-                  </div>
-                  {form.errors.accent && <FieldError>{form.errors.accent}</FieldError>}
-                </Field>
-
-                <Field>
-                  <FieldLabel htmlFor="brand-footer">Report footer</FieldLabel>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center gap-2">
                   <Input
-                    id="brand-footer"
-                    type="text"
-                    placeholder="e.g. Questions? hello@acme.social"
-                    value={form.data.footer}
+                    id="brand-accent"
+                    type="color"
+                    aria-label="Custom accent colour"
+                    className="w-10 p-1"
+                    value={form.data.accent}
                     onChange={(e) => {
-                      return form.setData("footer", e.target.value);
+                      return form.setData("accent", e.target.value);
                     }}
                   />
-                  {form.errors.footer && <FieldError>{form.errors.footer}</FieldError>}
-                </Field>
-              </div>
-
-              <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-sm font-medium">Hide Zilfu branding</span>
-                  <span className="text-xs text-muted-foreground">
-                    Removes the “Powered by” line from the bottom of shared reports.
-                  </span>
+                  <Input
+                    aria-label="Accent hex value"
+                    type="text"
+                    className="w-28 font-mono"
+                    value={form.data.accent}
+                    onChange={(e) => {
+                      return form.setData("accent", e.target.value);
+                    }}
+                  />
                 </div>
-                <Switch
-                  checked={form.data.hide_zilfu}
-                  onCheckedChange={(checked) => {
-                    return form.setData("hide_zilfu", checked);
-                  }}
-                  aria-label="Hide Zilfu branding"
-                />
               </div>
+            </SettingsRow>
+            <SettingsRow
+              label="Report footer"
+              htmlFor="brand-footer"
+              description="A line at the bottom of each report."
+              error={form.errors.footer}
+            >
+              <Input
+                id="brand-footer"
+                type="text"
+                placeholder="e.g. Questions? hello@acme.social"
+                className="@md/field-group:w-65"
+                value={form.data.footer}
+                onChange={(e) => {
+                  return form.setData("footer", e.target.value);
+                }}
+              />
+            </SettingsRow>
+            <SettingsRow
+              inline
+              label="Hide Zilfu branding"
+              description="Removes the “Powered by” line from shared reports."
+            >
+              <Switch
+                checked={form.data.hide_zilfu}
+                onCheckedChange={(checked) => {
+                  return form.setData("hide_zilfu", checked);
+                }}
+                aria-label="Hide Zilfu branding"
+              />
+            </SettingsRow>
+          </SettingsRows>
+
+          {/* Next to the controls that shape it: this brand goes to a client, on
+              the one page of the product its owner never otherwise opens. */}
+          <div className="flex flex-col gap-3 rounded-lg bg-muted p-4 sm:p-6">
+            <div className="mx-auto w-full max-w-md">
+              <ReportBrandPreview
+                name={form.data.name}
+                logoUrl={branding.logo_url}
+                accent={form.data.accent}
+                footer={form.data.footer}
+                hideZilfu={form.data.hide_zilfu}
+              />
             </div>
-          </SettingsPanel>
-
-          <div className="flex items-center gap-3">
-            <Button type="submit" disabled={form.processing}>
-              Save changes
-            </Button>
-            {form.isDirty && <span className="text-xs text-muted-foreground">Unsaved changes</span>}
-          </div>
-        </form>
-
-        <div className="w-full lg:w-[380px] lg:shrink-0">
-          <div className="flex flex-col gap-3 lg:sticky lg:top-[calc(5rem+var(--app-banner-h,0px))]">
-            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Preview
-            </p>
-            <ReportBrandPreview
-              name={form.data.name}
-              logoUrl={branding.logo_url}
-              accent={form.data.accent}
-              footer={form.data.footer}
-              hideZilfu={form.data.hide_zilfu}
-            />
-            <p className="text-xs text-muted-foreground">
-              An example of the report header your clients open. Real figures come from the accounts
-              each report covers.
+            <p className="text-center text-xs text-muted-foreground">
+              A preview with example numbers.
             </p>
           </div>
+        </SettingsPanel>
+
+        <div className="flex items-center gap-3">
+          <Button type="submit" disabled={form.processing}>
+            Save changes
+          </Button>
+          {form.isDirty && <span className="text-xs text-muted-foreground">Unsaved changes</span>}
         </div>
-      </div>
-    </OrganizationSettingsPage>
+      </form>
+    </SettingsPage>
   );
 }
 
-OrganizationSettings.layout = (page: React.ReactNode) => {
-  return <AppLayout title="Organization">{page}</AppLayout>;
-};
+OrganizationSettings.layout = settingsLayout;
 
 export default OrganizationSettings;

@@ -8,9 +8,9 @@ it('exposes each account profile url on the channel roster', function () {
 
     $this->actingAs($account->space->user)
         ->withCookie('space_id', (string) $account->space_id)
-        ->get('/posts?panel=settings&settings=accounts')
+        ->get('/settings/accounts')
         ->assertInertia(fn ($page) => $page
-            ->where('settings_panel.props.accounts.data.0.profile_url', 'https://x.com/acmekitchen')
-            ->where('settings_panel.props.accounts.data.1.profile_url', null)
+            ->where('accounts.data.0.profile_url', 'https://x.com/acmekitchen')
+            ->where('accounts.data.1.profile_url', null)
         );
 });

@@ -42,11 +42,8 @@ export interface AccountsContentProps {
 /**
  * The account roster, connect grid and connection health for one space.
  *
- * This is the landing surface for the OAuth round-trip, which is why it lives
- * behind a URL (the Settings sheet's `?panel=settings&settings=accounts`)
- * rather than behind a piece of React state: coming back from LinkedIn is a
- * full page load, and a sheet opened by `useState` would be shut by the time
- * its error arrived.
+ * This is the landing surface for the OAuth round-trip, so what went wrong on
+ * the platform's side is said here, above the roster.
  */
 export function AccountsContent({
   space,
@@ -178,7 +175,7 @@ export function AccountsContent({
       {accounts.data.length === 0 ? (
         <>
           <ConnectAccountsEmpty />
-          {clientLink && <div className="rounded-xl border border-input p-4">{clientLink}</div>}
+          {clientLink && <div className="rounded-xl border bg-card p-4">{clientLink}</div>}
         </>
       ) : (
         <>
@@ -220,13 +217,11 @@ export function AccountsContent({
                 Connect one you can log in to, or ask a client to connect theirs.
               </p>
             </div>
-            <div className="overflow-hidden rounded-xl border border-input">
+            <div className="overflow-hidden rounded-xl border bg-card">
               <div className="p-4">
                 <ConnectSocials />
               </div>
-              {clientLink && (
-                <div className="border-t border-input bg-muted/30 p-4">{clientLink}</div>
-              )}
+              {clientLink && <div className="border-t bg-muted/30 p-4">{clientLink}</div>}
             </div>
           </section>
         </>
@@ -270,7 +265,7 @@ function statusFor(account: Account, clientHeld: boolean) {
       // grid, which is where the fix is.
       detail:
         "Your plan covers fewer accounts than you have connected, so this one was paused. Upgrade, or pause another account to make room for it.",
-      card: "border-primary/40 bg-primary/5",
+      card: "border-primary/40 bg-linear-to-r from-primary/5 to-primary/5",
       text: "text-primary",
     };
   }
@@ -288,7 +283,7 @@ function statusFor(account: Account, clientHeld: boolean) {
       // asked for, and a card that alarms about a switch they threw themselves
       // is just noise.
       detail: "You switched this account off. It stays connected but publishes nothing.",
-      card: "border-input",
+      card: "",
       text: "text-muted-foreground",
     };
   }
@@ -302,7 +297,7 @@ function statusFor(account: Account, clientHeld: boolean) {
       detail: clientHeld
         ? "Publishing is paused until this account is reconnected. Your client holds this login, so send them your client link."
         : "Publishing is paused until this account is reconnected.",
-      card: "border-destructive/40 bg-destructive/5",
+      card: "border-destructive/40 bg-linear-to-r from-destructive/5 to-destructive/5",
       text: "text-destructive",
     };
   }
@@ -324,7 +319,7 @@ function statusFor(account: Account, clientHeld: boolean) {
     // someone who can see them, hence the spoken prefix below.
     lead: named,
     detail: `Unavailable on this connection: ${named}.`,
-    card: "border-amber-500/40 bg-amber-500/5",
+    card: "border-amber-500/40 bg-linear-to-r from-amber-500/5 to-amber-500/5",
     text: "text-amber-700 dark:text-amber-500",
   };
 }
@@ -361,7 +356,7 @@ function AccountCard({
       // The handle is what the status displaces, so it is the first thing the
       // tooltip puts back.
       title={status ? `${account.handler} — ${status.detail}` : undefined}
-      className={cn("rounded-xl border p-3", status ? status.card : "border-input")}
+      className={cn("rounded-xl border bg-card p-3", status?.card)}
     >
       <div className="flex items-center gap-3">
         <AccountAvatar

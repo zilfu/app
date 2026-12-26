@@ -1,8 +1,7 @@
 import { usePage, usePoll } from "@inertiajs/react";
 import * as Sentry from "@sentry/react";
 import { SidebarInset, SidebarProvider } from "@zilfu/design/sidebar";
-import { Skeleton } from "@zilfu/design/skeleton";
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, Suspense } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { APP_BANNER_HEIGHT, AppBanners } from "@/components/app-banners";
 import { ErrorFallback } from "@/components/error-fallback";
@@ -11,49 +10,9 @@ import { MobileBar } from "@/components/sidebar/mobile-bar";
 import { OAuthToast } from "@/features/accounts";
 import { PlanPickerDialog, TrialOfferDialog } from "@/features/billing";
 import { ProductTour } from "@/features/onboarding";
-import { SettingsSheet } from "@/features/settings";
 import { useAppBanners } from "@/shared/hooks/use-app-banners";
 import { PlanPickerProvider } from "@/shared/hooks/use-plan-picker";
 import { ProductTourProvider } from "@/shared/hooks/use-product-tour";
-
-/**
- * The Settings sections, split out of the layout chunk.
- *
- * This layout wraps every authenticated page, and these six bodies drag in
- * `@vvo/tzdb`, Command/Popover, the webhook dialogs and the MCP client
- * catalogue behind them — for a panel that is closed on nearly every page view.
- * At most one section is ever open, and opening it already costs a round-trip
- * for its props, so its chunk is fetched alongside them rather than up front.
- */
-const AccountsContent = lazy(() => {
-  return import("@/features/accounts").then((m) => {
-    return { default: m.AccountsContent };
-  });
-});
-
-const SlotsContent = lazy(() => {
-  return import("@/features/slots").then((m) => {
-    return { default: m.SlotsContent };
-  });
-});
-
-const AiAgentsContent = lazy(() => {
-  return import("@/features/settings").then((m) => {
-    return { default: m.AiAgentsContent };
-  });
-});
-
-const ApiContent = lazy(() => {
-  return import("@/features/settings").then((m) => {
-    return { default: m.ApiContent };
-  });
-});
-
-const WebhooksContent = lazy(() => {
-  return import("@/features/webhooks").then((m) => {
-    return { default: m.WebhooksContent };
-  });
-});
 
 /** Local development only, so its chunk is never fetched anywhere else. */
 const DevCommandMenu = lazy(() => {
@@ -62,80 +21,20 @@ const DevCommandMenu = lazy(() => {
   });
 });
 
-/** One section's body, holding its shape while the chunk behind it arrives. */
-function SettingsSection({ children }: { children: ReactNode }) {
-  return (
-    <Suspense
-      fallback={
-        <div className="flex flex-col gap-4">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-40 w-full" />
-        </div>
-      }
-    >
-      {children}
-    </Suspense>
-  );
-}
-
-export function AppLayout({ children, title }: { children: ReactNode; title?: string }) {
+export function AppLayout({
+  children,
+  title,
+  back,
+}: {
+  children: ReactNode;
+  title?: string;
+  /** For a page one level down: on a phone the bar leads back up instead of opening the sidebar. */
+  back?: { href: string; label: string };
+}) {
   usePoll(60_000, { only: ["platform_incidents"] });
 
   const banners = useAppBanners();
   const { component, props } = usePage();
-  const settingsPanel = props.settings_panel;
-
-  // Rebuilt only when the panel itself changes: a new object every render would
-  // re-render the sheet along with whichever page prop moved.
-  const settingsContent = useMemo(() => {
-    const content: Partial<
-      Record<"accounts" | "posting-times" | "ai-agents" | "api" | "webhooks", ReactNode>
-    > = {};
-
-    // Suspense sits around the body rather than the sheet: the chrome and the
-    // rail are already here, and blanking them would flash the panel shut.
-    if (settingsPanel?.section === "accounts") {
-      content.accounts = (
-        <SettingsSection>
-          <AccountsContent {...settingsPanel.props} />
-        </SettingsSection>
-      );
-    }
-
-    if (settingsPanel?.section === "posting-times") {
-      content["posting-times"] = (
-        <SettingsSection>
-          <SlotsContent {...settingsPanel.props} />
-        </SettingsSection>
-      );
-    }
-
-    if (settingsPanel?.section === "ai-agents") {
-      content["ai-agents"] = (
-        <SettingsSection>
-          <AiAgentsContent {...settingsPanel.props} embedded />
-        </SettingsSection>
-      );
-    }
-
-    if (settingsPanel?.section === "api") {
-      content.api = (
-        <SettingsSection>
-          <ApiContent {...settingsPanel.props} embedded />
-        </SettingsSection>
-      );
-    }
-
-    if (settingsPanel?.section === "webhooks") {
-      content.webhooks = (
-        <SettingsSection>
-          <WebhooksContent {...settingsPanel.props} embedded />
-        </SettingsSection>
-      );
-    }
-
-    return content;
-  }, [settingsPanel]);
 
   return (
     <PlanPickerProvider>
@@ -164,12 +63,11 @@ export function AppLayout({ children, title }: { children: ReactNode; title?: st
               <DevCommandMenu />
             </Suspense>
           )}
-          <SettingsSheet sectionContent={settingsContent} />
           <AppSidebar />
           {/* Below md a card page paints the inset in its own colour, so the bar
             above it reads as the top of the card rather than a band of chrome. */}
           <SidebarInset className="max-md:has-data-[shell=card]:bg-sidebar">
-            <MobileBar title={title} />
+            <MobileBar title={title} back={back} />
             <main className="flex-1 p-4 pt-0">
               {/* A crash in one page shouldn't take the shell with it — the root
                 boundary in app.tsx stays as the backstop for the shell itself.

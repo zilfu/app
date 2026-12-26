@@ -11,6 +11,7 @@ import {
   TriangleAlertIcon,
 } from "lucide-react";
 import { useEffect, useMemo } from "react";
+import { NavAiAgents } from "@/components/sidebar/nav-ai-agents";
 import { NavCreatePost } from "@/components/sidebar/nav-create-post";
 import { NavFeedback } from "@/components/sidebar/nav-feedback";
 import { NavMain } from "@/components/sidebar/nav-main";
@@ -127,10 +128,10 @@ export function AppSidebar({ className, ...props }: React.ComponentProps<typeof 
         : []),
     ];
 
-    // Accounts and the developer tools now live together in the Settings panel
-    // rather than competing with the daily workspace loop in this primary
-    // navigation. The roster is already in the column below, so a nav item
-    // pointing at a second copy of it was the duplicate worth cutting.
+    // Accounts and the developer tools live together in the settings rather than
+    // competing with the daily workspace loop in this primary navigation. The
+    // roster is already in the column below, so a nav item pointing at a second
+    // copy of it was the duplicate worth cutting.
     // Backoffice is owner-only and reached by URL — it never earned a group here.
     return [{ items: loopItems }];
   }, [
@@ -158,6 +159,7 @@ export function AppSidebar({ className, ...props }: React.ComponentProps<typeof 
             <nav aria-label="Workspace menu" className="flex flex-col gap-0.5">
               <NavMain groups={groups} />
               <NavList className="px-2">
+                <NavAiAgents />
                 <NavSettings />
               </NavList>
             </nav>

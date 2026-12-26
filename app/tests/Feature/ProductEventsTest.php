@@ -4,7 +4,6 @@ use App\Models\Account;
 use App\Models\Post;
 use App\Models\Space;
 use App\Services\OAuth\OAuthState;
-use App\Support\SettingsPanel;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -65,7 +64,7 @@ it('flashes account_connected with first=true on first oauth callback', function
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts());
+        ->assertRedirect(route('settings.accounts'));
 
     $events = flashedEvents();
 

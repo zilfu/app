@@ -3,7 +3,7 @@ title: CLI in scripts
 description: Use the Zilfu CLI in scripts and automated builds, with JSON output, exit codes, and paging.
 section: CLI
 order: 720
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 The CLI works well in scripts. Give it a key, ask for JSON, and check the exit code.
@@ -14,7 +14,7 @@ The CLI works well in scripts. Give it a key, ask for JSON, and check the exit c
 export ZILFU_TOKEN="$(cat /run/secrets/zilfu_token)"
 ```
 
-Create a separate token for each script under **Additional tokens** in [Settings → REST APIs](/settings/api). You can then revoke one without breaking the others.
+Create a separate token for each script under **Additional tokens** in [Settings → REST API](/settings/api). You can then revoke one without breaking the others.
 
 ## Read the output as JSON
 

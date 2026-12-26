@@ -4,7 +4,6 @@ namespace App\Mail\Workspace;
 
 use App\Models\Account;
 use App\Models\Space;
-use App\Support\SettingsPanel;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -72,7 +71,7 @@ class ConnectLinkUsedMail extends Mailable implements ShouldQueue
                     'name' => self::escapeMarkdown($account['name']),
                     'platform' => $platforms[$account['social']] ?? ucfirst($account['social']),
                 ], $this->connected),
-                'url' => url(SettingsPanel::accounts()),
+                'url' => route('settings.accounts'),
             ],
         );
     }

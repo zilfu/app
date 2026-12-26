@@ -20,10 +20,10 @@ it('serves the same key to the agents page', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->get('/settings/ai-agents')
+        ->get('/ai-agents')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->component('settings/ai-agents')
+            ->component('ai-agents')
             ->has('apiKey.masked')
             ->where('assistants', [])
             ->where('mcpUrl', url('/mcp/social-media'))

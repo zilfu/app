@@ -4,7 +4,6 @@ use App\Models\Account;
 use App\Models\Space;
 use App\Models\User;
 use App\Services\OAuth\OAuthState;
-use App\Support\SettingsPanel;
 use Illuminate\Database\Eloquent\Factories\Sequence;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -132,7 +131,7 @@ it('member can complete oauth callback for a space they are a member of', functi
 
     $this->actingAs($member)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     $this->assertDatabaseHas('accounts', [
@@ -160,7 +159,7 @@ it('callback rejects when owner has hit free quota between redirect and callback
 
     $this->actingAs($member)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', 'Workspace is at capacity. Ask the owner to upgrade to connect more.');
 
     // No new account beyond the seeded quota-fillers.

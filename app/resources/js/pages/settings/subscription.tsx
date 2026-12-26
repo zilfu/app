@@ -4,7 +4,8 @@ import { Button } from "@zilfu/design/button";
 import { InfoIcon, SparklesIcon } from "lucide-react";
 import { labelOf, PlanCard, POPULAR_PLAN, UsageStat, useBillingActions } from "@/features/billing";
 import type { SubscriptionInfo } from "@/features/billing";
-import { AppLayout } from "@/layouts/app-layout";
+import { SettingsPage } from "@/features/settings";
+import { settingsLayout } from "@/layouts/settings-layout";
 import { usePlanPicker } from "@/shared/hooks/use-plan-picker";
 import { formatDate } from "@/shared/lib/dates";
 
@@ -36,22 +37,19 @@ function Subscription({ subscription }: Props) {
   const needsPlan = currentPlan === "none" && !subscription.is_gifted;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pt-4 pb-12 md:pt-12">
-      {/* Below md the layout's bar already names the page; a second title
-          would only repeat it. */}
-      <div className="hidden md:block">
-        <h1 className="text-lg font-semibold">Subscription</h1>
-        <p className="text-sm text-muted-foreground">
-          {subscription.on_grace_period
-            ? "Plan changes are unavailable until you resume."
-            : upgradeOnPaywall
-              ? "Subscribe to any plan to end your trial and start it today."
-              : subscription.on_trial
-                ? "Switching to Business or Scale ends your trial and starts billing immediately."
-                : "Pick the plan that fits your scale. Switch anytime, prorated automatically."}
-        </p>
-      </div>
-
+    <SettingsPage
+      section="billing"
+      title="Plan & billing"
+      description={
+        subscription.on_grace_period
+          ? "Plan changes are unavailable until you resume."
+          : upgradeOnPaywall
+            ? "Subscribe to any plan to end your trial and start it today."
+            : subscription.on_trial
+              ? "Switching to Business or Scale ends your trial and starts billing immediately."
+              : "Pick the plan that fits your scale. Switch anytime, prorated automatically."
+      }
+    >
       {subscription.is_gifted && (
         <Alert>
           <SparklesIcon className="size-4" />
@@ -89,7 +87,7 @@ function Subscription({ subscription }: Props) {
       )}
 
       {/* Current plan + usage */}
-      <div className="flex flex-col gap-6 rounded-xl border bg-muted/30 p-6 sm:flex-row sm:items-stretch">
+      <div className="flex flex-col gap-6 rounded-xl border bg-card p-6 sm:flex-row sm:items-stretch">
         <div className="flex flex-col gap-1 sm:w-56">
           <span className="eyebrow text-muted-foreground">Current plan</span>
           <div className="flex items-center gap-2">
@@ -162,7 +160,7 @@ function Subscription({ subscription }: Props) {
           subscriptions are kept active, for the whole dunning window too — which is
           exactly when the portal has to stay reachable. */}
       {subscription.subscribed && !subscription.is_gifted && (
-        <div className="flex flex-col gap-4 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-0.5">
             <p className="text-sm font-medium">Billing</p>
             <p className="text-xs text-muted-foreground">
@@ -203,12 +201,10 @@ function Subscription({ subscription }: Props) {
           </div>
         </div>
       )}
-    </div>
+    </SettingsPage>
   );
 }
 
-Subscription.layout = (page: React.ReactNode) => {
-  return <AppLayout title="Subscription">{page}</AppLayout>;
-};
+Subscription.layout = settingsLayout;
 
 export default Subscription;

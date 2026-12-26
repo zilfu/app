@@ -57,7 +57,7 @@ If you only post to your own Instagram account and your files are on a normal we
 
 - An n8n account, or n8n on your own server
 - A Zilfu account with your social accounts connected. The [free trial](/pricing) is enough to test
-- Your API key. In Zilfu, open [**Settings → REST APIs**](/settings/api) and select **Copy**
+- Your API key. In Zilfu, open [**Settings → REST API**](/settings/api) and select **Copy**
 
 ## Workflow 1: post from a form
 

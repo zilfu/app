@@ -29,21 +29,19 @@ use Inertia\Response;
  * table has existed since June 2026 with a name hardcoded to 'Acme' at all
  * three creation sites, because nothing read it.
  *
- * The team lives here too, as the second tab. It used to be a page of its own
- * at /settings/team, which read as an account-level preference of the viewer's
- * — but a team belongs to an organization, the same one this page's brand
- * belongs to, so the two are one screen with one heading.
+ * The team lives here too, as its own section of the settings: a team belongs
+ * to an organization, the same one this page's brand belongs to.
  */
 class OrganizationSettingsController extends Controller
 {
-    /** The brand tab. */
+    /** The name, the timezone and the brand. */
     public function show(Request $request): Response|RedirectResponse
     {
         $organization = $this->organizationFor($request);
 
         /**
          * Someone who does not own this organization has nothing to change
-         * about it — but they may well be on its team, so send them to the tab
+         * about it — but they may well be on its team, so send them to the section
          * they can use rather than refusing them the page.
          */
         if (! Gate::allows('update', $organization)) {
@@ -64,13 +62,11 @@ class OrganizationSettingsController extends Controller
             'branding' => $this->payload($organization),
             'timezone' => $organization->timezone,
             'weekly_digest_enabled' => $organization->weekly_digest_enabled,
-            'can_manage_organization' => true,
-            'can_view_members' => Gate::allows('viewMembers', $organization),
         ]);
     }
 
     /**
-     * The team tab: organization owners and managers.
+     * The team: organization owners and managers.
      *
      * Read off the current space rather than off the viewer, so a member sees
      * the team they are actually on rather than the empty one they would own
@@ -89,8 +85,6 @@ class OrganizationSettingsController extends Controller
             'is_owner' => $organization->isOwnedBy($request->user()),
             'can_manage_team' => $canManageTeam,
             'can_invite_members' => $canManageTeam && $teamQuota->canInviteMembers($organization),
-            'can_manage_organization' => Gate::allows('update', $organization),
-            'can_view_members' => true,
             'roles' => OrganizationRole::options(),
             'default_role' => OrganizationRole::default()->value,
             'owner' => $organization->user->only('id', 'name', 'email'),

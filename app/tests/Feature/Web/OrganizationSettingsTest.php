@@ -18,7 +18,7 @@ it('keeps the old team URL working', function () {
         ->assertRedirect('/settings/organization/team');
 });
 
-it('shows the owner both tabs', function () {
+it('shows the owner their organization', function () {
     $space = Space::factory()->create();
 
     $this->actingAs($space->user)
@@ -27,17 +27,15 @@ it('shows the owner both tabs', function () {
         ->assertSuccessful()
         ->assertInertia(fn ($page) => $page
             ->component('settings/organization')
-            ->where('can_manage_organization', true)
-            ->where('can_view_members', true)
             ->etc());
 });
 
 /**
- * A manager does not own the organization they work in, so the brand tab has
- * nothing for them — but the team tab does, which is friendlier than a 403 on
+ * A manager does not own the organization they work in, so its details have
+ * nothing for them — but the team does, which is friendlier than a 403 on
  * the page the account menu points at.
  */
-it('sends a manager who does not own the organization to the team tab', function () {
+it('sends a manager who does not own the organization to the team', function () {
     $space = Space::factory()->create();
     $member = User::factory()->create();
     $space->members()->attach($member->id, [
@@ -56,8 +54,6 @@ it('sends a manager who does not own the organization to the team tab', function
         ->assertSuccessful()
         ->assertInertia(fn ($page) => $page
             ->component('settings/team')
-            ->where('can_manage_organization', false)
-            ->where('can_view_members', true)
             ->etc());
 });
 

@@ -10,7 +10,6 @@ use App\Models\ConnectLink;
 use App\Models\Space;
 use App\Services\AccountQuota;
 use App\Services\OAuth\ConnectContext;
-use App\Support\SettingsPanel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -287,7 +286,7 @@ class AccountImportController extends Controller
              * signed in is a member, anyone else a client.
              */
             return $request->user() !== null
-                ? redirect()->to(SettingsPanel::accounts())->with('oauth_error', 'Import session expired.')
+                ? redirect()->route('settings.accounts')->with('oauth_error', 'Import session expired.')
                 : redirect()->route('connect.done')
                     ->with('connect_error', 'This page has expired. Open your link again to retry.');
         }
@@ -314,7 +313,7 @@ class AccountImportController extends Controller
         if (($payload['user_id'] ?? null) !== $user->id) {
             $this->recordImportFailure(null, 'session_expired');
 
-            return redirect()->to(SettingsPanel::accounts())->with('oauth_error', 'Import session expired.');
+            return redirect()->route('settings.accounts')->with('oauth_error', 'Import session expired.');
         }
 
         $space = Space::find($payload['space_id']);
@@ -322,7 +321,7 @@ class AccountImportController extends Controller
         if ($space === null || ! $space->hasPermission($user, SpacePermission::ManageAccounts)) {
             $this->recordImportFailure($payload['social'], 'space_not_found');
 
-            return redirect()->to(SettingsPanel::accounts())->with('oauth_error', 'Space not found.');
+            return redirect()->route('settings.accounts')->with('oauth_error', 'Space not found.');
         }
 
         return ConnectContext::member($space, $user);

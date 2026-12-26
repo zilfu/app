@@ -3,7 +3,7 @@ title: Analytics
 description: See how your posts and accounts perform, export the numbers, and share a report with a client.
 section: Using Zilfu
 order: 270
-updated_at: 2026-12-24
+updated_at: 2026-12-26
 ---
 
 [Analytics](/analytics) shows one account at a time. Choose an account and a date range, and you see how its posts did, how its audience changed, and which posts worked best. Everyone on the team can open it.
@@ -63,7 +63,7 @@ The owner can create a web page with live numbers that opens without a login.
 3. Choose **Rolling** to always show the most recent days, or **Fixed** for exact dates.
 4. Select **Create link** and send it.
 
-The report shows your logo, your colour, and your name. The owner sets them in [Organization settings](/settings/organization), and can also hide the Zilfu name.
+The report shows your logo, your colour, and your name. The owner sets them in [**Settings → Details**](/settings/organization), and can also hide the Zilfu name.
 
 Links do not expire. **Rotate link** replaces the link, and **Delete** turns it off. A report cannot be edited, so delete it and create a new one.
 

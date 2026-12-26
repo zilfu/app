@@ -159,7 +159,7 @@
             </div>
         </form>
 
-        <p class="note">This mints a token of its own, separate from your API key. Revoke it anytime under Settings → AI &amp; API.</p>
+        <p class="note">This mints a token of its own, separate from your API key. Revoke it anytime under Settings → REST API.</p>
     </main>
 </body>
 

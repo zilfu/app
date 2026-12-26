@@ -1,4 +1,4 @@
-import { Link, usePage } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
 import { Alert, AlertDescription, AlertTitle } from "@zilfu/design/alert";
 import { Button } from "@zilfu/design/button";
 import {
@@ -9,7 +9,6 @@ import {
   SlashIcon,
 } from "lucide-react";
 import type { ComponentType } from "react";
-import { SETTINGS_PANEL_PROPS, settingsPanelSectionUrl } from "@/shared/lib/settings-panel-url";
 import { reasonLabel } from "../domain/format";
 import type { ReportCollection } from "../types";
 
@@ -119,7 +118,6 @@ function copy(collection: ReportCollection): {
 }
 
 export function CollectionBanner({ collection }: { collection: ReportCollection }) {
-  const { url } = usePage();
   const content = copy(collection);
 
   if (content === null) {
@@ -137,14 +135,7 @@ export function CollectionBanner({ collection }: { collection: ReportCollection 
       </AlertDescription>
       {collection.remedy === "reconnect" && (
         <Button variant="outline" size="sm" className="mt-3 w-fit" asChild>
-          <Link
-            href={settingsPanelSectionUrl(url, "accounts")}
-            only={SETTINGS_PANEL_PROPS}
-            preserveScroll
-            preserveState
-          >
-            Reconnect account
-          </Link>
+          <Link href="/settings/accounts">Reconnect account</Link>
         </Button>
       )}
     </Alert>

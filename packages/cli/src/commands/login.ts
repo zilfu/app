@@ -58,7 +58,7 @@ async function promptToken(flagToken: string): Promise<string> {
       );
     }
 
-    process.stdout.write("Copy your API key from Settings -> REST APIs.\n");
+    process.stdout.write("Copy your API key from Settings -> REST API.\n");
     token = await promptSecret("Zilfu API key: ");
   }
 

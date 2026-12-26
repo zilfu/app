@@ -5,7 +5,6 @@ use App\Models\Space;
 use App\Models\User;
 use App\Services\OAuth\OAuthManager;
 use App\Services\OAuth\OAuthState;
-use App\Support\SettingsPanel;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -66,7 +65,7 @@ it('creates account on callback', function () {
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     $this->assertDatabaseHas('accounts', [
@@ -116,7 +115,7 @@ it('updates existing account on callback', function () {
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts());
+        ->assertRedirect(route('settings.accounts'));
 
     $account = Account::where('sid', '12345')->first();
     expect(Account::where('sid', '12345')->where('space_id', $space->id)->count())->toBe(1);
@@ -159,7 +158,7 @@ it('clears disconnected_at when reconnecting', function () {
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts());
+        ->assertRedirect(route('settings.accounts'));
 
     expect(Account::where('sid', '99999')->first()->disconnected_at)->toBeNull();
 });
@@ -195,7 +194,7 @@ it('rejects connecting an account already connected to another space', function 
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error');
 
     expect(Account::where('sid', '12345')->where('space_id', $space->id)->count())->toBe(0);
@@ -233,7 +232,7 @@ it('allows connecting an account that was disconnected from another space', func
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     $this->assertDatabaseHas('accounts', [
@@ -267,7 +266,7 @@ it('reports connection failures to sentry', function () {
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', 'Failed to connect account.');
 
     expect($captured)->toBeInstanceOf(\Illuminate\Http\Client\RequestException::class);
@@ -280,7 +279,7 @@ it('rejects tampered state', function () {
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$tampered}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error');
 });
 
@@ -291,7 +290,7 @@ it('rejects other user space', function () {
 
     $this->actingAs($other)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', 'Space not found.');
 });
 
@@ -302,7 +301,7 @@ it('rejects state encoded for a different user', function () {
 
     $this->actingAs($other)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', 'Session mismatch.');
 });
 
@@ -388,7 +387,7 @@ it('connects a new X account', function () {
 
     $this->actingAs($space->user)
         ->get('/oauth/callback?code=test-code&state='.urlencode($query['state']))
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     expect($space->accounts()->where('social', 'x')->sole()->sid)->toBe('x-profile-new');
@@ -410,7 +409,7 @@ it('refuses connects and reconnects for a social whose keys are unset, even for 
             $this->actingAs($user)
                 ->withCookie('space_id', (string) $space->id)
                 ->get('/oauth/redirect?social=x'.$reconnect)
-                ->assertRedirect(SettingsPanel::accounts())
+                ->assertRedirect(route('settings.accounts'))
                 ->assertSessionHas('oauth_error', 'X is not available yet.');
         }
     }
@@ -456,7 +455,7 @@ it('refuses an X callback once its keys are unset', function () {
 
         $this->actingAs($space->user)
             ->get('/oauth/callback?code=test-code&state='.urlencode($state))
-            ->assertRedirect(SettingsPanel::accounts())
+            ->assertRedirect(route('settings.accounts'))
             ->assertSessionHas('oauth_error', 'X is not available yet.');
     }
 
@@ -503,7 +502,7 @@ it('reconnects an existing X account when X authorizes the same profile', functi
 
     $this->actingAs($space->user)
         ->get('/oauth/callback?code=test-code&state='.urlencode($query['state']))
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     expect($account->fresh()->disconnected_at)->toBeNull()
@@ -539,7 +538,7 @@ it('refuses an X reconnect when a different profile is authorized', function () 
 
     $this->actingAs($space->user)
         ->get('/oauth/callback?code=test-code&state='.urlencode($query['state']))
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error');
 
     expect($account->fresh()->disconnected_at)->not->toBeNull()
@@ -592,7 +591,7 @@ it('rejects a reconnect that authorized a different profile', function () {
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error');
 
     expect(Account::where('sid', '55555')->exists())->toBeFalse()
@@ -628,7 +627,7 @@ it('clears the flag when the reconnect authorizes the expected profile', functio
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     expect(Account::where('sid', '99999')->first()->disconnected_at)->toBeNull();
@@ -704,7 +703,7 @@ it('completes a reconnect callback when the plan is at its account limit', funct
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_success');
 
     expect(Account::where('sid', '99999')->first()->disconnected_at)->toBeNull()
@@ -727,7 +726,7 @@ it('ignores a reconnect sid that matches no account when at the limit', function
 
     $this->actingAs($space->user)
         ->get("/oauth/callback?code=test-code&state={$state}")
-        ->assertRedirect(SettingsPanel::accounts())
+        ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', 'Workspace is at capacity. Upgrade to connect more.');
 });
 

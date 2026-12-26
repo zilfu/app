@@ -36,7 +36,7 @@ const faq = [
   {
     question: "How do I connect it?",
     answer:
-      "Give your assistant one address, then sign in and approve it in the browser. It works in Claude, ChatGPT, Claude Code, Codex, Cursor and more, and Settings → AI agents has the steps for each. There is no key to copy.",
+      "Give your assistant one address, then sign in and approve it in the browser. It works in Claude, ChatGPT, Claude Code, Codex, Cursor and more, and the AI agents page has the steps for each. There is no key to copy.",
   },
   {
     question: "Is it safe?",

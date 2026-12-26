@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Space;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -60,7 +61,7 @@ it('lists what is connected, the last used first', function () {
     $code = connectAssistant($user, 'http://localhost:54142/callback', 'Claude Code (zilfu)');
 
     $this->actingAs($user)
-        ->get('/settings/ai-agents')
+        ->get('/ai-agents')
         ->assertInertia(fn ($page) => $page
             ->has('assistants', 2)
             ->where('assistants.0', ['id' => $code['client_id'], 'name' => 'Claude Code (zilfu)', 'last_used_at' => now()->toISOString()])
@@ -69,8 +70,23 @@ it('lists what is connected, the last used first', function () {
         );
 
     $this->actingAs(User::factory()->create())
-        ->get('/settings/ai-agents')
+        ->get('/ai-agents')
         ->assertInertia(fn ($page) => $page->where('assistants', []));
+});
+
+it('names each connected assistant once for the sidebar', function () {
+    $user = User::factory()->create();
+    Space::factory()->create(['user_id' => $user->id]);
+
+    $this->actingAs($user)->get('/posts')
+        ->assertInertia(fn ($page) => $page->where('connected_assistants', []));
+
+    connectAssistant($user);
+    connectAssistant($user);
+    connectAssistant($user, 'https://chatgpt.com/connector/oauth/abc', 'ChatGPT');
+
+    $this->actingAs($user)->get('/posts')
+        ->assertInertia(fn ($page) => $page->has('connected_assistants', 2));
 });
 
 it('ends one assistant\'s access at once and leaves the others', function () {
@@ -79,11 +95,11 @@ it('ends one assistant\'s access at once and leaves the others', function () {
     $chatgpt = connectAssistant($user, 'https://chatgpt.com/connector/oauth/abc', 'ChatGPT');
 
     $this->actingAs($user)
-        ->from('/settings/ai-agents')
+        ->from('/ai-agents')
         ->delete('/connected-assistants/'.$claude['client_id'])
-        ->assertRedirect('/settings/ai-agents');
+        ->assertRedirect('/ai-agents');
 
-    $this->get('/settings/ai-agents')->assertInertia(fn ($page) => $page
+    $this->get('/ai-agents')->assertInertia(fn ($page) => $page
         ->has('assistants', 1)
         ->where('assistants.0.id', $chatgpt['client_id'])
     );
@@ -128,7 +144,7 @@ it('keeps an idle assistant connected through the daily purge', function () {
     $this->travel(2)->months();
     $this->artisan('passport:purge')->assertSuccessful();
 
-    $this->actingAs($user)->get('/settings/ai-agents')
+    $this->actingAs($user)->get('/ai-agents')
         ->assertInertia(fn ($page) => $page->has('assistants', 1));
 
     $renewed = $this->post('/oauth/token', [
