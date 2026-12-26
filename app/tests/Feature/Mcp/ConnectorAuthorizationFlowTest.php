@@ -162,6 +162,27 @@ it('sends a signed-out user to consent by way of sign-in', function () {
         ->and($params['redirect_uri'])->toBe('https://claude.ai/api/mcp/auth_callback');
 });
 
+/**
+ * The sign-in page follows its redirect by itself, and Inertia would open the
+ * consent screen in a frame. Claude and ChatGPT refuse to load in one, so
+ * approving there would leave the person stuck.
+ */
+it('opens consent as a page of its own after sign-in', function () {
+    $authorizeUrl = '/oauth/authorize?'.http_build_query([
+        'client_id' => registerConnectorClient(),
+        'code_challenge' => pkceChallenge(str_repeat('a', 64)),
+        'code_challenge_method' => 'S256',
+        'redirect_uri' => 'https://claude.ai/api/mcp/auth_callback',
+        'response_type' => 'code',
+        'scope' => 'mcp:use',
+    ]);
+
+    $this->actingAs(User::factory()->create())
+        ->get($authorizeUrl, ['X-Inertia' => 'true'])
+        ->assertStatus(409)
+        ->assertHeader('X-Inertia-Location', url($authorizeUrl));
+});
+
 it('returns a new Google user to consent with their free trial started', function () {
     $clientId = registerConnectorClient();
     $authorizeUrl = '/oauth/authorize?'.http_build_query([
