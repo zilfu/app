@@ -1,3 +1,23 @@
+## [1.39.0](https://github.com/zilfu/app/compare/v1.38.0...v1.39.0) (2026-12-26)
+
+### Features
+
+* **app:** publish instagram and facebook stories ([#116](https://github.com/zilfu/app/issues/116)) ([91d5d3a](https://github.com/zilfu/app/commit/91d5d3aaf9fab4a5577318a808d9951518b65c7c))
+* **app:** publish longer videos, up to 20 minutes ([#115](https://github.com/zilfu/app/issues/115)) ([374ffcb](https://github.com/zilfu/app/commit/374ffcbdeb6a408c6edd3b9ab1766c7c09bbd0c9))
+* **app:** redesign the link in bio editor ([#113](https://github.com/zilfu/app/issues/113)) ([94a8bd1](https://github.com/zilfu/app/commit/94a8bd18576da270187a82bb5311bfd1dcef4b37))
+
+### Bug Fixes
+
+* **app:** ask people to try again when google sign-in does not finish ([#118](https://github.com/zilfu/app/issues/118)) ([ab7c500](https://github.com/zilfu/app/commit/ab7c500fcb8b8588cb7d1f4ce275743397780946))
+* **app:** finish an upgrade when the replaced trial is already cancelled ([#119](https://github.com/zilfu/app/issues/119)) ([c226bce](https://github.com/zilfu/app/commit/c226bceebb7984e5e77cd4a5690ff5cb38df6e05))
+* **app:** save a youtube post without a description ([#117](https://github.com/zilfu/app/issues/117)) ([fbcc573](https://github.com/zilfu/app/commit/fbcc573b12b883e0ceef47e68474caef3bd6650c))
+* **app:** show link in bio images on servers that store files themselves ([#114](https://github.com/zilfu/app/issues/114)) ([1ee7648](https://github.com/zilfu/app/commit/1ee7648b404214c2655e14e8038a5bef9bd08ea1))
+* **landing:** make guides and comparisons easier to find in search ([#124](https://github.com/zilfu/app/issues/124)) ([5cbf054](https://github.com/zilfu/app/commit/5cbf054882b22c4cbdef6ff02805a3daec5208c4))
+
+### Performance
+
+* **app:** save and open posts with media faster ([#120](https://github.com/zilfu/app/issues/120)) ([4deb5b9](https://github.com/zilfu/app/commit/4deb5b94f93aa3da69af08a2dda6f8fe3695e03a))
+
 ## [1.38.0](https://github.com/zilfu/app/compare/v1.37.0...v1.38.0) (2026-12-26)
 
 ### Features

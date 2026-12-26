@@ -761,7 +761,7 @@ export type StorePostRequest = {
         } | null;
         main?: {
             /**
-             * The caption. Required on every network except YouTube, where it is the optional video description.
+             * The caption. Required, except on YouTube, where it is the optional video description, and for a Story, which shows no text.
              */
             content?: string | null;
             media?: Array<{
