@@ -7,9 +7,15 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Retrieve the media items uploaded against a session token. Returns status and an items array of {url, type} ready to forward into create-posts.')]
+#[Description('Retrieve the media items uploaded against a session token. Returns status and an items array of {url, type} ready to pass as `media` to create-posts-tool or update-post-tool.')]
+#[Title('Read uploaded files')]
+#[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetUploadTool extends Tool
 {
     /**
@@ -46,7 +52,7 @@ class GetUploadTool extends Tool
         return [
             'token' => $schema->string()
                 ->required()
-                ->description('Upload session token returned by request-upload.'),
+                ->description('Upload session token returned by request-upload-tool.'),
         ];
     }
 }

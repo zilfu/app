@@ -10,10 +10,16 @@ use Illuminate\Support\Facades\Gate;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 #[Description('Cancel the follow-up comment of a post before it is posted. The post itself is not changed. A comment that already went out stays on the social network.')]
+#[Title('Cancel a follow-up comment')]
+#[IsDestructive]
+#[IsOpenWorld(false)]
 class DeletePostCommentTool extends Tool
 {
     use FindsPostInSpace;

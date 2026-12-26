@@ -9,9 +9,15 @@ use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 
 #[Description('Delete a recurring scheduling slot from a space.')]
+#[Title('Remove a posting time')]
+#[IsDestructive]
+#[IsOpenWorld(false)]
 class DeleteSlotTool extends Tool
 {
     /**

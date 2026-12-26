@@ -16,10 +16,10 @@ trait DescribesPostFields
     {
         return $schema->array()
             ->items($schema->object([
-                'url' => $schema->string()->required()->description('Public URL returned by /media/sign after the file was uploaded directly to storage.'),
+                'url' => $schema->string()->required()->description('URL of a file uploaded to Zilfu, exactly as you were given it.'),
                 'type' => $schema->string()->enum(['image', 'video'])->required()->description('Media type.'),
             ]))
-            ->description('Media attachments referenced by direct-upload URLs returned from /media/sign.');
+            ->description('Images and videos uploaded to Zilfu.');
     }
 
     private function metadataSchema(JsonSchema $schema): Type

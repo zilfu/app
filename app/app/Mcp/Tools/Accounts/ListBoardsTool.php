@@ -12,9 +12,15 @@ use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Description('List the boards of a Pinterest account. A Pinterest post needs the `id` of one of them as `metadata.board_id`.')]
+#[Title('List Pinterest boards')]
+#[IsReadOnly]
+#[IsOpenWorld]
 class ListBoardsTool extends Tool
 {
     /**

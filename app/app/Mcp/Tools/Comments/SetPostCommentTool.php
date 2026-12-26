@@ -13,10 +13,16 @@ use Illuminate\Support\Facades\Gate;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 #[Description('Add a follow-up comment to a post, or change the one it has. The comment is posted under the post some minutes after it goes live. A post has one follow-up comment. Works on Threads, Instagram, Facebook, and LinkedIn, and only for the person who wrote the post.')]
+#[Title('Add or change a follow-up comment')]
+#[IsDestructive]
+#[IsOpenWorld]
 class SetPostCommentTool extends Tool
 {
     use ChargesPublishBudget;

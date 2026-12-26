@@ -16,10 +16,16 @@ use Illuminate\Support\Facades\Validator;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 #[Description('Change a post that has not gone out yet: its content, media, thread replies, schedule, or per-platform metadata. Only the fields you send are changed. Works on drafts, scheduled posts, and posts that failed, and only for the person who wrote the post.')]
+#[Title('Change a post')]
+#[IsDestructive]
+#[IsOpenWorld]
 class UpdatePostTool extends Tool
 {
     use ChargesPublishBudget;

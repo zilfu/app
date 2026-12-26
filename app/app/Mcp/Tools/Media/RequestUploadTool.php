@@ -8,9 +8,15 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 
-#[Description('Create an upload session and return a one-time URL the user can open to drag-and-drop media. Share the URL with the user, then call get-upload with the returned token after they confirm.')]
+#[Description('Create an upload session and return a one-time URL the user can open to drag-and-drop media. Share the URL with the user, then call get-upload-tool with the returned token after they confirm.')]
+#[Title('Ask for a file upload')]
+#[IsDestructive(false)]
+#[IsOpenWorld(false)]
 class RequestUploadTool extends Tool
 {
     /**

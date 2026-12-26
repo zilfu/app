@@ -13,7 +13,10 @@ use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Description(
     'List one analytics summary row per connected account in a space. This is the discovery call: '.
@@ -26,6 +29,9 @@ use Laravel\Mcp\Server\Tool;
     'list-account-posts-tool for the posts it published in the range, sortable by any metric. '.
     'Defaults to the last 7 days in the organization timezone.'
 )]
+#[Title('Summarize account results')]
+#[IsReadOnly]
+#[IsOpenWorld(false)]
 class ListAccountAnalyticsTool extends Tool
 {
     use SelectsReportAccount;

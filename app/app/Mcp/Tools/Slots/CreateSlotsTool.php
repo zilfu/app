@@ -10,9 +10,15 @@ use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 
 #[Description('Create one or more recurring scheduling slots in a space for the given days of the week at the given time.')]
+#[Title('Add posting times')]
+#[IsDestructive(false)]
+#[IsOpenWorld(false)]
 class CreateSlotsTool extends Tool
 {
     /**

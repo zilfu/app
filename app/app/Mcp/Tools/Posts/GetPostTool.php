@@ -11,9 +11,15 @@ use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Description('Get a single post by ID, including its account, thread replies, and media.')]
+#[Title('Read a post')]
+#[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetPostTool extends Tool
 {
     /**

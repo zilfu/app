@@ -8,9 +8,15 @@ use Illuminate\Support\Facades\Gate;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 
 #[Description('Delete a post from Zilfu, along with its thread replies. A scheduled post will not go out. A post that is already published stays on the social network. This cannot be undone.')]
+#[Title('Delete a post')]
+#[IsDestructive]
+#[IsOpenWorld(false)]
 class DeletePostTool extends Tool
 {
     use FindsPostInSpace;

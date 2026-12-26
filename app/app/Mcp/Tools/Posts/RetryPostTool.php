@@ -12,10 +12,16 @@ use Illuminate\Support\Facades\Gate;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 #[Description('Publish a failed post again, right away. Works on posts with the status Error, and only for the person who wrote the post. Thread replies that already went out are skipped.')]
+#[Title('Publish a failed post again')]
+#[IsDestructive(false)]
+#[IsOpenWorld]
 class RetryPostTool extends Tool
 {
     use ChargesPublishBudget;
