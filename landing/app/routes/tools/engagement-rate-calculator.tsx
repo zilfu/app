@@ -88,7 +88,7 @@ const modes = [
 
 type Mode = (typeof modes)[number]["id"];
 
-// Rule-of-thumb [low, average, good] thresholds, by reach.
+// Low, average and good rates by reach.
 const benchmarks: Record<Platform, [number, number, number]> = {
   instagram: [1, 3, 6],
   tiktok: [3, 8, 15],
@@ -97,8 +97,7 @@ const benchmarks: Record<Platform, [number, number, number]> = {
   linkedin: [2, 5, 8],
 };
 
-// The benchmarks above are by reach; in followers mode, show published by-follower
-// medians instead of an inverted verdict.
+// The rates above are by reach, so show the median for followers instead.
 const followerMedians: Record<Platform, string> = {
   instagram:
     "Brand median by followers is ~0.36–0.48% (RivalIQ, Socialinsider 2025) — clear ~0.5% and you beat the median.",

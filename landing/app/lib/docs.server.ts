@@ -98,7 +98,7 @@ function findDocument(slug: string) {
 }
 
 export function getDocsPage(slug: string) {
-  // The source is served at /docs/{slug}.md, so the page does not carry it too.
+  // The page doesn't need the source, which is served at /docs/{slug}.md.
   const { content: _content, ...doc } = findDocument(slug);
 
   const position = pages.findIndex((page) => {
@@ -114,8 +114,8 @@ export function getDocsPage(slug: string) {
 }
 
 /**
- * The page as agents read it: a contents list up top, and links that still work
- * once the text has left the site. Links to other guides lead to their Markdown.
+ * Get a docs page as Markdown, with a table of contents and full URLs. Links to other
+ * pages lead to their Markdown.
  */
 function toMarkdown({ title, description, toc, content }: (typeof documents)[number]) {
   const contents = toc.map(({ id, title: heading, level }) => {
@@ -142,7 +142,7 @@ export function getDocsMarkdown(slug: string) {
   return toMarkdown(findDocument(slug));
 }
 
-/** Every guide in reading order, for /llms-full.txt. */
+/** Get every docs page as Markdown, for /llms-full.txt. */
 export function getAllDocsMarkdown() {
   return pages
     .map(({ slug }) => {

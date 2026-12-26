@@ -1,8 +1,7 @@
 import { changelogFeed, changelogMarkdown, parseChangelog } from "~/lib/changelog";
 import source from "../../../CHANGELOG.md?raw";
 
-// The release workflow writes CHANGELOG.md at the repository root, so the site
-// picks up each release when it is rebuilt, without asking GitHub for anything.
+// The release workflow writes CHANGELOG.md.
 const releases = parseChangelog(source);
 const markdown = changelogMarkdown(releases);
 const feed = changelogFeed(releases);

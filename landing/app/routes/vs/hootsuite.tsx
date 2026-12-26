@@ -198,8 +198,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "hootsuite";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Pricing & limits",
@@ -292,8 +291,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 4".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({
   zilfu,
   hootsuite,
@@ -435,13 +433,11 @@ function HeadToHead() {
   );
 }
 
-// Hootsuite's published per-user rates, billed annually, as checked
-// December 2026.
+// Hootsuite's prices per user, billed annually, as of December 2026.
 const STANDARD = 99;
 const ADVANCED = 399;
 
-// Common setups priced on both. Approvals force
-// Hootsuite Advanced; Zilfu takes the smallest plan that holds the accounts.
+// Common setups. Approvals need Advanced.
 const scenarios = [
   {
     who: "Solo creator",

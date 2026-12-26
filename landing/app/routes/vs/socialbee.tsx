@@ -180,8 +180,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "socialbee";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Pricing & team",
@@ -268,8 +267,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 4".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({
   zilfu,
   socialbee,
@@ -411,9 +409,10 @@ function HeadToHead() {
   );
 }
 
-// SocialBee's published monthly rates, as checked June 2026. Each tier caps
-// profiles and bundles users; extra users run about $10 each. Extra profiles
-// are unpriced add-ons, so a tier only counts if its cap holds the accounts.
+// SocialBee's monthly prices, as of June 2026.
+//
+// Extra users cost about $10 each. Extra profiles have no public price, so a plan must
+// include them all.
 const socialbeePlans = [
   { name: "Bootstrap", price: 29, accounts: 5, users: 1, approvals: false },
   { name: "Accelerate", price: 49, accounts: 10, users: 1, approvals: true },
@@ -422,9 +421,8 @@ const socialbeePlans = [
 
 const EXTRA_USER = 10;
 
-// Common setups priced on both, all within 25 profiles. SocialBee takes the
-// cheapest tier once extra users are counted; Zilfu takes the smallest plan
-// that holds the accounts.
+// Common setups, all within 25 profiles, on the cheapest plan with the extra users
+// included.
 const scenarios = [
   { who: "Solo creator", setup: "1 person, 5 accounts", people: 1, accounts: 5, approvals: false },
   {

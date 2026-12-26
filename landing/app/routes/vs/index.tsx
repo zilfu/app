@@ -13,7 +13,7 @@ const url = `${siteOrigin}/vs`;
 
 const image = openGraphImage("/vs");
 
-// When the rival pricing behind every comparison was last checked.
+// When the prices of the other tools were last checked.
 const reviewed = "June 2026";
 
 export function meta() {

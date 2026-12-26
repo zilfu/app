@@ -208,11 +208,7 @@ function SectionHeading({ title, lead }: { title: React.ReactNode; lead?: string
   );
 }
 
-/**
- * The three ticks under the headline: reasons to start, read off the live
- * pricing so none of them claims more than the plans give. Billing terms are
- * left to the cards and the FAQ; up here they read as a commitment, not a perk.
- */
+/** Get the reasons to start, based on the live prices. */
 function heroPerks(pricing: Pricing): string[] {
   const startsFree =
     pricing.trial_days > 0 &&
@@ -265,7 +261,6 @@ export default function PricingPage({ loaderData: pricing }: Route.ComponentProp
           {pricing.plans.map((plan) => {
             const featured = plan.key === "business";
 
-            // Every signup starts free, whichever card they clicked.
             const startsFree =
               pricing.trial_days > 0 &&
               pricing.plans.some((candidate) => {

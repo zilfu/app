@@ -90,7 +90,7 @@ export function meta() {
   ];
 }
 
-// Token colours for the hand-highlighted snippets below.
+// The colors of the code below.
 const tone = {
   k: "text-[#c792ea]",
   s: "text-[#c3e88d]",
@@ -103,7 +103,6 @@ const tone = {
 
 type Line = [keyof typeof tone, string][];
 
-// A real call against @zilfu/sdk: one post to two accounts, with a first comment.
 const sdk: Line[] = [
   [
     ["k", "import"],
@@ -187,7 +186,6 @@ const sdk: Line[] = [
   [["t", "});"]],
 ];
 
-// The CLI's documented output for the same call.
 const cli: Line[] = [
   [
     ["ok", "$"],
@@ -214,7 +212,6 @@ const cli: Line[] = [
   ],
 ];
 
-// A trimmed post.published delivery, in the documented payload shape.
 const hook: Line[] = [
   [["t", "{"]],
   [

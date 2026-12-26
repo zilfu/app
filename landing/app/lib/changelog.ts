@@ -6,7 +6,7 @@ export type Release = {
   version: string;
   /** The release day, as YYYY-MM-DD. */
   date: string;
-  /** Only what people who use Zilfu can notice. Empty for a maintenance release. */
+  /** What users can notice. Empty for a maintenance release. */
   sections: ChangelogSection[];
 };
 
@@ -17,8 +17,7 @@ export const changelogDescription =
 
 export const maintenanceNote = "Maintenance and internal improvements.";
 
-// The release notes' headings that matter to people using Zilfu, in reading order,
-// under the names the page shows. Refactors and dependency updates are left out.
+// The headings of the release notes to show, in order, with their titles.
 const sectionTitles = new Map([
   ["BREAKING CHANGES", "Breaking changes"],
   ["Features", "New"],
@@ -26,10 +25,10 @@ const sectionTitles = new Map([
   ["Performance", "Performance"],
 ]);
 
-// Commit scopes worth naming. A change to the product itself needs no label.
+// The product itself needs no label.
 const scopeLabels: Record<string, string> = { landing: "Website", sdk: "SDK", cli: "CLI" };
 
-/** One line of the release notes as a sentence, without its commit and issue links. */
+/** Turn a line of the release notes into a sentence, without its links. */
 function readItem(line: string) {
   const [, scope, rest] = line.match(/^\*\*([^*]+):\*\*\s*(.*)$/) ?? [null, null, line];
 
@@ -44,9 +43,8 @@ function readItem(line: string) {
   return label ? `${label}: ${sentence}` : sentence;
 }
 
-/** Read the CHANGELOG.md that each release writes, newest release first. */
+/** Read the releases from CHANGELOG.md, newest first. */
 export function parseChangelog(source: string): Release[] {
-  // Each release with its notes as written: heading to lines.
   const releases: { version: string; date: string; notes: Map<string, string[]> }[] = [];
   let items: string[] | null = null;
 
@@ -92,7 +90,7 @@ export function releaseUrl(version: string) {
   return `${siteOrigin}/changelog#v${version}`;
 }
 
-/** The changelog as agents read it, at /changelog.md. */
+/** Get the changelog as Markdown. */
 export function changelogMarkdown(releases: Release[]) {
   return [
     `# ${changelogTitle}`,
@@ -127,13 +125,13 @@ function escapeXml(text: string) {
     .replace(/"/g, "&quot;");
 }
 
-/** An Atom feed of the releases worth hearing about: maintenance releases are skipped. */
+/** Get an Atom feed of the releases, without the maintenance ones. */
 export function changelogFeed(releases: Release[]) {
   const entries = releases.filter(({ sections }) => {
     return sections.length > 0;
   });
 
-  // Atom needs a time even for an empty feed; the epoch says "never updated".
+  // Atom needs a date, even without any entries.
   const updated = `${entries[0]?.date ?? "1970-01-01"}T00:00:00Z`;
 
   return [

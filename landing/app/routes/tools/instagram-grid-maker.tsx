@@ -94,7 +94,7 @@ const tiles = [
   { id: "portrait", label: "Portrait · 1080×1350", width: 1080, height: 1350 },
 ] as const;
 
-// The profile grid has previewed posts at 3:4 since early 2025.
+// Instagram's profile grid shows posts at 3:4.
 const gridPreviewRatio = 3 / 4;
 
 const maxDimension = 4096;
@@ -163,7 +163,7 @@ function GridMaker() {
   const total = columns * rows;
   const isGrid = type === "grid";
 
-  // Instagram shows the newest post top-left, so a grid posts bottom-right first.
+  // The newest post is at the top left, so the last tile is posted first.
   const postNumber = (index: number) => {
     return isGrid ? total - index : index + 1;
   };
@@ -214,7 +214,7 @@ function GridMaker() {
     });
   };
 
-  // Center-crops the photo to the layout's overall ratio, then cuts tile `index`.
+  // Crop the photo to the grid's shape, and draw one tile of it.
   const drawTile = (canvas: HTMLCanvasElement, index: number, width: number, height: number) => {
     if (!source) {
       return;
@@ -517,7 +517,7 @@ function GridMaker() {
             onClick={async () => {
               for (const index of order) {
                 download(index);
-                // Browsers drop rapid-fire downloads; space them out.
+                // Browsers block downloads that follow each other too quickly.
                 await new Promise((resolve) => {
                   return setTimeout(resolve, 450);
                 });

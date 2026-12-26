@@ -1,6 +1,6 @@
 import type { TelemetrySettings } from "~/lib/telemetry-config";
 
-/** Same variables as the app's config/telemetry.php, so one settings file serves both. */
+/** Get the settings from the same variables as the app's config/telemetry.php. */
 export function telemetrySettings(): TelemetrySettings {
   return {
     posthogKey: process.env.POSTHOG_KEY || null,

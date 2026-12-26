@@ -8,7 +8,7 @@ export const scriptPath = "/scalar/scalar.js";
 const description =
   "REST API reference for Zilfu — posts, media, spaces, accounts, slots and webhooks.";
 
-// Scalar's head tags carry the title and description; these are what it has no option for.
+// The tags that Scalar has no option for.
 const extraHead = [
   '<meta name="color-scheme" content="light">',
   `<meta property="og:image" content="${openGraphImage("/docs/api")}">`,
@@ -21,7 +21,7 @@ const extraHead = [
 
 let page: Promise<string> | undefined;
 
-// The spec is baked in at build time, so the page is rendered once per process.
+// The contract is part of the build, so the page is only rendered once.
 export function getApiReferencePage() {
   page ??= renderApiReference({
     pageTitle: "Zilfu API Reference",

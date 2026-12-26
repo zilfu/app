@@ -147,8 +147,7 @@ const networks = [
   { name: "Pinterest", icon: FaPinterestP },
 ];
 
-// Daily views over the range and the 30 days before it, as a 0-100 share of
-// the chart height.
+// Daily views in this period and the one before, as a percentage of the chart's height.
 const views = [
   22, 26, 24, 31, 28, 35, 33, 30, 38, 36, 42, 40, 47, 44, 39, 46, 52, 49, 58, 55, 61, 57, 66, 72,
   64, 70, 78, 74, 86, 82,
@@ -159,7 +158,7 @@ const previous = [
   45, 47, 44, 49, 46, 50,
 ];
 
-// A Catmull-Rom curve through the points, written as cubic Beziers.
+// Get a smooth path through the points (Catmull-Rom).
 function smoothPath(values: number[], width: number, height: number) {
   const step = width / (values.length - 1);
 
@@ -233,7 +232,7 @@ function ViewsChart() {
           vectorEffect="non-scaling-stroke"
         />
       </svg>
-      {/* The dot sits outside the stretched SVG so it stays round. */}
+      {/* Outside of the SVG, which stretches, so the dot stays round. */}
       <span
         className="absolute right-0 size-2.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-4 ring-primary/25"
         style={{ top: `${100 - last}%` }}
@@ -401,7 +400,6 @@ function AppPreview() {
                 );
               })}
 
-              {/* Tooltip hanging off the info icon beside the Reach label. */}
               <div className="absolute bottom-[calc(100%+0.5rem)] left-4 z-10 hidden w-64 rounded-xl border bg-background px-3.5 py-2.5 shadow-2xl shadow-black/60 lg:block">
                 <span className="absolute -bottom-[5px] left-10 size-2.5 rotate-45 border-r border-b bg-background" />
                 <p className="text-[11px] leading-4 text-muted-foreground">

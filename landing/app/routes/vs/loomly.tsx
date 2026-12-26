@@ -179,8 +179,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "loomly";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Pricing & team",
@@ -267,8 +266,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 4".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({ zilfu, loomly, rows }: { zilfu: number; loomly: number; rows: number }) {
   if (zilfu === loomly) {
     return <p className="text-xs text-muted-foreground">Even</p>;
@@ -402,15 +400,16 @@ function HeadToHead() {
   );
 }
 
-// Loomly's published rates, billed annually, as checked June 2026. Starter
-// holds 3 users and 12 accounts; the next step for a 4th user is Beyond.
-// Past 60 accounts it's custom Enterprise, so every setup stays within 60.
+// Loomly's prices, billed annually, as of June 2026.
+//
+// Starter has 3 users and 12 accounts. More than 60 accounts have no public price, so
+// every setup stays within 60.
 const loomlyPlans = [
   { name: "Starter", price: 49, users: 3, profiles: 12 },
   { name: "Beyond", price: 249, users: Infinity, profiles: 60 },
 ];
 
-// Common setups priced on both. Client reviewers count as Loomly users.
+// Common setups. Clients who review posts count as users.
 const scenarios = [
   { who: "Small team", setup: "2 people, 8 accounts, approvals", people: 2, accounts: 8 },
   {

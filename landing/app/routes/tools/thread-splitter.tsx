@@ -78,7 +78,7 @@ const platforms = [
 
 type Platform = (typeof platforms)[number]["id"];
 
-// On X every link costs 23 and astral-plane characters (most emoji) cost 2.
+// X counts a link as 23 characters, and most emoji as 2.
 function measure(text: string, platform: Platform) {
   if (platform !== "x") {
     return Array.from(text).length;
@@ -99,8 +99,8 @@ function measure(text: string, platform: Platform) {
   return length;
 }
 
-// Paragraphs first, then sentences, then words, and a hard slice only for a
-// single word longer than a post.
+// Split by paragraphs, then sentences, then words, and only cut words that are longer
+// than a post.
 function split(text: string, max: number, platform: Platform) {
   const length = (value: string) => {
     return measure(value, platform);
@@ -174,7 +174,7 @@ function Splitter() {
     return item.id === platform;
   })!.limit;
 
-  // Room for a " (12/34)" suffix when numbering.
+  // Leaves room for " (12/34)".
   const posts = text.trim()
     ? split(text.trim(), Math.max(40, limit - (numbering ? 8 : 0)), platform)
     : [];

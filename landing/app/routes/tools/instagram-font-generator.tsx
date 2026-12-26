@@ -73,8 +73,8 @@ const upperA = "A".charCodeAt(0);
 const lowerA = "a".charCodeAt(0);
 const zero = "0".charCodeAt(0);
 
-// Shifts A–Z, a–z and 0–9 into a Unicode mathematical alphabet. Letters the
-// alphabet leaves out (they predate it, in Letterlike Symbols) come from exceptions.
+// Get a function that converts letters and digits to a Unicode alphabet. `exceptions` has
+// the letters that it lacks.
 function mapper(
   upperBase: number | null,
   lowerBase: number | null,

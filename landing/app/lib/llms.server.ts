@@ -14,7 +14,7 @@ function link({ path, label, blurb }: LlmsPage) {
   return `- [${label}](${siteOrigin}${path === "/" ? "" : path}): ${blurb}`;
 }
 
-/** The page index both files share: curated pages, then every doc and article. */
+/** Get the pages that both files list. */
 function index() {
   const docs: LlmsPage[] = [
     ...getDocsNavigation().flatMap((section) => {
@@ -86,7 +86,7 @@ function pricingLines({ currency, trial_days: trialDays, plans }: Pricing) {
   ];
 }
 
-/** Without live pricing the file still serves, pointing at the pricing page instead. */
+/** Get the full text. Without the live prices, it links to the pricing page. */
 export function llmsFullTxt(pricing: Pricing | null) {
   return [
     "# Zilfu — full reference",

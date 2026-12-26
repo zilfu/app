@@ -11,7 +11,7 @@ export default [
   route("sitemap.xml", "routes/sitemap.ts"),
   route("llms.txt", "routes/llms.ts"),
   route("llms-full.txt", "routes/llms-full.ts"),
-  // One file serves them all, so each route needs an id of its own.
+  // The routes share a file, so each one needs its own id.
   ...Object.keys(redirects).map((path) => {
     return route(path.slice(1), "routes/redirect.ts", { id: `redirect:${path}` });
   }),

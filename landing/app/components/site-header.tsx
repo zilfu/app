@@ -158,9 +158,7 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center text-sm md:flex" aria-label="Main navigation">
-          {/* Opens on hover and on keyboard focus; touch screens get the
-              mobile menu instead. The `pt-3` is the bridge the pointer crosses
-              between trigger and panel without the panel closing. */}
+          {/* The padding lets the pointer reach the panel without closing it. */}
           <div className="group relative">
             <button
               type="button"
@@ -238,8 +236,7 @@ export function SiteHeader() {
             <a href={appUrl("/signup")}>Get started</a>
           </Button>
 
-          {/* `absolute` against the sticky header, not `fixed`: the header's
-              backdrop blur makes it the containing block for fixed children. */}
+          {/* Not `fixed`, because the header's blur makes it the containing block. */}
           <details className="group md:hidden">
             <summary
               className="grid size-9 cursor-pointer list-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"

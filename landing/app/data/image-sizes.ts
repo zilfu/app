@@ -1,8 +1,4 @@
-/**
- * The single source for social image dimensions, rendered as tables on
- * /tools/social-media-image-sizes and as presets (`preset: true`) on
- * /tools/image-resizer so the two pages can't drift.
- */
+/** The sizes of social images, for the size guide and the image resizer (`preset: true`). */
 export type ImageFormat = {
   format: string;
   ratio: string;

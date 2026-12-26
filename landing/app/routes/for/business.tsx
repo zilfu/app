@@ -141,8 +141,6 @@ function Ctas() {
   );
 }
 
-// A drawn diagram, not a screenshot: the scattered profiles a business keeps
-// separate logins for, converging on one workspace.
 const handles: { icon: IconType; name: string }[] = [
   { icon: FaInstagram, name: "@atlas.downtown" },
   { icon: FaInstagram, name: "@atlas.harbor" },

@@ -48,11 +48,7 @@ function DocsNavList({
   );
 }
 
-/**
- * Rendered twice on purpose: a disclosure below `lg`, where the nav would
- * otherwise push the article a screen down, and a plain sticky rail above it.
- * Only one is ever displayed, so assistive tech sees a single nav.
- */
+/** The docs' navigation: a disclosure on small screens, and a sidebar on large ones. */
 export function DocsSidebar({
   sections,
   current,
@@ -97,8 +93,7 @@ export function DocsToc({ toc }: { toc: Heading[] }) {
         return element !== null;
       });
 
-    // The active heading is the last one scrolled past the top band, so a
-    // short section stays highlighted until the next heading takes over.
+    // The last heading above the top of the page is active, however short its section is.
     const update = () => {
       const passed = headings.filter((element) => {
         return element.getBoundingClientRect().top <= 120;

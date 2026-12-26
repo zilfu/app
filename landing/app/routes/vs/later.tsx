@@ -193,8 +193,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "later";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Account model",
@@ -294,8 +293,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 5".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({ zilfu, later, rows }: { zilfu: number; later: number; rows: number }) {
   if (zilfu === later) {
     return <p className="text-xs text-muted-foreground">Even</p>;
@@ -425,15 +423,15 @@ function HeadToHead() {
   );
 }
 
-// Later's published monthly rates, as checked June 2026. A set holds one
-// profile per network, so the busiest network decides how many sets you need.
+// Later's monthly prices, as of June 2026. A set has one profile per network, so the
+// network with the most accounts decides how many are needed.
 const laterPlans = [
   { name: "Starter", price: 25, sets: 1, approvals: false },
   { name: "Growth", price: 50, sets: 2, approvals: true },
   { name: "Scale", price: 110, sets: 6, approvals: true },
 ];
 
-// Common setups priced on both. `sets` is the most accounts on any one network.
+// Common setups. `sets` is the most accounts on one network.
 const scenarios = [
   {
     who: "Solo creator",

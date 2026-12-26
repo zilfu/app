@@ -179,8 +179,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "pallyy";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Pricing & accounts",
@@ -267,8 +266,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 4".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({ zilfu, pallyy, rows }: { zilfu: number; pallyy: number; rows: number }) {
   if (zilfu === pallyy) {
     return <p className="text-xs text-muted-foreground">Even</p>;
@@ -402,17 +400,16 @@ function HeadToHead() {
   );
 }
 
-// Pallyy's published rates when billed monthly, as checked December 2026. A
-// social set holds one account per network. Infinity marks an add-on that the
-// plan doesn't sell at a published price.
+// Pallyy's prices, billed monthly, as of December 2026.
+//
+// A set has one account per network. Infinity means that an extra has no public price.
 const pallyyPlans = [
   { name: "Pro", price: 25, sets: 1, users: 1, extraSet: 10, extraUser: Infinity },
   { name: "Agency", price: 99, sets: 10, users: 3, extraSet: 10, extraUser: 10 },
   { name: "Scale", price: 199, sets: 30, users: 10, extraSet: Infinity, extraUser: Infinity },
 ];
 
-// Common setups priced on both. `sets` is the most accounts on any one
-// network. Zilfu takes the smallest plan that holds the accounts.
+// Common setups. `sets` is the most accounts on one network.
 const scenarios = [
   {
     who: "Two-account creator",
@@ -437,7 +434,7 @@ const scenarios = [
   },
 ];
 
-// What a setup adds to the plan's own price, beyond what the plan includes.
+// Get the price of what the plan doesn't include.
 function addOns(needed: number, included: number, each: number) {
   return needed > included ? (needed - included) * each : 0;
 }

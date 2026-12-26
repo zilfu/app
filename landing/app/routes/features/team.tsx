@@ -104,7 +104,7 @@ function unsplash(id: string, width: number) {
 
 const permissions = ["Create", "Edit", "Publish", "Approve", "Delete", "Accounts", "Team"];
 
-// Each member's ticks, in the same order as the permission columns.
+// In the order of the permission columns.
 const members: {
   name: string;
   email: string;

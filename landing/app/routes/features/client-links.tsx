@@ -132,8 +132,7 @@ const networks: { name: string; icon: IconType }[] = [
   { name: "Pinterest", icon: FaPinterestP },
 ];
 
-// Both panels are drawn from the real screens: the agency's accounts settings
-// and the page the client opens. Copy matches the app word for word.
+// Drawn like the app's own pages, with the same texts.
 function AgencyPanel() {
   return (
     <div className="grid content-start gap-2.5">

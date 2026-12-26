@@ -179,8 +179,7 @@ function FeatureLink({
 
 type Side = "zilfu" | "planable";
 
-// Each row names who comes out ahead, or null for a tie, so the table can
-// show the verdict instead of leaving the reader to work it out.
+// Each row ends with the winner, or null for a tie.
 const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
   {
     title: "Pricing & limits",
@@ -271,8 +270,7 @@ function Verdict({
   );
 }
 
-// One verdict per group, in words. Ties count toward the total, so a split
-// group like Channels honestly reads "2 of 5".
+// The verdict of a group. A tie counts toward its total.
 function GroupVerdict({
   zilfu,
   planable,
@@ -414,16 +412,15 @@ function HeadToHead() {
   );
 }
 
-// Planable's published per-workspace rates, as checked June 2026. Basic
-// holds 4 pages with optional approvals only; Pro holds 10 with required
-// approvals. Analytics on Pro is $12 a workspace; the Basic add-on price
-// isn't pinned down, so no setup below asks for it.
+// Planable's prices per workspace, as of June 2026.
+//
+// Basic has 4 pages and optional approvals, and Pro has 10 and required ones. Analytics
+// costs $12 on Pro, and has no public price on Basic.
 const BASIC = 33;
 const PRO = 49;
 const PRO_ANALYTICS = 12;
 
-// Common setups priced on both, one Planable workspace per brand or client.
-// Zilfu takes the smallest plan that holds the accounts.
+// Common setups, with a Planable workspace for each brand or client.
 const scenarios = [
   {
     who: "Freelancer",

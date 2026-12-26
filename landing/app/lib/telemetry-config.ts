@@ -1,7 +1,7 @@
 /**
- * Browser telemetry settings. The server reads them from its environment on each
- * request (telemetry-config.server.ts) and puts them on the page, so no key is
- * ever built into the image and one image serves every deployment.
+ * The telemetry settings of the browser.
+ *
+ * They are read on each request, so the built image contains no keys.
  */
 export interface TelemetrySettings {
   posthogKey: string | null;
@@ -16,13 +16,13 @@ declare global {
   }
 }
 
-/** Inline script for <head>; it runs before the app's modules load. */
+/** Get the script that puts the settings on the page. */
 export function telemetryScript(settings: TelemetrySettings) {
-  // Escape "<" so a value can never close the script tag.
+  // Escaped, so a value can't close the script tag.
   return `window.__ZILFU_TELEMETRY__ = ${JSON.stringify(settings).replace(/</g, "\\u003c")};`;
 }
 
-/** Empty during server rendering, where telemetry is built but never started. */
+/** Get the settings from the page. Empty while rendering on the server. */
 export function readTelemetrySettings(): Partial<TelemetrySettings> {
   // oxlint-disable-next-line eslint/no-underscore-dangle -- public configuration from the server
   return typeof window === "undefined" ? {} : (window.__ZILFU_TELEMETRY__ ?? {});

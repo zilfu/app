@@ -2,7 +2,6 @@ import { llmsTxt } from "~/lib/llms.server";
 
 const body = llmsTxt();
 
-// The llms.txt index (llmstxt.org): built from content baked in at build time.
 export function loader() {
   return new Response(body, {
     headers: {

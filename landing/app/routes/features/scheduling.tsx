@@ -160,7 +160,7 @@ const days = [
   { day: "Sun", date: 18 },
 ];
 
-// One row per posting time, one cell per day. "none" means no slot that day.
+// A row per posting time and a cell per day. "none" means that there is no slot.
 const board: { time: string; cells: Cell[] }[] = [
   {
     time: "9:00",
@@ -348,13 +348,13 @@ function BoardCell({ cell }: { cell: Cell }) {
   );
 }
 
-// Columns past the third hide on phones, past the fifth on tablets.
+// Hide the columns after the third on phones, and after the fifth on tablets.
 function dayVisibility(index: number) {
   return cn(index > 2 && "hidden sm:block", index > 4 && "sm:hidden lg:block");
 }
 
-// Today's column is tinted top to bottom, so every row wraps its cells in
-// padding instead of using grid gaps.
+// The cells have padding instead of a grid gap, so today's column is colored without
+// breaks.
 function Column({
   index,
   edge,

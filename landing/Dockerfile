@@ -10,12 +10,11 @@ ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
 RUN corepack enable
 
-# Use the exact pnpm version declared by the root packageManager field.
-# Lockfile and app manifest changes can reuse the package manager installation.
+# Install the pnpm version set in the root package.json.
 COPY package.json ./
 RUN corepack install
 
-# Only these workspace packages are needed. Source edits do not reinstall dependencies.
+# Copy the manifests first, so source edits do not reinstall dependencies.
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY landing/package.json ./landing/package.json
 COPY packages/design/package.json ./packages/design/package.json
@@ -44,8 +43,7 @@ COPY landing/scripts ./landing/scripts
 COPY scripts/api-spec.mjs ./scripts/api-spec.mjs
 COPY landing/react-router.config.ts landing/tsconfig.json landing/vite.config.ts ./landing/
 
-# Vite embeds this public URL at build time; keep it after the dependency layers.
-# Telemetry keys are read at runtime (app/lib/telemetry-config.server.ts), never built in.
+# Vite embeds this URL in the build. Telemetry keys are read at runtime.
 ARG VITE_APP_URL
 WORKDIR /workspace/landing
 RUN API_SPEC_PREGENERATED=1 pnpm build
@@ -55,7 +53,7 @@ ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3000
 
-# Preserve pnpm's workspace links while excluding build tools and source files.
+# Keep pnpm's workspace links, without build tools and source files.
 COPY --from=production-dependencies /workspace/node_modules ./node_modules
 COPY --from=production-dependencies /workspace/landing/package.json ./landing/package.json
 COPY --from=production-dependencies /workspace/landing/node_modules ./landing/node_modules

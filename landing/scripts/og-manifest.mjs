@@ -33,7 +33,7 @@ async function contentPages(section) {
   );
 }
 
-/** Read the built route metadata, preserving markdown title overrides and categories. */
+/** Get the title and the category of every page from the build. */
 export async function collectOgEntries(build) {
   const entries = [];
 
@@ -59,7 +59,8 @@ export async function collectOgEntries(build) {
       const request = new Request(`https://zilfu.app${pathname}`);
       let loaderData;
 
-      // Pricing's title is static; its live API is deliberately not a build dependency.
+      // The loader of the pricing page calls the live API, which the build must not
+      // depend on.
       if (route.module.loader && pathname !== "/pricing") {
         loaderData = await route.module.loader({ request, params, context: {} });
       }

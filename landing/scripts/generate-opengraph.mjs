@@ -1,8 +1,7 @@
 /**
- * Generate the default share card, public/images/opengraph.jpg, which the app
- * serves for every page (the landing's pages get their own cards from
- * generate-og-images.mjs). Run by hand when the hero changes; JPEG encoding goes
- * through macOS `sips`, since nothing in the repo encodes JPEG.
+ * Generate public/images/opengraph.jpg, the image for every page of the app.
+ *
+ * Run this by hand when the hero changes. It needs macOS, for `sips`.
  */
 import { execFileSync } from "node:child_process";
 import { copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -27,7 +26,7 @@ import satori from "satori";
 
 const FONTS = new URL("../resources/fonts/", import.meta.url);
 
-/** The landing's copy, and the app's, which serves the same file. */
+/** The landing site and the app both serve it. */
 const TARGETS = [
   new URL("../public/images/opengraph.jpg", import.meta.url),
   new URL("../../app/public/images/opengraph.jpg", import.meta.url),
@@ -37,7 +36,7 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 const PADDING = 72;
 
-/** The site's dark tokens from @zilfu/design, plus the hero's amber trophy. */
+/** The dark colors of @zilfu/design, and the hero's amber. */
 const SURFACE = "#0a0a0a";
 const FOREGROUND = "#fafafa";
 const MUTED = "#a1a1a1";
@@ -45,16 +44,13 @@ const CHIP = "#262626";
 const BORDER = "rgba(255, 255, 255, 0.1)";
 const AMBER = "#fbbf24";
 
-/** The hero paragraph: font-medium, leading 1.3, tracking-tight. */
+/** The same as the hero's text. */
 const SIZE = 50;
 const LEADING = 1.3;
 const TRACKING = -0.025;
 const SPACE = 0.26;
 
-/**
- * The hero's sentence, word for word, with its inline chips. The rotating tool
- * is frozen on its first entry, Claude.
- */
+/** The hero's sentence, with Claude as the tool. */
 const COPY = [
   { text: "Your whole social media, on autopilot.", color: FOREGROUND },
   { chip: Check, text: "Approvals," },
@@ -81,10 +77,7 @@ const h = (type, style, children) => {
   return { type, props: { style, children } };
 };
 
-/**
- * An icon component rendered to an inlined SVG. react-icons paints with
- * currentColor, which means black once the SVG is an image of its own.
- */
+/** Turn an icon into an SVG image. `currentColor` would be black there. */
 const icon = (Icon, size, color) => {
   const svg = renderToStaticMarkup(createElement(Icon, { size, color, strokeWidth: 2 })).replaceAll(
     "currentColor",
@@ -114,7 +107,7 @@ const word = (children, color) => {
   );
 };
 
-/** InlineChip: a muted rounded tile holding the icon, then the word in white. */
+/** An icon with a word, as in the hero. */
 const chip = (Icon, text) => {
   const tile = Math.round(SIZE * 1.15);
 
@@ -201,7 +194,7 @@ const footer = () => {
   );
 };
 
-/** The same dot grid and top light as the per-page cards. */
+/** The same background as the images of the other pages. */
 const BACKDROP = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}">
   <defs>
     <pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse" x="15" y="15">
@@ -230,7 +223,7 @@ const card = h(
     justifyContent: "space-between",
     width: WIDTH,
     height: HEIGHT,
-    // Satori now adds padding to the width, which pushed the card past the image's edges.
+    // Without this, Satori adds the padding to the width of the image.
     boxSizing: "border-box",
     padding: `56px ${PADDING}px 52px`,
     backgroundColor: SURFACE,

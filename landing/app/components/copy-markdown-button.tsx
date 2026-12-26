@@ -7,7 +7,7 @@ export function CopyMarkdownButton({ href }: { href: string }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
-    // Handed over as a promise because Safari drops clipboard access after an await.
+    // A promise, because Safari blocks the clipboard after an await.
     const text = fetch(href).then(async (response) => {
       if (!response.ok) {
         throw new Error(`Could not load ${href}`);
@@ -23,7 +23,7 @@ export function CopyMarkdownButton({ href }: { href: string }) {
         setCopied(false);
       }, 1800);
     } catch {
-      // Clipboard blocked or the page failed to load: don't claim success.
+      // The browser blocked the clipboard, or the page couldn't be loaded.
     }
   }
 

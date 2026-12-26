@@ -70,7 +70,7 @@ export function meta() {
   ];
 }
 
-// U+2800, a blank braille pattern: Instagram keeps a line holding it, so the spacing survives.
+// A blank braille character (U+2800), which Instagram keeps.
 const invisible = "⠀";
 
 function format(text: string) {
