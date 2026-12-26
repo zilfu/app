@@ -78,11 +78,6 @@ it('round-trips a reconnect sid', function () {
     expect($decoded['reconnect_sid'])->toBe('sid-123');
 });
 
-/**
- * X rejects a `state` longer than 500 characters with its own error page, so
- * the encoded payload has a hard budget the worst realistic flow must fit in:
- * a reconnect that also carries the longest redirect_to validation allows (64).
- */
 it('keeps the encoded state inside the 500 character limit X enforces', function () {
     $state = OAuthState::encode('x', 999999, 999999, '/'.str_repeat('a', 63), null, '1234567890123456789');
 

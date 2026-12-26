@@ -9,7 +9,9 @@ beforeEach(function () {
     config(['stripe.prices.pro' => 'price_pro_test']);
 });
 
-/** Stripe answering the calls updateDefaultPaymentMethod() makes, recording the customer update. */
+/**
+ * A Stripe client that records updates to the customer.
+ */
 function fakeStripeCards(): object
 {
     $customers = new class

@@ -10,9 +10,7 @@ use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
     /**
-     * Built inline rather than through `Account::factory()->youtube()`: the
-     * access token is asserted on below, and the factory randomises the
-     * channel it belongs to.
+     * The factory's token is random, and the tests check it.
      */
     $this->account = Account::factory()->create([
         'social' => 'youtube',
@@ -87,12 +85,6 @@ it('refuses a blank title', function () {
     ]);
 })->throws(RuntimeException::class, 'YouTube requires a video title.');
 
-/**
- * "0" is a title a writer can type and every layer above this one accepts —
- * App\Rules\YouTubePostShape compares against '' and Laravel's `required`
- * counts "0" as present — so a `?:` here refused it at publish time, in a
- * failed job, over a title the writer could see they had filled in.
- */
 it('publishes a video titled zero', function () {
     fakeYouTubeUpload();
     $media = youTubeVideoMedia($this->account);
@@ -123,13 +115,6 @@ it('refuses a post with no metadata bag at all', function () {
     ]);
 })->throws(RuntimeException::class, 'YouTube requires a video title.');
 
-/**
- * There is one video slot on the upload and nowhere to put anything else, so a
- * second attachment used to be dropped on the way out with nothing said about
- * it — the post reported success and the extra clip simply never existed.
- * Validation refuses this on both write paths; this is the backstop for a post
- * that reached the queue by some other road.
- */
 it('refuses a post carrying more than the one video', function () {
     $first = youTubeVideoMedia($this->account);
     $second = youTubeVideoMedia($this->account);
@@ -157,11 +142,6 @@ it('refuses a video posted alongside a cover image', function () {
     ]);
 })->throws(RuntimeException::class, 'YouTube takes one video and nothing else.');
 
-/**
- * YouTube answers an angle bracket with a 400, which PublishPost retries twice
- * on a verdict that cannot change. Refusing before the call costs one message
- * instead of three attempts and three Sentry events.
- */
 it('refuses a title carrying an angle bracket before spending a call on it', function () {
     Http::fake();
 
@@ -345,13 +325,6 @@ it('throws when asked to reply anyway', function () {
     );
 })->throws(App\Exceptions\UnsupportedReplyException::class);
 
-/**
- * Laravel's default `timeout` covers the whole transfer in 30 seconds, so a
- * video anywhere near the 512MB ceiling in config/media.php could never be
- * fetched at all — and a blown transfer raises a ConnectionException, which is
- * not a RequestException, so it escapes PublishPost's PublishRefusal branch and
- * burns all three attempts re-downloading from byte zero.
- */
 it('gives the download and the upload transfer budgets of their own', function () {
     $budgets = [];
 
@@ -437,11 +410,6 @@ it('refuses a thread, which it has no way to publish', function () {
     Http::assertNothingSent();
 });
 
-/**
- * YouTube answers an angle bracket in the description with the same 400 it
- * answers one in the title with, and PublishPost retries it twice on a verdict
- * that cannot change.
- */
 it('refuses a description carrying an angle bracket before spending a call on it', function () {
     Http::fake();
 
@@ -462,10 +430,6 @@ it('refuses a description carrying an angle bracket before spending a call on it
     Http::assertNothingSent();
 });
 
-/**
- * `Bearer ` earns a 401, which PublishRefusal reports as a revoked grant — so
- * the writer is told to reconnect an account whose grant was never the problem.
- */
 it('refuses an account whose stored session holds no usable token', function () {
     Http::fake();
 
@@ -487,12 +451,6 @@ it('refuses an account whose stored session holds no usable token', function () 
     Http::assertNothingSent();
 });
 
-/**
- * The video is streamed to disk rather than held as a string: at the 512MB
- * ceiling in config/media.php a response body kept in memory is the whole file
- * in the worker twice over, and PHP's memory exhaustion is fatal — the post is
- * left in Processing and every retry repeats it.
- */
 it('streams the video to a temporary file and clears it up afterwards', function () {
     fakeYouTubeUpload();
     $media = youTubeVideoMedia($this->account);
@@ -527,12 +485,6 @@ it('clears the temporary file when the upload fails', function () {
     expect(glob(sys_get_temp_dir().'/youtube-upload-*'))->toBe([]);
 });
 
-/**
- * An attempt killed between YouTube taking the bytes and the post being marked
- * Published used to upload the whole video again on retry: a second, unlinked
- * copy on the channel and another 1600 units off a quota that only affords
- * about six uploads a day.
- */
 it('claims a video an earlier attempt already finished uploading', function () {
     Http::fake([
         'https://videos.example.com/*' => Http::response('video-bytes'),

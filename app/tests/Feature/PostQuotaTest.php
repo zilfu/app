@@ -21,8 +21,7 @@ beforeEach(function () {
 });
 
 /**
- * Create `$count` root posts sharing one cluster — the shape a single submission
- * fanned out to `$count` accounts leaves behind. Each row is its own quota slot.
+ * Create posts that share one cluster, as a post for several accounts does.
  */
 function createPosts(User $user, Account $account, int $count = 1, ?string $createdAt = null, PostStatus $status = PostStatus::Scheduled): string
 {
@@ -46,7 +45,7 @@ it('counts every root post created this month, including fan-out siblings', func
     $space = Space::factory()->for($user)->create();
     $account = Account::factory()->for($space)->create();
 
-    createPosts($user, $account, 3); // one submission fanned out 3 ways = 3 slots
+    createPosts($user, $account, 3);
     createPosts($user, $account);
     createPosts($user, $account);
 
@@ -117,9 +116,6 @@ it('counts posts waiting on approval, unlike drafts', function () {
     createPosts($user, $account, 3, status: PostStatus::PendingApproval);
     createPosts($user, $account, 5, status: PostStatus::Draft);
 
-    // Submitting for review is a request to publish, so the pool is spent on the
-    // way in — that reservation is what stops a fan-out being approved onto some
-    // of its accounts and refused on the rest.
     expect(app(PostQuota::class)->postsUsedThisMonth($user))->toBe(3);
 });
 
@@ -128,8 +124,6 @@ it('does not count imported posts toward the Free limit', function () {
     $space = Space::factory()->for($user)->create();
     $account = Account::factory()->for($space)->create();
 
-    // The rolling analytics import lands published posts in the owner's space —
-    // nobody published them through Zilfu, so they must not draw down the pool.
     Post::factory()->count(Plan::Free->monthlyPostLimit())->for($user)->for($account)->published()->create([
         'metadata' => ['imported_at' => now()->toIso8601String()],
     ]);
@@ -389,7 +383,7 @@ it('blocks converting a draft sibling of an already-counted cluster because each
     $space = Space::factory()->for($user)->create();
     $account = Account::factory()->for($space)->create();
 
-    // Limit-minus-one counted posts + one already-scheduled sibling fills the pool.
+    // These and the scheduled post fill the monthly quota.
     for ($i = 0; $i < Plan::Free->monthlyPostLimit() - 1; $i++) {
         createPosts($user, $account);
     }
@@ -536,7 +530,6 @@ it('attributes posts to the space owner, not the creator', function () {
     $ownerAccount = Account::factory()->for($ownerSpace)->create();
     $otherAccount = Account::factory()->for($otherSpace)->create();
 
-    // The owner authored a post that lives inside another owner's space.
     createPosts($owner, $otherAccount);
     createPosts($owner, $ownerAccount);
 
@@ -584,7 +577,7 @@ it("does not cap a Free member posting into a paid owner's space", function () {
     ]);
     $space = Space::factory()->for($owner)->create();
     $account = Account::factory()->for($space)->threads()->create();
-    $member = User::factory()->create(); // member is on the Free plan
+    $member = User::factory()->create();
     $space->members()->attach($member->id, ['permissions' => ['create_posts', 'publish_posts'], 'joined_at' => now()]);
 
     for ($i = 0; $i < 25; $i++) {
@@ -607,12 +600,6 @@ it("does not cap a Free member posting into a paid owner's space", function () {
         ->assertCreated();
 });
 
-/**
- * The batched readers exist for the backoffice, which counts a page of owners at
- * once. They join where the single-owner reader uses `whereHas`, so what they
- * have to prove is that the join reproduces it exactly — soft-deleted spaces
- * included, since that filter comes free with the relation and by hand with the join.
- */
 it('counts posts per owner exactly as the single-owner reader does', function () {
     $quota = app(PostQuota::class);
 

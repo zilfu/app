@@ -13,10 +13,8 @@ it('dispatches sync jobs for every comment-capable account', function () {
     $instagram = Account::factory()->for($space)->instagram()->create();
     $facebook = Account::factory()->for($space)->facebook()->create();
 
-    // A different customer's account: reconciliation is no longer owner-scoped.
     $stranger = Account::factory()->threads()->create();
 
-    // Skipped: TikTok registers no CommentDriver.
     Account::factory()->for($space)->tiktok()->create();
 
     $this->artisan('inbox:sync')->assertSuccessful();

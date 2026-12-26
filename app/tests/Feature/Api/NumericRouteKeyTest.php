@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route as RouteFacade;
 
 /**
- * PostgreSQL fails a bigint comparison with text, which SQLite accepts, so
- * these tests check that the id never reaches a query at all.
+ * PostgreSQL fails when a bigint is compared with text, but SQLite doesn't, so
+ * these check that no query runs.
  */
 it('answers 404 without querying when a model id is not a number', function (string $path) {
     $space = Space::factory()->create();
@@ -41,10 +41,6 @@ it('still finds a post by its numeric id', function () {
         ->assertJsonPath('data.id', $post->id);
 });
 
-/**
- * Each route sets its own whereNumber, so a new route could forget it and
- * bring the 500 back. This fails until that route is constrained too.
- */
 it('constrains every route that resolves a model by a numeric id', function () {
     $unconstrained = collect(RouteFacade::getRoutes()->getRoutes())
         ->filter(fn (Route $route) => str_starts_with((string) $route->getActionName(), 'App\\'))

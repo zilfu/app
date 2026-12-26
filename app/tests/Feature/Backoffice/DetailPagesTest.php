@@ -8,7 +8,9 @@ use App\Models\Space;
 use App\Models\User;
 use App\Models\Webhook;
 
-/** An owner with one space in their organization, and an admin to look at it. */
+/**
+ * Create an owner with one space, and an admin.
+ */
 function detailScenario(): array
 {
     $owner = User::factory()->create(['pm_type' => 'visa', 'pm_last_four' => '4242']);

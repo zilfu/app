@@ -4,8 +4,7 @@ use App\Services\LinkPreview\LinkCardResolver;
 use Illuminate\Support\Facades\Http;
 
 /**
- * The URL is an IP literal so {@see App\Services\LinkPreview\UrlGuard}
- * short-circuits its host resolution: the suite must not depend on DNS.
+ * An IP address, so the URL guard needs no DNS.
  */
 const RESOLVER_URL = 'https://93.184.216.34/post';
 

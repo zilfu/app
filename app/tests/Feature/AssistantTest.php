@@ -20,21 +20,23 @@ beforeEach(function () {
 
     config(['ai.default' => 'anthropic', 'ai.providers.anthropic.key' => 'test-key']);
 
-    // The test default keeps flags in memory, which does not last across the
-    // requests of one test. The database is also what a real server uses.
+    // The default store is in memory, and doesn't last across the requests of a
+    // test.
     config(['pennant.default' => 'database']);
 
     Feature::for($this->space->user)->activate(AssistantChat::class);
 });
 
-/** A message the way `useChat` sends one. */
+/**
+ * A message as `useChat` sends it.
+ */
 function userMessage(string $text, array $extra = []): array
 {
     return ['id' => 'u'.md5($text), 'role' => 'user', 'parts' => [['type' => 'text', 'text' => $text]], ...$extra];
 }
 
 /**
- * The arguments of a post-creating tool call for the test account.
+ * The arguments of a call that creates a post for the test account.
  *
  * @return array<string, mixed>
  */
@@ -52,8 +54,7 @@ function postArguments(array $overrides = []): array
 }
 
 /**
- * Send a conversation as the space owner and return the parts the stream
- * carried, decoded, without the closing [DONE].
+ * Send a conversation as the space owner, and get the streamed parts.
  *
  * @return list<array<string, mixed>>
  */
@@ -73,7 +74,9 @@ function chat(array $messages): array
     return array_map(fn (string $line) => json_decode(substr($line, 6), true), $lines);
 }
 
-/** The streamed parts of one type. */
+/**
+ * Get the streamed parts of one type.
+ */
 function partsOf(array $parts, string $type): array
 {
     return array_values(array_filter($parts, fn (array $part) => $part['type'] === $type));
@@ -231,9 +234,9 @@ it('stops for confirmation before a post is published or scheduled', function (a
 ]);
 
 /**
- * The conversation as the browser sends it back once the person has answered
- * the confirmation card. The post is scheduled, so confirming it sends nothing
- * to the network.
+ * The conversation once the person has answered the confirmation card.
+ *
+ * The post is scheduled, so nothing is sent to the network.
  */
 function answeredConfirmation(bool $approved): array
 {
@@ -301,11 +304,13 @@ describe('openai', function () {
             'ai.providers.openai.key' => 'test-key',
         ]);
 
-        // The provider's answer is not what is tested here, only what it is sent.
+        // Only the request matters here, not the answer.
         Http::fake(['api.openai.com/*' => Http::response('', 500)]);
     });
 
-    /** What the only request to OpenAI carried under the given key. */
+    /**
+     * Get what the request to OpenAI carried under the given key.
+     */
     function sentToOpenAi(string $key): mixed
     {
         Http::assertSentCount(1);
@@ -474,7 +479,7 @@ describe('feature flag', function () {
     });
 
     it('opens to everyone with the switch, even to someone already turned down', function () {
-        // Pennant stores the first answer, so this person now has a stored "off".
+        // Pennant stores the first answer, so this user now has a stored "off".
         expect(Feature::for($this->space->user)->active(AssistantChat::class))->toBeFalse();
 
         Flags::setForEveryone(AssistantChat::class, true);

@@ -162,11 +162,6 @@ it('connects when the platform returns no scope signal', function () {
     expect($tokens['access_token'])->toBe('x-token');
 });
 
-/**
- * Google names scopes as full URLs and reports the grant the same way, which is
- * why config('oauth.scope_labels') keys its YouTube entries on the whole URL —
- * the connect error reads the missing scope straight out of this exception.
- */
 it('rejects a youtube token missing requested scopes', function () {
     config([
         'services.youtube.client_id' => 'youtube-client',

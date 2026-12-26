@@ -38,11 +38,6 @@ it('downloads a csv of post metrics', function () {
         ->toContain('42');
 });
 
-/**
- * The columns are the account's declared post metrics in declaration order, so
- * the file has the same shape every week — a metric the platform did not
- * deliver leaves an empty cell instead of dropping its column.
- */
 it('names its columns after the declared metric catalogue', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->threads()->for($space)->create(['analytics_fetched_at' => now()]);
@@ -64,10 +59,6 @@ it('names its columns after the declared metric catalogue', function () {
         ->and(trim($lines[1]))->toEndWith('500,42,,,,');
 });
 
-/**
- * Facebook spells one heading "Like reactions" precisely because the number
- * behind it is the Like reaction alone, not every reaction on the post.
- */
 it('labels each platform column in that platform own vocabulary', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->facebook()->for($space)->create(['analytics_fetched_at' => now()]);
@@ -86,13 +77,6 @@ it('labels each platform column in that platform own vocabulary', function () {
         ->not->toContain(',likes,');
 });
 
-/**
- * YouTube declares three post metrics and no more, so its header row is three
- * columns wide. A fourth appearing here would mean a driver started writing a
- * metric the catalogue does not describe — most likely one of the two YouTube
- * reports but nobody can trust (favoriteCount is a deprecated zero,
- * dislikeCount is owner-only).
- */
 it('pins the youtube column set to its declared catalogue', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->youtube()->for($space)->create(['analytics_fetched_at' => now()]);
@@ -179,10 +163,6 @@ it('exports the requested account only', function () {
         ->not->toContain('Excluded post');
 });
 
-/**
- * The link is an `<a href>` download, so a bookmarked multi-select URL reads
- * its first account rather than being redirected the way the page is.
- */
 it('reads the first account out of a legacy multi-select link', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->threads()->for($space)->create();
@@ -210,10 +190,6 @@ it('reads the first account out of a legacy multi-select link', function () {
         ->not->toContain('Excluded post');
 });
 
-/**
- * Never every account at once: pooling is the behaviour this export was
- * rebuilt to remove, so an unfiltered request still gets exactly one account.
- */
 it('exports one account when none is requested', function () {
     $space = Space::factory()->create();
     $quiet = Account::factory()->threads()->for($space)->create(['display_name' => 'Quiet']);
@@ -240,12 +216,6 @@ it('exports one account when none is requested', function () {
         ->not->toContain('Stale post');
 });
 
-/**
- * A download names no account on screen, so substituting one is invisible: an
- * id from another space used to return 200 and a complete CSV of the reader's
- * own default account, which is the file they then forward as the truth about
- * the account they asked for. The REST report 404s on the same input.
- */
 it('cannot export an account from another space', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->threads()->for($space)->create(['analytics_fetched_at' => now()]);
@@ -271,11 +241,6 @@ it('cannot export an account from another space', function () {
         ->assertNotFound();
 });
 
-/**
- * A nightly script keeps requesting the id it was written with long after the
- * account is gone. Answering with somebody else's rows under a filename that
- * names that other account is how a wrong export survives review.
- */
 it('cannot export an account id that no longer exists', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->threads()->for($space)->create(['analytics_fetched_at' => now()]);
@@ -311,12 +276,6 @@ it('rejects legacy account ids from another space', function () {
         ->assertNotFound();
 });
 
-/**
- * The stored blob keeps the last number the platform gave for a metric it has
- * since stopped reporting. The page reads "—" for it and REST serves null, so
- * the CSV — the copy that gets forwarded — must not be the one surface still
- * quoting it.
- */
 it('exports a blank cell for a metric whose health serves no value', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->threads()->for($space)->create(['analytics_fetched_at' => now()]);
@@ -341,10 +300,6 @@ it('exports a blank cell for a metric whose health serves no value', function ()
         ->and($content)->not->toContain('500');
 });
 
-/**
- * Five accounts in a space used to produce five files with identical names, so
- * the wrong one could not be spotted once it left the app.
- */
 it('names the exported account in the filename', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->threads()->for($space)->create(['display_name' => 'Acme HQ / Main']);

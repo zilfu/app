@@ -4,10 +4,7 @@ use App\Rules\YouTubePostShape;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * Registered here rather than pulled from CreatePostsRules: the rule's
- * registration on `items.*.social` is a shared-file edit this change does not
- * own, so the tests pin the rule's own behaviour against the real payload
- * shape — content and media nested under `main`, metadata beside it.
+ * Validate items in the shape that the API receives.
  */
 function validateYouTubeShape(array $items): Illuminate\Validation\Validator
 {
@@ -53,11 +50,6 @@ it('fails a youtube item carrying a second video', function () {
         ->toContain('A YouTube post takes one video and nothing else. Remove the other attachments, or take the YouTube account off this post.');
 });
 
-/**
- * The composer sends one media list to every item, so a post going to YouTube
- * and Instagram at once carries whatever Instagram wanted. The video would
- * publish and the image would vanish without a word.
- */
 it('fails a youtube item carrying a video and an image', function () {
     $item = youTubeItem();
     $item['main']['media'] = [
@@ -145,13 +137,6 @@ it('stays inert for every other platform', function () {
     }
 });
 
-/**
- * A child would publish as nothing at all: the driver ignores $replyToId and a
- * child carries neither a video nor a title, so PublishPost publishes the
- * parent and throws on the child — and its retry, finding the parent already
- * Published, returns at the status guard and ends the job green with the child
- * left sitting in Processing.
- */
 it('fails a youtube item carrying a thread', function () {
     $item = youTubeItem();
     $item['children'] = [['content' => 'Part two']];

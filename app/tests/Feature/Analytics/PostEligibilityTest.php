@@ -5,12 +5,6 @@ use App\Models\Account;
 use App\Models\Post;
 use App\Models\Space;
 
-/**
- * One definition of "this post has analytics worth reading", replacing five
- * call sites that each rebuilt it and disagreed on whether an empty blob is an
- * absence or a zero, so the same post could count in the chart and the export
- * but not in the figures beside them.
- */
 beforeEach(function () {
     $this->space = Space::factory()->create();
     $this->account = Account::factory()->threads()->for($this->space)->create();

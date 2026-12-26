@@ -54,8 +54,7 @@ it('does not refresh a token that is still valid', function () {
 });
 
 it('does not spend the rotating refresh token twice once the token is fresh', function () {
-    // A second refresh would reuse a rotated (now invalid) refresh token and
-    // wrongly disconnect the account; the freshness re-check must prevent it.
+    // A second refresh would reuse a rotated token and disconnect the account.
     Http::fake([
         'api.x.com/2/oauth2/token' => Http::sequence()
             ->push(['access_token' => 'rotated-token', 'expires_in' => 7200, 'refresh_token' => 'rotated-refresh'])

@@ -16,8 +16,7 @@ beforeEach(function () {
 });
 
 /**
- * The two Graph failures that mean a metric will not come back, in the shapes
- * Threads answers with.
+ * The two errors that mean a metric will not come back.
  *
  * @return array<string, mixed>
  */

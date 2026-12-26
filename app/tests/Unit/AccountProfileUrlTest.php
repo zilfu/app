@@ -17,13 +17,6 @@ it('builds the profile url from the username on handle-based platforms', functio
     ['x', 'acmekitchen', 'https://x.com/acmekitchen'],
 ]);
 
-/**
- * A channel that never claimed a handle has no customUrl, so the driver stores
- * its id under both keys — which is how the two are told apart. Guessing from
- * the string's shape instead ("starts with UC, 24 characters") sent a real
- * handle of that shape to a /channel/ URL that 404s, and YouTube handles allow
- * exactly those characters at exactly that length.
- */
 it('addresses a youtube channel by id only when the handler is the channel id', function () {
     $unclaimed = new Account([
         'social' => 'youtube',

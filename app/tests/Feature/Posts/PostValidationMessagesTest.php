@@ -5,17 +5,6 @@ use App\Models\Post;
 use App\Models\Space;
 use Illuminate\Support\Facades\Storage;
 
-/**
- * The composer prints these sentences verbatim in its header banner, which is
- * now where every refusal goes — including the ones no field was ever wired
- * for. Stock rules generate their wording from the payload key, so an
- * unworded refusal reaches the writer as "The items.0.metadata.link field must
- * be a valid URL." naming keys they never typed.
- *
- * The Pinterest link is the case worth pinning: it is the only metadata field
- * a writer types freely rather than picking from a select, and it was the key
- * whose refusal used to be dropped on the floor entirely.
- */
 beforeEach(function () {
     Storage::fake('s3');
 

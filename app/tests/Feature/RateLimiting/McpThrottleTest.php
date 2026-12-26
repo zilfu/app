@@ -62,7 +62,7 @@ it('does not spend the mcp budget on requests without a valid token', function (
 });
 
 it('allows 30 post creations per user through mcp before refusing and isolates other users', function () {
-    // Keep the monthly Free quota from masking the per-minute limit.
+    // Without a plan's quota, only the limit per minute applies.
     $space = Space::factory()->for(User::factory()->gifted())->create();
     $account = Account::factory()->for($space)->threads()->create();
     $otherSpace = Space::factory()->create();

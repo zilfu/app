@@ -7,14 +7,6 @@ use App\Models\Space;
 use App\Models\User;
 use App\Services\Analytics\Reporting\AccountReport;
 
-/**
- * The REST surface over AccountReport.
- *
- * The index is the discovery call an agent makes first, so what it has to get
- * right is that every account keeps its own row and its own collection state —
- * a paused or disconnected account is visible rather than quietly folded into
- * a total. The show endpoint is the same report the page renders.
- */
 beforeEach(function () {
     $this->space = Space::factory()->for(\App\Models\Organization::factory()->state(['timezone' => 'Europe/Rome']))->create();
     $this->account = Account::factory()->threads()->for($this->space)->create([

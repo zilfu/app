@@ -23,7 +23,9 @@ beforeEach(function () {
     ]);
 });
 
-/** Someone whose free week is behind them, so the paywall shows plans. */
+/**
+ * Create a user whose free trial has ended.
+ */
 function paywallUser(array $attributes = []): User
 {
     $user = User::factory()->withoutPlan()->trialEnded()->create(['stripe_id' => 'cus_paywall', ...$attributes]);
@@ -33,9 +35,7 @@ function paywallUser(array $attributes = []): User
 }
 
 /**
- * Bind a Stripe client that records the session options instead of calling
- * Stripe. Named apart from SubscriptionTest's helper: Pest declares helpers
- * globally, so two files sharing a name collide.
+ * Bind a Stripe client that records the session options.
  */
 function paywallSessions(): object
 {

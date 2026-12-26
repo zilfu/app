@@ -20,10 +20,7 @@
     <php>
         <env name="MEDIA_DISK" value="s3"/>
         <env name="APP_ENV" value="testing"/>
-        <!-- Pinned so assertions on product copy do not depend on whose .env is
-             present. CI copies .env.example, whose Laravel default titled the
-             API reference "Laravel API Reference" and failed the Scalar test.
-             Beats a value from .env, but not one exported in the shell. -->
+        <!-- Tests check texts that contain the app's name. -->
         <env name="APP_NAME" value="Zilfu"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="AUTH_VERIFY_EMAIL_BEFORE_TRIAL" value="true"/>
@@ -31,9 +28,7 @@
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
-        <!-- A social platform is enabled only when its OAuth client id, secret
-             and redirect URI are set (OAuthManager::isEnabled). Every one gets test keys, so every one
-             is on; a test switches one off with disableSocial(). -->
+        <!-- Test keys turn every platform on. Use disableSocial() to turn one off. -->
         <env name="FACEBOOK_CLIENT_ID" value="test-facebook-client-id"/>
         <env name="FACEBOOK_CLIENT_SECRET" value="test-facebook-client-secret"/>
         <env name="FACEBOOK_REDIRECT_URI" value="https://zilfu.test/oauth/callback"/>

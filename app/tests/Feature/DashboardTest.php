@@ -152,7 +152,6 @@ describe('numbers', function () {
             ->and($views['2026-12-23'])->toBe(0)
             ->and(dashboardDays($results, 'interactions')['2026-12-24'])->toBe(10)
             ->and(dashboardDays($results, 'followers')['2026-12-25'])->toBe(250)
-            // No reading is not the same as no followers.
             ->and(dashboardDays($results, 'followers')['2026-12-24'])->toBeNull();
     });
 

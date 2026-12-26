@@ -171,10 +171,6 @@ it('ignores a replayed callback instead of re-exchanging a spent code', function
 
     expect(Account::where('social', 'tiktok')->count())->toBe(1);
 
-    /**
-     * The replay never reached the token endpoint, so the invalid_grant
-     * response queued behind the good one is still sitting unused.
-     */
     Http::assertSentCount(3);
 
     Log::shouldHaveReceived('warning')->once()->with('OAuth connect failed', [
@@ -184,10 +180,6 @@ it('ignores a replayed callback instead of re-exchanging a spent code', function
     ]);
 });
 
-/**
- * The guard sits after the cheap refusals so none of them burns the code: a
- * connect blocked by capacity has to stay retryable once there is room.
- */
 it('leaves the code spendable when the callback is refused before the exchange', function () {
     Storage::fake('s3');
     Queue::fake();

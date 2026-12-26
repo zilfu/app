@@ -273,7 +273,6 @@ it('retires the trial once a paid plan bought through checkout is live', functio
         ->and(app(AccountQuota::class)->currentPlan($user->fresh()))->toBe(Plan::Business)
         ->and(resendEventsPushed(ResendEvent::TrialConverted))->toBe(1);
 
-    // Its deletion webhook finds a paid plan in place: nothing paused, no trial-ended mail.
     trialWebhook('customer.subscription.deleted', [
         'id' => $trial->stripe_id, 'customer' => 'cus_trial', 'status' => 'canceled',
         'trial_end' => now()->addDays(5)->getTimestamp(), 'ended_at' => now()->getTimestamp(),

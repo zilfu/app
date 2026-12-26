@@ -4,8 +4,7 @@ use App\Services\LinkPreview\ThumbnailFetcher;
 use Illuminate\Support\Facades\Http;
 
 /**
- * The URLs are IP literals so {@see App\Services\LinkPreview\UrlGuard}
- * short-circuits its host resolution: the suite must not depend on DNS.
+ * An IP address, so the URL guard needs no DNS.
  */
 const IMAGE_URL = 'https://93.184.216.34/card.png';
 

@@ -39,8 +39,7 @@ it('restores the page prefix when the stored id is the post stripped of it', fun
         'graph.facebook.com/v22.0/702546486271301_122188635182903739*' => Http::response([
             'id' => '702546486271301_122188635182903739',
         ]),
-        // The bare form is what Graph refuses, which is why the video lookup the
-        // command used to lead with cannot repair one of these.
+        // Graph refuses an id without its page.
         'graph.facebook.com/v22.0/122188635182903739*' => Http::response([
             'error' => ['message' => '(#12) singular statuses API is deprecated for versions v2.4 and higher'],
         ], 400),
@@ -78,8 +77,6 @@ it('re-aims an armed follow-up comment at the repaired id', function () {
 
     $this->artisan('posts:repair-facebook-ids')->assertSuccessful();
 
-    // The comment snapshots the parent's id when it arms, so repairing only the
-    // post would leave it firing at an id Graph refuses.
     expect($armed->refresh()->reply_to_platform_id)->toBe('page-9_post-42')
         ->and($published->refresh()->reply_to_platform_id)->toBe('778800');
 });
@@ -117,7 +114,6 @@ it('marks a video Meta reports no post for as unavailable', function () {
 
     $this->artisan('posts:repair-facebook-ids')->assertSuccessful();
 
-    // Nothing addressable exists, so stop polling it every four hours forever.
     expect($post->refresh()->platform_unavailable_at)->not->toBeNull()
         ->and($post->metadata['platform_id'])->toBe('112233');
 });

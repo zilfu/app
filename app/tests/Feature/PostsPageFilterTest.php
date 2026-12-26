@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 it('exposes scheduled comments on the posts page so the dialog can show them', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->threads()->create();
-    $post = Post::factory()->for($space->user)->for($account)->create(); // scheduled -> queue tab
+    $post = Post::factory()->for($space->user)->for($account)->create();
 
     ScheduledComment::factory()->create([
         'post_id' => $post->id,
@@ -31,7 +31,7 @@ it('defaults to the queue tab', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
 
-    Post::factory()->for($space->user)->for($account)->create(); // scheduled
+    Post::factory()->for($space->user)->for($account)->create();
     Post::factory()->for($space->user)->for($account)->draft()->create();
     Post::factory()->for($space->user)->for($account)->published()->create();
 
@@ -53,7 +53,7 @@ it('groups scheduled and processing posts under the queue tab, errors under thei
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
 
-    Post::factory()->for($space->user)->for($account)->create(); // scheduled
+    Post::factory()->for($space->user)->for($account)->create();
     Post::factory()->for($space->user)->for($account)->processing()->create();
     Post::factory()->for($space->user)->for($account)->error()->create();
     Post::factory()->for($space->user)->for($account)->draft()->create();
@@ -86,7 +86,7 @@ it('shows only drafts on the drafts tab', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
 
-    Post::factory()->for($space->user)->for($account)->create(); // scheduled
+    Post::factory()->for($space->user)->for($account)->create();
     Post::factory()->for($space->user)->for($account)->draft()->create();
 
     $this->actingAs($space->user)
@@ -115,7 +115,7 @@ it('shows only published posts on the sent tab', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
 
-    Post::factory()->for($space->user)->for($account)->create(); // scheduled
+    Post::factory()->for($space->user)->for($account)->create();
     Post::factory()->for($space->user)->for($account)->published()->create();
 
     $this->actingAs($space->user)
@@ -151,12 +151,11 @@ it('exposes post analytics so feed cards can render metrics', function () {
         );
 });
 
-/** The All tab was retired; links and bookmarks to it land on the queue. */
 it('falls back to the queue tab for the retired all tab', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
 
-    Post::factory()->for($space->user)->for($account)->create(); // scheduled
+    Post::factory()->for($space->user)->for($account)->create();
     Post::factory()->for($space->user)->for($account)->draft()->create();
 
     $this->actingAs($space->user)
@@ -176,7 +175,7 @@ it('falls back to the queue tab for an unknown tab', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
 
-    Post::factory()->for($space->user)->for($account)->create(); // scheduled
+    Post::factory()->for($space->user)->for($account)->create();
 
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
@@ -194,10 +193,10 @@ it('exposes per-tab counts', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
 
-    Post::factory()->for($space->user)->for($account)->create(); // scheduled -> queue
-    Post::factory()->for($space->user)->for($account)->error()->create(); // errors
-    Post::factory()->for($space->user)->for($account)->draft()->create(); // drafts
-    Post::factory()->count(3)->for($space->user)->for($account)->published()->create(); // sent
+    Post::factory()->for($space->user)->for($account)->create();
+    Post::factory()->for($space->user)->for($account)->error()->create();
+    Post::factory()->for($space->user)->for($account)->draft()->create();
+    Post::factory()->count(3)->for($space->user)->for($account)->published()->create();
 
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
@@ -217,8 +216,8 @@ it('scopes the counts to the account filter', function () {
     $account = Account::factory()->for($space)->create();
     $otherAccount = Account::factory()->for($space)->create();
 
-    Post::factory()->for($space->user)->for($account)->create(); // scheduled on account
-    Post::factory()->for($space->user)->for($otherAccount)->create(); // scheduled on other
+    Post::factory()->for($space->user)->for($account)->create();
+    Post::factory()->for($space->user)->for($otherAccount)->create();
 
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
@@ -234,8 +233,8 @@ it('filters posts by account within the active tab', function () {
     $account = Account::factory()->for($space)->create();
     $otherAccount = Account::factory()->for($space)->create();
 
-    Post::factory()->for($space->user)->for($account)->create(); // scheduled
-    Post::factory()->for($space->user)->for($otherAccount)->create(); // scheduled
+    Post::factory()->for($space->user)->for($account)->create();
+    Post::factory()->for($space->user)->for($otherAccount)->create();
 
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
@@ -256,7 +255,7 @@ it('combines tab and account filters', function () {
 
     $draftCluster = Str::ulid();
     Post::factory()->for($space->user)->for($account)->draft()->create(['cluster_id' => $draftCluster]);
-    Post::factory()->for($space->user)->for($account)->create(); // scheduled
+    Post::factory()->for($space->user)->for($account)->create();
     Post::factory()->for($space->user)->for($otherAccount)->draft()->create();
 
     $this->actingAs($space->user)
@@ -278,7 +277,7 @@ it('sends an unresolved legacy review deep link to the standalone approval queue
     $account = Account::factory()->for($space)->create();
 
     $review = Post::factory()->for($space->user)->for($account)->pendingApproval()->create();
-    Post::factory()->for($space->user)->for($account)->create(); // scheduled, not on this tab
+    Post::factory()->for($space->user)->for($account)->create();
 
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
@@ -329,8 +328,8 @@ it('orders sent posts by latest published_at desc, not scheduled_at', function (
     $middle = Str::ulid();
     $newest = Str::ulid();
 
-    // scheduled_at is inverted relative to published_at so a scheduled_at sort
-    // would produce the opposite order — the assertions only pass on published_at.
+    // The order by scheduled_at is the opposite, so only a sort by published_at
+    // passes.
     Post::factory()->for($space->user)->for($account)->published()->create([
         'cluster_id' => $middle,
         'published_at' => now()->subDays(2),
@@ -352,7 +351,6 @@ it('orders sent posts by latest published_at desc, not scheduled_at', function (
         ->get('/posts?tab=sent')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            // Sent is the one tab that reads backwards, so it keeps the newest default.
             ->where('filters.sort', 'newest')
             ->loadDeferredProps(fn ($reload) => $reload
                 ->has('posts.data', 3)
@@ -406,8 +404,8 @@ it('sorts by created_at, not the scheduled date, when sorting by creation', func
     $newest = Str::ulid();
     $oldest = Str::ulid();
 
-    // scheduled_at is inverted relative to created_at, so the default sort would
-    // produce the opposite order — these assertions only pass on created_at.
+    // The order by scheduled_at is the opposite, so only a sort by created_at
+    // passes.
     Post::factory()->for($space->user)->for($account)->create([
         'cluster_id' => $newest,
         'created_at' => now()->subHour(),
@@ -481,7 +479,7 @@ it('leaves the tab counts alone when the sort changes', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
 
-    Post::factory()->count(2)->for($space->user)->for($account)->create(); // queue
+    Post::factory()->count(2)->for($space->user)->for($account)->create();
     Post::factory()->for($space->user)->for($account)->draft()->create();
 
     $this->actingAs($space->user)
@@ -498,7 +496,7 @@ it('limits the scroll feed to 15 posts per page', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
 
-    Post::factory()->count(16)->for($space->user)->for($account)->create(); // scheduled -> queue
+    Post::factory()->count(16)->for($space->user)->for($account)->create();
 
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
@@ -513,9 +511,8 @@ it('orders the scroll feed with a stable id tiebreaker so pages never overlap', 
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
 
-    // All 16 tied on scheduled_at + cluster_id + account: only the id tiebreaker
-    // decides order. That makes the page boundary deterministic so infinite-scroll
-    // pages never repeat or skip rows as they merge client-side.
+    // The posts are tied on everything but their id, which must decide the
+    // order.
     $posts = Post::factory()->count(16)->for($space->user)->for($account)->create([
         'cluster_id' => Str::ulid(),
         'scheduled_at' => now()->addDay(),
@@ -530,8 +527,6 @@ it('orders the scroll feed with a stable id tiebreaker so pages never overlap', 
         ->assertInertia(fn ($page) => $page
             ->loadDeferredProps(fn ($reload) => $reload
                 ->has('posts.data', 15)
-                // id asc tiebreaker: page 1 holds the 15 smallest ids in order,
-                // and the largest id deterministically spills onto page 2.
                 ->where('posts.data.0.id', $sortedIds->first())
                 ->where('posts.data.14.id', $sortedIds->get(14))
             )
@@ -541,7 +536,7 @@ it('orders the scroll feed with a stable id tiebreaker so pages never overlap', 
 it('ignores account ids not belonging to the space', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create();
-    $foreignAccount = Account::factory()->create(); // different space
+    $foreignAccount = Account::factory()->create();
 
     Post::factory()->for($space->user)->for($account)->create();
 

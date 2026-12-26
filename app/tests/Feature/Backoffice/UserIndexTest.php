@@ -5,7 +5,9 @@ use App\Models\Post;
 use App\Models\Space;
 use App\Models\User;
 
-/** Ids of the listed rows, in page order. */
+/**
+ * Get the ids of the listed users, in page order.
+ */
 function listedUserIds($page): array
 {
     return collect($page->toArray()['props']['users']['data'])->pluck('id')->all();
@@ -53,8 +55,7 @@ test('users listing sorts by name, counts and activity', function () {
             ->where('users.data.0.id', $alice->id)
             ->where('users.data.0.created_posts_count', 3));
 
-    // Unrecorded activity sorts last in both directions. The admin is left out:
-    // their own requests stamp their activity.
+    // The admin is left out, because their own requests record activity.
     $withoutAdmin = fn ($page) => array_values(array_diff(listedUserIds($page), [$admin->id]));
     $this->get('/backoffice/users?sort=last_activity&direction=asc')
         ->assertInertia(fn ($page) => expect($withoutAdmin($page))->toBe([$alice->id, $bob->id, $carol->id]));
@@ -195,7 +196,9 @@ test('bulk delete is admin only and validates ids', function () {
         ->assertJsonValidationErrors('ids');
 });
 
-/** A user on Pro who owns an organization with the given name. */
+/**
+ * Create a Pro user who owns the named organization.
+ */
 function proOrganizationOwner(string $organization): User
 {
     config(['stripe.prices.pro' => 'price_pro']);
@@ -225,7 +228,6 @@ test('users listing names the organization a member gets their plan through', fu
         $owner->currentOrganization()->members()->attach($member->id, ['permissions' => [], 'joined_at' => now()]);
     }
 
-    // Best plan first; an owner without a plan gives no access, so is left out.
     $this->actingAs($admin)->get('/backoffice/users?search=member@example.com')
         ->assertInertia(fn ($page) => $page
             ->where('users.data.0.plan', 'none')
@@ -281,7 +283,6 @@ test('users listing filters by where access comes from', function () {
     ]);
     $stranded = User::factory()->withoutPlan()->create(['name' => 'Access Stranded']);
     $unpaid->currentOrganization()->members()->attach($stranded->id, ['permissions' => [], 'joined_at' => now()]);
-    // A plan of their own wins over a membership.
     $pro->currentOrganization()->members()->attach($free->id, ['permissions' => [], 'joined_at' => now()]);
 
     $this->actingAs($admin);

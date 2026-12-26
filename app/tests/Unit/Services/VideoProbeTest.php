@@ -9,9 +9,8 @@ function probeVideo(string $bytes): ?array
 }
 
 /**
- * An MP4 whose movie header carries the caller's own duration bytes, which is
- * the only way to write the unknown-duration sentinel and the version 1 header
- * that fakeMp4 cannot express.
+ * Build an MP4 with the given header version and raw duration, which fakeMp4()
+ * can't.
  */
 function mp4WithRawDuration(int $version, string $duration): string
 {
@@ -36,11 +35,6 @@ it('reads the duration off the movie header', function () {
     expect(probeVideo(fakeMp4(1080, 1920, seconds: 12.5))['duration'])->toBe(12.5);
 });
 
-/**
- * Scaled against a timescale of 1000 the sentinel reads as 4294967 seconds, and
- * the media limits would refuse a clip that publishes fine. The dimensions are
- * measurable either way, so only the duration goes unknown.
- */
 it('treats an unknown duration as unmeasured', function () {
     expect(probeVideo(mp4WithRawDuration(0, str_repeat("\xFF", 4))))
         ->toBe(['width' => 1080, 'height' => 1920, 'duration' => null]);
@@ -72,12 +66,6 @@ it('returns null when no moov atom exists', function () {
     expect(probeVideo($bytes))->toBeNull();
 });
 
-/**
- * Anything not exported with faststart keeps its moov behind the media data.
- * Walking that by reading would pull the whole object back out of storage; the
- * probe steps over it by offset instead, which is the difference between a few
- * KB and the entire video.
- */
 it('steps over the media data rather than reading it', function () {
     $bytes = mp4Box('ftyp', 'isom'.str_repeat("\0", 8))
         .mp4Box('mdat', str_repeat('x', 4 * 1024 * 1024))

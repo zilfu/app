@@ -6,7 +6,7 @@ use App\Models\User;
 it('lists only the authenticated user spaces', function () {
     $user = User::factory()->create();
     $spaces = Space::factory()->count(3)->for($user)->create();
-    Space::factory()->count(2)->create(); // other user's spaces
+    Space::factory()->count(2)->create();
 
     $response = $this->actingAs($user)
         ->getJson('/api/spaces')
@@ -18,7 +18,7 @@ it('lists only the authenticated user spaces', function () {
 it('includes member-of spaces in the index', function () {
     $user = User::factory()->create();
     $ownSpace = Space::factory()->for($user)->create();
-    Space::factory()->create(); // inaccessible even though another space is shared
+    Space::factory()->create();
     $otherSpace = Space::factory()->create();
     $otherSpace->members()->attach($user->id, ['joined_at' => now()]);
 

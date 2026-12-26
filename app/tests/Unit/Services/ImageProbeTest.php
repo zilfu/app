@@ -27,11 +27,6 @@ it('reads a JPEG frame header sitting behind other segments', function () {
     expect(probeImage($bytes))->toBe(['width' => 800, 'height' => 600]);
 });
 
-/**
- * A portrait photo off a phone is stored landscape with a quarter turn in EXIF.
- * Reporting the stored numbers would judge it against the wrong axis, which is
- * exactly the file the width limit exists to catch.
- */
 it('transposes dimensions for a rotated JPEG', function () {
     expect(probeImage(fakeJpeg(4000, 3000, orientation: 6)))
         ->toBe(['width' => 3000, 'height' => 4000]);
@@ -50,10 +45,6 @@ it('returns null for a truncated header', function () {
     expect(probeImage(substr(fakePng(100, 100), 0, 12)))->toBeNull();
 });
 
-/**
- * The whole point of probing by range: a 40MP photo has to cost the same as a
- * thumbnail, or the check is more expensive than the upload it guards.
- */
 it('reads a fraction of a large file', function () {
     $bytes = fakePng(6000, 4000).str_repeat('x', 4 * 1024 * 1024);
 

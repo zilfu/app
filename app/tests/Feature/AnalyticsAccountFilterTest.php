@@ -4,12 +4,6 @@ use App\Models\Account;
 use App\Models\Post;
 use App\Models\Space;
 
-/**
- * The picker is single-select: `account_id` names exactly one account, and the
- * report and the post list both follow it. There is no longer a way to ask for
- * several accounts at once, which is what makes pooling two platforms into one
- * number impossible rather than merely discouraged.
- */
 function analyticsAccount(Space $space, array $attributes = []): Account
 {
     return Account::factory()->threads()->for($space)->create([

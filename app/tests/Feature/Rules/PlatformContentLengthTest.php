@@ -139,12 +139,6 @@ it('rejects unknown social platforms via SupportedSocial', function () {
         ->and($v->errors()->has('items.0.main.content'))->toBeFalse();
 });
 
-/**
- * YouTube's snippet.description caps at 5000 bytes; we count characters, which
- * is the same number until the description is multibyte and then slightly more
- * permissive than YouTube itself. A description over the ceiling is refused
- * here rather than by a 400 hours later.
- */
 it('fails when youtube content exceeds 5000 chars', function () {
     $v = validatePostsPayload([
         [

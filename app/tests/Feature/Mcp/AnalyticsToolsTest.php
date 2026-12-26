@@ -10,13 +10,6 @@ use App\Models\Space;
 use App\Models\User;
 use App\Services\Analytics\Reporting\AccountReport;
 
-/**
- * The MCP surface over AccountReport.
- *
- * The tools hand back exactly what the REST resources emit, so what these tests
- * guard is the MCP-specific half: the argument contract, and the space and
- * account checks MCP has to make by hand because it has no route-model binding.
- */
 beforeEach(function () {
     $this->space = Space::factory()->for(\App\Models\Organization::factory()->state(['timezone' => 'Europe/Rome']))->create();
     $this->account = Account::factory()->threads()->for($this->space)->create([

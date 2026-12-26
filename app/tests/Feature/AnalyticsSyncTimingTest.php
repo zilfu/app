@@ -10,15 +10,6 @@ use App\Services\Analytics\AnalyticsManager;
 use App\Services\Analytics\Reporting\CollectionStatus;
 use App\Services\OAuth\OAuthManager;
 
-/**
- * Collection timing is a property of one account, not of the space.
- *
- * The page used to show a single "last synced" clock read from a global cache
- * key, which claimed every account was up to date the moment any one of them
- * was polled — a Facebook Page with a dead token looked as fresh as a healthy
- * Threads profile. The clock now travels inside the report, sourced from
- * `accounts.analytics_fetched_at`, alongside the cadence it is measured against.
- */
 it('reports no collection time before this account has ever been collected', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->threads()->for($space)->create(['analytics_fetched_at' => null]);

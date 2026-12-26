@@ -11,13 +11,7 @@ beforeEach(function () {
 });
 
 /**
- * A post's attachments, resolved the way the write paths resolve them.
- *
- * These tests used to call a flat `resolve()` that no controller had used for
- * some time, and which could not name the network its ceilings were judged
- * against — so a 170-second video bound for YouTube was refused against the
- * 140-second global. `resolveItems()` is what PostCreator and the API actually
- * call, and it takes the social.
+ * Resolve a post's attachments for a social, as the controllers do.
  *
  * @param  array<int, array<string, mixed>>  $items
  * @return \Illuminate\Support\Collection<int, \App\Models\Media>
@@ -109,11 +103,6 @@ it('stores probed dimensions for uploaded videos', function () {
         ->and($media->height)->toBe(1080);
 });
 
-/**
- * The refusal is the attachment's, not the upload's. Filing it anyway is what
- * leaves the user something to look at and delete: nothing sweeps `uploads/`,
- * and the composer only ever holds the signed upload URL.
- */
 it('files a video wider than the limit, and refuses to attach it', function () {
     $user = User::factory()->create();
     $space = \App\Models\Space::factory()->for($user)->create();
@@ -134,11 +123,6 @@ it('files a video wider than the limit, and refuses to attach it', function () {
     Storage::disk('s3')->assertExists($media->path);
 });
 
-/**
- * The refusal comes from the collection check, so the item that survives it is
- * filed too — a retry after swapping the offender out has a library asset to
- * reach for rather than a spent upload URL.
- */
 it('files every upload in a cluster item before refusing the one that cannot publish', function () {
     $user = User::factory()->create();
     $space = \App\Models\Space::factory()->for($user)->create();
@@ -159,23 +143,15 @@ it('files every upload in a cluster item before refusing the one that cannot pub
     Storage::disk('s3')->assertMissing("uploads/{$user->id}/wide.mp4");
 });
 
-/**
- * The same promise as the test above, across items rather than within one.
- *
- * Every ceiling is judged after the whole payload is resolved, because
- * resolving is what ingests an upload — moves the object into `media/` and
- * gives it a row. Judging item by item meant a refusal on the first account
- * threw before the second account's upload was ever ingested, leaving it under
- * `uploads/` with no row: invisible in the library the refusal tells the writer
- * to go and fix, and swept a week later by `media:prune-objects`.
- */
 it('files a later item\'s upload even when an earlier item is refused', function () {
     $user = User::factory()->create();
     $space = \App\Models\Space::factory()->for($user)->create();
     Storage::disk('s3')->put("uploads/{$user->id}/long.mp4", fakeMp4(1080, 1920, seconds: 150));
     Storage::disk('s3')->put("uploads/{$user->id}/later.jpg", fakeJpeg(1080, 1080));
 
-    /** 150 seconds busts X's 140-second ceiling and clears YouTube's raised one. */
+    /**
+     * 150 seconds is over X's limit and under YouTube's.
+     */
     $items = [
         ['social' => 'x', 'main' => ['media' => [
             ['url' => Storage::disk('s3')->url("uploads/{$user->id}/long.mp4"), 'type' => 'video'],
@@ -207,11 +183,6 @@ it('files an over-limit upload picked straight into the library', function () {
     Storage::disk('s3')->assertExists($media->path);
 });
 
-/**
- * The ceilings are per network, so a resolve that cannot name one judges every
- * attachment against the strict global — the 140-second cap that belongs to X.
- * A three-minute Short is exactly what that used to refuse.
- */
 it('judges a video against the ceiling of the network it is going to', function () {
     $user = User::factory()->create();
     $sourcePath = "uploads/{$user->id}/short.mp4";
@@ -330,11 +301,6 @@ it('dedupes identical URLs across cluster items via resolveItems', function () {
     expect($resolved[0]['main'][0]->id)->toBe($resolved[1]['main'][0]->id);
 });
 
-/**
- * The limits are per network, so the same file has to be judged once for each
- * network it is going to — and only once. A video on the parent and on a reply,
- * across several accounts, used to be measured once per occurrence.
- */
 it('judges a shared video once per network rather than once per occurrence', function () {
     $user = User::factory()->create();
     $sourcePath = "uploads/{$user->id}/short.mp4";
@@ -343,7 +309,9 @@ it('judges a shared video once per network rather than once per occurrence', fun
 
     $media = [['url' => $url, 'type' => 'video']];
 
-    /** 150 seconds clears YouTube's raised ceiling and busts X's 140. */
+    /**
+     * 150 seconds is over X's limit and under YouTube's.
+     */
     $items = [
         ['social' => 'youtube', 'main' => ['media' => $media], 'children' => [['media' => $media]]],
         ['social' => 'youtube', 'main' => ['media' => $media]],
@@ -359,10 +327,6 @@ it('judges a shared video once per network rather than once per occurrence', fun
     ], $user))->toThrow(\Illuminate\Validation\ValidationException::class);
 });
 
-/**
- * Anything filed before ingest measured images carries a zero, which the limits
- * read as an unreadable file. Attaching one repairs it rather than refusing it.
- */
 it('measures library media that was never measured, on attach', function () {
     $user = User::factory()->create();
     Storage::disk('s3')->put('media/legacy.jpg', fakeJpeg(1200, 800));

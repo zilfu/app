@@ -8,10 +8,6 @@ use App\Services\Analytics\Drivers\XAnalyticsDriver;
 use App\Services\OAuth\OAuthManager;
 use Illuminate\Support\Facades\Queue;
 
-/**
- * A social is switched off by leaving its OAuth keys unset, and that switches
- * its analytics off with it: without the keys its tokens cannot be refreshed.
- */
 it('drops a social without OAuth keys from the supported list', function () {
     disableSocial('x');
 

@@ -59,7 +59,7 @@ it('reports an email sign-up under the id the browser gives the pixel', function
     Http::assertSent(function (Request $request) use ($user) {
         $event = $request->data()['data'][0];
 
-        // Sentry records request URLs, so the token may only be in the body.
+        // Sentry records request URLs, so the token must be in the body.
         return $request->url() === 'https://graph.facebook.com/v26.0/1234567890/events'
             && $request['access_token'] === 'test-token'
             && ! isset($request['test_event_code'])

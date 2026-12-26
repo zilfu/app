@@ -70,7 +70,6 @@ it('redacts a page token from a timed out request url', function () {
         ->and($value)->toContain('123456789012345_987654321098765');
 });
 
-/** The OAuth exchange is a GET too, and leaks the app secret rather than a page token. */
 it('redacts the app secret and the authorization code from an oauth exchange url', function () {
     $value = sentValueOf(
         'cURL error 28 for https://graph.facebook.com/v22.0/oauth/access_token'
@@ -84,10 +83,6 @@ it('redacts the app secret and the authorization code from an oauth exchange url
         ->and($value)->toContain('client_id=123');
 });
 
-/**
- * The response body a RequestException carries is what the fingerprint is built
- * from, and it names codes too. JSON is not query syntax, so it must survive.
- */
 it('leaves an error code in a response body alone', function () {
     $value = sentValueOf('HTTP request returned status code 400: {"error":{"code":10,"error_code":190}}');
 

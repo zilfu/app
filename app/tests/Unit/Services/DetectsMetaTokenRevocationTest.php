@@ -34,8 +34,7 @@ it('detects an out-of-band meta revocation', function () {
 });
 
 it('detects a revoked token under the threads error type', function () {
-    // Threads labels the same revocation "THApiException" where Graph says
-    // "OAuthException".
+    // Threads calls this error "THApiException", and Graph "OAuthException".
     $e = metaError([
         'message' => 'Invalid OAuth 2.0 Access Token',
         'type' => 'THApiException',

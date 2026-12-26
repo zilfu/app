@@ -179,7 +179,7 @@ it('throttles sending invitations after 20 calls per minute and isolates other u
     $invite = fn (Organization $to, int $i) => $this->actingAs($to->user)
         ->postJson("/api/organizations/{$to->id}/invitations", ['email' => "guest{$i}@example.test", 'role' => 'admin']);
 
-    // The team quota may turn some of these away; the limit counts them all the same.
+    // The team quota may refuse some of these, but the limit counts them all.
     for ($i = 0; $i < 20; $i++) {
         expect($invite($organization, $i)->status())->not->toBe(429);
     }
@@ -223,10 +223,6 @@ it('lists pending invitations for owner', function () {
         ->assertJsonCount(2, 'data');
 });
 
-/**
- * Two spaces, one organization, one seat: the duplicate is caught even though
- * the owner may be thinking in terms of the second client's workspace.
- */
 it('rejects a second invitation to the same email across the organization', function () {
     $owner = User::factory()->gifted()->create();
     $first = Space::factory()->for($owner)->create();
@@ -263,11 +259,6 @@ it('no longer answers the space-scoped invitation routes', function () {
     $this->actingAs($space->user)->getJson("/api/spaces/{$space->id}/invitations")->assertNotFound();
 });
 
-/**
- * An accepted invitation keeps its row, and one address gets one row per
- * organization — so re-inviting someone who joined and was later removed has
- * to land on that row rather than collide with it.
- */
 it('re-invites an address whose earlier invitation was accepted', function () {
     $organization = invitationOrganization();
     $spent = OrganizationInvitation::factory()

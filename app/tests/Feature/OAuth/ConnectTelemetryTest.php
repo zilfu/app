@@ -43,10 +43,6 @@ it('logs the step and reason on an unusable oauth state', function () {
     ]);
 });
 
-/**
- * X bounces a refused authorization back to the callback with no state at all,
- * which used to hit decode()'s string parameter as null and 500 the request.
- */
 it('reports a refused authorization instead of crashing on a missing state', function () {
     $space = Space::factory()->create();
 
@@ -114,11 +110,6 @@ it('logs the step and reason when the import exceeds the plan quota', function (
     ]);
 });
 
-/**
- * A social switched off by leaving its keys unset drops off in the same
- * structured shape as every other connect failure, so "nobody could connect
- * YouTube" and "nobody tried" stay distinguishable.
- */
 it('logs the step and reason when a social is switched off', function () {
     disableSocial('youtube');
 

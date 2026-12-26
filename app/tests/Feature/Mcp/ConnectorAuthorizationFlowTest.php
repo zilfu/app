@@ -4,13 +4,6 @@ use App\Models\User;
 use Laravel\Socialite\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 
-/**
- * The whole handshake, in the order a connector performs it: register, send
- * the user to consent, trade the code for a token, then actually call the
- * server with it. The pieces are covered in ConnectorOAuthTest; this is here
- * because they have to work in sequence, against real Passport, or the
- * connector fails at a step no unit of it can see.
- */
 function registerConnectorClient(string $redirectUri = 'https://claude.ai/api/mcp/auth_callback'): string
 {
     return test()->postJson('/oauth/register', [
@@ -40,10 +33,6 @@ it('carries a connector from consent through to a working token', function () {
         'code_challenge_method' => 'S256',
     ]);
 
-    /**
-     * The consent screen. It has to name the scope in words a person can
-     * weigh, which is why mcp:use carries a description rather than its id.
-     */
     $this->actingAs($user)
         ->get('/oauth/authorize?'.$query)
         ->assertOk()
@@ -71,17 +60,9 @@ it('carries a connector from consent through to a working token', function () {
     expect($tokens)->toHaveKeys(['access_token', 'refresh_token', 'expires_in'])
         ->and($tokens['expires_in'])->toBeLessThanOrEqual(3600);
 
-    /**
-     * The point of all of it: the token opens the MCP server, as the user who
-     * approved it and nobody else.
-     */
     expect(mcpSessionEmail(['Authorization' => 'Bearer '.$tokens['access_token']]))
         ->toBe($user->email);
 
-    /**
-     * And it can be renewed without sending the user back to consent —
-     * otherwise the connector dies the day the access token expires.
-     */
     $refreshed = $this->postJson('/oauth/token', [
         'grant_type' => 'refresh_token',
         'client_id' => $clientId,
@@ -113,10 +94,6 @@ it('refuses the code to a caller that cannot prove it started the flow', functio
 
     parse_str(parse_url($location, PHP_URL_QUERY), $params);
 
-    /**
-     * PKCE is the only thing standing between a stolen authorization code and
-     * a token, since the client is public and has no secret to withhold.
-     */
     $this->postJson('/oauth/token', [
         'grant_type' => 'authorization_code',
         'client_id' => $clientId,
@@ -141,20 +118,13 @@ it('sends a signed-out user to consent by way of sign-in', function () {
 
     $this->get($authorizeUrl)->assertRedirect('/signin');
 
-    /**
-     * Adding the connector on a device you are not signed in on is the common
-     * case, not the edge one, so sign-in has to hand the user back rather than
-     * dropping them on the posts page with the connector left hanging.
-     */
     $response = $this->post('/signin', [
         'email' => $user->email,
         'password' => 'password',
     ])->assertRedirectContains('/oauth/authorize');
 
     /**
-     * Compared by parts rather than as a string: Symfony sorts a query string
-     * when it stores the intended URL, so asserting the literal one we built
-     * would test the ordering and nothing else.
+     * Symfony sorts the query string, so compare its parts.
      */
     parse_str(parse_url($response->headers->get('Location'), PHP_URL_QUERY), $params);
 
@@ -163,11 +133,6 @@ it('sends a signed-out user to consent by way of sign-in', function () {
         ->and($params['redirect_uri'])->toBe('https://claude.ai/api/mcp/auth_callback');
 });
 
-/**
- * The sign-in page follows its redirect by itself, and Inertia would open the
- * consent screen in a frame. Claude and ChatGPT refuse to load in one, so
- * approving there would leave the person stuck.
- */
 it('opens consent as a page of its own after sign-in', function () {
     $authorizeUrl = '/oauth/authorize?'.http_build_query([
         'client_id' => registerConnectorClient(),
@@ -231,20 +196,12 @@ it('returns a new Google user to consent with their free trial started', functio
     $user = User::query()->where('email', 'connector@example.com')->firstOrFail();
     $this->assertAuthenticatedAs($user);
 
-    /**
-     * Google already verified the address, so the paywall sends them into the
-     * app, where the trial offer waits; consent stays saved for after it.
-     */
     $this->get('/paywall')->assertRedirect(route('dashboard', ['upgrade' => 'pro']));
 
     Illuminate\Support\Facades\Queue::fake();
     fakeStripeTrials();
     config(['stripe.prices.pro' => 'price_pro_connector']);
 
-    /**
-     * Started from the in-app offer, an Inertia request: the consent screen is
-     * not an Inertia page, so the answer is a full page visit to it.
-     */
     $location = $this->post('/paywall/trial', [], ['X-Inertia' => 'true'])
         ->assertStatus(409)
         ->headers->get('X-Inertia-Location');
@@ -281,10 +238,7 @@ it('exchanges a code sent as a form post, the way a connector sends it', functio
     parse_str(parse_url($location, PHP_URL_QUERY), $params);
 
     /**
-     * Deliberately not postJson. RFC 6749 says the token endpoint takes
-     * application/x-www-form-urlencoded and connectors send exactly that, so a
-     * JSON-only body parser here is a 415 that only ever shows up in
-     * production. Registration, by contrast, really is JSON.
+     * Connectors send the token request as a form, as RFC 6749 requires.
      */
     $this->post('/oauth/token', [
         'grant_type' => 'authorization_code',
@@ -334,11 +288,6 @@ it('rotates the refresh token and retires the one it replaces', function () {
 
     expect($second['refresh_token'])->not->toBe($first['refresh_token']);
 
-    /**
-     * The client is public and holds no secret, so a leaked refresh token is
-     * the whole account. OAuth 2.1 requires rotation for exactly that reason:
-     * spending one has to retire it.
-     */
     $replayed = $this->postJson('/oauth/token', [
         'grant_type' => 'refresh_token',
         'client_id' => $clientId,
@@ -347,10 +296,5 @@ it('rotates the refresh token and retires the one it replaces', function () {
 
     $replayed->assertStatus(400);
 
-    /**
-     * The code matters as much as the refusal: a connector reads
-     * `invalid_grant` as "start over", and anything else as a transient fault
-     * worth retrying with the same dead token.
-     */
     expect($replayed->json('error'))->toBe('invalid_grant');
 });

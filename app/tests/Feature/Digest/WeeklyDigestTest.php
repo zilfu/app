@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 
 beforeEach(function () {
-    // Saturday 12 December 2026, 10:00 in Rome: the digest covers 5 to 11 December.
+    // Saturday, 10:00 in Rome. The digest covers December 5 to 11.
     $this->travelTo(Carbon\Carbon::parse('2026-12-12 09:00:00', 'UTC'));
     $this->organization = Organization::factory()->create(['name' => 'Studio North', 'timezone' => 'Europe/Rome']);
     $this->space = Space::factory()->for($this->organization)->for($this->organization->user)->create(['name' => 'Main']);
@@ -44,7 +44,6 @@ it('summarises the week per account against the week before', function () {
     publishedDigestPost($pinterest, '2026-11-30 10:00:00', ['saves' => 20, 'impressions' => 500]);
     publishedDigestPost($instagram, '2026-12-08 10:00:00', ['total_interactions' => 90]);
     publishedDigestPost($instagram, '2026-12-01 10:00:00', ['total_interactions' => 60]);
-    // Outside the week on both sides, and an import, which the organization did not publish here.
     publishedDigestPost($pinterest, '2026-12-12 08:00:00');
     Post::factory()->published()->for($pinterest)->create([
         'published_at' => '2026-12-09 10:00:00',
@@ -66,7 +65,8 @@ it('summarises the week per account against the week before', function () {
             'name' => 'Studio North',
             'published' => 2,
             'interactions' => 40,
-            // Pinterest reports saves over a rolling window, so there is no fair earlier week.
+            // Pinterest counts saves over a rolling window, so weeks can't be
+            // compared.
             'interactions_change_pct' => null,
             'followers' => 2481,
             'followers_change' => 37,
@@ -144,7 +144,7 @@ it('queues only the organizations where Saturday morning has arrived', function 
 
     $this->artisan('organizations:send-weekly-digests')->assertSuccessful();
 
-    // 10:00 in Rome and 18:00 in Tokyo are Saturday mornings or later; Honolulu is still on Friday.
+    // Honolulu is still on Friday.
     Queue::assertPushed(SendWeeklyDigest::class, 2);
     Queue::assertPushed(SendWeeklyDigest::class, fn ($job) => $job->organizationId === $this->organization->id && $job->day === '2026-12-12');
     Queue::assertPushed(SendWeeklyDigest::class, fn ($job) => $job->organizationId === $tokyo->id);

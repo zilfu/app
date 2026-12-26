@@ -92,13 +92,10 @@ it('collapses a multi-turn conversation into one thread rooted at the first comm
 
     runSync($account);
 
-    // Every turn — both sides — belongs to the one conversation rooted at rc-1.
     expect(InboxComment::where('thread_root_remote_id', 'rc-1')->count())->toBe(3);
 
     $root = InboxComment::where('remote_comment_id', 'rc-1')->sole();
 
-    // The fan's follow-up (rc-2) is not a root, so it never becomes a second inbox
-    // entry; it reopens the single conversation and bumps its activity time.
     expect($root->thread_root_remote_id)->toBe('rc-1')
         ->and($root->status)->toBe(InboxCommentStatus::Open)
         ->and($root->latest_activity_at->toIso8601String())->toBe('2026-06-27T09:10:00+00:00')
@@ -163,8 +160,6 @@ it('stays open when their latest reply follows an answer we already sent', funct
     $account = Account::factory()->threads()->create();
     $post = Post::factory()->for($account)->published()->create(['metadata' => ['platform_id' => 'media-1']]);
 
-    // Our answer also exists as an in-app reply whose server publish time is much
-    // later than the fan's follow-up; it must not be counted once echoed back.
     $lead = InboxComment::factory()->for($account)->create([
         'remote_comment_id' => 'rc-1',
         'post_id' => $post->id,
@@ -251,14 +246,12 @@ it('surfaces an inbound reply even when the conversation opens with our own comm
     Http::fake([
         'graph.threads.net/v1.0/media-1/conversation*' => Http::response([
             'data' => [
-                // Our own first comment on the post (e.g. a scheduled first comment).
                 [
                     'id' => 'ours-first', 'username' => 'me', 'text' => 'thanks for reading',
                     'timestamp' => '2026-06-27T08:00:00+0000',
                     'root_post' => ['id' => 'media-1', 'owner_id' => 'owner-1'],
                     'replied_to' => ['id' => 'media-1'], 'is_reply_owned_by_me' => true,
                 ],
-                // A fan replies to it — this is the first inbound message.
                 [
                     'id' => 'fan-1', 'username' => 'fan', 'text' => 'great post!',
                     'timestamp' => '2026-06-27T08:30:00+0000',
@@ -276,8 +269,6 @@ it('surfaces an inbound reply even when the conversation opens with our own comm
 
     $lead = InboxComment::where('remote_comment_id', 'fan-1')->sole();
 
-    // The conversation is rooted at our comment, but the fan's reply leads it and
-    // is Open (awaiting our response) rather than being hidden behind the owned root.
     expect($lead->thread_root_remote_id)->toBe('ours-first')
         ->and($lead->status)->toBe(InboxCommentStatus::Open)
         ->and($lead->latest_activity_at->toIso8601String())->toBe('2026-06-27T08:30:00+00:00');
@@ -397,16 +388,12 @@ it('flags the account for reconnection and stops when the token is revoked', fun
     ]);
 
     $account = Account::factory()->threads()->create();
-    // Explicit publish times: the job polls newest-first and stops on the
-    // first refusal, so which post is "the second one" must not be left to
-    // the factory's random published_at.
+    // The job polls the newest post first, so the dates decide the order.
     Post::factory()->for($account)->published()->create(['published_at' => now()->subHour(), 'metadata' => ['platform_id' => 'media-1']]);
     Post::factory()->for($account)->published()->create(['published_at' => now()->subDay(), 'metadata' => ['platform_id' => 'media-2']]);
 
     runSync($account);
 
-    // Flagged for reconnection, and the second post is never polled — one dead
-    // token must not fan out into a report (or request) per post every cycle.
     expect($account->fresh()->disconnected_at)->not->toBeNull();
     Http::assertNotSent(fn ($request) => str_contains($request->url(), 'media-2'));
 });
@@ -429,7 +416,6 @@ it('keeps the account connected when an auth-shaped body arrives with a 5xx', fu
 
     runSync($account);
 
-    // Reported and skipped, not fatal: the rest of the account still syncs.
     expect($account->fresh()->disconnected_at)->toBeNull();
     Http::assertSent(fn ($request) => str_contains($request->url(), 'media-2'));
 });
@@ -447,9 +433,7 @@ it('flags the account for reconnection and stops on the threads authentication e
     ]);
 
     $account = Account::factory()->threads()->create();
-    // Explicit publish times: the job polls newest-first and stops on the
-    // first refusal, so which post is "the second one" must not be left to
-    // the factory's random published_at.
+    // The job polls the newest post first, so the dates decide the order.
     Post::factory()->for($account)->published()->create(['published_at' => now()->subHour(), 'metadata' => ['platform_id' => 'media-1']]);
     Post::factory()->for($account)->published()->create(['published_at' => now()->subDay(), 'metadata' => ['platform_id' => 'media-2']]);
 
@@ -601,7 +585,7 @@ it('backfills the avatar of a webhook-created comment that had none', function (
         'metadata' => ['platform_id' => 'media-1'],
     ]);
 
-    // Simulate the webhook ingest path: row exists, no avatar yet.
+    // The webhook stores comments without an avatar.
     InboxComment::factory()->for($account)->create([
         'remote_comment_id' => 'rc-1',
         'post_id' => $post->id,

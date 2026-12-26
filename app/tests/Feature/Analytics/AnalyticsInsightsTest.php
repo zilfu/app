@@ -9,12 +9,6 @@ use App\Services\Analytics\AnalyticsManager;
 use App\Services\Analytics\AnalyticsRange;
 use App\Services\Analytics\Metrics\MetricSet;
 
-/**
- * Every method takes the account's own metric catalogue, so a series is always
- * expressed in one platform's vocabulary. These tests pin the rules that
- * survived the move off pooled account ids: which keys a platform declares,
- * and which of them its snapshots actually carry.
- */
 function insightsSet(Account $account): MetricSet
 {
     return app(AnalyticsManager::class)->metricSet($account);
@@ -51,10 +45,7 @@ it('serves a space-local snapshot date for a range expressed in that timezone', 
     $account = Account::factory()->threads()->for($space)->create();
 
     /**
-     * The day the count was measured on in the space timezone, which is what
-     * FetchPostAnalytics stamps: 20:00 UTC is already the morning of the 21st in
-     * Auckland. The window here is compared as local date strings, so a snapshot
-     * stamped on the UTC day would fall outside a single-local-day range.
+     * 20:00 UTC on the 20th is already the 21st in Auckland.
      */
     $account->snapshots()->create([
         'date' => now('Pacific/Auckland')->startOfDay(),

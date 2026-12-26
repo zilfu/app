@@ -18,8 +18,7 @@ beforeEach(function () {
 });
 
 /**
- * The recorded reason per scoped metric key, dropping the `since` timestamp so
- * an expectation reads as the claim being made.
+ * Get the recorded reason of each metric.
  *
  * @return array<string, string>
  */
@@ -31,7 +30,7 @@ function linkedInMetricReasons(Account $account): array
 }
 
 /**
- * How one metric would be served on the analytics page right now.
+ * Get the status the analytics page shows for a metric.
  *
  * @return array{status: MetricStatus, reason: string|null, remedy: string|null}
  */
@@ -197,8 +196,7 @@ it('chunks a large batch across requests and merges the results', function () {
         ]),
     );
 
-    // Answers whatever the chunk asked for, so a post missing from the results
-    // means it was never sent rather than never faked.
+    // Answers for whatever posts the request asks for.
     Http::fake([
         'api.linkedin.com/rest/organizationalEntityShareStatistics*' => function ($request) {
             preg_match_all('/ugcPost%3A(\d+)/', $request->url(), $matches);
@@ -448,8 +446,6 @@ it('flags only the member metric linkedin refused', function () {
 
     $results = $this->driver->fetch($account, collect([$post]));
 
-    // The sibling queryTypes landed, so the post still carries metrics and the
-    // absent `reach` key is indistinguishable on disk from a genuine zero.
     expect($results[$post->id])->not->toHaveKey('reach')
         ->and($results[$post->id]['impressions'])->toBe(5)
         ->and(linkedInMetricReasons($account))->toBe(['post:reach' => 'permission_missing']);
@@ -480,8 +476,6 @@ it('serves a refused member metric as unavailable rather than a measured zero', 
 
     $account->refresh();
 
-    // The other metrics came back, so the run legitimately stamps a collection —
-    // which is exactly what used to make the missing reach read as measured.
     expect($account->analytics_fetched_at)->not->toBeNull()
         ->and($post->refresh()->analytics)->not->toHaveKey('reach')
         ->and(linkedInMetricStatus($account, 'reach'))->toBe([
@@ -545,8 +539,6 @@ it('records no metric health when a member metric fails transiently', function (
 
     $this->driver->fetch($account, collect([$post]));
 
-    // A gateway 500 is over by the next four-hourly run, so a flag would outlive
-    // its cause and keep claiming reach is broken after it came back.
     expect($account->refresh()->analytics_metric_health)->toBeNull();
 });
 
@@ -572,8 +564,6 @@ it('aborts the account fetch when LinkedIn rate limits', function () {
 
     $results = $this->driver->fetch($account, $posts);
 
-    // Rate limiting is transient: the next run asks again, so nothing is
-    // recorded against the metrics this one never got to.
     expect($results)->toBeEmpty()
         ->and($account->refresh()->analytics_metric_health)->toBeNull();
     Http::assertSentCount(1);
@@ -851,7 +841,7 @@ it('collects saves from member posts on the default api version', function () {
         'metadata' => ['platform_id' => 'urn:li:share:1'],
     ]);
 
-    // From 202605 LinkedIn sends metricType as a string instead of an object.
+    // From 202605, LinkedIn sends metricType as a string instead of an object.
     Http::fake([
         'api.linkedin.com/rest/memberCreatorPostAnalytics*queryType=POST_SAVE*' => Http::response([
             'elements' => [['count' => 4, 'metricType' => 'POST_SAVE']],
@@ -975,9 +965,6 @@ it('flags the whole post catalogue when linkedin refuses the org batch', functio
 
     $results = $this->driver->fetch($account, collect([$post]));
 
-    // One call carries every post metric a page reports, so all of them are
-    // uncollected — and the page's follower count, which is fetched elsewhere
-    // and at another scope, is not.
     expect($results)->toBeEmpty()
         ->and(linkedInMetricReasons($account))->toBe([
             'post:impressions' => 'permission_missing',
@@ -1008,8 +995,6 @@ it('records no metric health when the org batch fails on a sunset version', func
 
     $this->driver->fetch($account, collect([$post]));
 
-    // A version we no longer send is fixed by a deploy, not a reconnect, so the
-    // Sentry report is the whole remedy and the page is told nothing.
     expect($account->refresh()->analytics_metric_health)->toBeNull();
 });
 

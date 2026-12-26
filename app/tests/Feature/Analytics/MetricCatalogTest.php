@@ -10,23 +10,8 @@ use App\Services\Analytics\Metrics\MetricDefinition;
 use App\Services\Analytics\Metrics\MetricSet;
 
 /**
- * The metric catalogue is the single declaration the whole analytics stack
- * reads from, so these are the invariants that used to be spread across a PHP
- * concept map, two maps in metrics.ts and a set of hardcoded KPI hints —
- * pinned by a regex over a TypeScript file that any reformat would have broken.
- *
- * The drift guard here runs in the other direction: a driver's own metric
- * constants are read by reflection and every key they yield must be declared.
- * Adding a fetched metric without describing it therefore fails immediately,
- * in the same class and the same pull request.
- */
-
-/**
- * Every social with a driver, against the account factory states that exercise
- * it — LinkedIn needs both because organizations and member profiles report
- * genuinely different metrics.
- *
- * Shaped as `name => [social, states]` so Pest spreads two arguments.
+ * Get every social with a driver, with the factory states that cover its
+ * metrics.
  */
 function catalogAccountStates(): array
 {
@@ -54,22 +39,15 @@ function catalogSetFor(string $state): MetricSet
 }
 
 /**
- * The naming convention every driver constant that holds metric keys follows —
- * a list (`POST_METRICS`, `MEMBER_METRICS`) or a rename map (`METRIC_MAP`,
- * `ACCOUNT_METRIC_MAP`, `ORG_METRIC_MAP`).
+ * The names of the driver constants that hold metric keys.
  *
- * The drift guard below reads only these, because a driver's other array
- * constants hold platform error codes rather than metric keys and scanning them
- * demanded the catalogue describe `rate_limit_exceeded`. The convention is
- * itself asserted, so a new metric constant cannot slip past the guard by
- * being named something else.
+ * Other constants hold the platform's error codes, which the catalog doesn't
+ * describe.
  */
 const CATALOG_METRIC_CONSTANT = '/METRIC(S|_MAP)$/';
 
 /**
- * Metric keys a driver names in its own constants. Both list consts
- * (`['views', 'likes']`) and rename maps (`['view_count' => 'views']`) yield
- * their values, which in either shape is the stored key.
+ * Get the metric keys that a driver names in its constants.
  *
  * @return list<string>
  */
@@ -93,7 +71,7 @@ function catalogDriverConstantKeys(string $social): array
 }
 
 /**
- * Every array constant a driver declares, by name.
+ * Get a driver's array constants, by name.
  *
  * @return array<string, array<array-key, mixed>>
  */
@@ -125,10 +103,7 @@ it('describes every social that has a driver', function (string $social, array $
 
 it('declares every metric key its driver is able to write', function (string $social, array $states) {
     /**
-     * Version-gated metrics are declared only where the configured API
-     * version can collect them, so the fullest configuration is used here —
-     * the invariant is that the catalogue can describe everything the driver
-     * is ever capable of writing, not what one deployment happens to enable.
+     * The newest API version enables every metric a driver can collect.
      */
     config()->set('services.linkedin.api_version', '209912');
 
@@ -150,20 +125,6 @@ it('declares every metric key its driver is able to write', function (string $so
     ));
 })->with(catalogAccountStates());
 
-/**
- * The guard above reads a driver's metric keys out of the constants named for
- * them, so it is only as strong as the naming. This is what keeps it strong: a
- * driver may hold metric keys in a `*_METRICS` list or a `*_METRIC_MAP`, and
- * anything else has to say what it is. `_CODES` is the platform's own error
- * taxonomy — TikTok's scope refusals and transient failures — which the
- * catalogue has no business describing, and which is exactly what the guard
- * demanded a declaration for while it scanned every array constant blindly.
- *
- * A new array constant under any other name fails here rather than silently
- * escaping the drift check, which is the failure mode worth protecting: a
- * driver that starts writing a key nothing declares serves it as a measured
- * zero.
- */
 it('names every array constant on a driver so the drift guard cannot miss one', function (string $social) {
     foreach (array_keys(catalogDriverArrayConstants($social)) as $name) {
         expect(preg_match(CATALOG_METRIC_CONSTANT, $name) === 1 || str_ends_with($name, '_CODES'))
@@ -293,11 +254,6 @@ it('counts both Facebook reaction totals as interactions', function () {
         ->and($set->find('likes')->label)->not->toBe($set->find('loves')->label);
 });
 
-/**
- * Ported from the retired unified-metrics parity test: Meta counts each reaction
- * type in its own disjoint total, so a post's Loves are real interactions that
- * the old single-key mapping threw away.
- */
 it('sums every reaction total Facebook counts separately', function () {
     $set = catalogSetFor('facebook');
 
@@ -306,11 +262,6 @@ it('sums every reaction total Facebook counts separately', function () {
         ->and($set->interactionsFor(['likes' => 100, 'loves' => 10, 'comments' => 5, 'shares' => 2]))->toBe(117);
 });
 
-/**
- * Ported from the retired unified-metrics parity test. A metric the platform does
- * not measure reads as nothing, and so does an uncollected post — the catalogue
- * answers rather than throwing on a key it has never heard of.
- */
 it('reads nothing for a metric the platform does not measure', function () {
     $pinterest = catalogSetFor('pinterest');
 
@@ -348,12 +299,6 @@ it('keeps each platform own vocabulary rather than a shared one', function () {
         ->and(catalogSetFor('instagram')->has('comments'))->toBeTrue();
 });
 
-/**
- * Instagram's insights response omits total_interactions for some media types
- * while still returning likes, comments, saves and shares. The native total is
- * still the authoritative figure wherever it exists — it is only its absence,
- * which is not evidence of zero engagement, that the parts stand in for.
- */
 it('prefers a native interaction total over the parts that make it up', function () {
     $set = catalogSetFor('instagram');
 
@@ -373,10 +318,6 @@ it('scores a post from the parts when the native interaction total is missing', 
         ->toBe(['likes' => 100, 'comments' => 5, 'saved' => 3, 'shares' => 2]);
 });
 
-/**
- * Presence, not truthiness, decides which side of the fallback a blob lands on:
- * a platform that reported a total of nothing has been believed, not patched.
- */
 it('believes a native interaction total of zero', function () {
     $set = catalogSetFor('instagram');
 
@@ -403,13 +344,6 @@ it('leaves a platform with no native total summing its declared components', fun
         ->toBe(['likes' => 100, 'replies' => 5, 'reposts' => 0, 'quotes' => 0, 'shares' => 0]);
 });
 
-/**
- * The per-blob source and the per-blob components are two views of one decision,
- * so both are read off the same private answer. A post row saying `native` beside
- * a components map naming likes and comments — the declaration standing in for
- * what actually happened — is what this pins shut, and it is the same helper the
- * range-wide KPI source is folded up from.
- */
 it('says which side of the fallback each blob landed on', function () {
     $instagram = catalogSetFor('instagram');
 
@@ -450,12 +384,6 @@ it('resolves every interaction fallback key to a declared post metric', function
     }
 })->with(catalogAccountStates());
 
-/**
- * The gate and the arithmetic have to ask about the same keys. A native
- * platform declares one component — its own total — but scores a blob without
- * that total from the fallback parts, so gating on the components alone lets a
- * refused metric be summed in as a zero and served as measured.
- */
 it('gates the interaction score on every key it can be built from', function () {
     $instagram = catalogSetFor('instagram');
 

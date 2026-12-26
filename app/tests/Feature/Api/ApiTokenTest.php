@@ -40,14 +40,6 @@ it('returns 401 for unauthenticated requests', function () {
     $this->deleteJson('/api/api-tokens/1')->assertUnauthorized();
 });
 
-/**
- * The key is readable back in full, so it is reachable from a browser session
- * only. On the token mount a `['*']` bearer would otherwise trade itself for
- * the credential that outranks it.
- *
- * 405 rather than 404 because `/api/api-tokens/{token}` still claims the path
- * for DELETE — what matters is that no POST answers and no key comes back.
- */
 it('keeps reveal and rotate off the token mount', function () {
     $user = User::factory()->create();
     $key = $user->ensurePrimaryApiToken()->secret;
@@ -67,7 +59,7 @@ it('requires a session to reveal or rotate', function () {
 });
 
 it('reveals the api key, minting one for an account that has none', function () {
-    // Created without model events, so nothing has provisioned a key for it.
+    // Without model events, the user gets no key.
     $user = User::factory()->createQuietly();
 
     expect($user->primaryApiToken())->toBeNull();
@@ -93,8 +85,7 @@ it('reveals the same key every time', function () {
 });
 
 /**
- * Bearer assertions never go through actingAs: a session left open by the
- * helper would answer for the guard and pass the test on its own.
+ * actingAs() would leave a session open that authenticates the request instead.
  */
 it('authenticates with the revealed key', function () {
     $user = User::factory()->create();
@@ -156,11 +147,6 @@ it('never stores a hand-made token in cleartext', function () {
         ->and($token->accessToken->is_primary)->toBeFalse();
 });
 
-/**
- * Rotating is a delete followed by a mint. If the mint fails after the delete
- * lands, an account that had a working key is left with none — so the pair has
- * to be atomic. The same transaction is what the row lock hangs off.
- */
 it('keeps the old key when minting its replacement fails', function () {
     $user = User::factory()->create();
     $old = $user->primaryApiToken();

@@ -11,22 +11,7 @@ use Stripe\Checkout\Session;
 use Stripe\StripeClient;
 
 /**
- * The two writers of the once-ever trial latch, and the only two places a
- * converted checkout is mirrored locally: the browser's return trip through
- * CheckoutCompleteController, and Cashier's WebhookHandled event. They are
- * deliberately redundant — Stripe webhook delivery is best-effort and we run no
- * telemetry over it — so the file tests them together, including the crossover
- * case where both run and must agree on a single stamp.
- *
- * Nothing here talks to Stripe. The checkout session is built from a literal
- * payload and the client is swapped in the container, because Cashier resolves
- * it with app(StripeClient::class) rather than constructing it directly.
- */
-
-/**
- * A Checkout session as the API returns one. Nested arrays carrying an `object`
- * key come back as the typed Stripe classes the controller checks against, so
- * `subscription` really is a Stripe\Subscription here and not a bag of values.
+ * A Checkout session as the API returns it.
  */
 function stripeCheckoutSession(array $subscription = [], array $overrides = []): Session
 {
@@ -61,9 +46,7 @@ function stripeCheckoutSession(array $subscription = [], array $overrides = []):
 }
 
 /**
- * Stand in for the Stripe client so `checkout->sessions->retrieve()` answers
- * from the fixture. A bare object is enough: the container binding is never
- * type-checked, and the controller touches exactly one method on the client.
+ * Bind a Stripe client that returns the given session.
  */
 function fakeStripeCheckoutRetrieval(Session $session): void
 {
@@ -87,8 +70,7 @@ function fakeStripeCheckoutRetrieval(Session $session): void
 }
 
 /**
- * The webhook payload Cashier hands its listeners, trimmed to the keys the
- * latch reads.
+ * Dispatch a Stripe webhook, with only the keys our listener reads.
  */
 function dispatchStripeWebhook(array $object, string $type = 'customer.subscription.created'): void
 {
@@ -108,11 +90,6 @@ it('sends a guest to sign in', function () {
         ->assertRedirect('/signin');
 });
 
-/**
- * The security check. A session id rides back in a URL the customer can keep,
- * replay or hand to someone else, so a session belonging to another Stripe
- * customer must mirror nothing at all onto the account holding the cookie.
- */
 it('mirrors nothing when the session belongs to another customer', function () {
     $user = User::factory()->create(['stripe_id' => 'cus_test_123']);
     fakeStripeCheckoutRetrieval(stripeCheckoutSession(overrides: ['customer' => 'cus_someone_else']));
@@ -123,13 +100,6 @@ it('mirrors nothing when the session belongs to another customer', function () {
         ->and($user->refresh()->trial_started_at)->toBeNull();
 });
 
-/**
- * The items are the whole reason this sync exists rather than leaving the row
- * to the webhook: Cashier's handler skips its entire body once a row with the
- * subscription's stripe_id exists, so a parent written here without items would
- * stay without them, and currentPeriodEnd() returns null on an empty item set —
- * which cancel() then writes straight into ends_at.
- */
 it('writes the subscription and its items', function () {
     $user = User::factory()->create(['stripe_id' => 'cus_test_123']);
     fakeStripeCheckoutRetrieval(stripeCheckoutSession());
@@ -263,7 +233,6 @@ it('preserves an existing owned workspace on checkout activation', function () {
         ->and($space->fresh()->name)->toBe('Existing Brand');
 });
 
-/** Nothing is authoritative here, so a second landing must change nothing. */
 it('is idempotent across repeated landings', function () {
     $user = User::factory()->create(['stripe_id' => 'cus_test_123']);
     fakeStripeCheckoutRetrieval(stripeCheckoutSession());
@@ -275,12 +244,6 @@ it('is idempotent across repeated landings', function () {
         ->and($user->subscriptions()->sole()->items()->count())->toBe(1);
 });
 
-/**
- * Decision 3's latch, written here as well as in the listener below. If the
- * customer.subscription.created webhook never arrives — an empty
- * STRIPE_WEBHOOK_SECRET is enough, and no telemetry would tell us — this is the
- * only record that the customer ever had their one trial.
- */
 it('stamps the once-ever trial latch', function () {
     $trialStart = now()->subMinutes(5);
     $user = User::factory()->create(['stripe_id' => 'cus_test_123']);
@@ -329,11 +292,6 @@ it('latches the trial when the subscription webhook lands', function () {
     expect($user->refresh()->trial_started_at?->getTimestamp())->toBe($trialStart->getTimestamp());
 });
 
-/**
- * Every paying customer's subscription arrives through the same event, and most
- * of them never trialled — a payload without trial_end has to leave the latch
- * alone or the next upgrade path would be quoted at full price for no reason.
- */
 it('latches nothing for a subscription without a trial', function () {
     $user = User::factory()->create(['stripe_id' => 'cus_test_123']);
 
@@ -345,11 +303,6 @@ it('latches nothing for a subscription without a trial', function () {
     expect($user->refresh()->trial_started_at)->toBeNull();
 });
 
-/**
- * Stripe redelivers, and customer.subscription.updated fires for the rest of
- * the trial's life. The stamp records when the trial started, so the first
- * write is the only one that may land.
- */
 it('does not move a stamp a later webhook disagrees with', function () {
     $trialStart = now()->subDays(3);
     $user = User::factory()->create(['stripe_id' => 'cus_test_123']);
@@ -371,10 +324,6 @@ it('does not move a stamp a later webhook disagrees with', function () {
     expect($user->refresh()->trial_started_at->getTimestamp())->toBe($trialStart->getTimestamp());
 });
 
-/**
- * The crossover the redundancy is for: both writers run, in whichever order the
- * race resolves, and the customer ends up with exactly one stamp.
- */
 it('agrees with the webhook when both writers run', function () {
     $trialStart = now()->subMinutes(5);
     $user = User::factory()->create(['stripe_id' => 'cus_test_123']);

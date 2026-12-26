@@ -323,12 +323,6 @@ it('encodes the reconnect account sid into the redirect state', function () {
     expect(OAuthState::decode($query['state'])['reconnect_sid'])->toBe('sid-42');
 });
 
-/**
- * The end of the bug this guards: X refuses an authorize request whose `state`
- * runs past 500 characters and answers with its own error page, so an X
- * reconnect — the longest state the app produces — has to clear that ceiling
- * before it ever leaves us.
- */
 it('keeps an X reconnect redirect under the state length X accepts', function () {
     $space = Space::factory()->create();
 
@@ -393,10 +387,6 @@ it('connects a new X account', function () {
     expect($space->accounts()->where('social', 'x')->sole()->sid)->toBe('x-profile-new');
 });
 
-/**
- * Leaving a platform's keys unset is how it is switched off, for everyone and
- * for reconnects too: there is no app for the provider to authorize against.
- */
 it('refuses connects and reconnects for a social whose keys are unset, even for an administrator', function () {
     disableSocial('x');
 
@@ -441,10 +431,6 @@ it('refuses an unregistered social however its config looks', function () {
     expect(app(OAuthManager::class)->isEnabled('myspace'))->toBeFalse();
 });
 
-/**
- * /oauth/callback reads a state minted minutes earlier, so a state issued while
- * the social was on must not complete a connect after its keys were removed.
- */
 it('refuses an X callback once its keys are unset', function () {
     $space = Space::factory()->create();
 
@@ -633,11 +619,6 @@ it('clears the flag when the reconnect authorizes the expected profile', functio
     expect(Account::where('sid', '99999')->first()->disconnected_at)->toBeNull();
 });
 
-/**
- * Disconnected accounts keep their plan slot by design, so a free user whose
- * accounts are all connected is at the limit exactly when one of them breaks.
- * Gating the reconnect there would leave them no way to repair it but to pay.
- */
 it('allows a reconnect when the free plan is already at its account limit', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->for($space)->create([
@@ -710,11 +691,6 @@ it('completes a reconnect callback when the plan is at its account limit', funct
         ->and($space->user->accounts()->count())->toBe(2);
 });
 
-/**
- * The carve-out keys off an account the space actually holds, so a stale or
- * forged sid must fall back to the normal capacity error rather than becoming
- * a way past the limit.
- */
 it('ignores a reconnect sid that matches no account when at the limit', function () {
     Queue::fake();
 
@@ -730,13 +706,6 @@ it('ignores a reconnect sid that matches no account when at the limit', function
         ->assertSessionHas('oauth_error', 'Workspace is at capacity. Upgrade to connect more.');
 });
 
-/**
- * The import refusal names what is left and how to get more, in both shapes:
- * only the one with slots remaining mentions deselecting.
- *
- * Stashed inline rather than through AccountImportTest's helper: that file owns
- * the import flow, this one only guards the copy the connect flow ends on.
- */
 it('tells an over-selecting import how many slots are left, or to upgrade', function () {
     $space = Space::factory()->create();
     Account::factory()->for($space)->create(['social' => 'threads']);
@@ -754,7 +723,7 @@ it('tells an over-selecting import how many slots are left, or to upgrade', func
         'redirect_to' => null,
     ], now()->addMinutes(10));
 
-    // One of the two free slots is spent, so two new pages is one too many.
+    // One of the two free slots is taken.
     $this->actingAs($space->user)
         ->post("/oauth/import/{$token}", ['selected_sids' => ['page-1', 'page-2']])
         ->assertRedirect(route('oauth.import.show', $token))

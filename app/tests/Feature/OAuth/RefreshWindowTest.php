@@ -46,11 +46,6 @@ it('refreshes a YouTube token once it falls inside the declared window', functio
     expect(json_decode($account->fresh()->session, true)['access_token'])->toBe('renewed-token');
 });
 
-/**
- * The factory state is the one every other YouTube test builds on, so it has to
- * sit outside the declared window: a state that renewed on touch would fire an
- * HTTP call from any test that merely owns a channel.
- */
 it('leaves the factory youtube state alone', function () {
     Http::fake();
 
@@ -75,11 +70,6 @@ it('still refreshes a long-lived platform token an hour out, keeping the default
     Http::assertSentCount(1);
 });
 
-/**
- * ensureFreshToken asks twice — once before the lock and once inside it — and
- * every publish, comment, analytics and import job goes through it, so the
- * answer must not cost a container resolve each time.
- */
 it('answers the declared window the same way however often it is asked', function () {
     Http::fake([
         'oauth2.googleapis.com/token' => Http::response(['access_token' => 'renewed', 'expires_in' => 3599]),
@@ -140,10 +130,6 @@ it('refuses an expired token on a disabled social without disconnecting the acco
     expect($account->fresh()->disconnected_at)->toBeNull();
 });
 
-/**
- * Inside the renewal margin the token still works. With no credentials to
- * renew it, using it as is beats failing a post that would have gone out.
- */
 it('keeps using a disabled social\'s token until it actually expires', function () {
     disableSocial('x');
 

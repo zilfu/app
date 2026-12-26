@@ -93,8 +93,7 @@ it('preloads posts and media once for a multi-post import', function () {
         ];
     }
 
-    // Include a brand-new media post: creating it must not trigger an empty
-    // relation lookup or reload after the insert.
+    // A new post with media, which must not load its empty relation.
     $remotePosts[] = [
         'id' => 'p7',
         'media_type' => 'IMAGE',
@@ -126,7 +125,6 @@ it('preloads posts and media once for a multi-post import', function () {
         && str_contains($query, 'platform_id'));
     $mediaLookups = $queries->filter(fn (string $query): bool => str_starts_with($query, 'select')
         && str_contains($query, 'from "media"'));
-    // Single-image posts each dirty one row; all of them must land in one write, not one per post.
     $mediaUpdates = $queries->filter(fn (string $query): bool => str_starts_with($query, 'update "media"'));
 
     expect($postLookups)->toHaveCount(1)
@@ -200,7 +198,7 @@ it('does not resurrect media deleted after the posts were preloaded', function (
     $kept = Media::factory()->remote()->for($user)->for($post)->create(['order' => 0, 'metadata' => ['source_id' => 's0', 'source_url' => 'https://cdn/old/0']]);
     $deleted = Media::factory()->remote()->for($user)->for($post)->create(['order' => 1, 'metadata' => ['source_id' => 's1', 'source_url' => 'https://cdn/old/1']]);
 
-    // Lands between the preload and the media refresh, like a concurrent delete.
+    // Deletes the media between the preload and the refresh.
     Post::updated(fn () => Media::whereKey($deleted->id)->delete());
 
     app(App\Actions\ImportPost::class)->importMany($this->account, [[
@@ -236,7 +234,7 @@ it('refreshes media created earlier in the same run alongside preloaded media', 
         ],
     ];
 
-    // A defensive duplicate whose signed URLs rotated between pages.
+    // The same post again, with other signed URLs.
     app(App\Actions\ImportPost::class)->importMany($this->account, [$payload('a'), $payload('b')]);
 
     expect(Media::where('post_id', $post->id)->orderBy('order')->get()->map(fn (Media $media) => $media->metadata['source_url'])->all())
@@ -336,7 +334,6 @@ it('logs and drops a threads import rejected for a missing permission', function
         app(App\Actions\ImportPost::class),
     );
 
-    // A missing scope is not a revoked token — the account stays connected.
     expect($this->account->refresh()->disconnected_at)->toBeNull()
         ->and(Post::count())->toBe(0);
 });
@@ -397,8 +394,7 @@ it('dispatches for facebook accounts', function () {
         ImportRecentPosts::class,
         fn (ImportRecentPosts $job) => $job->account->is($account),
     );
-    // One for this page, one for the threads account from beforeEach — both
-    // socials are on the rollout list now.
+    // One for this page, and one for the account from beforeEach().
     Illuminate\Support\Facades\Queue::assertPushed(ImportRecentPosts::class, 2);
 });
 
@@ -418,7 +414,7 @@ it('does not dispatch jobs for platforms without an import driver', function () 
 
     Account::factory()->linkedin()->create();
 
-    // Only the threads account from beforeEach has a driver behind it.
+    // Only the account from beforeEach() has a driver.
     $this->artisan('posts:import-recent')->assertSuccessful();
 
     Illuminate\Support\Facades\Queue::assertPushed(ImportRecentPosts::class, 1);
@@ -435,10 +431,6 @@ it('is dispatched per connected account by the command', function () {
     Illuminate\Support\Facades\Queue::assertPushed(ImportRecentPosts::class, 2);
 });
 
-/**
- * A platform switched off by leaving its OAuth keys unset cannot renew its
- * tokens, so its accounts are neither dispatched nor, if already queued, run.
- */
 it('skips accounts on a social whose keys are unset', function () {
     disableSocial('threads');
 

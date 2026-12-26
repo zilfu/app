@@ -196,11 +196,6 @@ it('refreshes linkedin tokens expiring within 1 hour', function () {
         ->and($session['refresh_token'])->toBe('rotated-li-refresh');
 });
 
-/**
- * A platform switched off by leaving its keys unset has nothing to refresh
- * with. Its accounts are left exactly as they are, so they carry on once the
- * keys are back instead of every customer having to reconnect.
- */
 it('leaves the tokens of a disabled social alone', function () {
     disableSocial('threads');
 

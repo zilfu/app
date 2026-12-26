@@ -12,11 +12,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Laravel\Cashier\Events\WebhookHandled;
 
-/**
- * Free is retired. Accounts that had no subscription when it was withdrawn
- * keep it (the factory default); everyone else needs a paid plan or a gift,
- * and is sent to billing until they have one.
- */
 beforeEach(function () {
     config([
         'stripe.prices.pro' => 'price_pro_test',
@@ -58,11 +53,9 @@ it('gives a new signup no plan', function () {
 });
 
 it('sends a user with no plan to billing', function () {
-    // Trial used: a new owner with the trial still to start is let into the app instead.
     $user = User::factory()->withoutPlan()->trialEnded()->create();
     Space::factory()->for($user)->create();
 
-    // They can look around behind the plan picker they cannot dismiss, but not act.
     $this->actingAs($user)->get('/posts')->assertOk()
         ->assertInertia(fn ($page) => $page->where('plan_picker.required', true));
     $this->actingAs($user)->get('/analytics')->assertOk();

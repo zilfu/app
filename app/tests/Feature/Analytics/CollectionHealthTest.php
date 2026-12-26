@@ -18,13 +18,6 @@ use App\Services\Analytics\Reporting\CollectionStatus;
 use App\Services\OAuth\OAuthManager;
 use Illuminate\Database\Migrations\Migration;
 
-/**
- * How much of an account's analytics can be trusted, and who is allowed to say
- * so. Every rule here exists because its absence let the page quote a number
- * nobody measured: a zero for a metric the platform refused, a "synced just
- * now" over a run that came back empty, or a Page fan count marked broken
- * because post reactions were.
- */
 beforeEach(function () {
     $this->space = Space::factory()->create();
 });
@@ -206,14 +199,6 @@ it('does not stamp a collection when the driver came back with nothing', functio
         ->and($views['remedy'])->toBe('reconnect');
 });
 
-/**
- * The flag is what the reader can act on; "never collected" is what is left to
- * say when there is no flag. An Instagram account whose token lacks
- * instagram_manage_insights fails every insights call from its first run, so it
- * is flagged everywhere and stamped nowhere — and reading the stamp first told
- * it to wait for the next sync forever, offered no reconnect anywhere on the
- * page, and guaranteed every later run would leave it exactly where it was.
- */
 it('names the recorded flag rather than the missing stamp when nothing ever collected', function () {
     $account = Account::factory()->instagram()->for($this->space)->create(['analytics_fetched_at' => null]);
 
@@ -246,15 +231,6 @@ it('still says nothing has been collected when nothing is flagged either', funct
         ->and($collection['remedy'])->toBe('wait');
 });
 
-/**
- * Meta's two real-world failure modes arrive together on the same Page: metrics
- * it removed in June 2026, and metrics a token predating
- * pages_read_user_content was never allowed to read. The deprecations are
- * written first and are usually the more numerous, so a next step picked by
- * frequency offered nothing at all — while every permission-flagged row
- * underneath said "reconnect", and reconnecting genuinely brings comments and
- * shares back.
- */
 it('offers the remedy that works rather than the reason that is most common', function () {
     $account = Account::factory()->facebook()->for($this->space)->create(['analytics_fetched_at' => now()]);
 
@@ -268,14 +244,6 @@ it('offers the remedy that works rather than the reason that is most common', fu
         ->and($collection['remedy'])->toBe('reconnect');
 });
 
-/**
- * The account snapshot and the post fetch succeed independently — a follower
- * count that came back while every per-post insights call threw is an ordinary
- * Monday, because the drivers swallow those and answer with an empty array. One
- * shared stamp let the snapshot's freshness speak for the posts too: the page
- * read "Synced just now" over views, likes and replies served as measured
- * zeros, which is the exact fabrication this layer exists to prevent.
- */
 it('does not let an account snapshot vouch for post metrics that never came back', function () {
     $account = Account::factory()->threads()->for($this->space)->create(['analytics_fetched_at' => null]);
 
@@ -303,10 +271,7 @@ it('does not let an account snapshot vouch for post metrics that never came back
 });
 
 /**
- * Both flags here were left by an earlier run, which is what
- * forgetScopedInstances() below stands in for — the queue worker drops the
- * scoped recorder before reserving each job, and only a later run than the one
- * that flagged a metric is allowed to clear it.
+ * forgetScopedInstances() stands for a new job, which gets a new recorder.
  */
 it('stamps a collection when only the account metrics came back', function () {
     $account = Account::factory()->threads()->for($this->space)->create(['analytics_fetched_at' => null]);
@@ -335,14 +300,6 @@ it('stamps a collection when only the account metrics came back', function () {
         ->and(array_keys($account->analytics_metric_health))->toBe(['post:views']);
 });
 
-/**
- * The generation token is global: one bust evicts every cached report for every
- * space in the install. Facebook flags the same missing pages_read_user_content
- * from inside its per-post loop, so an unguarded re-flag minted ~90 fresh
- * tokens per fetch cycle and nobody's page, REST call or MCP call could hit the
- * six-hour cache. Re-flagging is identical only because the `since` branch
- * keeps the original timestamp, which is what the stored map is compared on.
- */
 it('does not bust every cached report when a driver re-flags the same reason', function () {
     $account = Account::factory()->facebook()->for($this->space)->create(['analytics_fetched_at' => now()]);
 
@@ -375,16 +332,6 @@ it('busts every cached report when a flag is new or its reason changed', functio
         ->and(ReportCache::generation())->not->toBe($widened);
 });
 
-/**
- * The keys a fetch reports as collected are unioned across every post it read,
- * which is right for deciding whether a metric exists at all and useless as
- * evidence about the posts the platform refused. Meta answering comments and
- * shares for some posts and 400ing on others is the ordinary case, and it used
- * to delete the flag the driver had written seconds earlier in the same job —
- * so Interactions and engagement rate went back to reading `ok` over the
- * refused posts coalescing to zero, with no banner and no reconnect anywhere
- * on the page.
- */
 it('keeps a flag written during this run when other posts collected the same metric', function () {
     $account = Account::factory()->facebook()->for($this->space)->create(['analytics_fetched_at' => null]);
 
@@ -415,10 +362,7 @@ it('keeps a flag written during this run when other posts collected the same met
 });
 
 /**
- * The in-run protection above must not outlive the run that earned it, or a
- * reconnected Page keeps claiming permission_missing forever. The
- * forgetScopedInstances() call is how a new job gets a new recorder — the queue
- * worker makes it before reserving each job — so this is the second run.
+ * forgetScopedInstances() stands for a new job, which gets a new recorder.
  */
 it('clears a flag from an earlier run once a later run collects the metric', function () {
     $account = Account::factory()->facebook()->for($this->space)->create(['analytics_fetched_at' => now()]);
@@ -489,11 +433,6 @@ it('leaves an account with no evidence of collection unstamped', function () {
     expect($account->fresh()->analytics_fetched_at)->toBeNull();
 });
 
-/**
- * The scope split ships with the account stamp empty, so without a backfill
- * every account that has been snapshotting followers for months would read as
- * never having collected them until its next run.
- */
 it('backfills the account-scope stamp from the account snapshots on disk', function () {
     $account = Account::factory()->threads()->for($this->space)->create([
         'analytics_fetched_at' => now(),

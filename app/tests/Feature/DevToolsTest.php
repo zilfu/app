@@ -20,7 +20,8 @@ it('owes the tour again when reset locally', function () {
     app()->detectEnvironment(fn () => 'local');
     $user = devToolsUser();
 
-    // Laravel only waives CSRF under the testing environment, which this left.
+    // Laravel only skips CSRF in the testing environment, which this test
+    // leaves.
     $this->withoutMiddleware(ValidateCsrfToken::class)
         ->actingAs($user)
         ->from('/analytics')

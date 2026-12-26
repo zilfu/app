@@ -5,11 +5,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Runs the membership migration's own down()/up() against seeded legacy rows.
- *
- * The data move happens once, in production, against rows nothing else in the
- * suite creates — so the only way to know it grants what it should is to put
- * the old tables back and push them through it.
+ * Replay the migration on rows from before it.
  */
 function replayTeamMembershipMigration(callable $seedLegacyRows): void
 {
@@ -19,7 +15,9 @@ function replayTeamMembershipMigration(callable $seedLegacyRows): void
     $seedLegacyRows();
     $migration->up();
 
-    /** The later plan-gating migration extends the recreated pivot. */
+    /**
+     * A later migration changes the same table.
+     */
     $planMigration = require database_path('migrations/2026_09_14_130000_gate_team_members_to_paid_plans.php');
     $planMigration->up();
 }

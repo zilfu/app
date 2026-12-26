@@ -39,7 +39,7 @@ pest()->extend(Tests\TestCase::class)
 */
 
 /**
- * A minimal JSON-RPC call, enough to get past the guard and back.
+ * Send the smallest valid call to the MCP server.
  */
 function mcpCall(array $headers = []): Illuminate\Testing\TestResponse
 {
@@ -51,8 +51,7 @@ function mcpCall(array $headers = []): Illuminate\Testing\TestResponse
 }
 
 /**
- * Ask the server who it thinks is calling. A 200 only proves the guard let the
- * request through; this proves it resolved the right account behind it.
+ * Get the email of the user that the MCP server authenticated.
  */
 function mcpSessionEmail(array $headers = []): ?string
 {
@@ -69,9 +68,7 @@ function mcpSessionEmail(array $headers = []): ?string
 }
 
 /**
- * Switch a social platform off the way production does: by leaving its OAuth
- * client id unset (OAuthManager::isEnabled). phpunit.xml gives every platform
- * test keys, so every one is on unless a test calls this.
+ * Switch a social off, by leaving its OAuth client id unset.
  */
 function disableSocial(string $social): void
 {
@@ -84,7 +81,7 @@ function mp4Box(string $type, string $payload): string
 }
 
 /**
- * Build a minimal but structurally valid MP4 byte string for probe tests.
+ * Build a minimal MP4 that the probe can read.
  */
 function fakeMp4(int $width, int $height, bool $moovFirst = true, ?float $seconds = null): string
 {
@@ -100,7 +97,7 @@ function fakeMp4(int $width, int $height, bool $moovFirst = true, ?float $second
 }
 
 /**
- * A PNG carrying nothing but a valid header, which is all the probe reads.
+ * Build a PNG that is only a header.
  */
 function fakePng(int $width, int $height): string
 {
@@ -110,7 +107,7 @@ function fakePng(int $width, int $height): string
 }
 
 /**
- * A JPEG reduced to its frame header, optionally behind an EXIF orientation.
+ * Build a JPEG that is only a header, with an optional EXIF orientation.
  */
 function fakeJpeg(int $width, int $height, ?int $orientation = null): string
 {
@@ -123,7 +120,7 @@ function fakeJpeg(int $width, int $height, ?int $orientation = null): string
 }
 
 /**
- * An extended-format WebP, whose canvas size sits in the VP8X chunk.
+ * Build a WebP that is only a header.
  */
 function fakeWebp(int $width, int $height): string
 {
@@ -136,7 +133,7 @@ function fakeWebp(int $width, int $height): string
 }
 
 /**
- * An APP1 segment carrying nothing but an EXIF orientation tag.
+ * Build an EXIF segment with only an orientation.
  */
 function exifApp1(int $orientation): string
 {
@@ -149,8 +146,7 @@ function exifApp1(int $orientation): string
 }
 
 /**
- * A real encoded JPEG, for the paths that decode what they are given rather
- * than just reading a header.
+ * Encode a real JPEG, for code that decodes the image.
  */
 function jpegOf(int $width, int $height): string
 {
@@ -161,10 +157,9 @@ function jpegOf(int $width, int $height): string
 }
 
 /**
- * Bind a Stripe client that answers the calls FreeTrial::start() and the
- * trial reconcile make: creating the customer and the trialing subscription,
- * and retrieving a subscription. Records what was asked so tests can read the
- * subscription payload. `$fail` makes the create call throw like Stripe would.
+ * Bind a Stripe client that records the trials it creates.
+ *
+ * With `$fail`, it throws when a trial is created.
  */
 function fakeStripeTrials(bool $fail = false, string $retrieveStatus = 'trialing', bool $existsAfterFailure = false): object
 {

@@ -48,8 +48,6 @@ it('leaves the account connected when a permission is missing', function () {
         // The publish job handles the failure; this test is about the account.
     }
 
-    // A missing permission is not a dead token: everything else still works,
-    // and disconnecting would take publishing down over an optional feature.
     expect($account->fresh()->disconnected_at)->toBeNull();
 });
 

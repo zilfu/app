@@ -11,7 +11,6 @@ test('admin sees posts for the last thirty days and the next seven days', functi
     Post::factory()->published()->count(2)->create(['published_at' => now()->subDays(2)]);
     Post::factory()->published()->create(['published_at' => now()->subDays(29)]);
 
-    /** Outside the window, and a scheduled post inside it. */
     Post::factory()->published()->create(['published_at' => now()->subDays(31)]);
     Post::factory()->create(['scheduled_at' => now()->addDay()]);
 
@@ -80,7 +79,6 @@ test('each day carries a per-platform breakdown, biggest platform first', functi
             ->where('posts_by_social.1.social', 'threads')
             ->where('posts_by_social.1.count', 1)
             ->where('posts_by_social.1.statuses.status_1', 1)
-            /** A day nobody published lists no platforms rather than eight zeroes. */
             ->where('published_per_day.29.socials', []));
 });
 
@@ -165,7 +163,6 @@ test('the ledger lists each publish with its author, account and space', functio
             ));
 });
 
-/** The same exclusions as the chart, so the two can never disagree. */
 test('the ledger leaves out imported posts and thread replies', function () {
     $admin = User::factory()->admin()->create();
 
@@ -205,7 +202,6 @@ test('the ledger paginates the selected range, newest first', function () {
             ->where('published_posts.data.0.id', $newest->id)
             ->where('published_posts.meta.total', 52));
 
-    /** The tail falls to page two, oldest last. */
     $this->actingAs($admin)
         ->get('/backoffice/posts?'.$query.'&page=2')
         ->assertInertia(fn ($page) => $page
@@ -313,7 +309,6 @@ test('posters count the people behind the matching posts, busiest first', functi
     ]);
     Post::factory()->published()->for($leo)->for($threads)->create(['published_at' => now()->subDay()]);
 
-    /** Outside the range, and a thread reply: neither makes someone a poster. */
     Post::factory()->published()->for($quiet)->create(['published_at' => now()->subDays(40)]);
     $root = Post::factory()->published()->for($leo)->create(['published_at' => now()->subDay()]);
     Post::factory()->published()->for($quiet)->create(['published_at' => now()->subDay(), 'parent_id' => $root->id]);

@@ -66,10 +66,6 @@ test('admin users can view a user detail page', function () {
         );
 });
 
-/**
- * The spaces roster and the per-platform split are the organization's, and are
- * asserted on that page. This holds the line that they did not creep back.
- */
 test('the user detail page leaves the spaces roster to the organization page', function () {
     $admin = User::factory()->admin()->create();
     $user = User::factory()->create();
@@ -91,17 +87,14 @@ test('user detail counts created and imported posts separately', function () {
     $space = Space::factory()->for($user)->create();
     $account = Account::factory()->for($space)->create();
 
-    // Two authored root posts — created.
     $root = Post::factory()->for($user)->for($account)->create();
     Post::factory()->for($user)->for($account)->create();
 
-    // A thread reply — not counted (rolls up under its root).
     Post::factory()->for($user)->for($account)->create([
         'parent_id' => $root->id,
         'cluster_id' => $root->cluster_id,
     ]);
 
-    // A post pulled in from the platform for analytics — imported.
     Post::factory()->for($user)->for($account)->create([
         'metadata' => ['imported_at' => now()->toIso8601String()],
     ]);

@@ -53,10 +53,6 @@ it('404s an unknown link', function () {
     $this->get('/r/nothinghereatallmatching')->assertNotFound();
 });
 
-/**
- * Rotating is how a link is taken down, so the old token has to stop resolving
- * rather than merely stop being listed.
- */
 it('404s a token that has been rotated away', function () {
     $report = reportFor(Space::factory()->create());
     $old = $report->url();
@@ -99,11 +95,6 @@ it('covers only the accounts it names', function () {
         ->assertDontSee('Excluded Account');
 });
 
-/**
- * An id belonging to another space cannot be smuggled in by editing the row:
- * the accounts are read from the space and then filtered, never resurrected
- * from the stored ids.
- */
 it('ignores an account id from another space', function () {
     $space = Space::factory()->create();
     $foreign = Account::factory()->threads()->create(['display_name' => 'Someone Elses Brand']);
@@ -115,11 +106,6 @@ it('ignores an account id from another space', function () {
         ->assertDontSee('Someone Elses Brand');
 });
 
-/**
- * The report is the artefact that leaves the product and gets quoted back. A
- * metric the platform has stopped reporting must read as a gap here exactly as
- * it does on the page and in the CSV — never as the stale number still on disk.
- */
 it('blanks a metric whose health serves no value', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->threads()->for($space)->create([
@@ -142,11 +128,6 @@ it('blanks a metric whose health serves no value', function () {
     $response->assertSee('metric deprecated');
 });
 
-/**
- * A rate is a percentage, and it moves in percentage points. Keying the
- * formatting off a `unit` the rate payload does not carry printed a 6.47%
- * engagement rate as a bare "6" — a number that reads as six of something.
- */
 it('prints a rate as a percentage, not as a bare number', function () {
     $space = Space::factory()->create();
     $account = Account::factory()->threads()->for($space)->create([
@@ -193,11 +174,6 @@ it('lets the space owner mint a link and keeps everyone else out', function () {
         ->assertForbidden();
 });
 
-/**
- * The links live in a panel on the analytics page rather than behind a route
- * of their own, so the page has to carry them — and must not carry them to a
- * member who could not create one.
- */
 it('carries the share panel to the space owner and to nobody else', function () {
     $space = Space::factory()->create();
     $report = reportFor($space, ['title' => 'Quarterly wrap']);

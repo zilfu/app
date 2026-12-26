@@ -5,22 +5,14 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
 
 /**
- * The API mount must stay stateless.
+ * The API must not use the `web` group, because its CSRF check would refuse
+ * every write.
  *
- * Including the `web` group there starts a session and validates CSRF tokens.
- * Reads are exempt from CSRF, so this fails silently in one direction only:
- * every GET keeps working while every write answers 419 to a bearer-token
- * caller, which has no way to obtain a token.
- *
- * These assert middleware rather than round-tripping a request because
- * ValidateCsrfToken short-circuits on runningUnitTests(), so CSRF is invisible
- * to the test suite — a request-level test passes either way and would not have
- * caught the original regression.
+ * ValidateCsrfToken skips itself in tests, so these check the middleware
+ * instead of a response.
  */
 /**
- * The route's middleware with groups expanded to classes. `gatherMiddleware()`
- * alone returns group *names*, against which an assertion about a class inside
- * a group passes whether or not the group is applied.
+ * Get the route's middleware, with groups expanded to their classes.
  */
 function apiRouteMiddleware(string $name): array
 {

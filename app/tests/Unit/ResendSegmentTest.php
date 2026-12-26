@@ -6,8 +6,7 @@ use App\Services\ResendSegment;
 uses(Tests\TestCase::class);
 
 /**
- * Bind a mock Resend client onto the container alias the facade resolves, so
- * the real client (which requires an API key) is never constructed.
+ * Bind a mock, because the real Resend client needs an API key.
  */
 function fakeResendContacts(): Mockery\MockInterface
 {

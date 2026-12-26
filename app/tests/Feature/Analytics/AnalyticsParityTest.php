@@ -8,12 +8,6 @@ use App\Models\Post;
 use App\Models\Space;
 use App\Models\User;
 
-/**
- * The page, the API and MCP all read AccountReport and PostList, so the
- * guarantee worth pinning is not that each surface is individually correct but
- * that they cannot disagree. The old stack computed its numbers in three places
- * and drifted; if anyone reintroduces a per-surface transform, this test fails.
- */
 beforeEach(function () {
     $this->space = Space::factory()->for(\App\Models\Organization::factory()->state(['timezone' => 'Europe/Rome']))->create();
     $this->account = Account::factory()->threads()->for($this->space)->create([
@@ -37,9 +31,7 @@ function parityPost(Account $account, array $analytics, int $daysAgo = 1): Post
 }
 
 /**
- * A deferred prop is only resolved on the follow-up partial reload, so the
- * payload the page actually renders has to be read out of that reload rather
- * than off the initial response.
+ * Get a deferred prop the way the page does, from a partial reload.
  *
  * @return array<string, mixed>
  */
@@ -61,8 +53,7 @@ function parityPageProp(Space $space, string $prop, string $query): array
 }
 
 /**
- * The tool answers with a JSON document in a text block; decoding it is the
- * only way to compare it key for key against the other two surfaces.
+ * Decode the JSON that a tool answers with.
  *
  * @return array<string, mixed>
  */
@@ -107,12 +98,6 @@ it('serves the page, the api and mcp the identical report', function () {
         ->and($mcp)->toEqual($page);
 });
 
-/**
- * The post list is the reason all three surfaces were built on one service: a
- * ranking an agent reads over MCP and a ranking the reader sees on the page are
- * the same claim about the same posts, so they have to be the same rows in the
- * same order with the same nulls.
- */
 it('serves the page, the api and mcp the identical post list', function () {
     $quiet = parityPost($this->account, ['views' => 900, 'likes' => 1], daysAgo: 2);
     $liked = parityPost($this->account, ['views' => 10, 'likes' => 40], daysAgo: 4);
@@ -142,11 +127,6 @@ it('serves the page, the api and mcp the identical post list', function () {
         ->and($mcp)->toEqual($page);
 });
 
-/**
- * Health gating is the figure most likely to be re-derived per surface, because
- * it is the one a surface is tempted to "fix" with a coalesced zero. All three
- * must null the same cells for the same reason.
- */
 it('agrees across surfaces about a page of posts it cannot fully trust', function () {
     $account = Account::factory()->threads()->for($this->space)->create([
         'analytics_fetched_at' => null,

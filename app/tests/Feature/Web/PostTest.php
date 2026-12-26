@@ -193,7 +193,7 @@ it('paginates rows per post, not per cluster', function () {
     $account2 = Account::factory()->for($space)->create();
     $account3 = Account::factory()->for($space)->create();
 
-    // 16 three-account posts = 48 rows; cluster boundaries no longer bound pages.
+    // 16 posts for three accounts are 48 rows.
     for ($i = 0; $i < 16; $i++) {
         $clusterId = Str::ulid();
         Post::factory()->for($space->user)->for($account1)->create(['cluster_id' => $clusterId]);
@@ -293,7 +293,6 @@ it('separates a mixed-status cluster across tabs', function () {
     Post::factory()->error()->for($space->user)->for($account1)->create(['cluster_id' => $clusterId]);
     Post::factory()->published()->for($space->user)->for($account2)->create(['cluster_id' => $clusterId]);
 
-    // Errors holds the errored post (Queue is Scheduled/Processing only)...
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->get('/posts?tab=errors')
@@ -306,7 +305,6 @@ it('separates a mixed-status cluster across tabs', function () {
             )
         );
 
-    // ...while Sent shows the published one.
     $this->actingAs($space->user)
         ->withCookie('space_id', (string) $space->id)
         ->get('/posts?tab=sent')

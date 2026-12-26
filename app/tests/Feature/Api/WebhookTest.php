@@ -151,11 +151,6 @@ it('rotates the signing secret and returns the new one', function () {
         ->and($webhook->fresh()->secret)->toBe($rotated);
 });
 
-/**
- * The route is shared between web and API, and the webhooks page reveals the
- * new secret from flash data — so the Inertia branch has to redirect back with
- * it rather than answer in JSON.
- */
 it('flashes the new secret back to the webhooks page', function () {
     $space = Space::factory()->create();
     $webhook = Webhook::factory()->for($space)->create();
@@ -266,12 +261,6 @@ it('forbids another user from updating webhook', function () {
         ->assertForbidden();
 });
 
-/**
- * The secret is attached with `->additional()`, which Scramble cannot see, so
- * without the response attributes it silently drops out of openapi.json — and
- * with it, out of the generated SDK. An integrator reading only the types would
- * conclude signature verification is impossible.
- */
 it('documents the signing secret on every response that returns one', function () {
     $generator = app(Dedoc\Scramble\Generator::class);
     $spec = $generator(Scramble::getGeneratorConfig('default'));

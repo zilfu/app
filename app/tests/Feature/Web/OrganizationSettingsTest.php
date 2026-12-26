@@ -4,11 +4,6 @@ use App\Enums\OrganizationRole;
 use App\Models\Space;
 use App\Models\User;
 
-/**
- * The organization page and its two tabs. The team used to be a page of its own
- * at /settings/team; both tabs now answer for the organization holding the
- * current space, so which one a viewer gets depends on what they may do to it.
- */
 it('keeps the old team URL working', function () {
     $space = Space::factory()->create();
 
@@ -30,11 +25,6 @@ it('shows the owner their organization', function () {
             ->etc());
 });
 
-/**
- * A manager does not own the organization they work in, so its details have
- * nothing for them — but the team does, which is friendlier than a 403 on
- * the page the account menu points at.
- */
 it('sends a manager who does not own the organization to the team', function () {
     $space = Space::factory()->create();
     $member = User::factory()->create();
@@ -76,11 +66,6 @@ it('keeps content roles out of team management', function () {
         ->assertForbidden();
 });
 
-/**
- * The brand writes resolve the organization the same way the form did, so a
- * member cannot save one organization's brand onto another's — which is what
- * reading it off the viewer's own organization would have done.
- */
 it('refuses a brand save from someone who does not own the organization', function () {
     $space = Space::factory()->create();
     $member = User::factory()->create();

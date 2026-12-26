@@ -12,8 +12,7 @@ use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
     /**
-     * Built inline rather than from `Account::factory()->youtube()`: the sid is
-     * asserted on below, and the factory randomises it.
+     * The factory's id is random, and the tests check it.
      */
     $this->account = Account::factory()->create([
         'social' => 'youtube',
@@ -29,8 +28,7 @@ beforeEach(function () {
 });
 
 /**
- * A published post on the account under test, carrying the video id YouTube
- * will be asked about.
+ * Create a published post with the given video id.
  */
 function youtubePost(Account $account, ?string $videoId): Post
 {
@@ -42,8 +40,7 @@ function youtubePost(Account $account, ?string $videoId): Post
 }
 
 /**
- * The recorded reason per flagged metric, dropping the `since` timestamp so an
- * expectation reads as the claim being made.
+ * Get the recorded reason of each metric.
  *
  * @return array<string, string>
  */
@@ -73,8 +70,7 @@ it('maps video statistics onto post metrics', function () {
 
     $results = $this->driver->fetch($this->account, collect([$post]));
 
-    // YouTube serialises every counter as a quoted string, and favoriteCount is
-    // a deprecated structural zero that must never reach the catalogue.
+    // YouTube sends its counters as strings, and favoriteCount is deprecated.
     expect($results[$post->id])->toBe([
         'views' => 15230,
         'likes' => 412,
@@ -100,21 +96,13 @@ it('asks about every video in one call', function () {
     expect($results)->toHaveCount(3)
         ->and($results[$posts[1]->id])->toBe(['views' => 20, 'likes' => 2, 'comments' => 1]);
 
-    // One call for the whole run: videos.list costs a quota unit per call, not
-    // per id, so a call per post would burn the project's daily allowance.
+    // YouTube charges its quota per call, not per id.
     Http::assertSentCount(1);
 
     Http::assertSent(fn ($request) => $request['part'] === 'statistics'
         && $request['id'] === 'vid-a,vid-b,vid-c');
 });
 
-/**
- * Two rows can name the same video — a retried publish, or the same clip
- * scheduled to the channel twice. Keying the map one post deep left every row
- * but the last showing no views, likes or comments forever, and because nothing
- * flags a video this call did not answer for, the page read that absence as a
- * measured zero rather than as something uncollected.
- */
 it('gives every post naming the same video its statistics', function () {
     $first = youtubePost($this->account, 'vid-shared');
     $second = youtubePost($this->account, 'vid-shared');
@@ -176,12 +164,6 @@ it('skips posts with no stored video id', function () {
     Http::assertNothingSent();
 });
 
-/**
- * A video with comments disabled omits commentCount, and a video with likes
- * hidden omits likeCount. Writing a zero there would be a fabrication that
- * survives forever, because the collection job merges each run into the stored
- * blob and never overwrites a value with an absence.
- */
 it('writes no key for a statistic the video omits and flags nothing', function () {
     $post = youtubePost($this->account, 'vid-nocomments');
 
@@ -224,11 +206,6 @@ it('fetches channel statistics', function () {
     Http::assertSent(fn ($request) => $request['part'] === 'statistics' && $request['mine'] === 'true');
 });
 
-/**
- * No scope makes a channel un-hide its subscriber count, so the metric is
- * recorded as NotSupported rather than PermissionMissing — offering a reconnect
- * that cannot work is worse than saying plainly that YouTube will not report it.
- */
 it('omits a hidden subscriber count and records it as unsupported', function () {
     Http::fake([
         'www.googleapis.com/youtube/v3/channels*' => Http::response([
@@ -266,13 +243,6 @@ it('omits a subscriber count the channel did not report at all', function () {
     ]);
 });
 
-/**
- * The account scope needs the same permission branch the post scope has. Without
- * it a withdrawn grant fell through to `report()` — a 403 is neither 429 nor
- * >=500 — so a channel whose grant was revoked filed a Sentry event every four
- * hours forever, and the report showed a measured-looking absence instead of a
- * reconnect prompt.
- */
 it('flags every account metric and stops reporting when the token lacks the scope', function (int $status, array $errors) {
     Exceptions::fake();
 
@@ -296,7 +266,6 @@ it('flags every account metric and stops reporting when the token lacks the scop
     'a rejected token' => [401, [['domain' => 'global', 'reason' => 'authError']]],
 ]);
 
-/** The post catalogue is a separate call, so a channel refusal must not speak for it. */
 it('leaves the post metrics unflagged when only the channel call is refused', function () {
     Exceptions::fake();
 
@@ -339,10 +308,8 @@ it('returns no account metrics and reports when the channel call fails', functio
 });
 
 /**
- * Google answers quota exhaustion with 403 — the same status it uses for a
- * withdrawn permission — so classification has to read its reason string.
- * A flag raised here would outlive the outage and tell the user to reconnect a
- * channel that was never broken.
+ * Google answers 403 for a spent quota as well, so only the reason tells them
+ * apart.
  */
 it('records nothing when the daily quota is exhausted', function () {
     Exceptions::fake();
@@ -382,8 +349,6 @@ it('flags every post metric and aborts the run when the token lacks the scope', 
 
     expect($this->driver->fetch($this->account, $posts))->toBeEmpty();
 
-    // The refusal is a property of the token, so the second chunk is never sent
-    // and the whole post catalogue is uncollected.
     Http::assertSentCount(1);
 
     expect(youtubeMetricReasons($this->account))->toBe([
@@ -444,12 +409,6 @@ it('returns empty and sends nothing when there are no posts', function () {
     Http::assertNothingSent();
 });
 
-/**
- * The catalogue is the honest statement of what these two Data API calls can
- * report. Watch time, impressions and retention belong to the YouTube
- * Analytics API, which this integration does not request, so nothing here may
- * imply them.
- */
 it('describes exactly the metrics the data api can collect', function () {
     $set = $this->driver->metricSet($this->account);
 

@@ -34,11 +34,6 @@ it('wears the organization brand in every space it owns', function () {
     expect($second->effectiveBranding()->hideZilfu)->toBeTrue();
 });
 
-/**
- * The name is a column and the brand is a jsonb blob, but one form posts both
- * — the split is storage, not something the page should make the reader think
- * about.
- */
 it('saves the name and the brand in one request', function () {
     $user = User::factory()->create();
     Space::factory()->for($user)->for($user->currentOrganization())->create();
@@ -58,8 +53,6 @@ it('saves the name and the brand in one request', function () {
     expect($organization->branding['accent'])->toBe('#123456');
     expect($organization->branding['footer'])->toBe('Hi');
     expect($organization->branding['hide_zilfu'])->toBeTrue();
-    /* The name stays in its column; a copy in the blob would be a second
-       authority on what the organization is called. */
     expect($organization->branding)->not->toHaveKey('name');
 });
 
@@ -75,12 +68,7 @@ it('keeps a logo the form did not post', function () {
 });
 
 /**
- * PNG, because the shared ImageOptimizer encodes to JPEG and JPEG has no alpha
- * channel — running a logo through it composites the transparent background
- * onto black and leaves a rectangle in the corner of every client report.
- *
- * The aspect ratio is kept: the square boxes that display it crop with
- * `object-fit: cover`, so cropping here as well would discard pixels twice.
+ * JPEG has no transparency, so it would put the logo on a black background.
  */
 it('stores the logo as a png, bounded but not cropped', function () {
     Storage::fake('s3');
@@ -119,11 +107,6 @@ it('rejects an accent that is not a hex colour', function () {
         ->assertSessionHasErrors('accent');
 });
 
-/**
- * The switcher used to print the owner's plan here, which is owner-only, so a
- * member read a workspace name over a blank line. Whose workspace it is is not
- * billing information, so it goes to everyone in the space.
- */
 it('shares the organization name with members, not just the owner', function () {
     $owner = User::factory()->create();
     $organization = $owner->currentOrganization();
@@ -142,12 +125,6 @@ it('shares the organization name with members, not just the owner', function () 
     }
 });
 
-/**
- * A page prop shadows a shared one. The brand page used to return an
- * {id, name} object under `organization`, which is the key the sidebar's
- * switcher reads as a plain string — so opening this page fed an object into a
- * `<span>` and the whole app went to the error boundary.
- */
 it('does not shadow the shared organization prop with an object', function () {
     $user = User::factory()->create();
     $user->currentOrganization()->update(['name' => 'Harbour & Co']);

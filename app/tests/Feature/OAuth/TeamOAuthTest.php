@@ -150,11 +150,9 @@ it('callback rejects when owner has hit free quota between redirect and callback
     $member = User::factory()->create();
     $space->members()->attach($member->id, ['permissions' => ['manage_accounts'], 'joined_at' => now()]);
 
-    // State is generated when redirect was issued; in this test we simulate
-    // that quota was exhausted on the owner's side after redirect.
+    // Fill the owner's quota after the redirect.
     $state = OAuthState::encode('threads', $space->id, $member->id);
 
-    // Fill owner's free quota now.
     teamDistinctAccounts($space, \App\Enums\Plan::Free->accountLimit());
 
     $this->actingAs($member)
@@ -162,7 +160,6 @@ it('callback rejects when owner has hit free quota between redirect and callback
         ->assertRedirect(route('settings.accounts'))
         ->assertSessionHas('oauth_error', 'Workspace is at capacity. Ask the owner to upgrade to connect more.');
 
-    // No new account beyond the seeded quota-fillers.
     expect(Account::query()->where('space_id', $space->id)->count())
         ->toBe(\App\Enums\Plan::Free->accountLimit());
 });

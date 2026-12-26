@@ -110,11 +110,6 @@ it('names whichever platform the account belongs to', function () {
         ->toContain('Threads refused to publish this post for @atlas');
 });
 
-/**
- * Only identity and permission are decided answers. Everything else keeps the
- * retries it has always had — a 400 from Meta routinely means a container it
- * has not finished processing, which a later attempt clears.
- */
 it('leaves retryable statuses to the queue', function (int $status) {
     expect($this->refusal->from(refusalFor($status), $this->account))->toBeNull();
 })->with([400, 404, 408, 429, 500, 502, 503]);
@@ -127,22 +122,10 @@ function googleRefusal(string $reason): RequestException
     ]]));
 }
 
-/**
- * Google answers a throttle with the same 403 it uses for a withdrawn
- * permission. Reading only the status told the user to reconnect a channel that
- * is working perfectly, so the reason in the body decides — and a throttle does
- * clear inside the job's own retry budget.
- */
 it('leaves a google throttle to the queue', function (string $reason) {
     expect($this->refusal->from(googleRefusal($reason), $this->account))->toBeNull();
 })->with(['rateLimitExceeded', 'userRateLimitExceeded', 'backendError']);
 
-/**
- * A spent daily quota is the one Google reason that is neither. It resets at
- * midnight Pacific, so all three attempts get the identical 403 minutes apart —
- * three Sentry events and three API calls for a verdict that could not have
- * changed. It fails once instead, and says the thing the writer can act on.
- */
 it('fails a spent daily quota once instead of retrying into a wall', function (string $reason) {
     $refused = $this->refusal->from(googleRefusal($reason), $this->account);
 
@@ -152,7 +135,6 @@ it('fails a spent daily quota once instead of retrying into a wall', function (s
         ->and($refused->getMessage())->toContain('schedule the post again tomorrow');
 })->with(['quotaExceeded', 'dailyLimitExceeded']);
 
-/** Nothing is wrong with the connection, so nothing here suggests reconnecting. */
 it('does not tell the owner to reconnect over a quota they did not spend', function () {
     expect($this->refusal->from(googleRefusal('quotaExceeded'), $this->account)->getMessage())
         ->not->toContain('Reconnect')
@@ -203,7 +185,6 @@ it('refuses a meta 400 for a revoked token and asks for a reconnect', function (
         ->and($refused->getMessage())->toBe('Instagram no longer accepts the connection for @atlas. Reconnect the account, then schedule this post again.');
 });
 
-/** Every other 400 keeps its retries: a container Meta is still processing clears. */
 it('keeps retrying a meta 400 that is not about the shape', function () {
     $account = Account::factory()->instagram()->create();
 

@@ -11,9 +11,7 @@ beforeEach(function () {
 });
 
 /**
- * The fake disk is local, so an object's age is its file mtime and can be set.
- * Everything written by a test is new, which is what the floors are there to
- * spare — so anything a test wants collected has to be aged first.
+ * Write a file that looks the given number of days old.
  */
 function aged(string $path, int $days): string
 {
@@ -29,8 +27,9 @@ function storedRow(string $path): Media
 }
 
 /**
- * Push a row's `updated_at` past the floor. Not through the model: the column
- * is not fillable, and saving would stamp it back to now.
+ * Make a row look old enough to be swept.
+ *
+ * Saving the model would reset its `updated_at`.
  */
 function settled(Media $media): Media
 {
@@ -50,11 +49,6 @@ it('deletes an original no row points at, and keeps the ones that are pointed at
     Storage::disk('s3')->assertMissing($orphan);
 });
 
-/**
- * The lookup runs the other way round from the snapshot sweeps: a derivative
- * directory is a hash of the object's path, not an id to match a row against,
- * so the keep-set is built from the rows and the disk is checked against it.
- */
 it('deletes the copies made from an object nothing points at any more', function () {
     $live = storedRow('media/live.jpg');
     $keptCopy = aged(PublishMediaPreparer::derivativeDirectory($live).'/abc1234567.jpg', 30);
@@ -68,10 +62,6 @@ it('deletes the copies made from an object nothing points at any more', function
     Storage::disk('s3')->assertMissing($orphanedCopy);
 });
 
-/**
- * A derivative is written and read minutes apart inside one publish run. A
- * sweep that took a fresh one would 404 a post already holding its URL.
- */
 it('leaves a copy young enough to belong to a publish in flight', function () {
     $gone = new Media(['path' => 'media/deleted.jpg']);
     $fresh = aged(PublishMediaPreparer::derivativeDirectory($gone).'/abc1234567.jpg', 0);
@@ -81,11 +71,6 @@ it('leaves a copy young enough to belong to a publish in flight', function () {
     Storage::disk('s3')->assertExists($fresh);
 });
 
-/**
- * Ingest moves the object to `media/`, so nothing under `uploads/` is ever
- * referenced — but a composer left open still holds its signed upload, and
- * saving that draft days later has to find the file where it was put.
- */
 it('deletes a stale upload and leaves a recent one for the draft that may still save it', function () {
     $stale = aged('uploads/1/stale.jpg', 30);
     $recent = aged('uploads/1/recent.jpg', 2);
@@ -107,10 +92,6 @@ it('sweeps imported objects on the same terms as uploaded ones', function () {
     Storage::disk('s3')->assertMissing($orphan);
 });
 
-/**
- * An original outlives its rows by a month, because this is the one prefix
- * where being wrong costs an asset rather than a copy that can be made again.
- */
 it('leaves an unreferenced original alone until it is a month old', function () {
     $recent = aged('media/recent.jpg', 10);
 
@@ -119,11 +100,6 @@ it('leaves an unreferenced original alone until it is a month old', function () 
     Storage::disk('s3')->assertExists($recent);
 });
 
-/**
- * The bucket also holds bio page and account assets, described by no media row
- * at all. A sweep that walked the bucket rather than the media prefixes would
- * take every one of them.
- */
 it('does not touch the prefixes other models own', function () {
     $others = [
         aged('avatars/'.fake()->uuid().'.jpg', 400),
@@ -149,12 +125,6 @@ it('deletes nothing on a dry run, and says what it would have taken', function (
     Storage::disk('s3')->assertExists($orphan);
 });
 
-/**
- * The backlog `Api\PostController::update` stranded before it learned to clean
- * up after itself. Both halves in one run: the row goes because nothing can
- * reach it, and the object goes because the row is no longer there to account
- * for it.
- */
 it('deletes an unreachable row and collects what it was holding', function () {
     $path = aged('media/stranded.jpg', 90);
     $stranded = settled(storedRow($path));
@@ -167,11 +137,6 @@ it('deletes an unreachable row and collects what it was holding', function () {
     Storage::disk('s3')->assertMissing($copy);
 });
 
-/**
- * A row detached moments ago may be on its way to another post, and one being
- * filed right now has no `post_id` yet either. Neither is a leak, and the
- * object underneath both is still worth keeping.
- */
 it('leaves a row that has only just come loose', function () {
     $path = aged('media/in-flight.jpg', 90);
     $row = storedRow($path);
@@ -182,9 +147,6 @@ it('leaves a row that has only just come loose', function () {
     Storage::disk('s3')->assertExists($path);
 });
 
-/**
- * A library asset is reachable by definition — it is what the library lists.
- */
 it('leaves a library row alone however old it is', function () {
     $space = App\Models\Space::factory()->create();
     $library = settled(Media::factory()->create([
@@ -199,8 +161,7 @@ it('leaves a library row alone however old it is', function () {
 });
 
 /**
- * Stand in for a bucket that cannot be reached: every listing fails until
- * `$failures` of them have, and the ones after that go to the real disk.
+ * Make the bucket unreachable for the given number of listings.
  */
 function unreachableFor(int $failures): void
 {
@@ -220,10 +181,6 @@ function unreachableFor(int $failures): void
     Storage::set('s3', $flaky);
 }
 
-/**
- * A connection to the bucket that drops for a moment comes back by itself.
- * The sweep waits for it rather than failing the night's run.
- */
 it('tries a listing again when the bucket cannot be reached for a moment', function () {
     Sleep::fake();
     $orphan = aged('uploads/abandoned.jpg', 30);
@@ -235,9 +192,6 @@ it('tries a listing again when the bucket cannot be reached for a moment', funct
     Sleep::assertSleptTimes(2);
 });
 
-/**
- * An outage that outlasts the waits is not a blip, and has to be heard about.
- */
 it('fails when the bucket stays out of reach', function () {
     Sleep::fake();
     $orphan = aged('uploads/abandoned.jpg', 30);

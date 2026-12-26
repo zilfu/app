@@ -5,14 +5,14 @@ use App\Features\Flags;
 use App\Models\User;
 use Laravel\Pennant\Feature;
 
-// The test default keeps flags in memory, which does not last across the
-// requests of one test. The database is also what a real server uses.
+// The default store is in memory, and doesn't last across the requests of a
+// test.
 beforeEach(fn () => config(['pennant.default' => 'database']));
 
 test('admin sees every flag with who has it', function () {
     $admin = User::factory()->admin()->create();
     Flags::setForPerson(AssistantChat::class, User::factory()->create(), true);
-    // Someone who only opened the app has a stored "off", and is not counted.
+    // Opening the app stores an "off", which must not count.
     Feature::for(User::factory()->create())->active(AssistantChat::class);
 
     $this->actingAs($admin)

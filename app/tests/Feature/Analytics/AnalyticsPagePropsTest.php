@@ -6,14 +6,6 @@ use App\Models\Space;
 use App\Services\Analytics\Reporting\AccountReport;
 use Carbon\Carbon;
 
-/**
- * The page ships six props: the picker, the window and two deferred payloads.
- *
- * Everything the old eight props carried separately — the previous period, top
- * posts and follower history — now arrives inside one report computed
- * server-side, so the page cannot render a comparison built from a different
- * range than the totals beside it.
- */
 beforeEach(function () {
     $this->space = Space::factory()->create();
     $this->account = Account::factory()->threads()->for($this->space)->create([
@@ -90,13 +82,6 @@ it('carries the previous period and audience inside the report', function () {
         );
 });
 
-/**
- * A sort key outlives the account it was chosen on: a bookmark, a shared link
- * or a switch to a platform with a different catalogue all arrive carrying one
- * this account never declared. REST answers that with a 422, but the page would
- * then render an error where the reader's posts should be, so it falls back and
- * the payload says which key it actually applied.
- */
 it('falls back to the default sort rather than erroring on a key this account does not have', function () {
     Post::factory()->for($this->space->user)->for($this->account)->published()->create([
         'published_at' => now()->subDay(),

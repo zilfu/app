@@ -12,10 +12,14 @@ use Intervention\Image\Laravel\Facades\Image;
 beforeEach(function () {
     Storage::fake('s3');
 
-    /** The table as shipped, kept for the one test that is about that table. */
+    /**
+     * The shipped limits, for the test that checks them.
+     */
     $this->networks = config('media.publish');
 
-    /** Small enough that a test fixture genuinely trips them. */
+    /**
+     * Small enough for a test image to exceed.
+     */
     config([
         'media.publish.x' => ['max_bytes' => 2000, 'max_width' => null],
         'media.publish.linkedin' => ['max_bytes' => 5 * 1024 * 1024, 'max_width' => null],
@@ -40,8 +44,7 @@ function storedImage(int $width = 1200, int $height = 900): Media
 }
 
 /**
- * A PNG, because the derivative is always JPEG and a JPEG original would let a
- * copy that never touched its mime pass for a correct one.
+ * Store a PNG, because a copy is always a JPEG and the two must differ.
  */
 function storedPng(int $width = 1200, int $height = 900): Media
 {
@@ -60,7 +63,7 @@ function storedPng(int $width = 1200, int $height = 900): Media
 }
 
 /**
- * A WebP, which is on the upload list and on neither Meta surface's.
+ * Store a WebP, which neither Meta network accepts.
  */
 function storedWebp(int $width = 1200, int $height = 900): Media
 {
@@ -95,11 +98,6 @@ it('publishes a resized copy when the original is too heavy for the network', fu
         ->and(Storage::disk('s3')->size($prepared->path))->toBeLessThanOrEqual(2000);
 });
 
-/**
- * The whole reason this happens at publish rather than at upload: the same
- * photo goes out shrunk to the network that cannot take it and untouched to
- * the one that can.
- */
 it('fits the same image differently per network', function () {
     $media = storedImage();
     $preparer = app(PublishMediaPreparer::class);
@@ -136,14 +134,6 @@ it('reuses a derivative it already made', function () {
         ->and(Storage::disk('s3')->lastModified($second->path))->toBe($stamp);
 });
 
-/**
- * Attaching a photo to a post replicates the row, so one photo going out to
- * seven accounts reaches this class as seven rows with seven ids over a single
- * upload. Keyed by the row, each would decode and resize the same bytes into a
- * directory of its own — seven passes on the worker for seven identical
- * objects. The resizer is told it will be called once, because that is the
- * whole claim.
- */
 it('shares one derivative between the rows that point at the same upload', function () {
     $upload = storedImage();
     $replica = $upload->replicate(['id']);
@@ -194,11 +184,6 @@ it('shares matching derivatives across networks while keeping TikTok dimensions 
         ->and(Storage::disk('s3')->allFiles('media/derivatives'))->toHaveCount(3);
 });
 
-/**
- * LinkedIn caps the whole frame rather than an axis — 36,152,320 pixels — and
- * that number used to be the upload limit, which turned one network's rule
- * into a refusal for every network. Here it is what it always was: a resize.
- */
 it('shrinks an image to a network that caps the whole frame', function () {
     config(['media.publish.linkedin' => ['max_bytes' => 5 * 1024 * 1024, 'max_width' => null, 'max_pixels' => 500_000]]);
 
@@ -211,11 +196,6 @@ it('shrinks an image to a network that caps the whole frame', function () {
         ->and($prepared->width / $prepared->height)->toBeLessThan(1.34);
 });
 
-/**
- * A frame cap that does not bind must not cost a copy. X and LinkedIn ask for
- * the same 5 MB, so keying the derivative on a number that changed nothing
- * would decode the same photo twice to write the same file twice.
- */
 it('still shares a copy with X while the frame cap does not bind', function () {
     config([
         'media.publish.x' => ['max_bytes' => 2000, 'max_width' => null],
@@ -255,13 +235,7 @@ it('narrows an image to a network that caps width', function () {
 });
 
 /**
- * The case big images hid. A 1024px PNG is inside Instagram's 8 MB and its
- * 1440px, so nothing rewrote it, and Meta — which documents JPEG as the only
- * format it supports — refused the container. It is also what most image
- * generators emit by default, so it is the AI workflow that hit it.
- *
- * Against the shipped table rather than the stand-in the rest of this file
- * resizes over, because the format rule is a claim about that table.
+ * This checks the shipped limits, not the ones above.
  */
 it('converts an image for a network that takes no other format, though it fits', function () {
     config(['media.publish' => $this->networks]);
@@ -286,10 +260,6 @@ it('leaves a PNG alone for a network that takes PNG', function () {
         ->toBe($media->path);
 });
 
-/**
- * Threads documents JPEG and PNG, so this is not Instagram's rule alone, and
- * what it catches is the third format we accept on upload.
- */
 it('converts a WebP for a network that documents JPEG and PNG', function () {
     config(['media.publish' => $this->networks]);
 
@@ -301,11 +271,6 @@ it('converts a WebP for a network that documents JPEG and PNG', function () {
         ->and($prepared->mime)->toBe('image/jpeg');
 });
 
-/**
- * TikTok refuses a PNG out of band: the init call answers 200 with a publish
- * id, and only the status poll reports file_format_check_failed while it pulls
- * the file. Unlisted, it converted nothing and every PNG photo post failed.
- */
 it('converts a PNG for TikTok, which takes only JPEG and WebP', function () {
     config(['media.publish' => $this->networks]);
 
@@ -327,10 +292,6 @@ it('leaves a WebP alone for TikTok, which takes it', function () {
         ->toBe($media->path);
 });
 
-/**
- * Converting costs a decode and an encode on the worker and buys nothing for a
- * file the network already takes.
- */
 it('converts nothing for a file the network takes as it is', function () {
     config(['media.publish' => $this->networks]);
 
@@ -341,10 +302,6 @@ it('converts nothing for a file the network takes as it is', function () {
         ->and(Storage::disk('s3')->allFiles('media/derivatives'))->toBeEmpty();
 });
 
-/**
- * LinkedIn uploads the bytes under the mime the Media reports, so a copy still
- * describing the upload would PUT JPEG bytes as a PNG.
- */
 it('describes the derivative it points at, not the original', function () {
     $media = storedPng();
 
@@ -357,10 +314,7 @@ it('describes the derivative it points at, not the original', function () {
 });
 
 /**
- * The cached branch never saw the resize, so it has to read the derivative
- * back. Overwriting the cache with a differently sized image is what tells the
- * two apart: a copy describing what a fresh resize would have produced reports
- * 100x75, one describing the object on the disk reports 64x48.
+ * The cached copy has another size, which shows that it is read from the disk.
  */
 it('describes a cached derivative by reading it off the disk', function () {
     $media = storedPng();
@@ -378,10 +332,6 @@ it('describes a cached derivative by reading it off the disk', function () {
         ->and($prepared->size)->toBe(Storage::disk('s3')->size($path));
 });
 
-/**
- * Re-describing the copy is only safe because it is a copy — the row, and the
- * instance it was handed, still describe the PNG that was uploaded.
- */
 it('re-describes the copy without touching the row it came from', function () {
     $media = storedPng();
     $uploadedSize = $media->size;
@@ -399,12 +349,6 @@ it('re-describes the copy without touching the row it came from', function () {
         ->size->toBe($uploadedSize);
 });
 
-/**
- * A CMYK JPEG, an animated WebP, a 16-bit PNG: files the probe measures happily
- * and the limits wave through, and GD then refuses. Losing the post over a copy
- * it never needed is the worse outcome, so the upload goes out and the network
- * says whether it takes it.
- */
 it('publishes the original when the decoder refuses the image', function () {
     $media = storedPng();
 
@@ -429,13 +373,6 @@ it('publishes the original when the decoder refuses the image', function () {
         ->and(Storage::disk('s3')->allFiles(PublishMediaPreparer::derivativeDirectory($media)))->toBeEmpty();
 });
 
-/**
- * The other half of that boundary, in the shape it actually arrives in: the
- * disks are configured not to throw, so a refused write answers `false` rather
- * than raising. Reading that as a write is not a decoder problem to publish
- * around — it would hand the driver a copy pointing at an object nobody wrote,
- * so it goes up and the job retries.
- */
 it('lets a disk that refuses the derivative fail the job', function () {
     $media = storedPng();
     $bytes = Storage::disk('s3')->get('media/photo.png');
@@ -450,13 +387,6 @@ it('lets a disk that refuses the derivative fail the job', function () {
         ->toThrow(RuntimeException::class, 'Could not write the resized image to the [s3] disk.');
 });
 
-/**
- * The read is the same boundary from the other side, and it lands elsewhere: a
- * disk that will not hand over the original has taken nothing away, since the
- * upload is still where the networks look for it. Never reaching a write is
- * what makes that safe — the mock would refuse a `put` it was never told to
- * expect.
- */
 it('publishes the original when the disk will not hand over the upload', function () {
     $media = storedPng();
 
