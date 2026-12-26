@@ -44,6 +44,11 @@ const faq = [
       "Yes. Reels, carousels of up to 10 photos or videos, and single photos all publish on their own at the time you pick. No reminders, no finishing the post on your phone.",
   },
   {
+    question: "How long can a Reel be?",
+    answer:
+      "Up to 15 minutes and 300 MB, the most that Instagram accepts from a scheduler. Videos inside a carousel can be up to 60 seconds each.",
+  },
+  {
     question: "Is it safe to schedule Instagram posts with Zilfu?",
     answer:
       "Yes. You connect through Instagram's official login, so Zilfu never sees your password, and you can remove access from your Instagram settings at any time.",

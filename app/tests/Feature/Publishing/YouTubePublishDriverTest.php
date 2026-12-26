@@ -465,7 +465,7 @@ it('streams the video to a temporary file and clears it up afterwards', function
         && ($request->toPsrRequest()->getBody()->getSize() ?? 0) === 0
     );
 
-    expect(glob(sys_get_temp_dir().'/youtube-upload-*'))->toBe([]);
+    expect(glob(sys_get_temp_dir().'/publish-upload-*'))->toBe([]);
 });
 
 it('clears the temporary file when the upload fails', function () {
@@ -482,7 +482,7 @@ it('clears the temporary file when the upload fails', function () {
         'metadata' => ['title' => 'My video'],
     ]))->toThrow(RuntimeException::class);
 
-    expect(glob(sys_get_temp_dir().'/youtube-upload-*'))->toBe([]);
+    expect(glob(sys_get_temp_dir().'/publish-upload-*'))->toBe([]);
 });
 
 it('claims a video an earlier attempt already finished uploading', function () {

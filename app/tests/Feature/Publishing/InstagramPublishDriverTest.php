@@ -5,7 +5,9 @@ use App\Models\Account;
 use App\Models\Media;
 use App\Models\Post;
 use App\Services\Publishing\Drivers\InstagramPublishDriver;
+use Carbon\CarbonInterval;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 beforeEach(function () {
     $this->account = Account::factory()->instagram()->create();
@@ -117,3 +119,28 @@ it('throws on container error status', function () {
         'media' => collect([$media]),
     ]);
 })->throws(RuntimeException::class, 'Invalid media');
+
+it('gives a long Reel minutes to process, within the time the job has', function () {
+    Sleep::fake();
+
+    Http::fake([
+        'graph.instagram.com/v22.0/*/media' => Http::response(['id' => 'container-vid']),
+        'graph.instagram.com/v22.0/container-vid*' => Http::response(['status_code' => 'IN_PROGRESS']),
+    ]);
+
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+    $media = Media::factory()->video()->create(['post_id' => $post->id]);
+
+    expect(fn () => $this->driver->publish($this->account, ['content' => 'Long', 'media' => collect([$media])]))
+        ->toThrow(RuntimeException::class, 'timed out');
+
+    $slept = 0;
+    Sleep::assertSlept(function (CarbonInterval $duration) use (&$slept) {
+        $slept += $duration->totalSeconds;
+
+        return true;
+    }, 96);
+
+    expect($slept)->toBeGreaterThan(300)
+        ->and($slept)->toBeLessThan((new App\Jobs\PublishPost($post))->timeout);
+});

@@ -3,7 +3,7 @@ title: Pinterest
 description: Connect a Pinterest account to Zilfu and publish image and video Pins to your boards.
 section: Networks
 order: 360
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 Zilfu publishes image and video Pins to your boards and collects analytics.
@@ -22,7 +22,7 @@ You connect one account at a time.
 ## What you can post
 
 - **One image.** If you add several, only the first is used.
-- **One video with a cover image.** Add the video first, then an image. The video can be up to 140 seconds, 1920 px wide, and 512 MB.
+- **One video with a cover image.** Add the video first, then an image. The video can be up to 5 minutes, 1920 px wide, and 1 GB.
 
 Text is required, up to 500 characters. It becomes the description of the Pin.
 

@@ -3,7 +3,7 @@ title: Threads
 description: Connect a Threads account to Zilfu and publish text, images, videos, and multi-part threads.
 section: Networks
 order: 330
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 Zilfu publishes text, images, videos, and carousels to Threads. It also collects replies and analytics.
@@ -22,7 +22,7 @@ You connect one account at a time.
 - **Text only**, up to 500 characters.
 - **One image or video**, with text.
 - **Several images or videos** as a carousel, with text.
-- **Videos** can be up to 140 seconds, 1920 px wide, and 512 MB.
+- **Videos** can be up to 5 minutes, 1920 px wide, and 1 GB.
 
 Text is always required.
 

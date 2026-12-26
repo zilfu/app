@@ -15,6 +15,12 @@ class FacebookPublishDriver implements PublishDriver
 {
     use DetectsScopeDenial;
 
+    /**
+     * How long Facebook gets to answer, in seconds, while it may still be
+     * fetching the video. Giving up early would make the retry post it twice.
+     */
+    private const VIDEO_TIMEOUT = 330;
+
     public function replyKind(): ?ReplyKind
     {
         return ReplyKind::Comment;
@@ -150,7 +156,7 @@ class FacebookPublishDriver implements PublishDriver
      */
     private function publishVideo(string $pageId, string $token, string $videoUrl, ?string $content): array
     {
-        $response = Http::asForm()->post("https://graph.facebook.com/v22.0/{$pageId}/videos", [
+        $response = Http::asForm()->timeout(self::VIDEO_TIMEOUT)->post("https://graph.facebook.com/v22.0/{$pageId}/videos", [
             'file_url' => $videoUrl,
             'description' => $content ?? '',
             'access_token' => $token,

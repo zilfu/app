@@ -298,13 +298,14 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
     {
         $limits = app(MediaLimits::class);
         $measurer = app(MediaMeasurer::class);
+        $inCarousel = $post->media->count() > 1;
 
         foreach ($post->media as $media) {
             if ($media->type === MediaType::Image && ($media->width ?? 0) <= 0) {
                 $measurer->measure($media);
             }
 
-            $violation = $limits->violation($media, $post->account?->social)
+            $violation = $limits->violation($media, $post->account?->social, $inCarousel)
                 ?? $limits->shapeViolation($media, $post->account?->social);
 
             if ($violation !== null) {

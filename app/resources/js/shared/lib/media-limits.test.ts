@@ -14,9 +14,9 @@ const limits: MediaLimits = {
   upload: { image: 100 * 1024 * 1024, video: 2 * 1024 * 1024 * 1024 },
   image: { max_bytes: 32 * 1024 * 1024, max_pixels: 60_000_000 },
   video: {
-    max_bytes: 512 * 1024 * 1024,
+    max_bytes: 1024 * 1024 * 1024,
     max_width: 1920,
-    max_duration: 140,
+    max_duration: 1200,
   },
 };
 
@@ -107,10 +107,10 @@ describe("mediaIssue", () => {
   });
 
   it("reports a video running longer than the limit", () => {
-    const long = media({ type: "video", mime: "video/mp4", duration: 214 });
+    const long = media({ type: "video", mime: "video/mp4", duration: 1200.4 });
 
     expect(mediaIssue(long, limits)).toBe(
-      "This video runs 214s; the maximum is 140s. Trim it and upload it again.",
+      "This video runs 20 min 1s; the maximum is 20 min. Trim it and upload it again.",
     );
   });
 
@@ -186,43 +186,68 @@ describe("uploadIssue", () => {
 });
 
 describe("videoLimitsAcross", () => {
-  const withOverride: MediaLimits = {
+  const withOverrides: MediaLimits = {
     ...limits,
-    video_overrides: { youtube: { max_duration: 180 } },
+    video_overrides: {
+      instagram: {
+        max_bytes: 300 * 1024 * 1024,
+        max_duration: 900,
+        max_carousel_duration: 60,
+      },
+      threads: { max_duration: 300 },
+    },
   };
 
+  function clip(duration: number, overrides: Partial<Media> = {}): Media {
+    return media({
+      type: "video",
+      mime: "video/mp4",
+      name: "clip.mp4",
+      width: 1080,
+      height: 1920,
+      duration,
+      ...overrides,
+    });
+  }
+
   it("gives back the globals when nothing is selected", () => {
-    expect(videoLimitsAcross(withOverride, [])).toEqual(limits.video);
+    expect(videoLimitsAcross(withOverrides, [])).toEqual(limits.video);
   });
 
-  it("gives back the globals for a network that raises nothing", () => {
-    expect(videoLimitsAcross(withOverride, ["x"])).toEqual(limits.video);
+  it("gives back the globals for a network without limits of its own", () => {
+    expect(videoLimitsAcross(withOverrides, ["x"])).toEqual(limits.video);
   });
 
-  it("raises the ceiling for a network that documents a longer one", () => {
-    expect(videoLimitsAcross(withOverride, ["youtube"]).max_duration).toBe(180);
+  it("applies the limits of a network that takes less", () => {
+    expect(videoLimitsAcross(withOverrides, ["instagram"])).toEqual({
+      max_bytes: 300 * 1024 * 1024,
+      max_width: 1920,
+      max_duration: 900,
+    });
   });
 
   it("takes the strictest of a mixed selection, since one file goes to all of them", () => {
-    expect(videoLimitsAcross(withOverride, ["youtube", "x"]).max_duration).toBe(140);
-  });
-
-  it("leaves the limits nobody raised alone", () => {
-    expect(videoLimitsAcross(withOverride, ["youtube"]).max_width).toBe(1920);
-  });
-
-  it("clears a three-minute cut for a youtube-only post and refuses it once X joins", () => {
-    const short = media({
-      type: "video",
-      mime: "video/mp4",
-      name: "short.mp4",
-      width: 1080,
-      height: 1920,
-      duration: 170,
+    expect(videoLimitsAcross(withOverrides, ["instagram", "threads", "x"])).toEqual({
+      max_bytes: 300 * 1024 * 1024,
+      max_width: 1920,
+      max_duration: 300,
     });
+  });
 
-    expect(mediaIssues([short], withOverride, ["youtube"]).firstIssue).toBeNull();
-    expect(mediaIssues([short], withOverride, ["youtube", "x"]).firstIssue).toContain("170s");
+  it("clears a ten-minute Reel and refuses it once Threads joins", () => {
+    expect(mediaIssues([clip(600)], withOverrides, ["instagram"]).firstIssue).toBeNull();
+    expect(mediaIssues([clip(600)], withOverrides, ["instagram", "threads"]).firstIssue).toBe(
+      "clip.mp4 runs 10 min; the maximum is 5 min. Trim it and upload it again.",
+    );
+  });
+
+  it("holds a video in an Instagram carousel to a minute", () => {
+    const files = [clip(90), media()];
+
+    expect(mediaIssues(files, withOverrides, ["instagram"]).firstIssue).toBe(
+      "clip.mp4 runs 90s; the maximum in a carousel is 60s. Trim it and upload it again.",
+    );
+    expect(mediaIssues(files, withOverrides, ["threads"]).firstIssue).toBeNull();
   });
 });
 

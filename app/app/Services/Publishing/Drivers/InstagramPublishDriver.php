@@ -18,6 +18,18 @@ class InstagramPublishDriver implements PublishDriver
 {
     use DetectsScopeDenial;
 
+    /**
+     * How long to wait for a Reel, in seconds. A long one can take minutes, and
+     * this leaves the job time to publish it.
+     */
+    private const REEL_WAIT = 480;
+
+    /**
+     * How long to wait for anything else. A carousel waits for each of its
+     * files in turn.
+     */
+    private const DEFAULT_WAIT = 120;
+
     public function replyKind(): ?ReplyKind
     {
         return ReplyKind::Comment;
@@ -96,7 +108,9 @@ class InstagramPublishDriver implements PublishDriver
             ], fn ($v) => $v !== null));
         }
 
-        $this->waitUntilReady($token, $containerId);
+        $isReel = $media->count() === 1 && $media->first()->type === MediaType::Video;
+
+        $this->waitUntilReady($token, $containerId, $isReel ? self::REEL_WAIT : self::DEFAULT_WAIT);
 
         $publishedId = $this->publishContainer($sid, $token, $containerId);
         $permalink = $this->fetchPermalink($token, $publishedId);
@@ -134,8 +148,10 @@ class InstagramPublishDriver implements PublishDriver
         return $response['permalink'] ?? null;
     }
 
-    private function waitUntilReady(string $token, string $containerId): void
+    private function waitUntilReady(string $token, string $containerId, int $wait = self::DEFAULT_WAIT): void
     {
+        $interval = $wait === self::REEL_WAIT ? 5 : 2;
+
         PollStatus::request(fn () => Http::get("https://graph.instagram.com/v22.0/{$containerId}", [
             'fields' => 'status_code,status',
             'access_token' => $token,
@@ -148,8 +164,8 @@ class InstagramPublishDriver implements PublishDriver
             ->onFail(fn (array $r) => throw new RuntimeException(
                 "Instagram container {$containerId} failed: {$r['status']}"
             ))
-            ->every(2)
-            ->attempts(60)
+            ->every($interval)
+            ->attempts(intdiv($wait, $interval))
             ->timeout(fn () => throw new RuntimeException(
                 "Instagram container {$containerId} timed out waiting for FINISHED status"
             ))

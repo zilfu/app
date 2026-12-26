@@ -114,7 +114,7 @@ Scheduling tools have been through this with their own app. You sign in to TikTo
 - **In the app:** posts are public unless you change it. Comments are off until you turn them on, because TikTok requires that.
 - **With the API or an AI assistant:** ask for `PUBLIC_TO_EVERYONE` in the request. If you leave the privacy level out, Zilfu keeps the post private, so that a test never goes public by mistake. The [API quickstart](/docs/api-quickstart) has the first steps.
 
-It costs from $19 a month for 10 accounts, with a 7-day trial that needs no card. Videos can be up to 140 seconds long. TikTok's daily limits apply to approved tools too, so a post can fail on a very busy day. You then get an email with the reason.
+It costs from $19 a month for 10 accounts, with a 7-day trial that needs no card. Videos can be up to 10 minutes long, or less if TikTok sets a lower limit for your account. TikTok's daily limits apply to approved tools too, so a post can fail on a very busy day. You then get an email with the reason.
 
 If you host Zilfu on your own server, you use your own TikTok app, and the audit is yours to pass.
 

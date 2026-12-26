@@ -169,3 +169,38 @@ it('includes title and link from metadata', function () {
         && $request->data()['link'] === 'https://example.com'
     );
 });
+
+it('uploads the video from disk with time for a large file, and clears it up', function () {
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+    $media = Media::factory()->video()->create(['post_id' => $post->id]);
+    $upload = null;
+
+    Http::fake(function ($request, $options) use ($media, &$upload) {
+        if ($request->url() === 'https://uploads.example.com/upload') {
+            $upload = ['body' => $request->body(), 'timeout' => $options['timeout']];
+
+            return Http::response('', 204);
+        }
+
+        return match ($request->url()) {
+            $media->url => Http::response('fake-video-bytes'),
+            'https://api.pinterest.com/v5/media' => Http::response([
+                'media_id' => 'media-456',
+                'upload_url' => 'https://uploads.example.com/upload',
+                'upload_parameters' => ['key' => 'some-key'],
+            ]),
+            'https://api.pinterest.com/v5/media/media-456' => Http::response(['status' => 'succeeded']),
+            default => Http::response(['id' => 'pin-1']),
+        };
+    });
+
+    $this->driver->publish($this->account, [
+        'content' => 'Pin',
+        'media' => collect([$media]),
+        'metadata' => ['board_id' => 'board-1', 'cover_image_url' => 'https://example.com/cover.jpg'],
+    ]);
+
+    expect($upload['body'])->toContain('fake-video-bytes', 'some-key')
+        ->and($upload['timeout'])->toBeGreaterThan(30)
+        ->and(glob(sys_get_temp_dir().'/publish-upload-*'))->toBe([]);
+});

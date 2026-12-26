@@ -3,7 +3,7 @@ title: TikTok
 description: Connect a TikTok account to Zilfu, publish videos and photo posts, and choose who can see them.
 section: Networks
 order: 340
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 Zilfu publishes videos and photo posts to TikTok and collects analytics. Posts go live directly. They do not go to your TikTok drafts.
@@ -19,10 +19,12 @@ You connect one account at a time.
 
 ## What you can post
 
-- **One video**, up to 140 seconds, 1920 px wide, and 512 MB. Text up to 2,200 characters.
+- **One video**, up to 10 minutes, 1920 px wide, and 1 GB. Text up to 2,200 characters.
 - **One or several photos**. Text up to 4,000 characters, and a title up to 90. The first photo is the cover.
 
 Text is always required. Text-only posts are not possible.
+
+Some TikTok accounts can only post videos of up to 3 or 5 minutes. TikTok decides this for each account.
 
 Do not mix videos and photos. If the first file is a video, only that video is published.
 
@@ -58,6 +60,7 @@ Follow-up comments, the inbox, and the import of earlier posts are not available
 | "TikTok does not allow branded content on a private post." | Choose another privacy level                                                                  |
 | "TikTok has reached its daily limit …"                     | TikTok limits how many accounts can post through Zilfu in a day. Try later, or post in TikTok |
 | "TikTok publishing timed out …"                            | Look in TikTok first. Retry only if the post is not there                                     |
+| "… TikTok only lets this account post videos of up to …"   | Shorten the video, then upload it again                                                       |
 | "This Tiktok post needs at least one image or video."      | Add media                                                                                     |
 
 For other problems, see [Troubleshooting](/docs/troubleshooting).

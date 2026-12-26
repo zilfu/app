@@ -361,9 +361,9 @@ it('words the update refusals for a person rather than naming the payload key', 
         ->assertSessionHasErrors(['content' => 'A YouTube description cannot contain < or >.']);
 });
 
-it('accepts a shorts-length video on a youtube post and still refuses it on x', function () {
-    $path = "uploads/{$this->space->user->id}/long-short.mp4";
-    Storage::disk('s3')->put($path, fakeMp4(1080, 1920, seconds: 170));
+it('accepts a ten-minute video on a youtube post and still refuses it on threads', function () {
+    $path = "uploads/{$this->space->user->id}/long.mp4";
+    Storage::disk('s3')->put($path, fakeMp4(1080, 1920, seconds: 600));
     $url = Storage::disk('s3')->url($path);
 
     postYouTube(youtubePayload(['main' => ['media' => [['url' => $url, 'type' => 'video']]]]))
@@ -372,23 +372,23 @@ it('accepts a shorts-length video on a youtube post and still refuses it on x', 
 
     expect($this->account->posts()->count())->toBe(1);
 
-    $x = Account::factory()->for($this->space)->create(['social' => 'x']);
+    $threads = Account::factory()->for($this->space)->create(['social' => 'threads']);
 
     postYouTube([
         'at' => now()->addHour()->getTimestampMs(),
         'is_draft' => false,
         'space_id' => $this->space->id,
         'items' => [[
-            'account_id' => $x->id,
-            'social' => 'x',
+            'account_id' => $threads->id,
+            'social' => 'threads',
             'main' => ['content' => 'Same cut', 'media' => [['url' => $url, 'type' => 'video']]],
         ]],
     ])->assertSessionHasErrors('media');
 });
 
-it('still refuses a video longer than youtube itself takes for a short', function () {
+it('still refuses a video longer than every youtube channel can take', function () {
     $path = "uploads/{$this->space->user->id}/too-long.mp4";
-    Storage::disk('s3')->put($path, fakeMp4(1080, 1920, seconds: 240));
+    Storage::disk('s3')->put($path, fakeMp4(1080, 1920, seconds: 960));
     $url = Storage::disk('s3')->url($path);
 
     postYouTube(youtubePayload(['main' => ['media' => [['url' => $url, 'type' => 'video']]]]))

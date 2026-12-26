@@ -7,16 +7,24 @@ export type MediaLimits = {
   upload: { image: number; video: number };
   image: { max_bytes: number; max_pixels: number };
   video: { max_bytes: number; max_width: number; max_duration: number };
-  /** The networks that accept larger videos. Mirrors config('media.publish_video'). */
-  video_overrides?: Record<string, Partial<MediaLimits["video"]>>;
+  /** The networks that accept less than that. Mirrors config('media.publish_video'). */
+  video_overrides?: Record<
+    string,
+    Partial<MediaLimits["video"]> & { max_carousel_duration?: number }
+  >;
   /** The networks that limit the shape of images. Mirrors config('media.publish_image'). */
   image_shapes?: Record<string, { min_aspect: number; max_aspect: number }>;
 };
 
-/** Get the video limits for a post, which are the lowest of its networks. */
+/**
+ * Get the video limits for a post, which are the lowest of its networks.
+ *
+ * Pass `inCarousel` when the post has other files too.
+ */
 export function videoLimitsAcross(
   limits: MediaLimits,
   socials: Iterable<string>,
+  inCarousel = false,
 ): MediaLimits["video"] {
   // Apply each network's own limit first, because the general one would always be the
   // lowest.
@@ -26,7 +34,10 @@ export function videoLimitsAcross(
     return {
       max_bytes: override?.max_bytes ?? limits.video.max_bytes,
       max_width: override?.max_width ?? limits.video.max_width,
-      max_duration: override?.max_duration ?? limits.video.max_duration,
+      max_duration:
+        (inCarousel ? override?.max_carousel_duration : undefined) ??
+        override?.max_duration ??
+        limits.video.max_duration,
     };
   });
 
@@ -61,8 +72,17 @@ function megapixels(pixels: number): string {
   return `${(pixels / 1_000_000).toFixed(1).replace(/\.0$/, "")}MP`;
 }
 
-function seconds(value: number): string {
-  return `${Math.round(value)}s`;
+// Rounded up, so a video just over a limit never reads as equal to it.
+function runtime(value: number): string {
+  const total = Math.ceil(value);
+
+  if (total < 120) {
+    return `${total}s`;
+  }
+
+  const rest = total % 60;
+
+  return `${Math.floor(total / 60)} min${rest === 0 ? "" : ` ${rest}s`}`;
 }
 
 // Two decimals, as in the limits, without a trailing zero.
@@ -119,9 +139,14 @@ export function shapeIssue(media: Media, limits: MediaLimits, social: string): s
 /**
  * Get why a file can't be published, or null.
  *
- * Mirrors the server's MediaLimits, to show the problem before saving.
+ * Mirrors the server's MediaLimits, to show the problem before saving. Pass
+ * `carouselLimited` when the longest duration only applies to carousels.
  */
-export function mediaIssue(media: Media, limits: MediaLimits): string | null {
+export function mediaIssue(
+  media: Media,
+  limits: MediaLimits,
+  carouselLimited = false,
+): string | null {
   const isVideo = media.type === "video";
   const name = label(media, isVideo);
 
@@ -157,7 +182,7 @@ export function mediaIssue(media: Media, limits: MediaLimits): string | null {
   const duration = media.duration;
 
   if (duration != null && duration > limits.video.max_duration) {
-    return `${name} runs ${seconds(duration)}; the maximum is ${seconds(limits.video.max_duration)}. Trim it and upload it again.`;
+    return `${name} runs ${runtime(duration)}; the maximum${carouselLimited ? " in a carousel" : ""} is ${runtime(limits.video.max_duration)}. Trim it and upload it again.`;
   }
 
   // Allow a video that the server couldn't measure.
@@ -202,10 +227,13 @@ export function mediaIssues(
 
   if (limits) {
     const targets = [...socials];
-    const effective = { ...limits, video: videoLimitsAcross(limits, targets) };
+    const effective = { ...limits, video: videoLimitsAcross(limits, targets, media.length > 1) };
+
+    const carouselLimited =
+      effective.video.max_duration < videoLimitsAcross(limits, targets).max_duration;
 
     for (const item of media) {
-      const issue = mediaIssue(item, effective);
+      const issue = mediaIssue(item, effective, carouselLimited);
 
       if (issue) {
         issues[item.url] = issue;

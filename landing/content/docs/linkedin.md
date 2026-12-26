@@ -3,7 +3,7 @@ title: LinkedIn
 description: Connect your LinkedIn profile and company pages to Zilfu and publish text, images, and videos.
 section: Networks
 order: 350
-updated_at: 2026-12-12
+updated_at: 2026-12-26
 ---
 
 Zilfu publishes text, images, and videos to LinkedIn profiles and company pages, and collects analytics for both.
@@ -26,7 +26,7 @@ Your profile and each page count as separate accounts on your plan.
 
 - **Text only**, up to 3,000 characters. The first link in the text becomes a preview card.
 - **One or several images**, with text.
-- **One video**, with text. Up to 140 seconds, 1920 px wide, and 512 MB.
+- **One video**, with text. Up to 20 minutes, 1920 px wide, and 500 MB.
 
 Text is always required. If you mix images and videos, the videos are left out.
 

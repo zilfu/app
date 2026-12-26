@@ -3,7 +3,7 @@ title: Instagram
 description: Connect an Instagram Business or Creator account to Zilfu and publish images, carousels, and Reels.
 section: Networks
 order: 310
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 Zilfu publishes images, carousels, and Reels to Instagram. It also collects comments and analytics.
@@ -33,7 +33,7 @@ You connect one account at a time. To add another, sign in to that one on Instag
 
 - **Text:** required, up to 2,200 characters.
 - **Image shape:** between 4:5 (portrait) and 1.91:1 (landscape). Zilfu does not crop for you.
-- **Video:** up to 140 seconds, 1920 px wide, and 512 MB.
+- **Video:** up to 15 minutes, 1920 px wide, and 300 MB. In a carousel, each video can be up to 60 seconds.
 
 Text-only posts and Stories are not possible.
 

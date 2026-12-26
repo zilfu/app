@@ -82,9 +82,9 @@ class MediaLimits
      * Get why an asset can't be published, if it can't.
      *
      * Pass $social to apply that network's own video limits instead of the
-     * defaults.
+     * defaults, and $inCarousel when the post has other files too.
      */
-    public function violation(Media $media, ?string $social = null): ?string
+    public function violation(Media $media, ?string $social = null, bool $inCarousel = false): ?string
     {
         $mimes = (array) config('media.limits.mimes', []);
 
@@ -115,7 +115,7 @@ class MediaLimits
         }
 
         return $isVideo
-            ? $this->videoViolation($media, $limits)
+            ? $this->videoViolation($media, $limits, $inCarousel)
             : $this->imageViolation($media, $limits);
     }
 
@@ -124,10 +124,10 @@ class MediaLimits
      *
      * @throws ValidationException
      */
-    public function assert(iterable $media, ?string $social = null): void
+    public function assert(iterable $media, ?string $social = null, bool $inCarousel = false): void
     {
         foreach ($media as $item) {
-            $violation = $this->violation($item, $social);
+            $violation = $this->violation($item, $social, $inCarousel);
 
             if ($violation !== null) {
                 throw ValidationException::withMessages(['media' => $violation]);
@@ -184,7 +184,7 @@ class MediaLimits
     /**
      * Get the limits for publishing this type of asset.
      *
-     * @return array{max_bytes: int, max_pixels: int}|array{max_bytes: int, max_width: int, max_duration: int}
+     * @return array{max_bytes: int, max_pixels: int}|array{max_bytes: int, max_width: int, max_duration: int, max_carousel_duration?: int}
      */
     private function publishLimits(MediaType $type, ?string $social = null): array
     {
@@ -242,18 +242,21 @@ class MediaLimits
     }
 
     /**
-     * @param  array{max_width: int, max_duration: int}  $limits
+     * @param  array{max_width: int, max_duration: int, max_carousel_duration?: int}  $limits
      */
-    private function videoViolation(Media $media, array $limits): ?string
+    private function videoViolation(Media $media, array $limits, bool $inCarousel): ?string
     {
         $duration = $media->metadata['duration'] ?? null;
+        $carouselMaximum = $inCarousel ? ($limits['max_carousel_duration'] ?? null) : null;
+        $maximum = $carouselMaximum ?? $limits['max_duration'];
 
-        if (is_numeric($duration) && (float) $duration > $limits['max_duration']) {
+        if (is_numeric($duration) && (float) $duration > $maximum) {
             return sprintf(
-                '%s runs %s; the maximum is %s. Trim it and upload it again.',
+                '%s runs %s; the maximum%s is %s. Trim it and upload it again.',
                 $this->label($media),
-                $this->seconds((float) $duration),
-                $this->seconds($limits['max_duration']),
+                VideoDuration::format((float) $duration),
+                $carouselMaximum === null ? '' : ' in a carousel',
+                VideoDuration::format($maximum),
             );
         }
 
@@ -302,11 +305,6 @@ class MediaLimits
     private function megapixels(int $pixels): string
     {
         return rtrim(rtrim(number_format($pixels / 1_000_000, 1), '0'), '.').'MP';
-    }
-
-    private function seconds(float $seconds): string
-    {
-        return round($seconds).'s';
     }
 
     private function ratio(float $ratio): string

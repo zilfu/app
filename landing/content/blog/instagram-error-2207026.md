@@ -7,7 +7,7 @@ related:
   - automate-instagram-posting
 category: Guide
 published_at: 2026-12-24
-updated_at: 2026-12-24
+updated_at: 2026-12-26
 read_minutes: 6
 author:
   name: Maria
@@ -141,7 +141,7 @@ An API tells you about a bad file when it is time to post. A tool can tell you w
 
 [Zilfu](/channels/instagram), which we make, checks the file type, size, length and width while you write the post, and says what to change. If Instagram still refuses the video, the post goes to the **Errors** tab and you get an email, so it doesn't fail in silence.
 
-Two things to know first. Zilfu does not convert videos, so a file with AV1 video still needs the steps above. Its limits are also lower than Instagram's: 140 seconds and 1920 px wide. It costs from $19 a month for 10 accounts, with a 7-day trial that needs no card.
+One thing to know first. Zilfu does not convert videos, so a file with AV1 video still needs the steps above. It does check the length, size and width before you schedule: up to 15 minutes, 300 MB and 1920 px wide, the same as Instagram. It costs from $19 a month for 10 accounts, with a 7-day trial that needs no card.
 
 ## Sources
 

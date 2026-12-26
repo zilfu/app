@@ -310,6 +310,22 @@ it('fails an instagram post whose image is the wrong shape', function () {
     expect(PendingPostFailure::query()->exists())->toBeTrue();
 });
 
+it('fails an instagram carousel whose video is longer than a minute', function () {
+    Http::fake();
+
+    $account = Account::factory()->instagram()->create();
+    $post = Post::factory()->create(['account_id' => $account->id]);
+    Media::factory()->video()->create(['post_id' => $post->id, 'order' => 0, 'metadata' => ['duration' => 90.0]]);
+    Media::factory()->create(['post_id' => $post->id, 'order' => 1]);
+
+    $job = (new PublishPost($post))->withFakeQueueInteractions();
+    $job->handle(app(PublishManager::class));
+
+    $job->assertFailedWith(RuntimeException::class);
+    expect($job->job->failedWith->getMessage())->toContain('the maximum in a carousel is 60s');
+    Http::assertNothingSent();
+});
+
 it('publishes an image of any shape to a network without a shape rule', function () {
     Http::fake([
         'graph.threads.net/v1.0/*/threads' => Http::response(['id' => 'container-1']),
@@ -550,7 +566,7 @@ it('stores no platform id when the driver names none, keeping what it did return
 });
 
 it('checkpoints a TikTok publish id and resumes it instead of initializing a duplicate', function () {
-    Sleep::fake();
+    Sleep::fake(syncWithCarbon: true);
     $tiktokIsDown = true;
 
     Http::fake(function ($request) use (&$tiktokIsDown) {
@@ -596,7 +612,7 @@ it('checkpoints a TikTok publish id and resumes it instead of initializing a dup
 });
 
 it('initializes a new TikTok publish when an errored post was edited', function () {
-    Sleep::fake();
+    Sleep::fake(syncWithCarbon: true);
     $tiktokIsDown = true;
     $initializations = 0;
 

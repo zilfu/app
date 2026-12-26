@@ -3,7 +3,7 @@ title: X
 description: Connect an X (Twitter) account to Zilfu and publish text, images, videos, and multi-part threads.
 section: Networks
 order: 380
-updated_at: 2026-12-24
+updated_at: 2026-12-26
 ---
 
 Zilfu publishes text, images, videos, and multi-part threads to X. It also collects analytics.
@@ -21,7 +21,7 @@ You connect one account at a time.
 
 - **Text only**, up to 280 characters.
 - **One or several images**, with text.
-- **One video**, with text. Up to 140 seconds, 1920 px wide, and 512 MB.
+- **One video**, with text. Up to 20 minutes, 1920 px wide, and 1 GB.
 
 Text is always required. X counts an emoji, and most characters outside the Latin alphabet, as two.
 

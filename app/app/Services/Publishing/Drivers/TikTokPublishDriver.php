@@ -7,6 +7,8 @@ use App\Enums\MediaType;
 use App\Exceptions\PostUnpublishableException;
 use App\Exceptions\TikTokRateLimitedException;
 use App\Models\Account;
+use App\Models\Media;
+use App\Services\Media\VideoDuration;
 use App\Services\Publishing\Drivers\Concerns\WithoutReplies;
 use App\Services\Publishing\TikTokRateLimiter;
 use App\Support\PollStatus;
@@ -24,6 +26,11 @@ class TikTokPublishDriver implements PublishDriver
     private const PUBLISH_FINGERPRINT = 'tiktok_publish_fingerprint';
 
     private const PUBLISH_ID = 'tiktok_publish_id';
+
+    /**
+     * The longest video, in seconds, that every TikTok account can post.
+     */
+    private const DURATION_FOR_EVERYONE = 180;
 
     /**
      * TikTok's publish id names an upload, not a video, so it is stored as
@@ -68,6 +75,10 @@ class TikTokPublishDriver implements PublishDriver
             : null;
 
         if ($publishId === null) {
+            if ($firstItem->type === MediaType::Video) {
+                $this->assertDurationAllowed($account, $token, $firstItem);
+            }
+
             $publishId = $firstItem->type === MediaType::Video
                 ? $this->initializeVideo($account, $token, $body)
                 : $this->initializePhotos($account, $token, $body);
@@ -116,6 +127,34 @@ class TikTokPublishDriver implements PublishDriver
         $body['post_info'] = ['title' => $caption, ...$info];
 
         return hash_equals($saved, hash('sha256', json_encode($body, JSON_THROW_ON_ERROR)));
+    }
+
+    /**
+     * Refuse a video that is longer than TikTok lets this account post.
+     *
+     * TikTok sets this for each account, so MediaLimits can't check it. Without
+     * an answer, the video goes out and TikTok decides.
+     */
+    private function assertDurationAllowed(Account $account, string $token, Media $video): void
+    {
+        $duration = $video->metadata['duration'] ?? null;
+
+        if (! is_numeric($duration) || (float) $duration <= self::DURATION_FOR_EVERYONE) {
+            return;
+        }
+
+        $maximum = $this->request($account, $token, 'creator_info/query', [])
+            ->json('data.max_video_post_duration_sec');
+
+        if (! is_numeric($maximum) || (float) $duration <= (float) $maximum) {
+            return;
+        }
+
+        throw new PostUnpublishableException(sprintf(
+            'This video runs %s, but TikTok only lets this account post videos of up to %s. Trim it and upload it again.',
+            VideoDuration::format((float) $duration),
+            VideoDuration::format((float) $maximum),
+        ));
     }
 
     /** @param  array<string, mixed>  $body */
@@ -222,7 +261,8 @@ class TikTokPublishDriver implements PublishDriver
                 );
             })
             ->onSuccess(fn (array $r) => TikTokPublishId::videoId($r))
-            ->every(2)
+            ->every(5)
+            ->attempts(60)
             ->timeout(fn () => throw new RuntimeException(
                 "TikTok publish {$publishId} timed out waiting for PUBLISH_COMPLETE status"
             ))
@@ -254,7 +294,8 @@ class TikTokPublishDriver implements PublishDriver
         $limiter->acquire($account, $endpoint);
 
         $response = Http::withToken($token)
-            ->post('https://open.tiktokapis.com/v2/post/publish/'.$endpoint.'/', $body);
+            // An empty array would be encoded as [], which is not a JSON object.
+            ->post('https://open.tiktokapis.com/v2/post/publish/'.$endpoint.'/', $body === [] ? (object) [] : $body);
 
         if ($response->status() === 429) {
             throw new TikTokRateLimitedException(
