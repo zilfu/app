@@ -3,7 +3,7 @@ title: X
 description: Connect an X (Twitter) account to Zilfu and publish text, images, videos, and multi-part threads.
 section: Networks
 order: 380
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
 Zilfu publishes text, images, videos, and multi-part threads to X. It also collects analytics.
@@ -25,7 +25,7 @@ You connect one account at a time.
 
 Text is always required. X counts an emoji, and most characters outside the Latin alphabet, as two.
 
-To publish a multi-part thread, use an [AI assistant](/docs/mcp-prompts), the [API](/docs/api-recipes#publish-a-thread), or the [CLI](/docs/cli-commands#zilfu-posts-create).
+To publish a multi-part thread, use an [AI assistant](/docs/mcp-prompts), the [API](/docs/api-recipes#publish-a-thread), or the [CLI](/docs/cli-commands#zilfu-posts-create). To cut a long text into parts first, use the free [thread splitter](/tools/thread-splitter).
 
 ## Also available
 

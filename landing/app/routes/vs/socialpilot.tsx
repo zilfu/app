@@ -534,6 +534,7 @@ const others = [
   ["Publer", "/vs/publer"],
   ["Buffer", "/vs/buffer"],
   ["Hootsuite", "/vs/hootsuite"],
+  ["Vista Social", "/vs/vista-social"],
 ] as const;
 
 function SectionHeading({ title, lead }: { title: React.ReactNode; lead?: string }) {

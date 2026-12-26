@@ -196,7 +196,7 @@ For planning posts, publishing them on time and getting approval, you can pay a 
 5. **Clear the old queue.** Remove the scheduled posts from Hootsuite, so nothing is published twice.
 6. **Cancel before your plan renews.** This matters most if you pay yearly.
 
-You can try [Zilfu](/pricing) for 7 days without a card, or read the [full comparison with Hootsuite](/vs/hootsuite).
+You can try [Zilfu](/pricing) for 7 days without a card, or read the [full comparison with Hootsuite](/vs/hootsuite). If you mostly plan Instagram posts, our guide to [Later alternatives](/blog/best-later-alternatives) compares tools made for that.
 
 ## Sources
 

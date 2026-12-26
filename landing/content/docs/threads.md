@@ -3,7 +3,7 @@ title: Threads
 description: Connect a Threads account to Zilfu and publish text, images, videos, and multi-part threads.
 section: Networks
 order: 330
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
 Zilfu publishes text, images, videos, and carousels to Threads. It also collects replies and analytics.
@@ -38,7 +38,7 @@ The composer writes one post at a time. To publish several connected posts, use 
 - The [API](/docs/api-recipes#publish-a-thread)
 - The [CLI](/docs/cli-commands#zilfu-posts-create), with `--reply`
 
-Each part can have up to 500 characters.
+Each part can have up to 500 characters. The free [thread splitter](/tools/thread-splitter) cuts a long text into parts for you.
 
 ## Also available
 

@@ -520,7 +520,8 @@ const others = [
   ["Agorapulse", "/vs/agorapulse"],
   ["SocialPilot", "/vs/socialpilot"],
   ["Hootsuite", "/vs/hootsuite"],
-  ["Metricool", "/vs/metricool"],
+  ["Vista Social", "/vs/vista-social"],
+  ["Planable", "/vs/planable"],
 ] as const;
 
 function SectionHeading({ title, lead }: { title: React.ReactNode; lead?: string }) {

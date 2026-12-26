@@ -506,7 +506,7 @@ const steps = [
 
 const others = [
   ["Hootsuite", "/vs/hootsuite"],
-  ["Agorapulse Social", "/vs/agorapulse-social"],
+  ["Vista Social", "/vs/vista-social"],
   ["Sendible", "/vs/sendible"],
   ["Buffer", "/vs/buffer"],
 ] as const;
