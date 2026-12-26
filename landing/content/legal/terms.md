@@ -1,7 +1,7 @@
 ---
 title: Terms of Service
 description: Terms of Service for Zilfu. Please read these terms carefully before using our platform.
-updated_at: 2026-12-13
+updated_at: 2026-12-26
 ---
 
 Welcome to Zilfu ("the Platform"). These Terms and Conditions ("Terms") constitute a legally binding agreement between you and Zilfu governing your access to and use of our social media management platform, including any associated services, features, and content.
@@ -30,6 +30,8 @@ While using Zilfu, you commit to:
 - Operating within all applicable laws and regulations
 - Respecting the rights and dignity of other users
 - Using the service in an ethical and responsible manner
+
+The social platforms you connect have their own terms, which also apply to what you publish there. Zilfu uses YouTube API Services: by using Zilfu with YouTube, you agree to be bound by the [YouTube Terms of Service](https://www.youtube.com/t/terms).
 
 ## 4. Prohibited Conduct
 
