@@ -5,10 +5,10 @@ import { getAllDocsMarkdown, getDocsNavigation } from "~/lib/docs.server";
 import { repositoryUrl, siteOrigin } from "~/lib/meta";
 
 const summary =
-  "Zilfu is an open-source social media scheduling platform for agencies, businesses, and creators. Schedule posts from a dashboard, or publish programmatically through a REST API and MCP. Connect Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X accounts; manage multiple accounts per network in one workspace; route posts through client approvals; queue on recurring weekly slots; track analytics; and host a public bio link page.";
+  "Zilfu is an open-source social media scheduling platform for agencies, businesses, and creators. Schedule posts from a dashboard, or publish programmatically through a REST API and MCP. Connect Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X accounts; manage multiple accounts per network in one workspace; route posts through client approvals; queue on recurring weekly slots; track analytics; and host a public bio link page.";
 
 const organization =
-  "Zilfu is an open-source social media scheduling and publishing platform for agencies, businesses, and creators — plan, schedule, approve, and publish to Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X from one workspace.";
+  "Zilfu is an open-source social media scheduling and publishing platform for agencies, businesses, and creators — plan, schedule, approve, and publish to Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X from one workspace.";
 
 function link({ path, label, blurb }: LlmsPage) {
   return `- [${label}](${siteOrigin}${path === "/" ? "" : path}): ${blurb}`;
@@ -107,7 +107,7 @@ export function llmsFullTxt(pricing: Pricing | null) {
       : ["## Pricing", "", `Current plans and prices: ${siteOrigin}/pricing`, ""]),
     "## Supported networks",
     "",
-    "Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X. YouTube is in development.",
+    "Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X.",
     "",
     ...index(),
     "# Zilfu documentation",

@@ -62,7 +62,7 @@ const faq = [
   {
     question: "What does SocialPilot do that Zilfu does not?",
     answer:
-      "SocialPilot has a full white-label dashboard on your own domain, DMs and review management in its inbox, bulk CSV scheduling up to 500 posts, built-in AI content, and it publishes to Bluesky, Google Business Profile and YouTube. Zilfu doesn't do those: its branded client reports are share links, not a dashboard clients log into, and its inbox covers comments on Threads, Instagram and Facebook. It focuses on scheduling, approvals, analytics and multi-account publishing at a flat price.",
+      "SocialPilot has a full white-label dashboard on your own domain, DMs and review management in its inbox, bulk CSV scheduling up to 500 posts, built-in AI content, and it publishes to Bluesky and Google Business Profile. Zilfu doesn't do those: its branded client reports are share links, not a dashboard clients log into, and its inbox covers comments on Threads, Instagram and Facebook. It focuses on scheduling, approvals, analytics and multi-account publishing at a flat price.",
   },
 ];
 
@@ -206,7 +206,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest, X", "Yes", "Yes", null],
-      ["YouTube", "Coming soon", "Yes", "socialpilot"],
+      ["YouTube", "Yes", "Yes", null],
       ["Bluesky, Google Business", "Not yet", "Yes", "socialpilot"],
     ],
   },

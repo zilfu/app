@@ -7,7 +7,7 @@ related:
   - social-media-automation-tools
 category: Comparison
 published_at: 2026-12-22
-updated_at: 2026-12-24
+updated_at: 2026-12-26
 read_minutes: 8
 author:
   name: Maria
@@ -98,7 +98,7 @@ In Zilfu, a post by a writer can't go out until someone [approves it](/docs/appr
 
 It runs with Docker, and PostgreSQL is the only database it needs. You download one file, add four settings and start it. The [self-hosting guide](/docs/self-hosting) has all the steps, with updates and backups.
 
-**Choose something else if** you need Bluesky, Mastodon or Reddit, or want to answer private messages. Zilfu covers eight networks: Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, YouTube and X. The hosted version doesn't have YouTube yet. Zilfu is also the youngest project here, public since December 2026, and it doesn't run on ARM servers yet.
+**Choose something else if** you need Bluesky, Mastodon or Reddit, or want to answer private messages. Zilfu covers eight networks: Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, YouTube and X. Zilfu is also the youngest project here, public since December 2026, and it doesn't run on ARM servers yet.
 
 ### Postiz: for many networks
 

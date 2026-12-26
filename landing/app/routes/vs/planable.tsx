@@ -62,7 +62,7 @@ const faq = [
   {
     question: "What does Planable do that Zilfu does not?",
     answer:
-      "Planable's review workflow goes deeper: multi-level approval chains, a kanban approvals view, one-click client approve, and comments and annotations directly on post previews. It also reviews non-social content (briefs, blog posts, emails, newsletters) in the same pipeline, publishes to YouTube and Google Business Profile today, and sells a social inbox as a paid add-on. Zilfu keeps sign-off simple, approve or request changes, and focuses on scheduling, approvals and analytics at a flat price.",
+      "Planable's review workflow goes deeper: multi-level approval chains, a kanban approvals view, one-click client approve, and comments and annotations directly on post previews. It also reviews non-social content (briefs, blog posts, emails, newsletters) in the same pipeline, publishes to Google Business Profile, and sells a social inbox as a paid add-on. Zilfu keeps sign-off simple, approve or request changes, and focuses on scheduling, approvals and analytics at a flat price.",
   },
 ];
 
@@ -214,7 +214,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest, X", "Yes", "Yes", null],
-      ["YouTube", "Coming soon", "Yes", "planable"],
+      ["YouTube", "Yes", "Yes", null],
       ["Google Business", "Not yet", "Yes", "planable"],
       ["Link in bio", "Included", "None", "zilfu"],
     ],

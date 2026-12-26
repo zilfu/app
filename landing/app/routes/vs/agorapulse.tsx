@@ -59,7 +59,7 @@ const faq = [
   {
     question: "What does Agorapulse do that Zilfu does not?",
     answer:
-      "Agorapulse answers DMs and reviews in a unified inbox, adds social listening and ROI and attribution reporting, and publishes to YouTube, Google Business Profile, Bluesky and Reddit. Zilfu doesn't do those. It has its own comment inbox for Threads, Instagram and Facebook on every plan, and focuses on scheduling, approvals, analytics and multi-account publishing at a flat price.",
+      "Agorapulse answers DMs and reviews in a unified inbox, adds social listening and ROI and attribution reporting, and publishes to Google Business Profile, Bluesky and Reddit. Zilfu doesn't do those. It has its own comment inbox for Threads, Instagram and Facebook on every plan, and focuses on scheduling, approvals, analytics and multi-account publishing at a flat price.",
   },
   {
     question: "Does Agorapulse still have a free plan?",
@@ -206,7 +206,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest, X", "Yes", "Yes", null],
-      ["YouTube", "Coming soon", "Yes", "agorapulse"],
+      ["YouTube", "Yes", "Yes", null],
       ["Google Business, Bluesky, Reddit", "Not yet", "Yes", "agorapulse"],
     ],
   },

@@ -17,7 +17,7 @@ import { openGraphImage, siteOrigin } from "~/lib/meta";
 const pageTitle = "Social Media Scheduling with Recurring Slots and a Smart Queue | Zilfu";
 
 const description =
-  "Set your posting times once, write the week in one sitting and Zilfu posts it on time across seven networks, in your timezone, while you get on with your day.";
+  "Set your posting times once, write the week in one sitting and Zilfu posts it on time across eight networks, in your timezone, while you get on with your day.";
 
 const url = `${siteOrigin}/features/scheduling`;
 

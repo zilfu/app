@@ -93,7 +93,7 @@ const faq = [
   },
   {
     question: "Which networks does Zilfu support?",
-    answer: "Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X.",
+    answer: "Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X.",
   },
 ];
 

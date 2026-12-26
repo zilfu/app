@@ -77,7 +77,7 @@ const faq = [
   },
   {
     question: "Which networks can I schedule to?",
-    answer: "Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X.",
+    answer: "Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X.",
   },
 ];
 

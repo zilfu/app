@@ -3,7 +3,7 @@ title: Networks overview
 description: Compare what Zilfu can do on Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, X, and YouTube.
 section: Networks
 order: 300
-updated_at: 2026-12-22
+updated_at: 2026-12-26
 ---
 
 Every network has its own rules about what you can post. This page compares them. Select a network to see how to connect it, what it needs, and what its error messages mean.
@@ -19,7 +19,7 @@ Every network has its own rules about what you can post. This page compares them
 | [LinkedIn](/docs/linkedin)   | Yes                   | A profile, or a page you are an admin of |
 | [Pinterest](/docs/pinterest) | Yes                   | Any account with at least one board      |
 | [X](/docs/x)                 | Yes                   | Any account                              |
-| [YouTube](/docs/youtube)     | Not yet               |                                          |
+| [YouTube](/docs/youtube)     | Yes                   | A YouTube channel                        |
 
 ## What can I post?
 

@@ -1,7 +1,7 @@
 export const funnelLinks: Record<string, { href: string; anchor: string; blurb: string }> = {
   "landing.features.scheduling": {
     href: "/features/scheduling",
-    anchor: "Schedule across all seven networks",
+    anchor: "Schedule across all eight networks",
     blurb: "Queue posts and recurring weekly slots from one calendar.",
   },
   "landing.features.multiple-accounts": {

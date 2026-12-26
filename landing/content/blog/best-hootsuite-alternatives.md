@@ -7,7 +7,7 @@ related:
   - social-media-automation-tools
 category: Comparison
 published_at: 2026-06-21
-updated_at: 2026-12-22
+updated_at: 2026-12-26
 read_minutes: 8
 author:
   name: Maria
@@ -128,7 +128,7 @@ Zilfu costs $19 a month for 10 accounts, $79 for 100 and $179 for 300. Every pla
 
 It is open source, and you can post from your own code or an [AI assistant](/agents) on every plan.
 
-**Choose something else if** you need YouTube, private messages in the inbox, social listening, or reports on ads. Zilfu publishes to Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest and X.
+**Choose something else if** you need private messages in the inbox, social listening, or reports on ads. Zilfu publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest and X.
 
 ### Metricool: for analytics on a small budget
 

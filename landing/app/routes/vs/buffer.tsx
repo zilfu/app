@@ -77,7 +77,7 @@ const faq = [
   {
     question: "Does Zilfu support every network Buffer does?",
     answer:
-      "Not yet, honestly. Zilfu covers Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X, with YouTube in development. Buffer additionally supports YouTube, Bluesky, Mastodon, Google Business Profile, and Substack. If those are core to your workflow, Buffer is the better fit.",
+      "Not yet, honestly. Zilfu covers Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X. Buffer additionally supports Bluesky, Mastodon, Google Business Profile, and Substack. If those are core to your workflow, Buffer is the better fit.",
   },
 ];
 
@@ -221,7 +221,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest, X", "Yes", "Yes", null],
-      ["YouTube", "Coming soon", "Yes", "buffer"],
+      ["YouTube", "Yes", "Yes", null],
       ["Bluesky, Mastodon, Google Business, Substack", "Not yet", "Yes", "buffer"],
     ],
   },

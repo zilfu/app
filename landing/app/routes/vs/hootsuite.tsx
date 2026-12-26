@@ -81,7 +81,7 @@ const faq = [
   {
     question: "Does Zilfu support every network Hootsuite does?",
     answer:
-      "Not yet, honestly. Zilfu covers Instagram, TikTok, LinkedIn, Threads, Pinterest, Facebook, and X, with YouTube in development. Hootsuite additionally supports Bluesky, WhatsApp (inbox), Google Business Profile, and Reddit, plus DMs in its inbox and Talkwalker-powered listening Zilfu doesn't have. If those are core to your workflow, Hootsuite may be worth its price. If scheduling, approvals, and reporting are, Zilfu does it for a fraction.",
+      "Not yet, honestly. Zilfu covers Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X. Hootsuite additionally supports Bluesky, WhatsApp (inbox), Google Business Profile, and Reddit, plus DMs in its inbox and Talkwalker-powered listening Zilfu doesn't have. If those are core to your workflow, Hootsuite may be worth its price. If scheduling, approvals, and reporting are, Zilfu does it for a fraction.",
   },
 ];
 
@@ -225,7 +225,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest, X", "Yes", "Yes", null],
-      ["YouTube", "Coming soon", "Yes", "hootsuite"],
+      ["YouTube", "Yes", "Yes", null],
       ["Bluesky, Google Business, Reddit", "Not yet", "Yes", "hootsuite"],
     ],
   },

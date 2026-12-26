@@ -30,7 +30,7 @@ import { openGraphImage, siteOrigin } from "~/lib/meta";
 const pageTitle = "Social Media CLI for AI Agents: Schedule & Publish | Zilfu";
 
 const description =
-  "Let your AI agent run your social: sixteen commands to schedule, publish and analyse across 7 networks. Nothing publishes until you approve. Plans from $19/month.";
+  "Let your AI agent run your social: sixteen commands to schedule, publish and analyse across 8 networks. Nothing publishes until you approve. Plans from $19/month.";
 
 const url = `${siteOrigin}/agents`;
 
@@ -653,7 +653,7 @@ const chores: { when: string; now: React.ReactNode; before: string }[] = [
   {
     when: "Reach",
     before: "One script per network.",
-    now: "Seven networks, one command.",
+    now: "Eight networks, one command.",
   },
   {
     when: "Honest numbers",

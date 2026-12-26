@@ -7,7 +7,7 @@ related:
   - best-metricool-alternatives
 category: Comparison
 published_at: 2026-06-21
-updated_at: 2026-12-24
+updated_at: 2026-12-26
 read_minutes: 8
 author:
   name: Maria
@@ -134,7 +134,7 @@ Zilfu counts accounts, not sets. It costs $19 a month for 10 accounts, $79 for 1
 
 Every plan has unlimited posts and people, and [approvals](/features/approvals) are included, so a client can say yes to a post without a paid seat. There is an [inbox for comments](/features/inbox) from Instagram, Facebook and Threads. You can also post from your own code or an [AI assistant](/agents). It is open source, so you can run it on your own server.
 
-**Choose something else if** you plan your Instagram grid by eye, or need Stories, YouTube, Snapchat or private messages. Zilfu publishes to Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest and X. Here is [Later compared with Zilfu](/vs/later).
+**Choose something else if** you plan your Instagram grid by eye, or need Stories, Snapchat or private messages. Zilfu publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest and X. Here is [Later compared with Zilfu](/vs/later).
 
 ### Planoly: for planning an Instagram grid
 

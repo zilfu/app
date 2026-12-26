@@ -7,7 +7,7 @@ related:
   - open-source-social-media-scheduler
 category: Comparison
 published_at: 2026-06-21
-updated_at: 2026-12-24
+updated_at: 2026-12-26
 read_minutes: 8
 author:
   name: Maria
@@ -130,7 +130,7 @@ Zilfu costs $19 a month for 10 accounts, $79 for 100 and $179 for 300. Every pla
 
 Every plan also has the [API, webhooks](/features/api) and a way to post from an [AI assistant](/agents). Zilfu is open source, so you can run it on your own server for free.
 
-**Choose something else if** you need YouTube, Bluesky, Mastodon or Google Business Profile, or if three accounts are enough. Zilfu publishes to Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest and X, and it has no free plan. Here is [Buffer compared with Zilfu](/vs/buffer).
+**Choose something else if** you need Bluesky, Mastodon or Google Business Profile, or if three accounts are enough. Zilfu publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest and X, and it has no free plan. Here is [Buffer compared with Zilfu](/vs/buffer).
 
 ### SocialPilot: for small agencies
 
