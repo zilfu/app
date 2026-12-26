@@ -246,3 +246,26 @@ function fakeStripeTrials(bool $fail = false, string $retrieveStatus = 'trialing
 
     return $subscriptions;
 }
+
+/**
+ * Collect the files that downloads are written to.
+ *
+ * Tests can't check the temporary folder itself, because parallel tests share
+ * it.
+ *
+ * @return ArrayObject<int, string>
+ */
+function watchDownloadedFiles(): ArrayObject
+{
+    $files = new ArrayObject;
+
+    Http::fake(function ($request, array $options) use ($files) {
+        if (is_string($options['sink'] ?? null)) {
+            $files->append($options['sink']);
+        }
+
+        return null;
+    });
+
+    return $files;
+}

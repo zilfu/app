@@ -365,6 +365,8 @@ it('leaves the link alone when the post carries media, since content holds one o
 });
 
 it('uploads each part of a video from the range LinkedIn asked for', function () {
+    $downloads = watchDownloadedFiles();
+
     $post = Post::factory()->create(['account_id' => $this->account->id]);
     $media = Media::factory()->video()->create(['post_id' => $post->id]);
 
@@ -395,5 +397,6 @@ it('uploads each part of a video from the range LinkedIn asked for', function ()
     Http::assertSent(fn ($request) => str_contains($request->url(), 'finalizeUpload')
         && $request->data()['finalizeUploadRequest']['uploadedPartIds'] === ['one', 'two']);
 
-    expect(glob(sys_get_temp_dir().'/publish-upload-*'))->toBe([]);
+    expect($downloads)->toHaveCount(1)
+        ->and(file_exists($downloads[0]))->toBeFalse();
 });

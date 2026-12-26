@@ -171,6 +171,8 @@ it('includes title and link from metadata', function () {
 });
 
 it('uploads the video from disk with time for a large file, and clears it up', function () {
+    $downloads = watchDownloadedFiles();
+
     $post = Post::factory()->create(['account_id' => $this->account->id]);
     $media = Media::factory()->video()->create(['post_id' => $post->id]);
     $upload = null;
@@ -202,5 +204,6 @@ it('uploads the video from disk with time for a large file, and clears it up', f
 
     expect($upload['body'])->toContain('fake-video-bytes', 'some-key')
         ->and($upload['timeout'])->toBeGreaterThan(30)
-        ->and(glob(sys_get_temp_dir().'/publish-upload-*'))->toBe([]);
+        ->and($downloads)->toHaveCount(1)
+        ->and(file_exists($downloads[0]))->toBeFalse();
 });

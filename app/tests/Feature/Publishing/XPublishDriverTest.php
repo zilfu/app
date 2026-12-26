@@ -162,6 +162,8 @@ it('uploads multiple images and includes all media ids', function () {
 });
 
 it('uploads a video in parts read from disk, and clears the file up', function () {
+    $downloads = watchDownloadedFiles();
+
     $post = Post::factory()->create(['account_id' => $this->account->id]);
     $media = Media::factory()->video()->create(['post_id' => $post->id]);
     $part = 4 * 1024 * 1024;
@@ -185,7 +187,8 @@ it('uploads a video in parts read from disk, and clears the file up', function (
 
     expect($parts->pluck('segment_index')->map(fn ($index) => (int) $index)->all())->toBe([0, 1, 2])
         ->and($parts->pluck('media')->implode('') === $bytes)->toBeTrue()
-        ->and(glob(sys_get_temp_dir().'/publish-upload-*'))->toBe([]);
+        ->and($downloads)->toHaveCount(1)
+        ->and(file_exists($downloads[0]))->toBeFalse();
 });
 
 it('gives x minutes to process a long video', function () {
