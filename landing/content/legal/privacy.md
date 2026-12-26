@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 description: Privacy Policy for Zilfu. Learn how we collect, use, and protect your personal information.
-updated_at: 2026-12-24
+updated_at: 2026-12-26
 ---
 
 Welcome to Zilfu ("we," "our," or "us"). This Privacy Policy explains how we collect, use, and protect information when you use our social media management platform at [https://zilfu.app](https://zilfu.app). By accessing or using our Service, you agree to the terms outlined in this policy.
@@ -23,7 +23,7 @@ Our service collects specific types of information:
 
 ## 3. Connected Social Accounts
 
-Zilfu's core purpose is to publish content you have written to social accounts and pages you own or administer. To do this, you connect each account to Zilfu through that platform's official authorization flow (OAuth), where the platform — not Zilfu — asks you to approve the specific permissions we request. Supported platforms are LinkedIn, Facebook, Instagram, Threads, X, TikTok, and Pinterest.
+Zilfu's core purpose is to publish content you have written to social accounts and pages you own or administer. To do this, you connect each account to Zilfu through that platform's official authorization flow (OAuth), where the platform — not Zilfu — asks you to approve the specific permissions we request. Supported platforms are LinkedIn, Facebook, Instagram, Threads, X, TikTok, Pinterest, and YouTube.
 
 For each account you connect, we store:
 
@@ -37,6 +37,21 @@ We use this information solely to operate the Service for you: to publish conten
 We do not collect, store, or display the personal data of other people who interact with your content on these platforms. We do not scrape, crawl, aggregate, sell, license, or otherwise redistribute platform data, we do not use it for advertising or ad targeting, and we do not use it to train machine learning or AI models.
 
 You can disconnect any account at any time from within Zilfu. When you do, we delete the stored tokens and the platform profile data for that account. Your use of each platform remains governed by that platform's own terms and privacy policy.
+
+### YouTube
+
+Zilfu uses YouTube API Services to connect YouTube channels. When you connect one, Zilfu can view your YouTube account and upload videos to it. We use this access to:
+
+- Read and store your channel's identifier, name, handle, and picture
+- Upload the videos you schedule, with the title, description, privacy, and audience you choose
+- Read and store the number of views, likes, and comments on videos you published with Zilfu, and your channel's number of subscribers, views, and videos
+
+We share it only with the providers that host the Service for us, and with the people and tools you give access to your workspace. Google handles your information under the [Google Privacy Policy](https://www.google.com/policies/privacy).
+
+You can end Zilfu's access in two ways:
+
+- **In Zilfu:** disconnect the channel. We delete its tokens, profile data, posts, and figures from Zilfu, and tell Google to cancel the access.
+- **In your Google account:** remove Zilfu on the [Google security settings page](https://security.google.com/settings/security/permissions). Zilfu can then no longer reach your channel. To delete what is already stored, disconnect the channel in Zilfu too, or write to [info@zilfu.app](mailto:info@zilfu.app).
 
 ## 4. Use of Information
 

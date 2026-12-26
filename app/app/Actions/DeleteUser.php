@@ -3,6 +3,8 @@
 namespace App\Actions;
 
 use App\Jobs\RemoveFromMailingList;
+use App\Jobs\RevokeYouTubeAccess;
+use App\Models\Account;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -18,10 +20,14 @@ class DeleteUser
      */
     public function handle(User $user): void
     {
+        $channels = $this->youTubeChannels([$user->id]);
+
         DB::transaction(function () use ($user) {
             $user->subscriptions()->delete();
             $user->delete();
         });
+
+        RevokeYouTubeAccess::dispatchForDeleted($channels);
     }
 
     /**
@@ -41,16 +47,31 @@ class DeleteUser
         }
 
         $ids = $users->pluck('id')->all();
+        $channels = $this->youTubeChannels($ids);
 
         DB::transaction(function () use ($ids) {
             Cashier::$subscriptionModel::query()->whereIn('user_id', $ids)->delete();
             User::query()->whereKey($ids)->delete();
         });
 
+        RevokeYouTubeAccess::dispatchForDeleted($channels);
+
         if (config('services.resend.segment_id')) {
             DB::afterCommit(fn () => Queue::bulk(
                 $users->map(fn (User $user) => new RemoveFromMailingList($user->email))->all(),
             ));
         }
+    }
+
+    /**
+     * @param  array<int, int>  $userIds
+     * @return Collection<int, Account>
+     */
+    private function youTubeChannels(array $userIds): Collection
+    {
+        return Account::query()
+            ->where('social', 'youtube')
+            ->whereHas('space', fn ($query) => $query->whereIn('user_id', $userIds))
+            ->get();
     }
 }
