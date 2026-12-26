@@ -1,11 +1,13 @@
 <?php
 
 use App\Enums\MediaType;
+use App\Exceptions\PostUnpublishableException;
 use App\Models\Account;
 use App\Models\Media;
 use App\Models\Post;
 use App\Services\Publishing\Drivers\FacebookPublishDriver;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 beforeEach(function () {
     $this->account = Account::factory()->facebook()->create();
@@ -203,4 +205,99 @@ it('waits for facebook to fetch a large video instead of posting it again', func
 
     expect($timeout)->toBeGreaterThanOrEqual(300)
         ->and($timeout)->toBeLessThan((new App\Jobs\PublishPost($post))->timeout);
+});
+
+it('publishes a photo story', function () {
+    Http::fake([
+        'graph.facebook.com/v22.0/*/photos' => Http::response(['id' => 'photo-1']),
+        'graph.facebook.com/v22.0/*/photo_stories' => Http::response(['success' => true, 'post_id' => '900']),
+        'graph.facebook.com/v22.0/*/stories*' => Http::response(['data' => [
+            ['post_id' => '899', 'url' => 'https://facebook.com/stories/899'],
+            ['post_id' => '900', 'url' => 'https://facebook.com/stories/900'],
+        ]]),
+    ]);
+
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+    $media = Media::factory()->create(['post_id' => $post->id, 'type' => MediaType::Image]);
+
+    $result = $this->driver->publish($this->account, [
+        'content' => 'Only kept in Zilfu',
+        'media' => collect([$media]),
+        'metadata' => ['post_type' => 'story'],
+    ]);
+
+    expect($result)->toBe(['id' => '900', 'permalink' => 'https://facebook.com/stories/900']);
+
+    Http::assertSent(fn ($request) => str_ends_with($request->url(), '/photos')
+        && $request->data()['published'] === 'false'
+        && ! array_key_exists('message', $request->data()));
+    Http::assertSent(fn ($request) => str_ends_with($request->url(), '/photo_stories')
+        && $request->data()['photo_id'] === 'photo-1');
+});
+
+it('publishes a video story once facebook has the whole file', function () {
+    Sleep::fake();
+    Http::fake([
+        'graph.facebook.com/v22.0/*/video_stories' => Http::sequence()
+            ->push(['video_id' => 'video-1', 'upload_url' => 'https://rupload.facebook.com/video-upload/v22.0/video-1'])
+            ->push(['success' => true, 'post_id' => 901]),
+        'rupload.facebook.com/*' => Http::response(['success' => true]),
+        'graph.facebook.com/v22.0/video-1*' => Http::sequence()
+            ->push(['status' => ['video_status' => 'processing', 'uploading_phase' => ['status' => 'in_progress']]])
+            ->push(['status' => ['video_status' => 'processing', 'uploading_phase' => ['status' => 'complete']]]),
+        // The story is out by now, so a missing link must not fail the post.
+        'graph.facebook.com/v22.0/*/stories*' => Http::response([], 500),
+    ]);
+
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+    $media = Media::factory()->video()->create(['post_id' => $post->id]);
+
+    $result = $this->driver->publish($this->account, [
+        'content' => '',
+        'media' => collect([$media]),
+        'metadata' => ['post_type' => 'story'],
+    ]);
+
+    expect($result)->toBe(['id' => '901', 'permalink' => null]);
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), 'rupload.facebook.com')
+        && $request->header('file_url') === [$media->url]
+        && str_starts_with($request->header('Authorization')[0], 'OAuth '));
+    Http::assertSent(fn ($request) => ($request->data()['upload_phase'] ?? null) === 'finish'
+        && $request->data()['video_id'] === 'video-1');
+
+    Sleep::assertSleptTimes(1);
+});
+
+it('says why facebook could not take the video of a story', function () {
+    Http::fake([
+        'graph.facebook.com/v22.0/*/video_stories' => Http::response(['video_id' => 'video-1', 'upload_url' => 'https://rupload.facebook.com/video-1']),
+        'rupload.facebook.com/*' => Http::response(['success' => true]),
+        'graph.facebook.com/v22.0/video-1*' => Http::response(['status' => [
+            'video_status' => 'error',
+            'processing_phase' => ['status' => 'error', 'error' => ['message' => 'Resolution too low']],
+        ]]),
+    ]);
+
+    $post = Post::factory()->create(['account_id' => $this->account->id]);
+
+    expect(fn () => $this->driver->publish($this->account, [
+        'content' => '',
+        'media' => collect([Media::factory()->video()->create(['post_id' => $post->id])]),
+        'metadata' => ['post_type' => 'story'],
+    ]))->toThrow(RuntimeException::class, 'Facebook could not process the video: Resolution too low');
+
+    Http::assertNotSent(fn ($request) => ($request->data()['upload_phase'] ?? null) === 'finish');
+});
+
+it('refuses a story without exactly one file', function () {
+    Http::fake();
+
+    expect(fn () => $this->driver->publish($this->account, [
+        'content' => 'Text only',
+        'media' => collect(),
+        'metadata' => ['post_type' => 'story'],
+    ]))->toThrow(PostUnpublishableException::class);
+
+    Http::assertNothingSent();
 });

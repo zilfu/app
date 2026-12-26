@@ -26,10 +26,18 @@ import {
   startOfDay,
   getDay,
 } from "date-fns";
-import { ChevronDown, ChevronUp, Clock, Plus, TriangleAlertIcon } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  CircleDashedIcon,
+  Clock,
+  Plus,
+  TriangleAlertIcon,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { $fetch } from "@/shared/lib/api";
+import { isStory } from "@/shared/lib/stories";
 import { cn } from "@/shared/lib/utils";
 import { platformNetworkName } from "@/shared/platforms/registry";
 import { useSocials } from "@/shared/platforms/use-socials";
@@ -152,6 +160,7 @@ function scheduledAtOnDay(scheduledAt: string | null, day: Date): Date | null {
  * It names the account, because a space can have several on one network.
  */
 function CalendarPostContent({ post }: { post: Post }) {
+  const story = isStory(post);
   const status = String(post.status);
   const { socials } = useSocials();
   const account = post.account;
@@ -165,7 +174,11 @@ function CalendarPostContent({ post }: { post: Post }) {
 
   return (
     <>
-      <span className="truncate text-xs leading-4">{post.content || "No content"}</span>
+      <span className="flex min-w-0 items-center gap-1 text-xs leading-4">
+        {story && <CircleDashedIcon className="size-3 shrink-0" aria-hidden />}
+        {story && post.content && <span className="sr-only">Story:</span>}
+        <span className="truncate">{post.content || (story ? "Story" : "No content")}</span>
+      </span>
       <span className="flex min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="flex min-w-0 items-center gap-1.5">
           {status === "2" && (

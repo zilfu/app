@@ -25,6 +25,7 @@ use App\Services\PostQuota;
 use App\Services\Publishing\PublishManager;
 use App\Services\Publishing\PublishRefusal;
 use App\Services\WebhookDispatcher;
+use App\Support\Story;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -299,14 +300,15 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
         $limits = app(MediaLimits::class);
         $measurer = app(MediaMeasurer::class);
         $inCarousel = $post->media->count() > 1;
+        $limitsKey = Story::limitsKey($post->account?->social, $post->metadata);
 
         foreach ($post->media as $media) {
             if ($media->type === MediaType::Image && ($media->width ?? 0) <= 0) {
                 $measurer->measure($media);
             }
 
-            $violation = $limits->violation($media, $post->account?->social, $inCarousel)
-                ?? $limits->shapeViolation($media, $post->account?->social);
+            $violation = $limits->violation($media, $limitsKey, $inCarousel)
+                ?? $limits->shapeViolation($media, $limitsKey);
 
             if ($violation !== null) {
                 $this->fail(new RuntimeException($violation));
@@ -345,6 +347,14 @@ class PublishPost implements ShouldBeUnique, ShouldQueue
      */
     private function armScheduledComments(Post $post): void
     {
+        if ($post->isStory()) {
+            $post->scheduledComments()
+                ->where('status', ScheduledCommentStatus::Pending)
+                ->update(['status' => ScheduledCommentStatus::Skipped]);
+
+            return;
+        }
+
         foreach ($post->scheduledComments()->where('status', ScheduledCommentStatus::Pending)->get() as $comment) {
             $comment->setRelation('post', $post);
             $comment->arm();

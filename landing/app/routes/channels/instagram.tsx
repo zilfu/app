@@ -49,6 +49,11 @@ const faq = [
       "Up to 15 minutes and 300 MB, the most that Instagram accepts from a scheduler. Videos inside a carousel can be up to 60 seconds each.",
   },
   {
+    question: "Can I schedule Instagram Stories?",
+    answer:
+      "Yes. Add one image or a video of up to 60 seconds, choose Story, and it publishes on its own. Stickers such as links, polls and music only exist in the Instagram app.",
+  },
+  {
     question: "Is it safe to schedule Instagram posts with Zilfu?",
     answer:
       "Yes. You connect through Instagram's official login, so Zilfu never sees your password, and you can remove access from your Instagram settings at any time.",

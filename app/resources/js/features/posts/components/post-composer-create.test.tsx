@@ -240,6 +240,93 @@ describe("PostComposer (create) payload", () => {
   });
 });
 
+describe("PostComposer (create) stories", () => {
+  beforeEach(() => {
+    resetInertia();
+    request.mockReset();
+    request.mockResolvedValue({ data: [] });
+  });
+
+  const everyone = [
+    account({ id: 1, social: "instagram", display_name: "Insta", handler: "insta" }),
+    account({ id: 2, social: "facebook", display_name: "Page", handler: "page" }),
+    account({ id: 3, social: "threads", display_name: "Threads", handler: "threads" }),
+  ];
+
+  function compose(accounts: Account[]) {
+    render(
+      <PostComposer
+        intent="create"
+        open
+        onOpenChange={() => {}}
+        space={space}
+        accounts={accounts}
+      />,
+    );
+  }
+
+  it("publishes a story on every selected account that has them", async () => {
+    compose(everyone);
+
+    await userEvent.click(screen.getByRole("radio", { name: "Story" }));
+
+    expect(screen.getByText("Publish on Instagram and Facebook as")).toBeInTheDocument();
+    expect(screen.getByLabelText("Story preview on Instagram")).toBeInTheDocument();
+    expect(screen.getAllByText("Story · Needs an image or a video")).toHaveLength(2);
+
+    await userEvent.click(screen.getByRole("button", { name: "Schedule" }));
+
+    expect(formRequests[0].data.items).toMatchObject([
+      { social: "instagram", metadata: { post_type: "story" } },
+      { social: "facebook", metadata: { post_type: "story" } },
+      { social: "threads" },
+    ]);
+  });
+
+  it("can make a story of one account and a post of the other", async () => {
+    compose(everyone);
+
+    await userEvent.click(screen.getByRole("button", { name: /^Edit for Page/ }));
+    await userEvent.click(screen.getByRole("radio", { name: "Story" }));
+    await userEvent.click(screen.getByRole("button", { name: /All accounts/ }));
+
+    expect(screen.getByRole("radio", { name: "Story" })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "Post" })).not.toBeChecked();
+    expect(screen.getByText(/Your accounts are set differently/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Schedule" }));
+
+    const items = formRequests[0].data.items as { metadata?: unknown }[];
+
+    expect(
+      items.map((item) => {
+        return item.metadata;
+      }),
+    ).toEqual([undefined, { post_type: "story" }, undefined]);
+  });
+
+  it("drops the follow-up comment and the text limit when there are only stories", async () => {
+    compose([everyone[0]]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Add follow-up comment" }));
+    await userEvent.type(screen.getByPlaceholderText("Add a comment with your link…"), "more");
+    await userEvent.click(screen.getByRole("radio", { name: "Story" }));
+
+    expect(screen.queryByPlaceholderText("Add a comment with your link…")).not.toBeInTheDocument();
+    expect(screen.getByText("0 characters")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Schedule" }));
+
+    expect(formRequests[0].data).not.toHaveProperty("comment");
+  });
+
+  it("offers no story on the other networks", () => {
+    compose([everyone[2]]);
+
+    expect(screen.queryByRole("radio", { name: "Story" })).not.toBeInTheDocument();
+  });
+});
+
 describe("PostComposer (create) schedule", () => {
   beforeEach(() => {
     resetInertia();

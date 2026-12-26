@@ -99,6 +99,7 @@ class FetchPostAnalytics implements ShouldQueue
             ->where('account_id', $this->account->id)
             ->where('status', PostStatus::Published)
             ->whereNotNull('metadata->platform_id')
+            ->withoutStories()
             ->whereNull('platform_unavailable_at')
             ->where('published_at', '>=', now()->subDays(90))
             ->orderByDesc('published_at');

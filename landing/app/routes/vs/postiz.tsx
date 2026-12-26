@@ -64,7 +64,7 @@ const faq = [
   {
     question: "What does Postiz do that Zilfu doesn't?",
     answer:
-      "It posts to more than 30 networks, including Bluesky, Mastodon, Reddit, Discord and Google Business. It publishes Instagram Stories, and its plans include AI images, AI videos and video clipping. Postiz is also the older project with the larger community. Zilfu became public in December 2026.",
+      "It posts to more than 30 networks, including Bluesky, Mastodon, Reddit, Discord and Google Business. Its plans include AI images, AI videos and video clipping. Postiz is also the older project with the larger community. Zilfu became public in December 2026.",
   },
   {
     question: "Which networks does Zilfu support?",
@@ -98,7 +98,7 @@ export function meta() {
         isPartOf: { "@id": `${siteOrigin}/#website` },
         about: { "@id": `${siteOrigin}/#software` },
         datePublished: "2026-12-24T00:00:00Z",
-        dateModified: "2026-12-24T00:00:00Z",
+        dateModified: "2026-12-26T00:00:00Z",
         publisher: { "@id": `${siteOrigin}/#organization` },
       },
     },
@@ -211,7 +211,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
       ["Threads, Pinterest, X", "Yes", "Yes", null],
       ["YouTube", "Self-hosted only", "Yes", "postiz"],
       ["Bluesky, Mastodon, Reddit", "Not yet", "Yes", "postiz"],
-      ["Instagram Stories", "None", "Yes", "postiz"],
+      ["Instagram Stories", "Yes", "Yes", null],
     ],
   },
   {

@@ -6,6 +6,7 @@ import {
   metadataFromPost,
   ownsMetadata,
   type PostMetadata,
+  publishesStory,
   scheduledCommentAction,
 } from "./post-composer";
 
@@ -49,19 +50,38 @@ describe("metadataForAccount", () => {
   });
 });
 
+describe("stories", () => {
+  it("sends the format for the networks that have stories only", () => {
+    const story = meta({ post_type: "story" });
+
+    expect(metadataForAccount(account(1, "instagram"), story)).toEqual({ post_type: "story" });
+    expect(metadataForAccount(account(1, "facebook"), story)).toEqual({ post_type: "story" });
+    expect(metadataForAccount(account(1, "x"), story)).toEqual({});
+    expect(publishesStory(account(1, "instagram"), story)).toBe(true);
+    expect(publishesStory(account(1, "x"), story)).toBe(false);
+  });
+
+  it("keeps a post type that was set through the API", () => {
+    const stored = metadataFromPost({ post_type: "campaign" });
+
+    expect(publishesStory(account(1, "instagram"), stored)).toBe(false);
+    expect(metadataForAccount(account(1, "instagram"), stored)).toEqual({ post_type: "campaign" });
+  });
+});
+
 describe("ownsMetadata", () => {
   it("separates the platforms with a settings surface from those without", () => {
     expect(
-      ["threads", "tiktok", "pinterest", "youtube"].map((s) => {
+      ["threads", "tiktok", "pinterest", "youtube", "instagram", "facebook"].map((s) => {
         return ownsMetadata(account(1, s));
       }),
-    ).toEqual([true, true, true, true]);
+    ).toEqual([true, true, true, true, true, true]);
 
     expect(
-      ["x", "facebook", "instagram", "linkedin"].map((s) => {
+      ["x", "linkedin"].map((s) => {
         return ownsMetadata(account(1, s));
       }),
-    ).toEqual([false, false, false, false]);
+    ).toEqual([false, false]);
   });
 });
 

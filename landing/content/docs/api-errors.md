@@ -43,12 +43,13 @@ A `422` response also names each field that needs fixing:
 
 Common ones when creating a post:
 
-| Message                                                  | Fix                                                                                   |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| "Write something to post."                               | Add `main.content`. Only YouTube accepts a post without text                          |
-| "Content for linkedin cannot exceed 3000 characters."    | Shorten the text. See the [limits per network](/docs/networks)                        |
-| "This Instagram post needs at least one image or video." | Add `main.media`                                                                      |
-| "A Pinterest post needs a board ID."                     | Add `metadata.board_id`. See [the recipe](/docs/api-recipes#pin-to-a-pinterest-board) |
+| Message                                                     | Fix                                                                                      |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| "Write something to post."                                  | Add `main.content`. Only YouTube and [Stories](/docs/stories) accept a post without text |
+| "Content for linkedin cannot exceed 3000 characters."       | Shorten the text. See the [limits per network](/docs/networks)                           |
+| "This Instagram post needs at least one image or video."    | Add `main.media`                                                                         |
+| "Only Instagram and Facebook accounts can publish a Story." | Remove `metadata.post_type`, or set it to something other than `story`                   |
+| "A Pinterest post needs a board ID."                        | Add `metadata.board_id`. See [the recipe](/docs/api-recipes#pin-to-a-pinterest-board)    |
 
 ## The request worked but the post failed
 

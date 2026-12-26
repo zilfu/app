@@ -3,7 +3,7 @@ title: CLI commands
 description: Every Zilfu CLI command, with its options and an example.
 section: CLI
 order: 710
-updated_at: 2026-12-04
+updated_at: 2026-12-26
 ---
 
 Every value is passed as an option, such as `--space 1`. Run any command with `--help` to see its options.
@@ -124,11 +124,12 @@ If your [role](/docs/team#roles) cannot publish, the post goes to [approval](/do
 
 ### Network options
 
-| Network   | Options                                                                                                                    |
-| --------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Pinterest | `--board-id` (required), `--title`, `--link`, `--cover-image-url`                                                          |
-| TikTok    | `--privacy-level` (required), `--allow-comments`, `--allow-duet`, `--allow-stitch`, `--branded-content`, `--brand-organic` |
-| Threads   | `--topic-tag`                                                                                                              |
+| Network             | Options                                                                                                                    |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Pinterest           | `--board-id` (required), `--title`, `--link`, `--cover-image-url`                                                          |
+| TikTok              | `--privacy-level` (required), `--allow-comments`, `--allow-duet`, `--allow-stitch`, `--branded-content`, `--brand-organic` |
+| Instagram, Facebook | `--post-type story` publishes a [Story](/docs/stories). Needs one `--media`, and no `--text`                               |
+| Threads             | `--topic-tag`                                                                                                              |
 
 `--privacy-level` is one of `PUBLIC_TO_EVERYONE`, `MUTUAL_FOLLOW_FRIENDS`, `FOLLOWER_OF_CREATOR`, or `SELF_ONLY`, which means only you can see the post.
 

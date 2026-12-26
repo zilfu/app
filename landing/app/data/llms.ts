@@ -135,13 +135,13 @@ export const llmsSections = {
       path: "/vs/postiz",
       label: "Postiz alternative",
       blurb:
-        "Zilfu vs Postiz — both are AGPL-3.0 and free to self-host with every feature. Zilfu holds posts until someone approves them and starts at $19/mo for 10 accounts with unlimited team members, while a Postiz preview only collects comments and its teams start at $39/mo. Postiz leads on network breadth (30+), Instagram Stories, AI images and videos, and price between 11 and 30 accounts.",
+        "Zilfu vs Postiz — both are AGPL-3.0 and free to self-host with every feature. Zilfu holds posts until someone approves them and starts at $19/mo for 10 accounts with unlimited team members, while a Postiz preview only collects comments and its teams start at $39/mo. Postiz leads on network breadth (30+), AI images and videos, and price between 11 and 30 accounts.",
     },
     {
       path: "/vs/mixpost",
       label: "Mixpost alternative",
       blurb:
-        "Zilfu vs Mixpost — one AGPL-3.0 version with every feature free on your own server, instead of a limited free Lite and a $299 Pro license. Hosted, Zilfu has approvals, unlimited team members, a comment inbox and X from $19/mo, where Mixpost Cloud starts teams and approvals at $79/mo and has no X. Mixpost leads on Bluesky, Mastodon, Google Business, Instagram Stories and AI writing.",
+        "Zilfu vs Mixpost — one AGPL-3.0 version with every feature free on your own server, instead of a limited free Lite and a $299 Pro license. Hosted, Zilfu has approvals, unlimited team members, a comment inbox and X from $19/mo, where Mixpost Cloud starts teams and approvals at $79/mo and has no X. Mixpost leads on Bluesky, Mastodon, Google Business and AI writing.",
     },
     {
       path: "/privacy",

@@ -82,6 +82,7 @@ class SyncAccountComments implements ShouldQueue
             ->where('account_id', $this->account->id)
             ->where('status', PostStatus::Published)
             ->whereNotNull('metadata->platform_id')
+            ->withoutStories()
             ->whereNull('platform_unavailable_at')
             ->where('published_at', '>=', now()->subDays(self::WINDOW_DAYS))
             ->where(function ($query) use ($hotSince, $catchupSince) {

@@ -130,6 +130,10 @@ return [
         // Channels that never verified their phone number can't go above this.
         'youtube' => ['max_duration' => 15 * 60],
 
+        // Stories have their own limits, named by App\Support\Story.
+        'instagram_story' => ['max_bytes' => 100 * 1024 * 1024, 'max_duration' => 60],
+        'facebook_story' => ['max_duration' => 60],
+
     ],
 
     /*
@@ -139,7 +143,7 @@ return [
     |
     | The aspect ratios a network accepts, as width divided by height. Only
     | Instagram refuses images over this, from 4:5 to 1.91:1, and it doesn't
-    | apply the rule to videos.
+    | apply the rule to videos or Stories.
     |
     | The other networks accept any shape, so this is never checked when a post
     | is saved. Verified in August 2026.

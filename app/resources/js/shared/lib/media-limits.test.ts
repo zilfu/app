@@ -8,6 +8,7 @@ import {
   uploadIssue,
   videoLimitsAcross,
 } from "./media-limits";
+import { limitsKeyFor } from "./stories";
 
 const limits: MediaLimits = {
   mimes: ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime"],
@@ -185,6 +186,13 @@ describe("uploadIssue", () => {
   });
 });
 
+describe("limitsKeyFor", () => {
+  it("names the limits of a story apart from those of a post", () => {
+    expect(limitsKeyFor("instagram", false)).toBe("instagram");
+    expect(limitsKeyFor("instagram", true)).toBe("instagram_story");
+  });
+});
+
 describe("videoLimitsAcross", () => {
   const withOverrides: MediaLimits = {
     ...limits,
@@ -195,6 +203,7 @@ describe("videoLimitsAcross", () => {
         max_carousel_duration: 60,
       },
       threads: { max_duration: 300 },
+      instagram_story: { max_bytes: 100 * 1024 * 1024, max_duration: 60 },
     },
   };
 
@@ -212,6 +221,8 @@ describe("videoLimitsAcross", () => {
 
   it("gives back the globals when nothing is selected", () => {
     expect(videoLimitsAcross(withOverrides, [])).toEqual(limits.video);
+    expect(mediaIssues([clip(90)], withOverrides, ["instagram"]).firstIssue).toBeNull();
+    expect(mediaIssues([clip(90)], withOverrides, ["instagram_story"]).firstIssue).toContain("60s");
   });
 
   it("gives back the globals for a network without limits of its own", () => {

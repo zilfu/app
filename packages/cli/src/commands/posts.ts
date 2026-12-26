@@ -59,6 +59,10 @@ const REPLY_CAPABLE = new Set(["threads", "instagram", "facebook", "linkedin"]);
 /** The platforms that refuse a post without media. */
 const MEDIA_REQUIRED = new Set(["instagram", "tiktok", "pinterest"]);
 
+/** The post type that publishes a Story, and the platforms that have them. */
+const STORY = "story";
+const STORY_CAPABLE = new Set(["instagram", "facebook"]);
+
 const PRIVACY_LEVELS = [
   "PUBLIC_TO_EVERYONE",
   "MUTUAL_FOLLOW_FRIENDS",
@@ -606,6 +610,23 @@ function preflight(
   media: PostMedia,
   metadata: PostMetadata | undefined,
 ): void {
+  if (metadata?.post_type === STORY) {
+    if (!STORY_CAPABLE.has(social)) {
+      throw new Error(
+        `Account ${accountId} (${social}) cannot publish a Story; only Instagram and Facebook can.\n` +
+          "--post-type applies to every --account, so create its post with a separate command.",
+      );
+    }
+
+    if (media.length !== 1 || children.length > 0) {
+      throw new Error(
+        `Account ${accountId} (${social}) publishes a Story, which takes exactly one --media and no --reply.`,
+      );
+    }
+
+    return;
+  }
+
   const limit = CONTENT_LIMITS[social];
 
   if (limit !== undefined) {
@@ -791,7 +812,7 @@ const create = defineCommand({
     "post-type": {
       type: "string",
       description:
-        "Stored on the post as metadata but not read by any platform — set it only if your own tooling reads it back",
+        "Pass `story` to publish to Instagram or Facebook as a Story: one --media, no text needed. Any other value is only stored on the post",
     },
   },
   run: ({ args, rawArgs }) => {
@@ -840,6 +861,8 @@ const create = defineCommand({
         }
       }
 
+      const metadata = buildMetadata(args, rawArgs);
+      const isStory = metadata?.post_type === STORY;
       const sharedText = readString(args["text"]);
 
       const accountTexts = parseAccountTexts(
@@ -847,7 +870,8 @@ const create = defineCommand({
         accountIds,
       );
 
-      if (sharedText === undefined) {
+      // A Story shows no text.
+      if (sharedText === undefined && !isStory) {
         const missing = accountIds.filter((id) => {
           return !accountTexts.has(id);
         });
@@ -880,15 +904,18 @@ const create = defineCommand({
         return attached ? { content, media: attached } : { content };
       });
 
-      const metadata = buildMetadata(args, rawArgs);
       const comment = buildComment(args);
+
+      if (isStory && comment) {
+        throw new Error("A Story cannot have a follow-up comment. Remove --comment.");
+      }
 
       const api = clientFor(args);
       const accountById = await resolveAccounts(api, space, accountIds);
 
       const items: PostItem[] = accountIds.map((accountId) => {
         const social = accountById.get(accountId)!.social;
-        const content = accountTexts.get(accountId) ?? sharedText!;
+        const content = accountTexts.get(accountId) ?? sharedText ?? "";
 
         preflight(accountId, social, content, children, media, metadata);
 

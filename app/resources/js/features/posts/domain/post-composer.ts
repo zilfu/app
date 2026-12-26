@@ -1,4 +1,5 @@
 import { CalendarIcon, ClockIcon, FileTextIcon, SendIcon } from "lucide-react";
+import { STORY_POST_TYPE, supportsStories } from "@/shared/lib/stories";
 import type { Account, ScheduledComment } from "@/shared/types";
 
 export const MODE_OPTIONS = [
@@ -59,6 +60,8 @@ export function isScheduledCommentEditable(status: number): boolean {
 }
 
 export type PostMetadata = {
+  /** "story" for a Story. Posts created through the API may hold any value. */
+  post_type: string;
   topic_tag: string;
   privacy_level: string;
   allow_comments: boolean;
@@ -75,6 +78,7 @@ export type PostMetadata = {
 };
 
 export const DEFAULT_METADATA: PostMetadata = {
+  post_type: "",
   topic_tag: "",
   privacy_level: "PUBLIC_TO_EVERYONE",
   allow_comments: false,
@@ -93,6 +97,8 @@ export const DEFAULT_METADATA: PostMetadata = {
 
 /** The settings of each platform. A missing platform has none. */
 const METADATA_KEYS: Record<string, string[]> = {
+  instagram: ["post_type"],
+  facebook: ["post_type"],
   threads: ["topic_tag"],
   tiktok: [
     "title",
@@ -138,11 +144,17 @@ export function ownsMetadata(account: Account): boolean {
   return (METADATA_KEYS[account.social] ?? []).length > 0;
 }
 
+/** Determine if the account publishes with these settings as a Story. */
+export function publishesStory(account: Account, meta: PostMetadata): boolean {
+  return supportsStories(account.social) && meta.post_type === STORY_POST_TYPE;
+}
+
 /** Get the settings from a post. */
 export function metadataFromPost(raw: Record<string, unknown> | null | undefined): PostMetadata {
   const m = raw ?? {};
 
   return {
+    post_type: (m.post_type as string) ?? "",
     topic_tag: (m.topic_tag as string) ?? "",
     privacy_level: (m.privacy_level as string) ?? "",
     allow_comments: !!(m.allow_comments ?? false),

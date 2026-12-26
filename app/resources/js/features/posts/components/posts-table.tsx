@@ -10,6 +10,7 @@ import {
   TablePagination,
 } from "@/components/data-table";
 import { formatCalendarDateTime } from "@/shared/lib/dates";
+import { isStory, livePermalink } from "@/shared/lib/stories";
 import { cn } from "@/shared/lib/utils";
 import type { Paginated, Post } from "@/shared/types";
 import { isImported } from "../domain/post-import";
@@ -88,6 +89,7 @@ function PostsTable({
               canPublish && RETRYABLE_STATUSES.has(status) && post.account?.disconnected_at == null;
 
             const isRetrying = pendingRetries.has(post.id);
+            const permalink = livePermalink(post);
 
             return (
               <TableRow key={post.id}>
@@ -104,7 +106,7 @@ function PostsTable({
                   {post.content ?? ""}
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground capitalize">
-                  {post.type ?? "text"}
+                  {isStory(post) ? "story" : (post.type ?? "text")}
                 </TableCell>
                 <TableCell>
                   <Badge variant={variant}>{label}</Badge>
@@ -172,10 +174,10 @@ function PostsTable({
                         <RotateCcwIcon className={cn(isRetrying && "animate-spin")} />
                       </Button>
                     )}
-                    {Boolean(post.metadata?.permalink) && (
+                    {permalink && (
                       <Button variant="ghost" size="icon-sm" asChild>
                         <a
-                          href={post.metadata!.permalink as string}
+                          href={permalink}
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label="Open on the platform"

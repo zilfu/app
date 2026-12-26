@@ -7,7 +7,7 @@ related:
   - social-media-automation-tools
 category: Guide
 published_at: 2026-08-16
-updated_at: 2026-10-19
+updated_at: 2026-12-26
 read_minutes: 12
 author:
   name: Maria
@@ -27,7 +27,7 @@ faq:
   - q: Does automating Instagram posts risk the account?
     a: "Publishing through the Content Publishing API is the sanctioned path: a registered app, an OAuth grant, and permissions Meta reviews before you can serve accounts you do not own. The tools that carry real risk drive the Instagram interface instead, or send unsolicited DMs. We found no Meta statement on reach either way, so distrust confident claims in both directions."
   - q: Can you automate Instagram Stories?
-    a: "Meta's API supports them: `media_type` accepts `STORIES` alongside `CAROUSEL` and `REELS`. Whether your tool exposes that is separate, and many do not. Zilfu does not publish Stories on any network. Meta also does not document whether Stories count toward the daily publishing quota, so treat that as unknown rather than assuming."
+    a: "Meta's API supports them: `media_type` accepts `STORIES` alongside `CAROUSEL` and `REELS`. Whether your tool exposes that is separate, and many do not. Zilfu publishes Stories to Instagram and Facebook, with one image or one video each. Stickers such as links and polls are not part of the API, so no tool can add them. Meta also does not document whether Stories count toward the daily publishing quota, so treat that as unknown rather than assuming."
   - q: How do you automate Instagram posts for free?
     a: "Meta's own in-app scheduling costs nothing for professional accounts. Free tiers of schedulers are the other route, and they differ mostly in what they hold back, most often the API. Zilfu plans start at $19/month for 10 connected accounts, with unlimited posts, team members, approvals, and API access."
   - q: Can ChatGPT automate Instagram posts?
@@ -104,7 +104,7 @@ Sit with the JPEG line. Image generators emit PNG or WebP by default, so a pipel
 
 > **Our finding:** here is what our own publisher does, including the part that does not flatter us. Fact-checking this article against our code found the exact trap the paragraph above describes, sitting in it. Zilfu accepts JPEG, PNG and WebP on upload and keeps the original untouched, and until we found this, an image was only rewritten when it was over the network's size spec — for Instagram, 8 MB or 1,440 pixels wide. A 1024 by 1024 PNG out of an image generator is under both, so it went to Meta as a PNG and Meta refused it. Format is now settled per network on the way out: Instagram documents JPEG and nothing else, so anything else is re-encoded for it, and Threads, which documents JPEG and PNG, gets the same treatment for WebP. Two things worth taking from that whoever your tool is. The conversion has to key on what the network accepts, not on how big the file is. And JPEG has no transparency, so a PNG with an alpha channel lands on white — fine for a photo, worth checking for a logo.
 
-The rest of what we send is more reassuring. For one media item we set `media_type` to `IMAGE` for a photo and `REELS` for a video. For several we create one child container per item, poll each until ready, then create a `CAROUSEL` container listing the children. A post with no media never reaches Meta at all: it fails in our own code with "Instagram requires at least one photo or video."
+The rest of what we send is more reassuring. For one media item we set `media_type` to `IMAGE` for a photo and `REELS` for a video, or `STORIES` when you choose a Story. For several we create one child container per item, poll each until ready, then create a `CAROUSEL` container listing the children. A post with no media never reaches Meta at all: it fails in our own code with "Instagram requires at least one photo or video."
 
 That `REELS` value deserves naming, because no interface warns you about it. Instagram retired standalone feed video into Reels and the publishing API followed. Automate a single video and it publishes as a Reel, whatever your tool calls it. Video inside a carousel behaves differently again, as a carousel child rather than a Reel.
 
@@ -182,7 +182,7 @@ A still image is the cheapest thing to generate and the cheapest thing to queue.
 
 ## Where Zilfu fits, and where it does not
 
-Zilfu publishes Instagram feed images, carousels and Reels from one queue, on a dispatcher checking for due posts once a minute. [Recurring weekly slots](/features/scheduling) hold the cadence, and running [multiple Instagram accounts](/features/multiple-accounts) costs nothing extra, which starts to matter once you notice the daily cap is counted per account. The same behaviour is reachable three ways: the REST API takes a scheduled post directly, the MCP server exposes the same operations to an assistant, and the CLI does it in one line.
+Zilfu publishes Instagram feed images, carousels, Reels and Stories from one queue, on a dispatcher checking for due posts once a minute. [Recurring weekly slots](/features/scheduling) hold the cadence, and running [multiple Instagram accounts](/features/multiple-accounts) costs nothing extra, which starts to matter once you notice the daily cap is counted per account. The same behaviour is reachable three ways: the REST API takes a scheduled post directly, the MCP server exposes the same operations to an assistant, and the CLI does it in one line.
 
 ```bash
 zilfu posts create --space 1 --account 12 --account 13 \
@@ -190,11 +190,10 @@ zilfu posts create --space 1 --account 12 --account 13 \
   --text "Ship day." --at 2026-08-14T18:00:00Z
 ```
 
-Five honest limits. The first two are Instagram-specific; the rest apply everywhere.
+Four honest limits. The first two are Instagram-specific; the rest apply everywhere.
 
 - **No AI label**, since we do not yet send `is_ai_generated`.
 - **First comments need a reconnect** if your Instagram account was connected before 28 July 2026, because the permission carrying them was approved on that date and older connections lack it. Our guide on [how to schedule a first comment](/blog/how-to-schedule-a-first-comment) has the steps.
-- **No Stories**, on Instagram or any other network, although Meta's API supports them.
 - **No AI writer**, so the content is yours to bring.
 - **Minute resolution, not second**, because the dispatcher runs on a one-minute tick and Instagram's processing adds its own delay once the container is with Meta.
 

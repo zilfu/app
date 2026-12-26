@@ -7,12 +7,14 @@ import { useFormSubmission } from "@/shared/hooks/use-form-submission";
 import { useMediaIssues } from "@/shared/hooks/use-media-issues";
 import { useMediaUpload } from "@/shared/hooks/use-media-upload";
 import { formatDateTime } from "@/shared/lib/dates";
+import { limitsKeyFor, STORY_POST_TYPE, supportsStories } from "@/shared/lib/stories";
 import {
   characterCountForSocial,
   characterLimitForSocial,
   commentLimitAcrossSocials,
   supportsScheduledComment,
 } from "@/shared/platforms/capabilities";
+import { platformNetworkName } from "@/shared/platforms/registry";
 import { useSocials } from "@/shared/platforms/use-socials";
 import type { Account, Post, Slot, Space } from "@/shared/types";
 import { composerMarks, visibleComposerIssues } from "../domain/composer-errors";
@@ -24,6 +26,7 @@ import {
   metadataForAccount,
   metadataFromPost,
   ownsMetadata,
+  publishesStory,
 } from "../domain/post-composer";
 import { useComposerAccounts } from "../hooks/use-composer-accounts";
 import { useComposerComment } from "../hooks/use-composer-comment";
@@ -45,6 +48,7 @@ import { ComposerRequestedChanges } from "./composer-review";
 import { ComposerSendButton } from "./composer-schedule-fields";
 import { ComposerIssues, ComposerSheet, ComposerSheetPlaceholder } from "./composer-sheet";
 import { MediaPickerDialog } from "./media-picker-dialog";
+import { PostFormatField } from "./post-format-field";
 import { NetworkSettings } from "./post-network-settings";
 
 type ComposerCommon = {
@@ -232,8 +236,19 @@ export function PostComposer({
 
   const contentSocial = selectedSocials.has("x") ? "x" : account?.social;
 
+  const isStoryFor = (selected: Account) => {
+    return publishesStory(selected, perAccount.metaFor(String(selected.id)));
+  };
+
+  /** The accounts that show the text, which a Story doesn't. */
+  const textAccounts = selectedAccounts.filter((selected) => {
+    return !isStoryFor(selected);
+  });
+
+  const storyOnly = selectedAccounts.length > 0 && textAccounts.length === 0;
+
   /** The lowest limit of the selected accounts. */
-  const strictest = selectedAccounts
+  const strictest = textAccounts
     .map((selected) => {
       return {
         social: selected.social,
@@ -260,14 +275,20 @@ export function PostComposer({
     firstIssue: mediaIssue,
     warnings: mediaWarnings,
     firstWarning: mediaWarning,
-  } = useMediaIssues(media.media, [...selectedSocials]);
+  } = useMediaIssues(media.media, [
+    ...new Set(
+      selectedAccounts.map((selected) => {
+        return limitsKeyFor(selected.social, isStoryFor(selected));
+      }),
+    ),
+  ]);
 
   // Without publish rights, anything but a draft goes to approval.
   const goesToApproval = !canPublish && canChooseSchedule && schedule.mode !== "draft";
 
   // Based on the platform only. An account without the permission is flagged on the
   // accounts page.
-  const commentEligible = selectedAccounts.filter((a) => {
+  const commentEligible = textAccounts.filter((a) => {
     return supportsScheduledComment(a.social);
   });
 
@@ -299,6 +320,31 @@ export function PostComposer({
       : (selectedAccounts[0] ?? null)
     : null;
 
+  /**
+   * The accounts that the choice between a post and a Story applies to: the open one, or
+   * all of them in the shared version.
+   */
+  const formatAccounts = (channelAccount ? [channelAccount] : selectedAccounts).filter((a) => {
+    return supportsStories(a.social);
+  });
+
+  const formatStories = formatAccounts.filter(isStoryFor);
+
+  const format =
+    formatStories.length === 0
+      ? "post"
+      : formatStories.length === formatAccounts.length
+        ? "story"
+        : null;
+
+  const formatNetworks = [
+    ...new Set(
+      formatAccounts.map((a) => {
+        return platformNetworkName(a.social);
+      }),
+    ),
+  ].join(" and ");
+
   /** The status of each selected account, with the most urgent problem first. */
   const checks: ChannelCheck[] = selectedAccounts.map((selected) => {
     const id = String(selected.id);
@@ -307,6 +353,7 @@ export function PostComposer({
     const count = characterCountForSocial(text, selected.social);
     const meta = perAccount.metaFor(id);
     const usage = limit !== undefined ? `${count} / ${limit}` : `${count} characters`;
+    const story = isStoryFor(selected);
 
     const refused = Object.values(marks.byAccount[id] ?? {}).some((entry) => {
       return entry !== undefined;
@@ -324,22 +371,37 @@ export function PostComposer({
         account: selected,
         state: "refused",
         detail: "Has a problem — see the banner above",
+        story,
       };
     }
 
+    if (story) {
+      return media.media.length === 1
+        ? { account: selected, state: "ok", detail: "Story · Text not shown", story }
+        : {
+            account: selected,
+            state: "setup",
+            detail:
+              media.media.length === 0
+                ? "Story · Needs an image or a video"
+                : "Story · Takes one image or video",
+            story,
+          };
+    }
+
     if (limit !== undefined && count > limit) {
-      return { account: selected, state: "long", detail: `Too long · ${usage}` };
+      return { account: selected, state: "long", detail: `Too long · ${usage}`, story };
     }
 
     if (missing) {
-      return { account: selected, state: "setup", detail: missing };
+      return { account: selected, state: "setup", detail: missing, story };
     }
 
     if (id in perAccount.overrides) {
-      return { account: selected, state: "custom", detail: `Customized · ${usage}` };
+      return { account: selected, state: "custom", detail: `Customized · ${usage}`, story };
     }
 
-    return { account: selected, state: "ok", detail: `Main post · ${usage}` };
+    return { account: selected, state: "ok", detail: `Main post · ${usage}`, story };
   });
 
   /** Only shown when there is a comment. */
@@ -415,8 +477,12 @@ export function PostComposer({
       media: media.media.map((m) => {
         return { url: m.url, type: m.type };
       }),
-      /** Always include an existing comment, because null would delete it. */
-      comment: canScheduleComment || comment.existing !== null ? comment.draft() : null,
+      /**
+       * Always include an existing comment, because null would delete it. A Story can't
+       * have one.
+       */
+      comment:
+        !storyOnly && (canScheduleComment || comment.existing !== null) ? comment.draft() : null,
       items: selectedAccounts.map((selected) => {
         const id = String(selected.id);
 
@@ -592,7 +658,9 @@ export function PostComposer({
         social={channelAccount?.social ?? strictest?.social ?? contentSocial}
         limit={
           channelAccount
-            ? characterLimitForSocial(channelAccount.social, media.media)
+            ? isStoryFor(channelAccount)
+              ? undefined
+              : characterLimitForSocial(channelAccount.social, media.media)
             : strictest?.limit
         }
         limitLabel={channelAccount ? undefined : strictestName}
@@ -604,6 +672,25 @@ export function PostComposer({
             : undefined
         }
       />
+
+      {!readOnly && formatAccounts.length > 0 && (
+        <PostFormatField
+          value={format}
+          networks={formatNetworks}
+          cancelsComment={
+            comment.existing !== null && isScheduledCommentEditable(comment.existing.status)
+          }
+          onChange={(next) => {
+            clearIssues();
+
+            for (const a of formatAccounts) {
+              perAccount.patchMeta(String(a.id), {
+                post_type: next === "story" ? STORY_POST_TYPE : "",
+              });
+            }
+          }}
+        />
+      )}
 
       {settingsAccount && ownsMetadata(settingsAccount) && (
         <NetworkSettings

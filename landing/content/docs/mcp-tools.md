@@ -3,7 +3,7 @@ title: Tool reference
 description: Every tool the Zilfu MCP server offers, with its inputs, limits, and an example call.
 section: AI agents
 order: 530
-updated_at: 2026-12-12
+updated_at: 2026-12-26
 ---
 
 Assistants read this list on their own when they connect. Use this page to check what a tool accepts, or to write instructions for an agent.
@@ -87,7 +87,7 @@ Each item can also include:
 
 - `children`: follow-up posts in a thread, in order.
 - `main.media`: images or videos. Instagram, TikTok, and Pinterest require at least one.
-- `metadata`: settings for that network, such as `board_id` (required for Pinterest, from `list-boards-tool`), `privacy_level` for TikTok, or `topic_tag` for Threads. The [network guides](/docs/networks) list them all.
+- `metadata`: settings for that network, such as `board_id` (required for Pinterest, from `list-boards-tool`), `privacy_level` for TikTok, `topic_tag` for Threads, or `post_type: "story"` for an Instagram or Facebook [Story](/docs/stories). The [network guides](/docs/networks) list them all.
 
 > TikTok posts without a `privacy_level` are visible only to you.
 

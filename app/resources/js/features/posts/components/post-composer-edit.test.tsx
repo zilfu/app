@@ -102,6 +102,35 @@ describe("PostComposer (edit)", () => {
     expect(screen.getByText("281 / 280 · X")).toBeInTheDocument();
   });
 
+  it("turns a story back into a post by clearing its setting", async () => {
+    request.mockResolvedValue({});
+
+    render(
+      <PostComposer
+        intent="edit"
+        open
+        onOpenChange={vi.fn()}
+        space={space}
+        post={post({
+          metadata: { post_type: "story" },
+          account: { ...post().account, social: "instagram" },
+          media: [attachment({ width: 1080, height: 1080 })],
+        })}
+        canPublish
+      />,
+    );
+
+    expect(screen.getByRole("radio", { name: "Story" })).toBeChecked();
+
+    await userEvent.click(screen.getByRole("radio", { name: "Post" }));
+    await userEvent.click(screen.getByRole("button", { name: "Update Schedule" }));
+
+    expect(request).toHaveBeenCalledWith(
+      "/spaces/7/posts/10",
+      expect.objectContaining({ body: expect.objectContaining({ metadata: {} }) }),
+    );
+  });
+
   it("sends an empty metadata bag on a network that has settings", async () => {
     request.mockResolvedValue({});
 

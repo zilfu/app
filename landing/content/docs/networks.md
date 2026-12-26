@@ -34,7 +34,7 @@ Every network has its own rules about what you can post. This page compares them
 | YouTube   | No        | No             | One               | 5,000                      |
 | X         | Yes       | One or several | One               | 280                        |
 
-Zilfu cannot publish Stories on any network. File sizes are the same for most networks and listed in [Media](/docs/media).
+Instagram and Facebook also take [Stories](/docs/stories). File sizes are the same for most networks and listed in [Media](/docs/media).
 
 ## Which features work where?
 

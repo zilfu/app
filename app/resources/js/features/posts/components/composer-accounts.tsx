@@ -16,6 +16,7 @@ import { PLATFORMS } from "@/shared/platforms/registry";
 import type { Account, Media } from "@/shared/types";
 import type { ComposerMarks } from "../domain/composer-errors";
 import { ComposerPreview } from "./composer-preview";
+import { StoryPreview } from "./story-preview";
 
 export function ComposerAccountAvatar({
   account,
@@ -162,7 +163,13 @@ export const ALL_CHANNELS = "all";
 export type ChannelState = "refused" | "long" | "setup" | "custom" | "ok";
 
 /** Whether an account is ready, with the reason. */
-export type ChannelCheck = { account: Account; state: ChannelState; detail: string };
+export type ChannelCheck = {
+  account: Account;
+  state: ChannelState;
+  detail: string;
+  /** Whether this account publishes a Story. */
+  story: boolean;
+};
 
 function networkName(social: string): string {
   return (
@@ -223,7 +230,7 @@ export function ComposerPreviewColumn({
   const shown =
     checks.find((check) => {
       return String(check.account.id) === active;
-    })?.account ?? checks[0]?.account;
+    }) ?? checks[0];
 
   const ready = checks.filter((check) => {
     return check.state === "ok" || check.state === "custom";
@@ -234,11 +241,15 @@ export function ComposerPreviewColumn({
       {shown ? (
         <>
           <section className="flex flex-col gap-3">
-            <ComposerPreview
-              account={shown}
-              content={overrides[String(shown.id)] ?? sharedContent}
-              media={media}
-            />
+            {shown.story ? (
+              <StoryPreview account={shown.account} media={media} />
+            ) : (
+              <ComposerPreview
+                account={shown.account}
+                content={overrides[String(shown.account.id)] ?? sharedContent}
+                media={media}
+              />
+            )}
           </section>
 
           {details}

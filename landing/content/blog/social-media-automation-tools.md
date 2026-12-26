@@ -7,7 +7,7 @@ related:
   - how-to-post-to-multiple-social-media-accounts-at-once
 category: Guide
 published_at: 2026-07-30
-updated_at: 2026-10-19
+updated_at: 2026-12-26
 read_minutes: 10
 author:
   name: Maria
@@ -35,7 +35,7 @@ Social media automation tools handle four things: publishing on a schedule, fan-
 
 > **Key takeaways**
 >
-> - Stories, replies, and per-network adaptation stay manual. What a tool can publish depends on each network's API.
+> - Story stickers, replies, and per-network adaptation stay manual. What a tool can publish depends on each network's API.
 > - The pricing model matters more than the price: per-channel, per-set, and per-task billing each punish a different pattern of use.
 > - Keep one control that pauses everything. A queue publishing through a crisis costs more than it saves.
 
@@ -53,7 +53,7 @@ At the point where a decision is needed. Automation software can queue a post fo
 
 ![Two-column comparison of what social media automation reliably handles versus what stays manual](/images/articles/what-can-be-automated.svg)
 
-Three limits catch people out. **Stories** are only partially supported: what a tool can publish depends on what each network's API allows, and it changes. **Replies and DMs** can be automated, and almost always should not be, because an automated reply reads as one. **Per-network adaptation** is the big one. Caption limits run from 280 characters on X to 5,000 on Facebook ([Buffer](https://support.buffer.com/article/588-character-limits-for-each-social-network), 2026). One caption cannot fit everywhere, and no tool decides which words to cut. Our [social media image sizes](/tools/social-media-image-sizes) sheet covers the same problem for assets.
+Three limits catch people out. **Stories** are only partially supported: a tool can publish the image or video to Instagram and Facebook, but Meta's API has no stickers, so links and polls still need the app. **Replies and DMs** can be automated, and almost always should not be, because an automated reply reads as one. **Per-network adaptation** is the big one. Caption limits run from 280 characters on X to 5,000 on Facebook ([Buffer](https://support.buffer.com/article/588-character-limits-for-each-social-network), 2026). One caption cannot fit everywhere, and no tool decides which words to cut. Our [social media image sizes](/tools/social-media-image-sizes) sheet covers the same problem for assets.
 
 > **Worth knowing:** the strongest argument for automation is not speed. It is consistency. A queue posts on the week you are ill, travelling, or busy with a launch, which is exactly when manual posting stops.
 

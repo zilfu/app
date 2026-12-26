@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Support\Story;
 use App\Support\XCharacterCounter;
 use Closure;
 use Illuminate\Contracts\Validation\DataAwareRule;
@@ -48,6 +49,14 @@ class PlatformContentLength implements DataAwareRule, ValidationRule
         $social = $this->social ?? $this->socialFromPayload($attribute);
 
         if (! is_string($social) || ! array_key_exists($social, self::LIMITS)) {
+            return;
+        }
+
+        /**
+         * A Story doesn't show its text.
+         */
+        if (preg_match('/^items\.(\d+)\./', $attribute, $matches)
+            && Story::is($social, data_get($this->data, "items.{$matches[1]}.metadata"))) {
             return;
         }
 

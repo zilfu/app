@@ -15,6 +15,7 @@ use App\Services\Media\MediaResolver;
 use App\Services\PostQuota;
 use App\Services\Publishing\PublishManager;
 use App\Services\WebhookDispatcher;
+use App\Support\Story;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -72,7 +73,7 @@ class PostCreator
 
                 $parentPost = Post::create([
                     /**
-                     * Only YouTube allows a post without text.
+                     * YouTube and Stories allow a post without text.
                      */
                     'content' => $item['main']['content'] ?? '',
                     'status' => $status,
@@ -106,7 +107,9 @@ class PostCreator
                     ? null
                     : $space->accounts->firstWhere('id', (int) $item['account_id']);
 
-                if ($commentAccount !== null && $this->publish->supportsReply($commentAccount->social)) {
+                if ($commentAccount !== null
+                    && $this->publish->supportsReply($commentAccount->social)
+                    && ! Story::is($commentAccount->social, $metadata)) {
                     ScheduledComment::create([
                         'content' => $validated['comment']['content'],
                         'delay_minutes' => $validated['comment']['delay_minutes'],

@@ -27,6 +27,7 @@ import { useState } from "react";
 import { AccountAvatar } from "@/components/account-avatar";
 import { useMediaImage } from "@/shared/hooks/use-media-image";
 import { formatDateTime, relativeTime } from "@/shared/lib/dates";
+import { isStory } from "@/shared/lib/stories";
 import { platformNetworkName } from "@/shared/platforms/registry";
 import type { Media, Post, PostReview } from "@/shared/types";
 
@@ -89,7 +90,7 @@ function PostPreview({ post }: { post: Post }) {
           </p>
         </div>
         <Badge variant="outline" className="ml-auto capitalize">
-          {post.type ?? (media.length > 0 ? "media" : "text")}
+          {isStory(post) ? "story" : (post.type ?? (media.length > 0 ? "media" : "text"))}
         </Badge>
       </div>
 

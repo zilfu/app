@@ -34,6 +34,7 @@ You can upload larger files to the library, but the composer does not let you po
 | YouTube   | 15 minutes    | 1 GB         |
 
 - **Instagram carousels:** each video can be up to 60 seconds.
+- **Stories:** up to 60 seconds, and 100 MB on Instagram. See [Stories](/docs/stories).
 - **TikTok:** some accounts can only post up to 3 or 5 minutes. TikTok decides this for each account.
 
 A long video can take several minutes to appear, because the network has to process it first.
@@ -42,7 +43,7 @@ A long video can take several minutes to appear, because the network has to proc
 
 Upload the best quality you have. For each network, Zilfu makes a copy that fits its size and format. Your original is never changed.
 
-The one thing Zilfu does not change is the **shape**. Instagram only accepts images between 4:5 (portrait) and 1.91:1 (landscape). Crop others before you upload them.
+The one thing Zilfu does not change is the **shape**. Instagram only accepts images between 4:5 (portrait) and 1.91:1 (landscape). Crop others before you upload them, or publish them as a [Story](/docs/stories).
 
 ## Videos are not changed
 
