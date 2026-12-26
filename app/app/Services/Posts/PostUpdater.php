@@ -100,7 +100,7 @@ class PostUpdater
             $updates = [];
 
             if (array_key_exists('content', $validated)) {
-                $updates['content'] = $validated['content'];
+                $updates['content'] = $validated['content'] ?? '';
             }
 
             if ($hasMetadata) {

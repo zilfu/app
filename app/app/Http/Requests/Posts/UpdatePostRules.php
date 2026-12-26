@@ -64,7 +64,10 @@ class UpdatePostRules
         }
 
         if ($social === 'youtube') {
-            $rules['content'] = [...$content, 'not_regex:/[<>]/'];
+            /**
+             * The description is optional, and an empty one arrives as null.
+             */
+            $rules['content'] = ['nullable', ...$content, 'not_regex:/[<>]/'];
 
             /**
              * An empty bag would clear the title too, so it also counts as
