@@ -3,20 +3,20 @@ import { createClient, createConfig } from "./generated/client";
 import { client as generatedClient } from "./generated/client.gen";
 import { ZilfuApi } from "./generated/sdk.gen";
 
-/** API URL embedded in the specification used to build this SDK. */
+/** The API's address from the contract. */
 export const DEFAULT_API_BASE_URL = generatedClient.getConfig().baseUrl!;
 
 export type ZilfuToken = string | (() => string | Promise<string>);
 export type ZilfuFetch = typeof globalThis.fetch;
 
 export interface CreateZilfuClientOptions {
-  /** Base URL of the Zilfu API. Defaults to the URL embedded at build time. */
+  /** The address of the API. Defaults to the one the SDK was built with. */
   baseUrl?: string;
-  /** API token (string) or a function returning one (sync or async). */
+  /** The API token, or a function that returns it. */
   token: ZilfuToken;
-  /** Custom fetch implementation, e.g. `undici.fetch` or a wrapped fetch. */
+  /** A custom `fetch`, such as `undici.fetch`. */
   fetch?: ZilfuFetch;
-  /** Default headers merged into every request. */
+  /** The headers to add to every request. */
   headers?: Record<string, string>;
 }
 
