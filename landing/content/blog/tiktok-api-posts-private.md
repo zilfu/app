@@ -7,7 +7,7 @@ related:
   - social-media-scheduling-api
 category: Guide
 published_at: 2026-12-24
-updated_at: 2026-12-24
+updated_at: 2026-12-26
 read_minutes: 6
 author:
   name: Maria
@@ -45,14 +45,14 @@ There are three ways out: pass the audit, send the video to TikTok and publish i
 
 ## What the errors mean
 
-| Error                                                | What it means                                                     | What to do                                          |
-| ---------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------- |
-| `unaudited_client_can_only_post_to_private_accounts` | Your app is not audited and the account is public                 | Make the account private to test, or pass the audit |
-| `privacy_level_option_mismatch`                      | You sent a privacy level that this account can't use              | Ask for the options first, and send one of them     |
-| `scope_not_authorized`                               | The person did not allow `video.publish`                          | Ask them to sign in again and allow it              |
-| `reached_active_user_cap`                            | Too many different people posted through your app today           | Wait until tomorrow                                 |
-| `spam_risk_too_many_posts`                           | This account has reached its daily limit for posts from the API   | Wait. The limit is usually about 15 posts a day     |
-| `url_ownership_unverified`                           | You sent a link to a video on a domain that you have not verified | Verify the domain in the portal, or upload the file |
+| Error                                                | What it means                                                     | What to do                                                                     |
+| ---------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `unaudited_client_can_only_post_to_private_accounts` | Your app is not audited and the account is public                 | Make the account private to test, or pass the audit                            |
+| `privacy_level_option_mismatch`                      | You sent a privacy level that this account can't use              | Ask for the options first, and send one of them                                |
+| `scope_not_authorized`                               | The person did not allow `video.publish`                          | Ask them to sign in again and allow it                                         |
+| `reached_active_user_cap`                            | Too many different people posted through your app today           | Wait until tomorrow                                                            |
+| `spam_risk_too_many_posts`                           | This account has reached its daily limit for posts from the API   | Wait. The limit is usually about 15 posts a day                                |
+| `url_ownership_unverified`                           | You sent a link to a video on a domain that you have not verified | [Verify the domain, or upload the file](/blog/tiktok-url-ownership-unverified) |
 
 All of them are in [TikTok's reference](https://developers.tiktok.com/doc/content-posting-api-reference-direct-post).
 
