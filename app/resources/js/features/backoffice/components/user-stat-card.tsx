@@ -1,11 +1,7 @@
 import { Card, CardContent } from "@zilfu/design/card";
 import { cn } from "@/shared/lib/utils";
 
-/**
- * Big-number stat card for the backoffice detail pages. `tone` is for a figure
- * that has gone wrong — a quota at its cap — and nothing else, so the colour
- * keeps meaning something in a row of tiles.
- */
+/** A card with a figure. `tone` is only for a problem, such as a full quota. */
 export function UserStatCard({
   label,
   value,

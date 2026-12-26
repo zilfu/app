@@ -24,10 +24,6 @@ describe("PostsSortFilter", () => {
     );
   });
 
-  /**
-   * Every tab but Sent is read forwards: ascending means "publishes next", and
-   * calling that "oldest first" describes the SQL rather than the schedule.
-   */
   it.each(["queue", "drafts", "errors"] as StatusTab[])(
     "names the ascending option after the schedule on the %s tab",
     async (tab) => {

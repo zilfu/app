@@ -37,41 +37,23 @@ const PUBLISHED = "published_at";
 type Column = {
   key: string;
   label: string;
-  /** What the platform says the metric counts; the score has no such entry. */
+  /** What the metric counts, in the platform's words. */
   definition: string | null;
   sortable: boolean;
-  /** Why the column cannot be ordered by — only ever set when it cannot. */
+  /** Why the column can't be sorted, if so. */
   reason: string | null;
   cell: (row: PostRow) => string;
 };
 
-/**
- * An em-dash, never a zero.
- *
- * A metric that was never collected is not a metric that measured nothing, and
- * a table is the one place the difference disappears silently: a column of
- * zeros reads as a quiet account rather than a missing permission.
- */
+/** Format a figure, with a dash when it was never collected. */
 function figure(value: number | null, status: PostRow["interactions"]["status"]): string {
   return servesValue(status) ? formatMetricValue(value) : "—";
 }
 
 /**
- * The publish date, then the platform's own catalogue in the platform's own
- * order.
+ * Get the columns: the date, then the platform's own metrics.
  *
- * Which metrics exist and what they are called is the server's to declare —
- * the page has no list of its own, which is what lets a Pinterest board and a
- * Facebook page share this table without either being described in the other's
- * words.
- *
- * The interaction score deliberately gets no column. Where a platform publishes
- * a total of its own it is already in the catalogue — Instagram's
- * `total_interactions` — so adding one would print it twice; where it does not,
- * the column was a name Zilfu coined standing among names the network actually
- * uses, beside the very components it was summed from. `KpiRow` refuses the
- * same tile for the same reason. The score is still in the payload, still ranks
- * and still sorts for API callers; it just does not pose as a platform metric.
+ * The interaction score has none, because it isn't one of those.
  */
 function tableColumns(posts: AccountPosts): { published: Column; metrics: Column[] } {
   const options = new Map(
@@ -118,15 +100,7 @@ function SortIndicator({ direction }: { direction: SortDirection }) {
   );
 }
 
-/**
- * A header that either orders the table or says why it cannot.
- *
- * A metric the account declares but cannot collect still gets its column —
- * dropping it would hide what the platform is supposed to report — and every
- * cell under it is an em-dash. Ordering by it would shuffle the rows on no
- * information at all, so the click is refused and the reason is what the
- * header offers instead.
- */
+/** A header that sorts the column, or explains why it can't. */
 function SortableHeader({
   column,
   active,
@@ -171,13 +145,7 @@ function SortableHeader({
       type="button"
       onClick={onSort}
       title={column.definition ?? undefined}
-      /**
-       * `uppercase` is repeated here even though the header row already carries
-       * it: the UA stylesheet sets `text-transform: none` on form controls, and
-       * Tailwind's preflight forwards font, letter-spacing and colour into a
-       * button but not that — so every sortable column rendered in title case
-       * beside a hardcoded, uppercase "POST".
-       */
+      /** Browsers reset `text-transform` on buttons, so set it again. */
       className={`inline-flex items-center gap-1 rounded-sm uppercase transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
         active ? "text-foreground" : ""
       }`}
@@ -188,7 +156,6 @@ function SortableHeader({
   );
 }
 
-/** One line of the post itself, or the fact that it has none. */
 function Caption({ excerpt }: { excerpt: string | null }) {
   return (
     <span className="line-clamp-1 leading-snug">
@@ -217,17 +184,7 @@ function NoPosts({ total }: { total: number }) {
   );
 }
 
-/**
- * Every post published in the range, in whatever order the reader wants it.
- *
- * This replaces a fixed five-row "top posts" table beside a grid of cards that
- * showed the same posts again in a different shape. Neither could answer "which
- * post got the most saves", because the ranking was the server's single choice
- * of metric and the cards had no order at all. Sorting and paging go back to
- * the server — the interaction score is derived per post and a metric lives in
- * a JSON blob, so neither can be ordered in the browser without the page
- * holding a copy of the whole range.
- */
+/** Every post in the range. The server sorts and pages them. */
 export function PostsTable({ posts }: { posts: AccountPosts }) {
   const { published, metrics } = useMemo(() => {
     return tableColumns(posts);
@@ -242,11 +199,7 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
   };
 
   const sortBy = (key: string) => {
-    /**
-     * Clicking the column already in force flips it; a new column starts at
-     * descending, because "most" is what a reader clicking a metric is after
-     * and a date's newest-first is the order the list already opened in.
-     */
+    /** A click on the current column reverses it. Others start with the highest. */
     const direction: SortDirection =
       key === posts.sort.key && posts.sort.direction === "desc" ? "asc" : "desc";
 
@@ -304,13 +257,6 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
                       key={column.key}
                       scope="col"
                       aria-sort={ariaSort(column.key)}
-                      /**
-                       * Right, not centre. These are quantities read down the
-                       * column, and only a right edge lines their digits up —
-                       * centred, 1.2K and 104 put their units in different
-                       * places and the eye has to re-find the magnitude on
-                       * every row.
-                       */
                       className="px-4 py-3.5 text-right font-medium whitespace-nowrap last:pr-0"
                     >
                       <SortableHeader
@@ -331,24 +277,7 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
                 return (
                   <tr key={row.post_id} className="transition-colors hover:bg-muted/30">
                     <td className="min-w-[20rem] py-3.5 pr-4 pl-0">
-                      {/**
-                       * Caption only, no media tile. The row's job is to rank a
-                       * post by a number, and a thumbnail down every row bought
-                       * height and alignment work without helping a reader find
-                       * the post they mean — the caption already does that.
-                       * `thumbnail` stays in the payload, so this is a display
-                       * decision the API and MCP consumers do not pay for.
-                       */}
                       <span className="flex items-center gap-2.5">
-                        {/**
-                         * The caption is the link, rather than an icon in a
-                         * column of its own. The text is the thing a reader is
-                         * already aiming at, and the old leading gutter had to
-                         * be conjured away entirely on the accounts where no
-                         * row can be opened — TikTok returns no permalink on
-                         * any publish path — which left the first column
-                         * shifting between accounts.
-                         */}
                         {row.permalink ? (
                           <a
                             href={row.permalink}
@@ -424,7 +353,6 @@ export function PostsTable({ posts }: { posts: AccountPosts }) {
 
                 {pages.map((page, index) => {
                   return page === null ? (
-                    /* A gap has no identity of its own; its position is all it is. */
                     <PaginationItem key={`gap-${index}`}>
                       <PaginationEllipsis />
                     </PaginationItem>

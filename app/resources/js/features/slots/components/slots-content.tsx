@@ -34,7 +34,6 @@ export interface SlotsContentProps {
   availableSlots?: AvailableSlot[];
 }
 
-/** The weekly posting times of one workspace, and the free ones coming up. */
 export function SlotsContent({ space, slots, availableSlots }: SlotsContentProps) {
   const { flash } = usePage().props;
   const [selectedDays, setSelectedDays] = useState<string[]>([]);

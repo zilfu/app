@@ -25,8 +25,6 @@ function renderNav(groups: NavGroup[]) {
   return render(<NavMain groups={groups} />);
 }
 
-/** The action goes somewhere the row does not, so it is a link of its own —
- * and the row keeps its plain name rather than absorbing the warning. */
 it("gives an item's action its own link and name", () => {
   renderNav([
     {
@@ -78,7 +76,6 @@ it("shows a count as a badge and says what it counts in the link's name", () => 
   expect(screen.getByText("7")).toHaveAttribute("data-slot", "nav-badge");
 });
 
-/** Zero is not news — an empty inbox should look like every other quiet row. */
 it("renders no badge at zero", () => {
   renderNav([
     {
@@ -98,8 +95,6 @@ it("renders no badge at zero", () => {
   expect(screen.queryByText("0")).not.toBeInTheDocument();
 });
 
-/** Past a hundred the exact figure stops meaning anything, and a four-glyph
- * badge starts shoving the title around. */
 it("caps the badge at 99+", () => {
   renderNav([
     {
@@ -116,7 +111,6 @@ it("caps the badge at 99+", () => {
   ]);
 
   expect(screen.getByText("99+")).toBeInTheDocument();
-  // The exact number still reaches assistive tech, where nothing is truncated.
   expect(screen.getByRole("link", { name: "Inbox — 214 waiting on a reply" })).toBeInTheDocument();
 });
 
@@ -134,8 +128,6 @@ it("lists every group's items as one menu", () => {
   ).toEqual(["Posts", "Webhooks"]);
 });
 
-/** Drilling into a record is still being on that record's page — the row you
- * followed has to stay lit, or the section loses its place. */
 it("keeps a matchPrefix row active on the pages nested under it", () => {
   setPageUrl("/backoffice/organizations/12");
   renderNav([
@@ -159,8 +151,6 @@ it("keeps a matchPrefix row active on the pages nested under it", () => {
   expect(screen.getByRole("link", { name: "Posts" })).toHaveAttribute("data-active", "false");
 });
 
-/** The prefix stops at a path boundary — a sibling whose name merely starts the
- * same way is a different page, not a child. */
 it("does not let a matchPrefix row claim a sibling with a longer name", () => {
   setPageUrl("/backoffice/organizations-archive");
   renderNav([
@@ -182,8 +172,6 @@ it("does not let a matchPrefix row claim a sibling with a longer name", () => {
   );
 });
 
-/** A row can own detail pages reached from its list that live under another URL
- * — backoffice organizations and spaces, opened from a user. */
 it("lights a row on the extra trees it claims, at a path boundary", () => {
   const nav = [
     {
@@ -210,7 +198,6 @@ it("lights a row on the extra trees it claims, at a path boundary", () => {
   expect(screen.getByRole("link", { name: "Users" })).toHaveAttribute("data-active", "false");
 });
 
-/** Without the flag a row owns its own URL and nothing below it. */
 it("keeps a plain row inactive on the pages nested under it", () => {
   setPageUrl("/posts/4");
   renderNav([{ items: [{ title: "Posts", url: "/posts", icon: FileTextIcon }] }]);

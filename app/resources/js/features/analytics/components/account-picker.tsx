@@ -15,14 +15,7 @@ import { AccountAvatar } from "@/components/account-avatar";
 import type { Account } from "@/shared/types";
 import { ANALYTICS_RELOAD_PROPS } from "../domain/format";
 
-/**
- * One account at a time.
- *
- * The multi-select this replaces produced a page whose every figure was pooled
- * across platforms, which is a number with no meaning — a Threads view and a
- * Facebook reach do not add up. Selecting is now the same act as choosing what
- * the metrics mean.
- */
+/** Picks the account the page reports on. */
 export function AccountPicker({
   accounts,
   accountId,
@@ -34,7 +27,7 @@ export function AccountPicker({
   accountId: number | null;
   from?: string;
   to?: string;
-  /** What choosing an account does outside the analytics page, which reloads itself. */
+  /** Replaces the reload of the analytics page. */
   onChange?: (accountId: number) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -43,12 +36,7 @@ export function AccountPicker({
     return account.id === accountId;
   });
 
-  /**
-   * Neither the table's sort nor its page comes along. A sort key is a metric
-   * key out of ONE platform's catalogue, so carrying `saves` from Instagram to
-   * a Facebook page is a 422, and the new account's range is a different length
-   * anyway.
-   */
+  /** The sort and the page don't carry over, because each platform has its own metrics. */
   const select = (next: string) => {
     const params: Record<string, string> = { account_id: next };
 
@@ -72,7 +60,7 @@ export function AccountPicker({
           role="combobox"
           aria-label="Account"
           aria-expanded={open}
-          // A combobox, so it stays pressed while open, like the date range picker beside it.
+          // Keeps the button pressed while the list is open.
           className="w-56 justify-between font-normal aria-expanded:translate-y-[2px] aria-expanded:shadow-none"
         >
           {selectedAccount ? (
@@ -113,9 +101,6 @@ export function AccountPicker({
                       setOpen(false);
                     }}
                   >
-                    {/* The network rides on the avatar rather than trailing the name:
-                      one mark for "this account, on this network", the same one the
-                      sidebar and the composer use. */}
                     <AccountAvatar
                       social={account.social}
                       src={account.avatar}

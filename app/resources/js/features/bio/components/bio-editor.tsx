@@ -154,15 +154,8 @@ export function BioEditor({ bioPage, blocks, themes, fonts }: Props) {
         </>
       }
     >
-      {/**
-       * The one scroll region on the page. The preview sticks against this
-       * box rather than the viewport now: the card owns the height, so the
-       * offset is measured from the top of the scroll region and no longer has
-       * to account for the layout's bar or the banner stack above it.
-       */}
       <div className={`${PAGE_SHELL_SCROLLER} px-5`}>
         <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 pt-6 pb-6 lg:flex-row lg:gap-10">
-          {/* Live preview */}
           <div className="hidden lg:block lg:flex-1">
             <div className="sticky top-0">
               <BioPreview
@@ -176,7 +169,6 @@ export function BioEditor({ bioPage, blocks, themes, fonts }: Props) {
             </div>
           </div>
 
-          {/* Toolbox */}
           <div className="flex w-full flex-col gap-4 lg:w-[400px] lg:shrink-0">
             <Tabs defaultValue="appearance">
               <TabsList className="w-full">
@@ -337,7 +329,6 @@ export function BioEditor({ bioPage, blocks, themes, fonts }: Props) {
         </div>
       </div>
 
-      {/* Block editor dialog */}
       <BioBlockEditorDialog
         type={addingBlockType ?? editingBlock?.type ?? null}
         block={editingBlock}

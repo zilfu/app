@@ -2,10 +2,9 @@ import type { SpacePermission } from "@/shared/types";
 import { useSpace } from "./use-space";
 
 /**
- * Granular permissions for the current space.
+ * The user's permissions in the current space.
  *
- * Owners implicitly hold every permission; other members hold only what was
- * assigned to them. A member with no permissions has read-only access.
+ * The owner has all of them, and a member without any can only read.
  */
 export function usePermissions() {
   const { space } = useSpace();
@@ -18,8 +17,7 @@ export function usePermissions() {
     return isOwner || permissions.includes(permission);
   };
 
-  // Holds at least one content permission (create/edit/publish/delete) — i.e. staff,
-  // as opposed to a reviewer who can only approve. Mirrors Space::canManageContentBy.
+  // Mirrors Space::canManageContentBy().
   const canManageContent =
     can("create_posts") || can("edit_posts") || can("publish_posts") || can("delete_posts");
 

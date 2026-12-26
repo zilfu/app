@@ -21,8 +21,9 @@ function extractMessage(error: unknown): string {
 }
 
 /**
- * Billing mutations go through JSON endpoints (Stripe redirects), not Inertia —
- * loading is keyed per action ("checkout:pro", "swap:...", "portal", "cancel", "resume").
+ * The billing actions, which may redirect to Stripe and so don't use Inertia.
+ *
+ * The loading state is kept per action, such as "checkout:pro".
  */
 export function useBillingActions(subscription: SubscriptionInfo) {
   const { confirm } = useConfirmation();
@@ -93,7 +94,7 @@ export function useBillingActions(subscription: SubscriptionInfo) {
     }
   };
 
-  /** Cancels into the grace period. No confirmation dialog: `resume` undoes it in one click. */
+  /** Without a confirmation, because it can be undone. */
   const cancel = async () => {
     setError(null);
     setLoading("cancel");

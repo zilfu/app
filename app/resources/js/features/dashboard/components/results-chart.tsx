@@ -7,12 +7,10 @@ import type { ResultFigure } from "../types";
 const COLOR = "var(--primary)";
 
 /**
- * One figure, day by day.
+ * A figure for each day.
  *
- * What the days earned stands on zero, so its height can be read. Followers do
- * not: 1,230 growing to 1,296 is a flat line on an axis that starts at zero.
- * They are also only read once a day at best, so a missed day is bridged, where
- * a missing number in the other two is left as the gap it is.
+ * Earnings start at zero. Followers don't, because their changes would be invisible, and
+ * a missing day is bridged.
  */
 export function ResultsChart({ figure, className }: { figure: ResultFigure; className?: string }) {
   const gradientId = useId();
@@ -22,17 +20,17 @@ export function ResultsChart({ figure, className }: { figure: ResultFigure; clas
     return value !== null;
   }).length;
 
-  // A reading with a gap on both sides has no line through it to be seen by.
+  // A single reading between two gaps needs a dot to be visible.
   const hasLoneReadings = readings < 2 || (!isLevel && readings < figure.points.length);
 
   return (
     <ChartContainer config={{ value: { label: figure.label, color: COLOR } }} className={className}>
       <ComposedChart data={figure.points} margin={{ top: 6, right: 2, bottom: 0, left: 2 }}>
-        {/* Hidden, but the tooltip takes its date from it. */}
+        {/* The tooltip takes its date from this hidden axis. */}
         <XAxis dataKey="date" hide />
         <YAxis hide domain={isLevel ? ["auto", "auto"] : [0, "auto"]} />
         <ChartTooltip content={<ChartTooltipContent labelFormatter={formatShortDate} />} />
-        {/* Beside the Area and not in a fragment with it: recharts would not find the Area there. */}
+        {/* Keep this out of a fragment, where recharts wouldn't find the Area. */}
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={COLOR} stopOpacity={0.2} />

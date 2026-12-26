@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export type Fact = { label: string; value: ReactNode };
 
-/** Label-over-value pairs for the detail pages' facts column and panels. */
+/** A list of facts, each with a label. */
 export function FactList({ title, facts }: { title?: string; facts: Fact[] }) {
   return (
     <div className="flex flex-col gap-3">

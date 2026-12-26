@@ -80,7 +80,6 @@ it("turns a flag on for one user", async () => {
   );
 });
 
-/** Their own switch is off, yet they have the feature: the row has to say why. */
 it("says when a user has a flag because everyone does", () => {
   render(<UserFlags userId={7} flags={[{ ...assistant, everyone: true, enabled: false }]} />);
 

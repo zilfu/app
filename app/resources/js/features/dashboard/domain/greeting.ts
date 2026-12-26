@@ -1,7 +1,4 @@
-/**
- * The page's headline: a greeting for the time of day where the reader is, or
- * a welcome while there is nothing connected to come back to yet.
- */
+/** Get the greeting for the time of day, or a welcome for a new user. */
 export function greeting(name: string, now: Date, isNew: boolean): string {
   const firstName = name.trim().split(/\s+/)[0];
   const hour = now.getHours();

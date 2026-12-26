@@ -10,7 +10,7 @@ vi.mock("@sentry/react", () => {
   };
 });
 
-/** Fresh module state per test: the last-seen id lives at module scope. */
+/** A new module for each test, because it remembers the last id. */
 async function load() {
   vi.resetModules();
   const { syncSentryIdentity } = await import("./sentry-identity");

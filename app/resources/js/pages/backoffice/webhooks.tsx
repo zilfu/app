@@ -14,8 +14,6 @@ function Webhooks({ platforms, events }: Props) {
       description="Inbound comment webhook telemetry per platform."
       width="4xl"
     >
-      {/* The header names the page; this is the one number on it that means
-          nothing without saying what it is measured against. */}
       <p className="text-sm text-muted-foreground">
         &ldquo;Missed by webhook&rdquo; counts comments the hourly reconciliation poll found that no
         webhook ever delivered — the definitive sign the subscription is dead even while the inbox

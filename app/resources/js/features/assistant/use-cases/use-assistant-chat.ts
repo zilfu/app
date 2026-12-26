@@ -4,20 +4,17 @@ import { useCallback, useMemo } from "react";
 import { xsrfToken } from "@/shared/lib/api";
 import type { ChatMedia, ChatMessage } from "../types";
 
-/**
- * How much of the conversation is sent. Older turns are left out rather than
- * letting a long chat grow until the server refuses it.
- */
+/** The most messages sent to the server, which refuses longer conversations. */
 const MAX_SENT = 60;
 
-/** The error a refused request is turned into, so the page can tell why. */
+/** A refused request, with its reason. */
 export class AssistantRequestError extends Error {
   constructor(public status: number) {
     super(`The assistant request failed with status ${status}.`);
   }
 }
 
-/** The newest messages, starting at one the person wrote so no turn is cut in half. */
+/** Get the newest messages, starting with one from the user. */
 export function recentMessages(messages: ChatMessage[]): ChatMessage[] {
   const recent = messages.slice(-MAX_SENT);
 
@@ -29,9 +26,9 @@ export function recentMessages(messages: ChatMessage[]): ChatMessage[] {
 }
 
 /**
- * The conversation, held in the page and nowhere else: leaving or reloading
- * the page ends it. `useChat` sends the whole of it with each message, tool
- * calls and their results included, since the server keeps none.
+ * The conversation, which only exists on this page.
+ *
+ * `useChat` sends all of it with each message, because the server doesn't store any.
  */
 export function useAssistantChat() {
   const transport = useMemo(() => {
@@ -39,8 +36,7 @@ export function useAssistantChat() {
       api: "/assistant/messages",
       headers: () => {
         return {
-          // JSON first, so a refused request comes back as an error rather
-          // than as a redirect to a page.
+          // JSON comes first, so an error isn't answered with a redirect.
           Accept: "application/json, text/event-stream",
           "X-Requested-With": "XMLHttpRequest",
           "X-XSRF-TOKEN": xsrfToken() ?? "",
@@ -63,8 +59,7 @@ export function useAssistantChat() {
 
   const chat = useChat<ChatMessage>({
     transport,
-    // Answering a confirmation card is the whole reply: send it on its own
-    // rather than waiting for the person to type something.
+    // Send the answer to a card right away.
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
   });
 

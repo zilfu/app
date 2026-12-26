@@ -37,10 +37,6 @@ export function HeatmapSkeleton() {
   return <CardSkeleton body="h-56" />;
 }
 
-/**
- * The whole report arrives as one deferred prop, so it gets one placeholder
- * shaped like everything that prop feeds.
- */
 export function ReportSkeleton() {
   return (
     <div className="flex flex-col gap-8">
@@ -52,12 +48,6 @@ export function ReportSkeleton() {
   );
 }
 
-/**
- * The posts arrive as their own deferred prop — and again on every sort and
- * every page — so the placeholder is a table's worth of rows rather than the
- * grid of cards this replaced. A card-shaped fallback under a table header is
- * a layout jump on every click.
- */
 export function PostsTableSkeleton() {
   return (
     <Card className="py-0">

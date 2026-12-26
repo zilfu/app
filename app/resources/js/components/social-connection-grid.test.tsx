@@ -9,17 +9,10 @@ vi.mock("@inertiajs/react", async () => {
   return await import("@/test/inertia");
 });
 
-/**
- * The frontend half of the connect gate: it filters the registry by the
- * `connect_socials` prop the server shares — every platform whose OAuth keys
- * are set. OAuthController is what actually refuses a hand-typed URL; this
- * only decides which tiles a viewer is offered, off the same list.
- */
 afterEach(() => {
   resetInertia();
 });
 
-/** The mock defaults auth.user to null, so every case has to seed a real user. */
 function signIn(connectSocials?: string[]) {
   setPageProps({
     auth: {
@@ -70,11 +63,6 @@ it("carries the return path onto the tile, url-encoded", () => {
   );
 });
 
-/**
- * The gate is the server's, so switching a platform off is an environment
- * change — a social the server drops disappears from the grid without a
- * frontend deploy.
- */
 it("hides every platform the server leaves out", () => {
   signIn(["threads", "youtube"]);
 

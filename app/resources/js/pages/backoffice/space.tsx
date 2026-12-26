@@ -33,8 +33,6 @@ function Space({ space, accounts }: Props) {
     >
       <BackToOrganization organization={space.organization} />
 
-      {/* Which space this is, under the band that says what kind of page it is
-          — the header takes a string, and the avatar is half the identity. */}
       <div className="flex items-center gap-3">
         <Avatar className="size-10">
           <AvatarFallback>{space.name.charAt(0)}</AvatarFallback>

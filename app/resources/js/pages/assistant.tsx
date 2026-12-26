@@ -28,17 +28,17 @@ import { AppLayout } from "@/layouts/app-layout";
 import type { Account } from "@/shared/types";
 
 interface Props {
-  /** Whether the server has an API key for its AI provider. */
+  /** Whether the server has an AI key. */
   enabled: boolean;
-  /** The current space's accounts, so a post waiting for confirmation can name them. */
+  /** The space's accounts, to name them on a post. */
   accounts: { data: Account[] };
-  /** The zone a scheduled time is shown in. */
+  /** The timezone of scheduled posts. */
   timezone: string;
-  /** The space the page is open in. Null when the person has none. */
+  /** Null when the user has no space. */
   space_id: number | null;
 }
 
-/** What to tell the person when a message could not be answered. */
+/** Describe why a message failed. */
 function describeFailure(error: Error | undefined): ChatFailure | null {
   if (!error) {
     return null;
@@ -53,7 +53,7 @@ function describeFailure(error: Error | undefined): ChatFailure | null {
     };
   }
 
-  // Refused for what was sent, so sending it again cannot work.
+  // The same message would be refused again.
   if (status === 422 || status === 413) {
     return {
       message: "This chat can't take that message. Start a new chat and try again.",
@@ -70,15 +70,10 @@ const SUGGESTIONS = [
   { Icon: ChartNoAxesColumnIcon, text: "Which of my posts did best this month?" },
 ];
 
-/**
- * The same header as Posts, Approvals and Inbox: the page's name as a small
- * label, and under it the one line that says where things stand.
- */
 function Header({ headline, actions }: { headline: string; actions?: ReactNode }) {
   return (
     <header className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-4">
       <div className="flex min-w-0 flex-col gap-1">
-        {/* Below md the layout's bar already names the page. */}
         <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
           Assistant
         </h1>
@@ -95,14 +90,14 @@ function Assistant({ enabled, accounts, timezone, space_id: spaceId }: Props) {
   const { messages, pending, error, send, decide, retry, stop, reset } = useAssistantChat();
   const failure = describeFailure(error);
 
-  // The status and the error sit under the messages, so they move the end too.
+  // These are below the messages, so they move the end too.
   const { scroller, onScroll, following, toLatest } = useFollowLatest(
     useMemo(() => {
       return { messages, pending, error };
     }, [messages, pending, error]),
   );
 
-  // Whoever asks wants the answer, wherever they had scrolled to.
+  // Go to the answer, wherever the user had scrolled.
   const ask: typeof send = (content, media) => {
     toLatest();
     send(content, media);

@@ -2,11 +2,7 @@ import { CircleAlertIcon, TriangleAlertIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import type { AttentionItem } from "../domain/attention";
 
-/**
- * What on this record needs a look, each item opening the tab that shows it.
- * Renders nothing when all is well: an all-clear banner would be noise on most
- * pages.
- */
+/** The problems of this record, each with a link to its tab. */
 export function AttentionList({
   items,
   onOpen,

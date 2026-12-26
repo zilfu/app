@@ -9,12 +9,9 @@ export interface AiAgentsContentProps {
 }
 
 /**
- * MCP and the CLI: the two ways something other than a browser drives the
- * queue. Zilfu drives the scheduling; the agent does the writing — keep the
- * copy on that side of the line, there is no native writer.
+ * The MCP server and the CLI.
  *
- * Both sign in through the browser, so the API key is not on this screen. It
- * lives with the REST API, for scripts and the few clients that need one.
+ * Both sign in through the browser, so the API key isn't shown here.
  */
 export function AiAgentsContent({ assistants, mcpUrl }: AiAgentsContentProps) {
   return (

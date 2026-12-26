@@ -16,12 +16,9 @@ import { ComposerMedia, MediaIssueAlert, MediaWarningAlert } from "./composer-me
 import { LinkPreviewCard, LinkPreviewSkeleton } from "./link-preview-card";
 
 /**
- * The body of the post: the text, whatever is attached to it, and the card the
- * first link in it unfurls into.
+ * The text of the post, its media, and the preview of its first link.
  *
- * The link preview only shows while nothing is attached — the platforms drop
- * the unfurl the moment a post carries its own media, so showing both would
- * promise a card that never appears.
+ * The link has no preview once there is media, because the platforms drop it too.
  */
 export function ComposerContentField({
   label,
@@ -52,7 +49,7 @@ export function ComposerContentField({
   onReset,
   grow = false,
 }: {
-  /** Omitted when something above (the version tabs) already heads the box. */
+  /** Left out when the version tabs name the field. */
   label?: string;
   value: string;
   onChange: (value: string) => void;
@@ -61,45 +58,35 @@ export function ComposerContentField({
   autoFocus?: boolean;
   readOnly?: boolean;
   media: Media[];
-  /** Why an attachment cannot be published, keyed by URL — marks its tile. */
+  /** The reason each file can't be published, by URL. */
   mediaIssues?: Record<string, string>;
-  /**
-   * The client's own refusal about an attachment, printed under the strip.
-   *
-   * Deliberately not the server's `media` refusal, which goes to the banner
-   * with everything else: this one is a pre-submit check that also disables the
-   * submit button, so it has to be readable before there is anything to submit.
-   */
+  /** The error about a file, found before the post is submitted. */
   mediaError?: string;
-  /** Why an attachment will not publish to some of the selected networks, keyed by URL. */
+  /** The reason some networks won't take a file, by URL. */
   mediaWarnings?: Record<string, string>;
-  /**
-   * The same, printed once under the strip. Unlike `mediaError` it leaves the
-   * submit button alone — the post is sendable, it just goes out one network
-   * short of what was selected.
-   */
+  /** The same as a message. It doesn't prevent submitting the post. */
   mediaWarning?: string;
   onRemoveMedia?: (url: string) => void;
   onReorderMedia?: (from: number, to: number) => void;
-  /** Omitted on a post that can no longer be edited; no Add media button then. */
+  /** Left out when the post can't be edited. */
   onAddMedia?: () => void;
   uploading?: boolean;
   linkPreview?: { loading: boolean; preview: LinkPreview | null };
-  /** The banner line refusing this body, when one does — marks the box. */
+  /** The id of the error about this text. */
   mark?: string;
   hint?: string;
   social?: string;
-  /** The tightest limit the text has to fit, and the network it belongs to. */
+  /** The lowest limit, and the network it belongs to. */
   limit?: number;
   limitLabel?: string;
-  /** Offered while no follow-up comment is open: starts one under the post. */
+  /** Starts a comment, while there is none. */
   onAddComment?: () => void;
   ariaLabel?: string;
-  /** A row inside the box's top edge — the version tabs — heading the text. */
+  /** The version tabs, inside the field. */
   header?: ReactNode;
-  /** Offered on a customized account: back to the main post. */
+  /** Goes back to the shared version. */
   onReset?: () => void;
-  /** Fill the height the form leaves: writing is the main job here. */
+  /** Whether to fill the remaining height. */
   grow?: boolean;
 }) {
   const characterCount = characterCountForSocial(value, social);
@@ -144,9 +131,6 @@ export function ComposerContentField({
           </InputGroupAddon>
         )}
         <InputGroupAddon align="block-end">
-          {/* One look for every action in the strip — same ghost button,
-              icon and one short word — with the full name kept for
-              assistive tech, so the count always fits beside them. */}
           {onAddMedia && (
             <InputGroupButton
               type="button"
@@ -203,9 +187,7 @@ export function ComposerContentField({
         </InputGroupAddon>
       </InputGroup>
       {mediaError && <MediaIssueAlert issue={mediaError} />}
-      {/* Only when nothing is outright refused: a refusal is the more urgent
-          of the two and already names an attachment, so stacking both would
-          give the strip two alerts about the same media. */}
+      {/* The error is more urgent, so don't show both. */}
       {!mediaError && mediaWarning && <MediaWarningAlert warning={mediaWarning} />}
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </Field>

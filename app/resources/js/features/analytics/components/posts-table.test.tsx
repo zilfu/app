@@ -39,10 +39,6 @@ function row(overrides: Partial<PostRow> = {}): PostRow {
   };
 }
 
-/**
- * The catalogue is the server's, so the fixture carries it whole — a table
- * that named its own columns is exactly what this payload exists to prevent.
- */
 function posts(overrides: Partial<AccountPosts> = {}): AccountPosts {
   return {
     contract: "analytics.v2",
@@ -106,11 +102,6 @@ function posts(overrides: Partial<AccountPosts> = {}): AccountPosts {
   };
 }
 
-/**
- * The provider opens on no delay: the tooltip is what an unsortable header
- * offers in place of a sort, so a test that touches the trigger has to watch it
- * open inside the test rather than let it mount on a timer once the run is over.
- */
 function renderTable(payload: AccountPosts) {
   return render(
     <TooltipProvider delayDuration={0}>
@@ -132,12 +123,6 @@ describe("PostsTable", () => {
     expect(screen.getByText("7")).toBeInTheDocument();
   });
 
-  /**
-   * The score gets no column of its own: where a platform publishes a total the
-   * catalogue already carries it, and where it does not, the column was a name
-   * Zilfu coined standing among the network's own — beside the very components
-   * it was summed from. `KpiRow` refuses the same tile for the same reason.
-   */
   it("gives the derived interaction score no column of its own", () => {
     renderTable(posts());
 
@@ -149,11 +134,6 @@ describe("PostsTable", () => {
     expect(screen.queryByText("47")).not.toBeInTheDocument();
   });
 
-  /**
-   * The score is derived per post and the metrics live in a JSON blob, so the
-   * order can only come from the server — and going through the URL is what
-   * makes the sorted view survive a refresh.
-   */
   it("sorts by a column when its header is clicked", async () => {
     const user = userEvent.setup();
 
@@ -203,12 +183,6 @@ describe("PostsTable", () => {
     );
   });
 
-  /**
-   * A metric the account declares but cannot collect keeps its column — the
-   * gap is the finding — but every cell under it is an em-dash, so ordering by
-   * it would shuffle the rows on nothing at all. The reason has to be readable,
-   * not merely labelled, so the tooltip is opened here too.
-   */
   it("refuses to sort by a metric that carries no values, and says why", async () => {
     const user = userEvent.setup();
     const payload = posts();
@@ -237,11 +211,6 @@ describe("PostsTable", () => {
     expect(router.get).not.toHaveBeenCalled();
   });
 
-  /**
-   * A metric that was never collected is not a metric that measured nothing,
-   * and a column of zeros reads as a quiet account rather than a missing
-   * permission.
-   */
   it("shows an em-dash, never a zero, for a metric that was not collected", () => {
     renderTable(
       posts({
@@ -271,11 +240,6 @@ describe("PostsTable", () => {
     expect(link).toHaveAttribute("rel", expect.stringContaining("noopener"));
   });
 
-  /**
-   * TikTok returns no permalink on any publish path. The caption is still the
-   * row's label, so it stays put and simply stops being a link — where the old
-   * icon column had to vanish entirely and shift the first column with it.
-   */
   it("leaves the caption unlinked when the post cannot be opened", () => {
     renderTable(posts({ data: [row({ permalink: null })] }));
 

@@ -6,7 +6,7 @@ interface DeletePostOptions {
   onSuccess?: () => void;
 }
 
-/** Delete a post after user confirmation. */
+/** Delete a post, after a confirmation. */
 export function useDeletePost(spaceId: number) {
   const { confirm } = useConfirmation();
 

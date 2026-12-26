@@ -1,7 +1,7 @@
 /*
- * Shared bio page styles. Used by the public Blade page (via bio.css) and by
- * the in-app live preview (imported from bio-preview.tsx). Colors, font, and
- * button shape come from CSS variables set inline by the renderer.
+ * The bio page, on its public page and in the app's preview.
+ *
+ * The page sets the colors, the font and the button shape as CSS variables.
  */
 
 .bio-surface {
@@ -23,7 +23,7 @@
   align-items: center;
 }
 
-/* ── Profile header ── */
+/* Profile header */
 
 .bio-profile {
   display: flex;
@@ -61,7 +61,7 @@
   line-height: 1.45;
 }
 
-/* ── Blocks wrapper ── */
+/* Blocks */
 
 .bio-blocks {
   width: 100%;
@@ -71,7 +71,7 @@
   margin-top: 1.5rem;
 }
 
-/* ── Links ── */
+/* Links */
 
 .bio-link {
   display: block;
@@ -99,7 +99,7 @@
   transform: scale(0.98);
 }
 
-/* ── Headers ── */
+/* Headers */
 
 .bio-header {
   width: 100%;
@@ -124,7 +124,7 @@
   font-size: 1rem;
 }
 
-/* ── Social icons ── */
+/* Social icons */
 
 .bio-social-icons {
   display: flex;
@@ -155,7 +155,7 @@
   height: 1.125rem;
 }
 
-/* ── Images ── */
+/* Images */
 
 .bio-image-link {
   display: block;
@@ -169,7 +169,7 @@
   border-radius: 0.75rem;
 }
 
-/* ── Embeds ── */
+/* Embeds */
 
 .bio-embed {
   width: 100%;
@@ -191,7 +191,7 @@
   height: 100%;
 }
 
-/* ── Text ── */
+/* Text */
 
 .bio-text {
   width: 100%;
@@ -203,7 +203,7 @@
   white-space: pre-line;
 }
 
-/* ── Footer ── */
+/* Footer */
 
 .bio-footer {
   margin-top: 3rem;

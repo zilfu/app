@@ -49,11 +49,7 @@ import { BackofficeLayout } from "@/layouts/backoffice-layout";
 import { formatDate, relativeTime } from "@/shared/lib/dates";
 
 interface Props extends PostActivityProps {
-  /**
-   * Not `organization`: the shell shares a prop of that name — the organization
-   * the viewer's own space belongs to, which the sidebar switcher renders — and
-   * a page prop of the same name shadows it for the whole page.
-   */
+  /** Not `organization`, which is a shared prop of the sidebar. */
   viewed_organization: BackofficeOrganizationDetail;
   billing: BackofficeBilling;
   stats: BackofficeOrganizationStats;

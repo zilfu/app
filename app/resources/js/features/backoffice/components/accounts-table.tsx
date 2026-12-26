@@ -24,7 +24,6 @@ const STATUS: Record<
   },
 };
 
-/** Social accounts with the state that decides whether they can publish. */
 export function AccountsTable({
   accounts,
   showSpace = true,

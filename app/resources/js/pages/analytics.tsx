@@ -40,18 +40,7 @@ interface Props {
   shared_reports?: SharedReport[];
 }
 
-/**
- * How fresh the numbers are, as the page's subtitle.
- *
- * It replaces a standing sentence about what the page is — a description of the
- * screen the reader is already looking at — with the one fact about it that
- * changes. The timezone it used to sit beside is gone rather than moved: every
- * date on the page is already rendered in it, and naming it a third time under
- * a header that shows the range said nothing the dates were not saying.
- *
- * Undefined until the deferred report lands, and on the empty state, where
- * there is no account to have synced.
- */
+/** Get the text that says when the numbers were last updated. */
 function syncedNote(report: AccountReport | null | undefined): string | undefined {
   if (!report) {
     return undefined;
@@ -64,14 +53,7 @@ function syncedNote(report: AccountReport | null | undefined): string | undefine
     : "Not synced yet";
 }
 
-/**
- * A titled band of the report.
- *
- * The page used to be an undifferentiated stack of cards, so the audience
- * figures sat inside the audience chart and the post totals floated above the
- * performance chart with nothing saying the two belonged together. Naming the
- * bands is what lets each one hold its own stats next to its own chart.
- */
+/** A section of the report. */
 function Section({
   title,
   description,
@@ -161,21 +143,14 @@ function Analytics({
     <PageShell variant="card">
       <header className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-4">
         <div className="flex min-w-0 flex-col gap-1">
-          {/* Below md the layout's bar already names the page. */}
           <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
             Analytics
           </h1>
-          {/* The report's subject, with how fresh its numbers are beside it. */}
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
             <p className="truncate text-2xl font-semibold tracking-tight">
               {hasAccount ? (accountName ?? "\u00A0") : "Nothing to report yet"}
             </p>
-            {/**
-             * A non-breaking space holds the line while the report is still
-             * deferred, so nothing jumps when it arrives. There is nothing
-             * truthful to print in the meantime: "Not synced yet" is a real
-             * state this account may not be in.
-             */}
+            {/** The space keeps the line's height while the report loads. */}
             {hasAccount && (
               <span className="text-sm text-muted-foreground">
                 {syncedNote(report) ?? "\u00A0"}
@@ -185,9 +160,6 @@ function Analytics({
         </div>
         {hasAccount && (
           <div className="flex flex-wrap items-center gap-3">
-            {/* What scopes the report reads left to right; the two ways of
-                taking it elsewhere sit apart on the right wherever the width
-                allows, and drop under the pickers when it does not. */}
             <div className="flex flex-wrap items-center gap-2">
               <AccountPicker accounts={options} accountId={account_id} from={from} to={to} />
               <DateRangePicker from={from} to={to} accountId={account_id} timezone={timezone} />
@@ -214,13 +186,6 @@ function Analytics({
         )}
       </header>
 
-      {/**
-       * The one scroll region on the page: the card owns the height the app
-       * shell left it, so the report scrolls inside it rather than moving the
-       * page. Full width like Posts, Approvals and Inbox, with `px-6` lining
-       * it up with the header; the spacing top and bottom lives in here so it
-       * scrolls away instead of leaving a dead band under the header.
-       */}
       <div className={`${PAGE_SHELL_FLUSH_SCROLLER} flex flex-col px-6`}>
         <div className="flex w-full min-w-0 flex-1 flex-col gap-8 pt-2 pb-6">
           {!hasAccount ? (
@@ -231,11 +196,7 @@ function Analytics({
                 {report ? <Report report={report} /> : <ReportSkeleton />}
               </Deferred>
 
-              {/**
-               * The posts stay their own deferred prop, and now their own section:
-               * sorting and paging reload this prop alone, so the report above it
-               * never flickers when a reader is only rearranging the table.
-               */}
+              {/** Reloads on its own, so sorting the posts doesn't reload the report. */}
               <Section
                 title="Posts"
                 description="Every post published in the selected range. Sort by any metric this account reports to find the ones that earned it."

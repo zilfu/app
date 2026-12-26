@@ -1,7 +1,10 @@
 import { router } from "@inertiajs/react";
 import { useConfirmation } from "@/shared/hooks/use-confirmation";
 
-/** Permanently delete several users after confirmation. The server skips yourself and payers. */
+/**
+ * Delete several users, after a confirmation. The server skips the ones who pay, and
+ * yourself.
+ */
 export function useDeleteUsers() {
   const { confirm } = useConfirmation();
 

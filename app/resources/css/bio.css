@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "./bio-surface.css";
 
-/* ── Public page shell ── */
+/* Public page */
 
 *,
 *::before,
@@ -9,7 +9,7 @@
   box-sizing: border-box;
 }
 
-/* Defaults — overridden by per-page CSS variables inlined on <body> */
+/* The defaults, which the page's own variables on <html> override. */
 :root {
   --bio-bg: #fafafa;
   --bio-text: #171717;
@@ -20,9 +20,8 @@
 }
 
 /*
- * Paint the theme background on the page canvas (html), not just the surface,
- * so mobile URL-bar show/hide and overscroll bounce don't reveal a white strip
- * at the top or bottom. The CSS variables are set inline on <html>.
+ * Color the canvas too, so no white strip shows when a phone's browser bar moves or the
+ * page bounces.
  */
 html {
   background-color: var(--bio-bg);

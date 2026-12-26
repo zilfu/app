@@ -7,7 +7,7 @@ import { platformNetworkName } from "@/shared/platforms/registry";
 import { postStatuses } from "../post-statuses";
 import type { BackofficePublishedPost } from "../types";
 
-/** The day label a heading row shows, with today and yesterday named. */
+/** Get the label of a day, such as "Today". */
 function dayLabel(date: string): string {
   const today = new Date().toISOString().slice(0, 10);
   const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
@@ -30,20 +30,10 @@ function dayLabel(date: string): string {
 }
 
 /**
- * Every publish, newest first, under the day it landed on.
+ * The published posts, newest first and grouped by day.
  *
- * A day heading rather than a repeated date column: the rows are already sorted
- * by time, so the date is the same for a run of them and printing it on each
- * one is noise the eye has to filter. A day that spans a page boundary gets its
- * heading again on the next page — the alternative would be a page opening with
- * rows belonging to a date it never names.
- *
- * The headings carry no per-day count for the same reason: the page holds a
- * slice of the day, so any number here would either count the slice (and read
- * as the day's total) or the day (and disagree with the rows under it). The
- * chart above the table is where daily totals are answered.
- *
- * Times are UTC, matching the day buckets they sit under and the chart's.
+ * A day that continues on the next page gets its title again. The times are in UTC, as in
+ * the chart.
  */
 export function PublishedPostsTable({ posts }: { posts: BackofficePublishedPost[] }) {
   if (posts.length === 0) {
@@ -64,8 +54,6 @@ export function PublishedPostsTable({ posts }: { posts: BackofficePublishedPost[
       </TableHeader>
       <TableBody>
         {posts.flatMap((post, index) => {
-          // The list arrives sorted by time, so a day starts wherever the date
-          // differs from the row before it — no grouping pass needed.
           const startsDay = index === 0 || posts[index - 1].date !== post.date;
 
           return [

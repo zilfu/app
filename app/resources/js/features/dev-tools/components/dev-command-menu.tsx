@@ -13,18 +13,14 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { clearTourProgress } from "@/shared/lib/product-tour-progress";
 
-/**
- * ⌘K in local development: shortcuts back into states that are otherwise
- * hard to reach twice, like a first login. The layout mounts it only when the
- * server says `dev_tools`, and the server actions 404 anywhere but local.
- */
+/** The developer menu (⌘K), which only exists in local development. */
 export function DevCommandMenu() {
   const [open, setOpen] = useState(false);
   const { props } = usePage();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      // Left alone when something focused already used it (an editor's link shortcut).
+      // Something else may use the same shortcut, such as an editor.
       if (
         event.key.toLowerCase() !== "k" ||
         !(event.metaKey || event.ctrlKey) ||
@@ -68,8 +64,7 @@ export function DevCommandMenu() {
             <CommandItem
               onSelect={run(() => {
                 clearTourProgress();
-                // A fresh page, not a prop refresh: the tour remembers being
-                // closed for as long as the page lives.
+                // The tour only restarts on a new page load.
                 router.post(
                   "/dev/product-tour/reset",
                   {},

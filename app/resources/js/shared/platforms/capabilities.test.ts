@@ -18,8 +18,6 @@ describe("supportsScheduledComment", () => {
 
   it("is off for networks with no comment capability", () => {
     expect(supportsScheduledComment("x")).toBe(false);
-    // YouTube grants no comment scope at all, so there is no follow-up comment
-    // and no Inbox.
     expect(supportsScheduledComment("youtube")).toBe(false);
     expect(supportsInbox("youtube")).toBe(false);
   });
@@ -56,7 +54,6 @@ describe("accountSupportsScheduledComment", () => {
   });
 
   it("treats an unknown connection as usable, which is what Threads always is", () => {
-    // undefined means the platform never told us, not that it was refused.
     expect(accountSupportsScheduledComment({ social: "threads" })).toBe(true);
   });
 });

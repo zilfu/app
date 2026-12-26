@@ -8,11 +8,9 @@ import { CheckIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
 
 /**
- * A row of code with its own copy button, so the tick lands on the button that
- * was actually pressed rather than every button on the card at once.
+ * A piece of code with a copy button.
  *
- * `onCopy` is for the rows that carry the key: they cannot copy what is on
- * screen, because what is on screen is masked.
+ * `onCopy` is for code that hides the key.
  */
 export function CopyBlock({
   label,
@@ -55,8 +53,7 @@ export function CopyBlock({
     </InputGroupButton>
   );
 
-  // One line reads as a read-only field; a snippet keeps its line breaks in a
-  // code block that wears the same field frame, with the copy button in its corner.
+  // A single line looks like a read-only field.
   if (!value.includes("\n")) {
     return (
       <InputGroup>

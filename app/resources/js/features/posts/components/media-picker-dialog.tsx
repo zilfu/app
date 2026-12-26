@@ -34,11 +34,7 @@ import type { Media } from "@/shared/types";
 const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime";
 const ACCEPT_TYPES = ACCEPT.split(",");
 
-/**
- * A rejected upload answers with Laravel's validation shape, whose `message`
- * is already the sentence we wrote server-side. Anything else was a transport
- * failure and gets a plain retry prompt.
- */
+/** Get the message of a failed upload. Without one from the server, suggest trying again. */
 function uploadErrorMessage(error: unknown): string {
   const message = (error as { data?: { message?: string } })?.data?.message;
 
@@ -75,9 +71,9 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   spaceId: number | string;
-  /** Media already chosen on the post, pre-selected when the picker opens. */
+  /** The media that is already on the post. */
   value: Media[];
-  /** URLs already backed by a saved post, which must survive library deletion. */
+  /** The URLs that saved posts use, which can't be deleted. */
   persistedMediaUrls?: string[];
   onSelect: (media: Media[]) => void;
 }
@@ -133,9 +129,6 @@ const MediaTile = memo(function MediaTile({
           />
         )}
 
-        {/* The name rides the picture rather than sitting under it, so a row reads
-          as squares of the same size. The scrim is what keeps it legible over a
-          light image. */}
         <span className="pointer-events-none absolute inset-x-0 bottom-0 block bg-gradient-to-t from-black/80 via-black/40 to-transparent px-2 pt-8 pb-1.5">
           <span className="block truncate text-xs font-medium text-white">{base}</span>
           {meta && (
@@ -235,8 +228,7 @@ export function MediaPickerDialog({
     setNextPage(null);
     setDragging(false);
     loadPage(`/spaces/${spaceId}/media`, false);
-    // `value` is read as the initial selection on open only; re-running on
-    // every parent media change would wipe in-picker edits.
+    // `value` is only the selection to start with, so it must not reset the picker.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, spaceId, loadPage]);
 
@@ -319,9 +311,7 @@ export function MediaPickerDialog({
       return;
     }
 
-    // Refused here rather than after the transfer. The sign endpoint refuses the
-    // same file for the same reason, off the same shared limits, so this only
-    // saves the round trip — and the upload behind it.
+    // The server refuses these too, but only after a request.
     const tooLarge = files
       .map((file) => {
         return uploadIssue(file, limits);
@@ -369,8 +359,6 @@ export function MediaPickerDialog({
         return next;
       });
     } catch (e) {
-      // Without this the upload fails in silence: the spinner stops and the file
-      // simply never appears, which reads as the app losing it.
       setError(uploadErrorMessage(e));
     } finally {
       setUploading(false);

@@ -12,10 +12,9 @@ interface Props {
 }
 
 /**
- * Configured webhook endpoints with enable/disable, rotate, and delete actions.
+ * The webhooks.
  *
- * Rows rather than a table: an address and its events need the whole width
- * beside the settings list, and on a phone columns would scroll out of view.
+ * Not a table, because its columns wouldn't fit on a phone.
  */
 export function WebhooksList({ webhooks, onToggleActive, onRotate, onDelete }: Props) {
   return (

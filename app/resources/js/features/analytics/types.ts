@@ -1,10 +1,4 @@
-/**
- * The shape `App\Services\Analytics\Reporting\AccountReport` serves.
- *
- * Every number the analytics page shows is already computed there — the page
- * formats, it never derives. `tests/Feature/Analytics/AccountReportTest.php` is
- * the authoritative spec these types mirror.
- */
+/** The types of `App\Services\Analytics\Reporting\AccountReport`. */
 
 export type MetricStatus = "ok" | "unavailable" | "paused";
 
@@ -80,10 +74,8 @@ export type ReportMetric = {
 };
 
 /**
- * `previous` and `change_pct` are null together on a metric the platform reports
- * over a rolling window — every Pinterest post metric is a trailing 90-day
- * counter — because two overlapping windows cannot be subtracted: the difference
- * is the window moving, not the audience changing.
+ * `previous` and `change_pct` are null for metrics over a rolling window, where two
+ * periods can't be compared.
  */
 export type ReportTotal = {
   key: string;
@@ -99,15 +91,11 @@ export type ReportTotal = {
 };
 
 /**
- * `native` is the platform's own declaration — whether it publishes a total
- * under a key of its own — so it is the same in every range and is what decides
- * whether the figure may be presented as the network's own.
+ * `native` is whether the platform reports a total itself.
  *
- * `source` describes THIS RANGE: `native` when every scored post carried that
- * total, `summed` when none did, `mixed` when the range holds both (Instagram
- * omits `total_interactions` for some media types, so one Reel is enough). Under
- * `mixed`, `components` is the union of what contributed to some post — the
- * native total AND the parts behind it — and adding those up double-counts.
+ * `source` is how this range was counted. It is "mixed" when only some posts have that
+ * total. The `components` then include both the total and its parts, so don't add them
+ * up.
  */
 export type ReportInteractions = {
   key: string;
@@ -145,8 +133,8 @@ export type ReportRate = {
 };
 
 /**
- * A day whose `values` are null published nothing; it is a gap, never a zero.
- * A single metric is null on every day when it could not be collected.
+ * `values` is null when nothing was published that day. A single metric is null when it
+ * couldn't be collected.
  */
 export type ReportSeriesPoint = {
   date: string;
@@ -194,25 +182,11 @@ export type AccountReport = {
   audience: ReportAudience;
 };
 
-/**
- * The shape `App\Services\Analytics\Reporting\PostList` serves.
- *
- * A second payload rather than a slice of the report, because it answers a
- * question the report cannot: the report is one cached figure per range, this
- * is every post in that range at whatever sort and page the reader asked for.
- * `tests/Feature/Api/AnalyticsPostsTest.php` is the authoritative spec — the
- * nullability below is what its "serves a metric it cannot trust as null" and
- * "nulls the interaction total" cases pin down.
- */
+/** The types of `App\Services\Analytics\Reporting\PostList`. */
 
 export type SortDirection = "asc" | "desc";
 
-/**
- * One column a reader may order by. A metric the account declares but cannot
- * collect is still an option — its values are all null, so ordering by it
- * would say nothing — and `sortable` is false so the header can refuse the
- * click and give `reason` instead.
- */
+/** A column to sort by. When it can't be sorted, `reason` says why. */
 export type PostSortOption = {
   key: string;
   label: string;
@@ -220,7 +194,7 @@ export type PostSortOption = {
   reason: string | null;
 };
 
-/** The account's own post metrics, in the catalogue's order, each with its own health. */
+/** One of the account's metrics, with its status. */
 export type PostColumn = {
   key: string;
   label: string;
@@ -242,24 +216,14 @@ export type PostRow = {
   published_at: string | null;
   permalink: string | null;
   imported: boolean;
-  /**
-   * Always a string, empty when the post has no caption — `PostList` casts
-   * before it truncates. Typing it nullable invited a `?? ""` beside the falsy
-   * check that is already the only one needed.
-   */
+  /** Empty when the post has no caption. */
   excerpt: string;
   thumbnail: string | null;
-  /** One entry per column key; a metric that serves no value carries a null one. */
+  /** By metric. The value is null when it couldn't be collected. */
   metrics: Record<string, PostMetricValue>;
   /**
-   * `total` and `components` are null when a metric feeding the score could
-   * not be collected. The post keeps its place in the order, but the number
-   * itself must not be shown as if it were measured.
-   *
-   * `source` says how THIS blob was scored, so it agrees with the `components`
-   * beside it. There is no `mixed` here — the account-level source has one,
-   * because a range can hold both kinds of post, but a single blob either
-   * carried the platform's total or it did not.
+   * `total` and `components` are null when a metric behind the score couldn't be
+   * collected.
    */
   interactions: {
     total: number | null;
@@ -290,7 +254,7 @@ export type AccountPosts = {
   };
 };
 
-/** A client-facing report link, as listed in the share panel. */
+/** A report link for a client. */
 export type SharedReport = {
   id: number;
   title: string | null;

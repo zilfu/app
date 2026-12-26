@@ -6,8 +6,6 @@ describe("pageWindow", () => {
     expect(pageWindow(1, 3)).toEqual([1, 2, 3]);
   });
 
-  // A 90-day range on a daily poster is dozens of pages; drawing them all wraps
-  // the card and buries the one the reader is on.
   it("keeps the current page's neighbours and both ends, gapping the rest", () => {
     expect(pageWindow(7, 20)).toEqual([1, null, 6, 7, 8, null, 20]);
   });

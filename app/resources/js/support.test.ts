@@ -27,7 +27,6 @@ vi.mock("crisp-sdk-web", () => {
 
 beforeEach(() => {
   vi.stubGlobal("__ZILFU_TELEMETRY__", { crispWebsiteId: "website-id" });
-  // The SDK promise is cached per module instance, so each test gets its own.
   vi.resetModules();
 });
 
@@ -44,7 +43,6 @@ async function boot() {
   return support;
 }
 
-/** The callback Crisp was handed for one of its events. */
 function handlerOf(spy: { mock: { calls: unknown[][] } }): () => void {
   return spy.mock.calls[0][0] as () => void;
 }

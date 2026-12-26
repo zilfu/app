@@ -1,9 +1,8 @@
 import { useCallback, useRef, useSyncExternalStore } from "react";
 
 export function useStorage<T>(key: string, defaultValue: T): [T, (value: T) => void] {
-  // useSyncExternalStore requires getSnapshot to return a stable reference
-  // until the store changes; re-parsing JSON on every call would loop forever
-  // for object values.
+  // useSyncExternalStore needs the same reference until the value changes, or it renders
+  // forever.
   const cacheRef = useRef<{ raw: string | null; value: T } | null>(null);
 
   const subscribe = useCallback(

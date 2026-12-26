@@ -3,9 +3,8 @@ import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 
 /**
- * The frame every client-connect page sits in. The visitor is an agency's
- * client with no Zilfu account, so the agency leads and Zilfu signs off at the
- * bottom; there is no app chrome and no way into the app.
+ * The page a client sees when connecting accounts. They have no Zilfu login, so it shows
+ * the agency's name and nothing of the app.
  */
 export function ConnectShell({
   title,
@@ -13,7 +12,7 @@ export function ConnectShell({
   children,
 }: {
   title: string;
-  /** Two-column pages need the room; single messages read better narrow. */
+  /** Whether the page needs room for two columns. */
   wide?: boolean;
   children: ReactNode;
 }) {

@@ -2,25 +2,22 @@ import type { UIMessage } from "ai";
 
 export type ChatMedia = { url: string; type: "image" | "video"; name: string | null };
 
-/**
- * A chat message as `useChat` holds it. Attachments ride in the metadata:
- * the server turns them into the URLs the model hands to the post tool.
- */
+/** The server turns the attached media into URLs for the assistant. */
 export type ChatMessage = UIMessage<{ media?: ChatMedia[] }>;
 
-/** The arguments of the post tool, as far as the confirmation card reads them. */
+/** The arguments of the post tool that the card shows. */
 export type PostToolInput = {
   space_id?: number;
-  /** When to publish, in milliseconds. Absent means now. */
+  /** In milliseconds. Without it, the post is published right away. */
   at?: number;
-  /** Saved without going out, so it is never asked about. */
+  /** A draft doesn't need to be confirmed. */
   is_draft?: boolean;
   items?: {
     account_id?: number;
     social?: string;
     main?: { content?: string; media?: { url: string; type: string }[] };
     children?: { content?: string; media?: { url: string; type: string }[] }[];
-    /** Per-platform settings, such as who can see the post. */
+    /** The settings of a platform, such as who can see the post. */
     metadata?: Record<string, string | number | boolean | null>;
   }[];
 };

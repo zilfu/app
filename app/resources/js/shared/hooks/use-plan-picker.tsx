@@ -5,13 +5,13 @@ import type { PlanKey } from "@/shared/types";
 
 type PlanPickerState = {
   open: boolean;
-  /** The plan to preselect, when whoever opened it asked for one. */
+  /** The plan to preselect, if any. */
   plan: PlanKey | null;
   show: (plan?: PlanKey) => void;
   hide: () => void;
 };
 
-/** Outside the app shell there is no picker to open, so asking does nothing. */
+/** The app's layout is the only one with a plan picker. */
 const inert: PlanPickerState = {
   open: false,
   plan: null,
@@ -30,12 +30,9 @@ function planFromUrl(url: string): PlanKey | null {
 }
 
 /**
- * Whether the plan picker is open, for the shell and anything that opens it
- * (the trial countdown, the billing page's plan cards). Kept in shared code
- * so a sidebar component can open a feature's dialog without importing it.
+ * Opens and closes the plan picker.
  *
- * `?upgrade=<plan>` in the URL opens it too: that is where /paywall sends
- * the links pointing at it, preselecting the plan they asked for.
+ * A link with `?upgrade=<plan>` opens it as well.
  */
 export function PlanPickerProvider({ children }: { children: ReactNode }) {
   const { url } = usePage();

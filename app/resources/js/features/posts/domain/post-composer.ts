@@ -10,7 +10,7 @@ export const MODE_OPTIONS = [
 
 export type PostMode = (typeof MODE_OPTIONS)[number]["value"];
 
-/** The delay we recommend (and default to) so users don't have to decide every time. */
+/** The delay we recommend, in minutes. */
 export const RECOMMENDED_COMMENT_DELAY_MINUTES = 45;
 
 export const DEFAULT_COMMENT_DELAY_MINUTES = RECOMMENDED_COMMENT_DELAY_MINUTES;
@@ -24,13 +24,13 @@ export const COMMENT_DELAY_OPTIONS = [
   { value: 120, label: "2 hours after" },
 ] as const;
 
-/** A follow-up comment scheduled to publish a delay after the post goes live. */
+/** A comment to publish some time after the post. */
 export type CommentDraft = {
   content: string;
   delay_minutes: number;
 };
 
-/** Mirrors App\Enums\ScheduledCommentStatus (serialized as its int value). */
+/** Mirrors App\Enums\ScheduledCommentStatus. */
 export const SCHEDULED_COMMENT_STATUS = {
   Pending: 0,
   Scheduled: 1,
@@ -51,7 +51,7 @@ export const COMMENT_STATUS_LABEL: Record<number, string> = {
   6: "Cancelled",
 };
 
-/** A comment can still be edited or cancelled until it starts publishing. */
+/** Determine if the comment can still be changed. */
 export function isScheduledCommentEditable(status: number): boolean {
   return (
     status === SCHEDULED_COMMENT_STATUS.Pending || status === SCHEDULED_COMMENT_STATUS.Scheduled
@@ -85,19 +85,13 @@ export const DEFAULT_METADATA: PostMetadata = {
   board_id: "",
   title: "",
   link: "",
-  // Private, not public, and deliberately: a wrongly public video cannot be
-  // recalled from a viewer's feed while a wrongly private one is one click to
-  // fix.
+  // Private is safer, because a public video can't be taken back once it has been seen.
   privacy_status: "private",
   made_for_kids: false,
   category_id: "",
 };
 
-/**
- * The metadata keys each platform understands. A platform absent from here has
- * no settings surface at all, which is a different thing from having one that
- * happens to be empty — see `ownsMetadata`.
- */
+/** The settings of each platform. A missing platform has none. */
 const METADATA_KEYS: Record<string, string[]> = {
   threads: ["topic_tag"],
   tiktok: [
@@ -113,7 +107,7 @@ const METADATA_KEYS: Record<string, string[]> = {
   youtube: ["title", "privacy_status", "made_for_kids", "category_id"],
 };
 
-/** Keep only the metadata keys the account's platform understands, dropping empty values. */
+/** Get the settings that apply to the account's platform, without the empty ones. */
 export function metadataForAccount(
   account: Account,
   meta: PostMetadata,
@@ -136,19 +130,15 @@ export function metadataForAccount(
 }
 
 /**
- * Whether this account's platform has a settings surface the composer owns.
+ * Determine if the platform has settings.
  *
- * What the update path needs to know before deciding to send an *empty*
- * metadata bag. Api\PostController replaces the settings when the key is
- * present and leaves them alone when it is absent, so a platform with settings
- * has to send one either way or its last setting can never be cleared. A
- * platform with none has nothing to say about the column and does not send one.
+ * These are sent even when empty, because the server only clears them that way.
  */
 export function ownsMetadata(account: Account): boolean {
   return (METADATA_KEYS[account.social] ?? []).length > 0;
 }
 
-/** Seed editable metadata state from a post's stored metadata. */
+/** Get the settings from a post. */
 export function metadataFromPost(raw: Record<string, unknown> | null | undefined): PostMetadata {
   const m = raw ?? {};
 
@@ -163,52 +153,36 @@ export function metadataFromPost(raw: Record<string, unknown> | null | undefined
     board_id: (m.board_id as string) ?? "",
     title: (m.title as string) ?? "",
     link: (m.link as string) ?? "",
-    /**
-     * Falls back to the composer's own default rather than blank: a post
-     * created through the API or MCP carries no privacy_status (the driver
-     * defaults it at publish time), and an empty string matches no option, so
-     * the Privacy select would render its placeholder instead of the audience
-     * the video will actually get.
-     */
+    /** A post created through the API may have no privacy status, so show the default. */
     privacy_status: (m.privacy_status as string) || DEFAULT_METADATA.privacy_status,
     made_for_kids: !!(m.made_for_kids ?? false),
     category_id: (m.category_id as string) ?? "",
   };
 }
 
-/** One account's slice of a submitted post: its text and its platform settings. */
+/** The text and the settings for one account. */
 export type ComposerItem = {
   account: Account;
   content: string;
   metadata: Record<string, unknown>;
 };
 
-/**
- * What the composer has assembled, in the one shape both submit paths read.
- *
- * Creating a post fans this out into an `items` array for Inertia; updating one
- * unwraps its single item into a flat PUT body. Assembling it once is what lets
- * a single composer feed either.
- */
+/** What the composer sends, for both a new post and an update. */
 export type ComposerDraft = {
   mode: PostMode;
-  /** The moment the post is aimed at, or undefined for a draft or publish-now. */
+  /** Undefined for a draft, or to publish right away. */
   at: number | undefined;
   media: { url: string; type: string }[];
-  /** The follow-up comment, or null when none was written or none is possible. */
+  /** Null without a comment. */
   comment: CommentDraft | null;
   items: ComposerItem[];
 };
 
-/** What the composer is being used for. */
 export type ComposerIntent = "create" | "edit";
 
 /**
- * What the submit button says it will do.
- *
- * A member without publish rights does not get a quieter version of publishing
- * — their save goes to a reviewer, and the button says so rather than letting
- * them believe the post is on its way out.
+ * Get the text of the submit button. Without publish rights, it says that the post goes
+ * to approval.
  */
 export function composerSubmitLabel(
   intent: ComposerIntent,
@@ -240,16 +214,12 @@ export function composerSubmitLabel(
       : "Update Draft";
 }
 
-/** What a save has to do about the post's follow-up comment. */
 export type ScheduledCommentAction = "none" | "create" | "update" | "delete";
 
 /**
- * Bring the post's follow-up comment in line with what the composer holds:
- * blanked means cancel it, changed means rewrite it, new means schedule it.
+ * Get what to do with the comment when the post is saved.
  *
- * A comment that has already started publishing is out of our hands, so it is
- * left alone whatever the composer says — which is also why the composer
- * renders it as prose rather than as a form.
+ * One that is being published is left alone.
  */
 export function scheduledCommentAction(
   existing: ScheduledComment | null,

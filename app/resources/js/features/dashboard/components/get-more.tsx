@@ -14,11 +14,11 @@ import { useRateApp } from "../use-cases/use-rate-app";
 const ASSISTANTS = ["Claude", "ChatGPT", "Cursor"];
 const STARS = [1, 2, 3, 4, 5];
 
-/** The design system's card, on elements that have to be a link or a button themselves. */
+/** The design system's card, for links and buttons. */
 const CARD =
   "flex min-w-0 flex-col items-start rounded-lg bg-card p-3.5 text-left text-sm text-card-foreground shadow-xs ring-1 ring-foreground/10 md:p-4";
 
-/** For the cards that are one link or button from edge to edge. */
+/** For cards that are a single link or button. */
 const PRESSABLE =
   "w-full cursor-pointer outline-none transition-colors hover:bg-[color-mix(in_oklch,var(--card),var(--foreground)_3%)] focus-visible:ring-3 focus-visible:ring-ring/50";
 
@@ -45,7 +45,7 @@ function LinkCard({ href, ...content }: { href: string } & Parameters<typeof Con
   );
 }
 
-/** How everything fits together: the tour, or the guide where the tour doesn't run. */
+/** Explains the app, with the tour or, on phones, with the guide. */
 function LearnCard() {
   const { isMobile } = useSidebar();
   const { start } = useProductTour();
@@ -87,8 +87,8 @@ function LearnCard() {
 }
 
 /**
- * The link shows whatever the rating was: asking only happy people for a public
- * review is against the rules of the sites that collect them.
+ * The link is shown for every rating, because review sites don't allow asking only happy
+ * users.
  */
 function RatingCard({ rating, reviewUrl }: { rating: number | null; reviewUrl: string | null }) {
   const { stars, rate } = useRateApp(rating);
@@ -151,17 +151,14 @@ function RatingCard({ rating, reviewUrl }: { rating: number | null; reviewUrl: s
   );
 }
 
-/**
- * Four small things worth trying, across the top of the dashboard. Each one is
- * left out for whoever could not use the page it leads to.
- */
+/** A few things to try, limited to what the user can open. */
 export function GetMore({
   isNew,
   bioUrl,
   rating,
   reviewUrl,
 }: {
-  /** Nothing is connected yet, so it is too early to ask what they think. */
+  /** Without an account, it is too early to ask for a rating. */
   isNew: boolean;
   bioUrl: string | null;
   rating: number | null;
@@ -171,7 +168,7 @@ export function GetMore({
   const { canEdit, canManageTeam } = usePermissions();
   const initials = useInitials(auth.user?.name ?? "");
 
-  // The withdrawn Free plan has no team, and a server of your own has no plans.
+  // The legacy Free plan has no team, and a self-hosted server has no plans.
   const isTeamIncluded = !self_hosted && (quota?.is_gifted || quota?.plan !== "free");
 
   return (
@@ -225,7 +222,7 @@ export function GetMore({
           hint={isTeamIncluded ? "Free on every plan" : "Work on posts together"}
         />
       )}
-      {/* A server of your own has nowhere to send a rating. */}
+      {/* A self-hosted server has nowhere to send the rating. */}
       {isNew || self_hosted ? <LearnCard /> : <RatingCard rating={rating} reviewUrl={reviewUrl} />}
     </section>
   );

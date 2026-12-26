@@ -33,8 +33,6 @@ function account(overrides: Partial<Account> = {}): Account {
   } as Account;
 }
 
-/** The picker's toggles, by the label each one carries for assistive tech. */
-/** When it goes out lives behind the send button's arrow. */
 const CHOICE: Record<string, string> = {
   "Publish Now": "Publish now",
   Schedule: "Pick date & time",
@@ -57,11 +55,6 @@ describe("PostComposer (create) account defaults", () => {
     request.mockReset();
   });
 
-  /**
-   * `is_active` is never written false — a revoked connection is marked with
-   * `disconnected_at` alone — so defaulting the selection on the flag would
-   * silently aim every new post at a connection that fails at publish.
-   */
   it("leaves a disconnected account unselected but allows deliberately selecting it", async () => {
     render(
       <PostComposer
@@ -88,15 +81,6 @@ describe("PostComposer (create) account defaults", () => {
   });
 });
 
-/**
- * App\Rules\YouTubePostShape hangs its refusals off `items.N.social`, which is
- * not a field anyone can see, so the composer collects them into a header
- * banner — the one surface in the sheet that needs no field to exist first.
- *
- * On a fan-out the line names the account it is about: the server keys these
- * by payload position, and a bare "needs a video" is unactionable when the
- * post is going to a YouTube channel and two other networks at once.
- */
 describe("PostComposer (create) shape refusals", () => {
   beforeEach(() => {
     resetInertia();
@@ -104,7 +88,6 @@ describe("PostComposer (create) shape refusals", () => {
   });
 
   const REFUSAL = "A YouTube post needs a video.";
-  /** Both accounts are selected by default, so the line names whose refusal it is. */
   const NAMED = `@channel — ${REFUSAL}`;
 
   async function submitAndBeRefused() {
@@ -132,7 +115,6 @@ describe("PostComposer (create) shape refusals", () => {
     expect(await screen.findByText(NAMED)).toBeInTheDocument();
   });
 
-  /** A roster the refusal was never judged against invalidates it. */
   it("takes the banner down once an account is added", async () => {
     await submitAndBeRefused();
 
@@ -144,11 +126,6 @@ describe("PostComposer (create) shape refusals", () => {
     expect(screen.queryByText(NAMED)).not.toBeInTheDocument();
   });
 
-  /**
-   * Deselecting the refused account answers the refusal: the payload it was
-   * keyed to is not the payload the next submit will send. It used to survive,
-   * re-attributed by position to whichever account slid into that slot.
-   */
   it("takes the refusal down when its own account is deselected", async () => {
     await submitAndBeRefused();
 
@@ -159,7 +136,6 @@ describe("PostComposer (create) shape refusals", () => {
     expect(screen.queryByText(NAMED)).not.toBeInTheDocument();
   });
 
-  /** Answering it in the field it is about takes the stale list down too. */
   it("takes the banner down once the writer starts fixing it", async () => {
     await submitAndBeRefused();
 
@@ -171,11 +147,6 @@ describe("PostComposer (create) shape refusals", () => {
   });
 });
 
-/**
- * The composer holds the shared body in plain state and assembles the payload
- * at submit time, so the wire shape is worth pinning: it is the only thing the
- * server actually sees, and nothing else asserts it.
- */
 describe("PostComposer (create) payload", () => {
   beforeEach(() => {
     resetInertia();
@@ -217,7 +188,6 @@ describe("PostComposer (create) payload", () => {
     ]);
   });
 
-  /** A customized account sends its own text; the rest still send the shared one. */
   it("lets a per-account override win over the shared body", async () => {
     const sent = await submitWith(
       [
@@ -225,7 +195,6 @@ describe("PostComposer (create) payload", () => {
         account({ id: 2, social: "x", display_name: "Beta", handler: "beta" }),
       ],
       async () => {
-        // The account list beside the preview opens an account's own version.
         await userEvent.click(screen.getByRole("button", { name: /^Edit for Beta \(@beta\)/ }));
 
         const box = screen.getByRole("textbox", { name: "Text for Beta (@beta)" });
@@ -242,10 +211,6 @@ describe("PostComposer (create) payload", () => {
     ).toEqual(["shared body", "just for Beta"]);
   });
 
-  /**
-   * `metadata` is omitted rather than sent empty — a platform that wants
-   * nothing should not have an empty object spoken on its behalf.
-   */
   it("omits metadata and comment when there is nothing to say", async () => {
     const sent = await submitWith([account({ id: 1, social: "x", display_name: "Beta" })]);
 
@@ -253,7 +218,6 @@ describe("PostComposer (create) payload", () => {
     expect(sent.data).not.toHaveProperty("comment");
   });
 
-  /** A whitespace-only follow-up is no follow-up. */
   it("treats a blank follow-up comment as none at all", async () => {
     const sent = await submitWith([account({ id: 1 })], async () => {
       await userEvent.click(screen.getByRole("button", { name: "Add follow-up comment" }));
@@ -276,14 +240,6 @@ describe("PostComposer (create) payload", () => {
   });
 });
 
-/**
- * `computeAt` answers `undefined` for four different situations, and the server
- * can only read one of them: a non-draft with no `at` is publish-now by
- * definition (PostCreator::create), so it dispatches PublishPost on the spot.
- * A "when" that was asked for and never answered therefore has to be caught
- * here, or the post goes out to every selected account immediately under a
- * button that promised a schedule.
- */
 describe("PostComposer (create) schedule", () => {
   beforeEach(() => {
     resetInertia();
@@ -305,7 +261,6 @@ describe("PostComposer (create) schedule", () => {
     await userEvent.type(screen.getAllByPlaceholderText("What's on your mind?")[0], "body");
   }
 
-  /** Leaving schedule mode clears the picker; coming back used to leave it cleared. */
   it("still aims at a moment after a trip through Publish Now", async () => {
     await compose();
 
@@ -318,7 +273,6 @@ describe("PostComposer (create) schedule", () => {
     expect(formRequests[0].data.is_draft).toBe(false);
   });
 
-  /** The other door into the same bug: slot mode with nothing to slot into. */
   it("refuses a slot post when the space has no posting times", async () => {
     await compose();
 
@@ -329,7 +283,6 @@ describe("PostComposer (create) schedule", () => {
     expect(formRequests).toEqual([]);
   });
 
-  /** Answering the refusal takes it down, the same as any other. */
   it("takes the refusal down once another mode is chosen", async () => {
     await compose();
 
@@ -353,12 +306,6 @@ describe("PostComposer (create) refusal marks", () => {
     request.mockResolvedValue({ data: [] });
   });
 
-  /**
-   * A fan-out refusal belongs to one account, and the avatars are keyed by id
-   * for exactly that reason. Merging every account's mark into one lit the
-   * whole row as invalid over a single bad item, which says nothing about
-   * which account to fix.
-   */
   it("marks only the account its refusal is about", async () => {
     setFormErrors({ "items.1.account_id": "Account not found." });
 
@@ -382,12 +329,6 @@ describe("PostComposer (create) refusal marks", () => {
     expect(toggleFor("Alpha")).not.toHaveAttribute("aria-invalid", "true");
   });
 
-  /**
-   * The refusal opens the section holding the control it is about — and lets
-   * go of it again. Deriving the disclosure's open state from the mark meant a
-   * click closed it and the next render reopened it, so the section could not
-   * be put away until the banner cleared.
-   */
   it("lets the follow-up comment section be closed while its refusal stands", async () => {
     setFormErrors({ "comment.content": "Write the follow-up comment, or remove it." });
 
@@ -411,12 +352,6 @@ describe("PostComposer (create) refusal marks", () => {
   });
 });
 
-/**
- * Pinterest cannot pin without a board, so the composer fetches them — once per
- * account. Asking for the whole selection on every change re-issued requests
- * already answered, and each late response raced the writer's own board choice
- * back into the payload.
- */
 describe("PostComposer (create) board fetching", () => {
   beforeEach(() => {
     resetInertia();
@@ -444,7 +379,6 @@ describe("PostComposer (create) board fetching", () => {
       });
     };
 
-    /** What opening the sheet costs; the selection below must add nothing to it. */
     const onOpen = boardCalls().length;
 
     await userEvent.click(toggleFor("Beta"));

@@ -15,14 +15,14 @@ export type BackofficeBilling = BackofficeOrganizationQuota & {
   on_trial: boolean;
   trial_started_at: string | null;
   trial_ends_at: string | null;
-  /** Set once a subscription is cancelled: the day access ends. */
+  /** The day the access ends, once the subscription is canceled. */
   cancels_at: string | null;
   customer_since: string | null;
   payment_method: { brand: string; last_four: string | null } | null;
   legacy_free_plan_at: string | null;
 };
 
-/** Authored root posts in scope; imported posts count only in `imported`. */
+/** Posts written in Zilfu. The imported ones are only counted in `imported`. */
 export type BackofficePostTotals = {
   created: number;
   imported: number;
@@ -104,7 +104,7 @@ export type BackofficeMembership = {
   suspended_at: string | null;
 };
 
-/** What deleting a user takes with it through the database cascades. */
+/** What is deleted along with a user. */
 export type BackofficeDeletionImpact = {
   posts: number;
   posts_in_other_organizations: number;
@@ -114,11 +114,11 @@ export type BackofficeDeletionImpact = {
   accounts: number;
 };
 
-/** An organization a user belongs to, and the plan its owner holds. */
+/** An organization the user belongs to, with its owner's plan. */
 export type BackofficeOrganizationAccess = {
   organization: BackofficeOrganizationRef;
   plan_label: string;
-  /** A suspended membership gives no access. */
+  /** A suspended member has no access. */
   suspended: boolean;
 };
 
@@ -128,21 +128,21 @@ export type BackofficeUserRow = {
   email: string;
   created_at: string;
   last_activity_at: string | null;
-  /** The user's own plan: what they pay for, not what a membership lends them. */
+  /** The user's own plan, not one they get from an organization. */
   plan: string;
   plan_label: string;
   is_gifted: boolean;
-  /** Stripe's status for the subscription, null without one. */
+  /** The status in Stripe, or null without a subscription. */
   subscription_status: string | null;
-  /** On a paid plan: bulk delete skips these, so they cannot be selected. */
+  /** Whether the user pays. They can't be deleted in bulk. */
   subscribed: boolean;
   /**
-   * Other people's organizations the user belongs to, best plan first, then
-   * suspended ones. Empty for anyone paying or gifted.
+   * The organizations the user belongs to, best plan first. Empty for users with a plan
+   * of their own.
    */
   organization_access: BackofficeOrganizationAccess[];
   accounts_count: number;
-  /** Null when the plan doesn't cap it. */
+  /** Null when there is no limit. */
   max_connectable_accounts: number | null;
   posts_used_this_month: number;
   monthly_post_limit: number | null;
@@ -162,7 +162,6 @@ export type BackofficeUserFilters = {
   role: string;
 };
 
-/** Enough of an organization to link back to it. */
 export type BackofficeOrganizationRef = {
   id: number;
   name: string;
@@ -175,9 +174,8 @@ export type BackofficeSpaceOwner = {
 };
 
 /**
- * The plan pools an organization runs on. Both are its owner's — that is who
- * the server enforces them against — and both are cumulative across every
- * space that owner owns. A null limit means the plan is uncapped there.
+ * The usage of the owner's plan, across all of their spaces. A null limit means there is
+ * none.
  */
 export type BackofficeOrganizationQuota = {
   plan: string;
@@ -226,11 +224,11 @@ export type BackofficeOrganizationSpace = {
   created_at: string;
   accounts_count: number;
   slots_count: number;
-  /** Posts this space spent from the owner's monthly pool. */
+  /** The posts this space used from the owner's plan. */
   posts_this_month: number;
   last_published_at: string | null;
   owner: BackofficeSpaceOwner | null;
-  /** False when this space bills to a pool other than the one on the page. */
+  /** False when the space counts toward another owner's plan. */
   owned_by_organization_owner: boolean;
 };
 
@@ -255,7 +253,7 @@ export type BackofficeOrganizationMember = {
   created_posts_count: number;
   joined_at: string | null;
   last_activity_at: string | null;
-  /** Set when a plan downgrade suspended the membership. */
+  /** Set when the plan no longer covers this member. */
   suspended_at: string | null;
 };
 
@@ -268,7 +266,7 @@ export type BackofficePostSocialSummary = BackofficePublishedSocialCount & {
   statuses: Record<string, number>;
 };
 
-/** Someone who wrote matching posts in the range. */
+/** Someone with posts in the range. */
 export type BackofficePoster = {
   id: number;
   name: string | null;
@@ -276,24 +274,22 @@ export type BackofficePoster = {
   posts: number;
   published: number;
   failed: number;
-  /** Platforms they posted to, busiest first. */
+  /** The platforms they posted to, busiest first. */
   socials: string[];
 };
 
-/** The people behind the matching posts. */
 export type BackofficePosters = {
   total: number;
   top: BackofficePoster[];
 };
 
-/** A post in the backoffice ledger. */
 export type BackofficePublishedPost = {
   id: number;
   created_with: string | null;
   published_at: string | null;
   activity_at: string;
   status: number;
-  /** The UTC activity day used by both the chart and the ledger. */
+  /** The day in UTC, as in the chart. */
   date: string;
   user: { id: number; name: string; email: string } | null;
   account: {
@@ -307,11 +303,11 @@ export type BackofficePublishedPost = {
 };
 
 export type BackofficePublishedDay = {
-  /** UTC day, `YYYY-MM-DD`. */
+  /** The day in UTC, as `YYYY-MM-DD`. */
   date: string;
   count: number;
   statuses: Record<string, number>;
-  /** That day's matching posts per platform, biggest first. */
+  /** The posts per platform, most first. */
   socials: BackofficePublishedSocialCount[];
 };
 
@@ -335,23 +331,23 @@ export type BackofficeWebhookEvent = {
   created_at: string | null;
 };
 
-/** A feature flag as the flags page lists it. */
+/** A feature flag on the flags page. */
 export interface BackofficeFlag {
   name: string;
   label: string;
   description: string;
-  /** On for everyone, whatever each user's own flag says. */
+  /** Whether it is on for everyone, whatever each user's own flag is. */
   everyone: boolean;
-  /** How many users it was turned on for by name. */
+  /** The number of users it was turned on for. */
   people: number;
 }
 
-/** A feature flag as one user's page lists it. */
+/** A feature flag on a user's page. */
 export interface BackofficeUserFlag {
   name: string;
   label: string;
   description: string;
   everyone: boolean;
-  /** The user's own flag, apart from `everyone`. */
+  /** The user's own flag. */
   enabled: boolean;
 }

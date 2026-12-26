@@ -14,7 +14,7 @@ import { useAppBanners } from "@/shared/hooks/use-app-banners";
 import { PlanPickerProvider } from "@/shared/hooks/use-plan-picker";
 import { ProductTourProvider } from "@/shared/hooks/use-product-tour";
 
-/** Local development only, so its chunk is never fetched anywhere else. */
+/** Only loaded in local development. */
 const DevCommandMenu = lazy(() => {
   return import("@/features/dev-tools").then((m) => {
     return { default: m.DevCommandMenu };
@@ -28,7 +28,7 @@ export function AppLayout({
 }: {
   children: ReactNode;
   title?: string;
-  /** For a page one level down: on a phone the bar leads back up instead of opening the sidebar. */
+  /** The page to go back to, on small screens. */
   back?: { href: string; label: string };
 }) {
   usePoll(60_000, { only: ["platform_incidents"] });
@@ -40,10 +40,8 @@ export function AppLayout({
     <PlanPickerProvider>
       <ProductTourProvider>
         <SidebarProvider
-          // The bars are fixed so they span the sidebar as well as the content,
-          // which means they occupy no space of their own: the padding reserves
-          // the room, and `--app-banner-h` walks everything viewport-anchored —
-          // the fixed sidebar, every in-page sticky header — down past the stack.
+          // The banners are fixed, so make room for them here and in everything else that
+          // is fixed.
           className={banners.count > 0 ? "pt-(--app-banner-h)" : undefined}
           style={
             banners.count > 0
@@ -64,15 +62,11 @@ export function AppLayout({
             </Suspense>
           )}
           <AppSidebar />
-          {/* Below md a card page paints the inset in its own colour, so the bar
-            above it reads as the top of the card rather than a band of chrome. */}
           <SidebarInset className="max-md:has-data-[shell=card]:bg-sidebar">
             <MobileBar title={title} back={back} />
             <main className="flex-1 p-4 pt-0">
-              {/* A crash in one page shouldn't take the shell with it — the root
-                boundary in app.tsx stays as the backstop for the shell itself.
-                Keyed by page component so navigating away clears the fallback;
-                query-string changes (filters, pagination) leave it mounted. */}
+              {/* A crash in one page keeps the rest of the app. The key clears it on the
+                  next page. */}
               <Sentry.ErrorBoundary
                 key={component}
                 fallback={<ErrorFallback className="min-h-96" />}

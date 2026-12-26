@@ -1,10 +1,7 @@
-/** Trailing punctuation that ends a sentence rather than the URL inside it. */
+/** Punctuation that belongs to the sentence, not to the URL. */
 const TRAILING_PUNCTUATION = /[.,;:!?)\]}'"]+$/;
 
-/**
- * The first http(s) URL in the post body — the one the platforms unfurl when
- * a post carries several.
- */
+/** Get the first URL of the text, which is the one the platforms preview. */
 export function firstUrl(content: string): string | null {
   const match = content.match(/https?:\/\/[^\s<>"']+/i);
 
@@ -17,14 +14,7 @@ export function firstUrl(content: string): string | null {
   return url.length > 0 ? url : null;
 }
 
-/**
- * Whether a URL is worth spending a request on yet.
- *
- * Someone typing a URL by hand passes through `https://ver`, `https://verc`
- * and so on, and every one of those is a well-formed URL that no server can
- * answer. Requiring a hostname that ends in a real TLD holds the fetch back
- * until the address could plausibly resolve.
- */
+/** Determine if a URL looks complete, to skip requests while it is being typed. */
 export function isPreviewable(url: string): boolean {
   try {
     const { protocol, hostname } = new URL(url);

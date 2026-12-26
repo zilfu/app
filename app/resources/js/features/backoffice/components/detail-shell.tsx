@@ -5,13 +5,8 @@ import { PAGE_SHELL_FLUSH_SCROLLER, PageShell } from "@/components/page-shell";
 import { cn } from "@/shared/lib/utils";
 
 /**
- * The frame of a backoffice record page — a user, an organization — in the
- * same header language as the listings: the kind of record as a breadcrumb back
- * to its listing, the record's identity as the headline, a tab rail under it.
- *
- * The body is two columns from `lg`: the open tab, and an `aside` of facts
- * that stays put across tabs, so the identity details never need a tab of
- * their own.
+ * The frame of a user or an organization: a title, tabs, and a column of facts that stays
+ * the same on every tab.
  */
 export function DetailShell({
   crumbs,
@@ -23,11 +18,10 @@ export function DetailShell({
   aside,
   children,
 }: {
-  /** The way back up, outermost first; the page's own title closes the trail. */
+  /** The pages above this one, outermost first. */
   crumbs: { href: string; label: string }[];
   avatar: ReactNode;
   title: string;
-  /** Badges and a subtitle, on one wrapping line under the title. */
   meta: ReactNode;
   actions?: ReactNode;
   tabs: ReactNode;

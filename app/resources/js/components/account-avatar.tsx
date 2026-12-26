@@ -6,18 +6,11 @@ import { useSocials } from "@/shared/platforms/use-socials";
 
 export type AccountAvatarSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl";
 
-/**
- * Every size the mark comes in, with the badge and its glyph scaled to match.
- *
- * They travel together on purpose: a badge sized independently of its avatar is
- * how the app ended up with nine slightly different versions of this mark. Add
- * a row here rather than reaching for `className` to resize one in place.
- */
+/** The avatar's sizes, each with a badge that fits it. */
 const SIZES: Record<
   AccountAvatarSize,
   { root: string; badge: string; icon: string; fallback: string }
 > = {
-  // Fits inside a 24px control (a small button or select) with its badge.
   "2xs": {
     root: "size-[18px]",
     badge: "-right-0.5 -bottom-0.5 size-3 rounded-[0.25rem]",
@@ -56,21 +49,7 @@ const SIZES: Record<
   },
 };
 
-/**
- * An account's face with its network badged onto it — the one mark the app uses
- * wherever an account has to be identified.
- *
- * It replaces nine hand-rolled versions that disagreed on badge shape, size,
- * surface and whether the glyph kept its brand colour, so the same account
- * looked like a different thing in the sidebar, the roster and the composer.
- *
- * The badge is a rounded square, not a disc: the avatar is already a circle and
- * several of the platform marks are circles themselves, so disc-on-disc read as
- * a pair of blobs. It sits on `bg-card` — white in light, the raised grey in
- * dark — which is also the sidebar's surface, so one treatment works on every
- * background the app puts this on. The glyph keeps its brand colour, because
- * colour is what makes the network readable at 14px.
- */
+/** An account's avatar, with the badge of its social network. */
 export function AccountAvatar({
   social,
   src,
@@ -80,21 +59,19 @@ export function AccountAvatar({
   className,
   children,
 }: {
-  /** Platform id (`Account.social`). No badge when absent or unrecognised. */
+  /** The social network. An unknown one gets no badge. */
   social?: string | null;
   src?: string | null;
-  /** Supplies the fallback initial and, with `announceNetwork`, the sr-only name. */
+  /** The name the initial is taken from. */
   name?: string | null;
   size?: AccountAvatarSize;
   /**
-   * Say "<name> on <network>" to assistive tech. Off by default: most rows
-   * already name the account and its network beside the mark, and repeating it
-   * there just makes the row longer to listen to. Turn it on where the mark
-   * stands alone — a table cell, a bare roster.
+   * Whether screen readers hear the name and the network. Only needed where no text
+   * nearby says them.
    */
   announceNetwork?: boolean;
   className?: string;
-  /** Extra overlays (a status dot, say), positioned against the avatar box. */
+  /** More overlays, such as a status dot. */
   children?: ReactNode;
 }) {
   const { socials } = useSocials();

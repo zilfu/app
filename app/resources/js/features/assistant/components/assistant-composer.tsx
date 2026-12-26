@@ -7,10 +7,10 @@ import { useMediaUpload } from "@/shared/hooks/use-media-upload";
 import type { ChatMedia } from "../types";
 import { ChatMediaTile } from "./chat-media-tile";
 
-/** The same files the post composer takes, since these end up on a post. */
+/** The same files as the post composer. */
 const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime";
 
-/** The server takes no more on one message. */
+/** The server accepts no more in one message. */
 export const MAX_ATTACHMENTS = 10;
 
 export function AssistantComposer({
@@ -106,7 +106,6 @@ export function AssistantComposer({
             return setContent(event.target.value);
           }}
           onKeyDown={(event) => {
-            // Enter sends, as in every chat; Shift+Enter is the new line.
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
               submit();

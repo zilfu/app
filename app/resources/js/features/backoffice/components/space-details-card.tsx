@@ -11,7 +11,6 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-/** Owner and lifecycle details for a backoffice space. */
 export function SpaceDetailsCard({ space }: { space: BackofficeSpace }) {
   return (
     <Card>

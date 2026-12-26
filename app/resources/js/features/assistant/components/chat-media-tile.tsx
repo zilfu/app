@@ -2,7 +2,6 @@ import { VideoPreview } from "@/components/video-preview";
 import { useMediaImage } from "@/shared/hooks/use-media-image";
 import { cn } from "@/shared/lib/utils";
 
-/** An attachment wherever the chat shows one: composer, message or post. */
 export function ChatMediaTile({
   url,
   type,

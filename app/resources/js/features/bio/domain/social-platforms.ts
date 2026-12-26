@@ -10,13 +10,13 @@ import {
 import type { IconType } from "react-icons/lib";
 import { PLATFORMS, type PlatformId } from "@/shared/platforms/registry";
 
-/** Link-in-bio wording where it differs from the product name in the registry. */
+/** The labels that differ from the platform's name. */
 const BIO_LABELS: Partial<Record<PlatformId, string>> = {
   facebook: "Facebook",
   x: "X / Twitter",
 };
 
-/** Bio-only link platforms that are not connectable product platforms. */
+/** Platforms for links only, which can't be connected. */
 const EXTRA_PLATFORMS: { id: string; label: string; icon: IconType }[] = [
   { id: "twitch", label: "Twitch", icon: FaTwitch },
   { id: "discord", label: "Discord", icon: FaDiscord },
@@ -38,10 +38,7 @@ export const SOCIAL_PLATFORMS: { id: string; label: string; icon: IconType }[] =
   ...EXTRA_PLATFORMS,
 ];
 
-/**
- * Ids stored in bio blocks before the canonical scheme; keep resolving them.
- * Mirrored by the legacy keys in resources/views/bio/blocks/social_icons.blade.php.
- */
+/** The ids of older blocks. Mirrored in resources/views/bio/blocks/social_icons.blade.php. */
 const LEGACY_ALIASES: Record<string, string> = {
   twitter: "x",
 };

@@ -15,12 +15,11 @@ export type SubscriptionInfo = {
   monthly_post_limit: number | null;
   on_trial: boolean;
   trial_ends_at: string | null;
-  /** A card on file: a trial with one converts by itself when it ends. */
+  /** Whether there is a card. A trial with one becomes a paid plan when it ends. */
   has_payment_method: boolean;
   /**
-   * Stripe is retrying a failed charge. Not the opposite of `subscribed`: the app
-   * keeps past-due customers on their plan for the whole retry window, so both
-   * flags are true at once.
+   * Whether Stripe is retrying a failed payment. The user is still `subscribed`
+   * meanwhile.
    */
   past_due: boolean;
 };

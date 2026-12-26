@@ -56,9 +56,10 @@ export function Conversation({
   const [retryingId, setRetryingId] = useState<number | null>(null);
 
   const retry = (replyId: number) => {
+    // Only for display. The server prevents a double retry.
     if (retryingId !== null) {
       return;
-    } // one at a time; the atomic backend guard is authoritative
+    }
 
     setRetryingId(replyId);
     router.post(
@@ -67,8 +68,8 @@ export function Conversation({
       {
         preserveScroll: true,
         preserveState: true,
-        // Mirror the composer submit: reload the open conversation + counts,
-        // never `comments` (the deferred scroll prop).
+        // Not `comments`, because reloading it would drop the pages that were scrolled
+        // to.
         only: ["selected", ...COUNT_PROPS],
         onFinish: () => {
           return setRetryingId(null);
@@ -86,9 +87,7 @@ export function Conversation({
     form.post(`/spaces/${spaceId}/inbox/${comment.id}/reply`, {
       preserveScroll: true,
       preserveState: true,
-      // `comments` is deliberately excluded: it is a deferred scroll prop, so
-      // reloading it here would discard every infinite-scrolled page. The row
-      // preview updates on a manual refresh.
+      // Not `comments`, because reloading it would drop the pages that were scrolled to.
       only: ["selected", ...COUNT_PROPS],
       onSuccess: () => {
         form.reset("content");
@@ -109,8 +108,8 @@ export function Conversation({
       {
         preserveScroll: true,
         preserveState: true,
-        // Same as bulkArchive: without a partial visit, onClose's navigation
-        // aborts the deferred `comments` reload and the list skeleton sticks.
+        // Closing the conversation would cancel a deferred reload of `comments`, so
+        // request it here.
         only: ["comments", ...COUNT_PROPS],
         reset: ["comments"],
         onSuccess,
@@ -131,10 +130,6 @@ export function Conversation({
 
   return (
     <div className="flex h-full w-full flex-col">
-      {/* A slim bar: which account received this, its status, and the verb.
-          The post — the thing you actually read to answer — lives in the body
-          where it has room, not squeezed into a header. The commenter is never
-          here: every entry is attributed, and a thread has n authors. */}
       <div className="flex shrink-0 items-center gap-3 border-b px-4 py-3">
         <Button
           variant="ghost"
@@ -205,17 +200,13 @@ export function Conversation({
   );
 }
 
-/**
- * The post the thread hangs under — the subject, given room to be read. This is
- * what the commenters are all reacting to, so it anchors the top of the thread.
- */
+/** The post the comments belong to. */
 function PostBlock({ post }: { post?: InboxComment["post"] }) {
   const media = post?.media;
 
   return (
     <div className="border-b bg-muted/40 px-4 py-4">
       <div className="mb-3.5 flex items-center justify-between gap-2">
-        {/* No platform here — the header already says which account and network. */}
         <p className="eyebrow text-muted-foreground">Your post</p>
         {post?.permalink && (
           <a
@@ -231,8 +222,6 @@ function PostBlock({ post }: { post?: InboxComment["post"] }) {
       </div>
 
       {post?.preview ? (
-        // An embedded preview card of the post itself, so it reads as a thing
-        // the comments hang under rather than a caption line.
         <div className="flex items-center gap-4 rounded-xl border bg-card p-3 shadow-sm">
           {media &&
             (media.type === "video" ? (
@@ -261,14 +250,12 @@ function PostBlock({ post }: { post?: InboxComment["post"] }) {
   );
 }
 
-/** The account that received the comment, badged with its platform. */
 function ConversationAccountAvatar({ account }: { account?: InboxComment["account"] }) {
   return (
     <AccountAvatar social={account?.social} src={account?.avatar} name={account?.display_name} />
   );
 }
 
-/** Separates byline facts. Decorative — the facts read fine unpunctuated to AT. */
 function BylineDot() {
   return (
     <span aria-hidden="true" className="text-xs text-muted-foreground/40">
@@ -299,18 +286,14 @@ function LogEntry({
   const failed = turn.source === "app" && turn.status === REPLY_STATUS.Error;
   const replyId = turn.reply_id;
 
-  // Outgoing turns are the brand account speaking in public. Attribute them to
-  // the account, not to "You" — true no matter which teammate typed it, and it
-  // is what the public actually saw.
+  // The public sees the account's name, not the team member's.
   const name = outgoing
     ? (account?.display_name ?? "Your account")
     : (turn.author_name ?? `@${turn.author_username ?? "unknown"}`);
 
   const avatar = outgoing ? account?.avatar : turn.author_avatar;
 
-  // The handle sits under the name for both sides — the account's for our own
-  // replies, the commenter's for theirs. Hidden when it just echoes the name
-  // (e.g. an account whose handle is its display name).
+  // Hidden when it is the same as the name.
   const handle = outgoing ? account?.handler : turn.author_username;
   const showHandle = handle && handle !== name && `@${handle}` !== name;
 
@@ -318,8 +301,6 @@ function LogEntry({
     <li
       className={cn(
         "group/entry flex gap-3 rounded-xl border bg-card px-3.5 py-3",
-        // Ours steps in from the left, on top of the tint + badge — a spatial
-        // "this side is us" without right-aligning into DM bubbles.
         outgoing && "ml-8 border-primary/20 bg-muted/40",
         failed && "border-destructive/30 bg-destructive/5",
       )}
@@ -337,8 +318,6 @@ function LogEntry({
               <span className="text-xs text-muted-foreground">@{handle}</span>
             </>
           )}
-          {/* Verified belongs to a turn's author, not the thread: with n
-              parties only some of them are. */}
           {!outgoing && turn.is_verified && (
             <Badge variant="secondary" className="px-1 py-0 text-2xs">
               Verified
@@ -353,8 +332,7 @@ function LogEntry({
             {relativeTime(turn.at)}
           </time>
           {turn.permalink && (
-            // Secondary action: present on touch, revealed on hover/focus on
-            // pointer devices so the byline stays quiet while reading.
+            // Always visible on touch screens.
             <span className="flex items-baseline gap-x-1.5 transition-opacity md:opacity-0 md:group-focus-within/entry:opacity-100 md:group-hover/entry:opacity-100">
               <BylineDot />
               <a
@@ -401,8 +379,6 @@ function LogEntry({
         )}
       </div>
 
-      {/* Pinned to the card's top-right so the byline reads as a normal
-          name + @handle, and "this was us" is a corner marker, not inline noise. */}
       {outgoing && (
         <Badge variant="secondary" className="shrink-0 self-start px-1.5 py-0 text-2xs font-medium">
           Your account
@@ -412,12 +388,7 @@ function LogEntry({
   );
 }
 
-/**
- * The composer wears the same chrome as a published outgoing entry and sits in
- * the slot the reply will land in, so the user watches themselves drafting into
- * the public thread as the brand. That structure — not a warning banner — is
- * what carries the publicness.
- */
+/** The reply field, which looks like a published reply. */
 function Composer({
   form,
   composerRef,

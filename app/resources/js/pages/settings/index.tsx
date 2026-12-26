@@ -5,10 +5,7 @@ import type { SettingsListProps } from "@/features/settings";
 import { AppLayout } from "@/layouts/app-layout";
 import { useSettingsRail, useSettingsSections } from "@/shared/hooks/use-settings-sections";
 
-/**
- * The list of sections, for a screen too narrow to show it beside one. Where it
- * does fit there is nothing to show here, so this opens the first section.
- */
+/** The list of sections. Where there is room for both, it opens the first section instead. */
 function Settings(props: SettingsListProps) {
   const hasRail = useSettingsRail();
   const first = useSettingsSections()[0].sections[0].href;

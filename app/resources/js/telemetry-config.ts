@@ -1,13 +1,13 @@
 import type { TelemetryUser } from "@zilfu/telemetry";
 
-/** What views/partials/telemetry-config.blade.php puts on the page. */
+/** The settings the server puts on the page. */
 interface TelemetryPageConfig {
   privacyUrl?: string;
   user?: TelemetryUser | null;
   disabled?: boolean;
-  /** A client connect page, where only first-party code may run. */
+  /** Whether this is a client's connect page, where no third-party code may run. */
   clientPage?: boolean;
-  /** Empty unless the server sets them (config/telemetry.php). */
+  /** Empty unless the server sets them. */
   posthogKey?: string | null;
   posthogHost?: string;
   metaPixelId?: string | null;

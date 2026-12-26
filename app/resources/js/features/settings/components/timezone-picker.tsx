@@ -34,9 +34,7 @@ export function TimezonePicker({
           aria-expanded={open}
           className="w-full justify-between"
         >
-          {/* Buttons never wrap, so on a narrow panel this label decides
-                  how wide the row wants to be. Truncating keeps that decision
-                  with the panel. */}
+          {/* Keeps a long name from making the row wider than the panel. */}
           <span className="truncate">
             {timezones.find((timezone) => {
               return timezone.value === value;

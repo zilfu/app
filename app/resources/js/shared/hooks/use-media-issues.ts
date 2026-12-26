@@ -3,19 +3,16 @@ import { useMemo } from "react";
 import { mediaIssues } from "@/shared/lib/media-limits";
 import type { Media } from "@/shared/types";
 
-/** The limits the backend enforces, as shared with every page. */
+/** The limits that the server enforces. */
 export function useMediaLimits() {
   return usePage().props.media?.limits;
 }
 
 /**
- * Flag attachments the platforms will not take, against the limits the backend
- * shares. `firstIssue` is what the composer prints and what blocks its submit;
- * `issues` marks the individual tiles.
+ * Get the problems of the attached media.
  *
- * `socials` are the networks the post is going to; the video ceilings are the
- * strictest of theirs, so a three-minute cut is fine on a YouTube-only post and
- * refused the moment X is added to it.
+ * The selected networks (`socials`) decide the limits, because one file must fit them
+ * all.
  */
 export function useMediaIssues(media: Media[], socials: string[] = []) {
   const limits = useMediaLimits();

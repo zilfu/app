@@ -1,7 +1,7 @@
 import { router, usePage } from "@inertiajs/react";
 import { usePermissions } from "./use-permissions";
 
-/** Share the existing Posts composer with the sidebar, including visits from other pages. */
+/** Opens the composer from the sidebar, on any page. */
 export function useCreatePostDialog() {
   const { url } = usePage();
   const { canCreate } = usePermissions();

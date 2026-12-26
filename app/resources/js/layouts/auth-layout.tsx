@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 interface AuthLayoutProps {
   title: string;
   subtitle: string;
-  /** The link under the card to the other auth page; left out where there is none. */
+  /** The link to the other sign-in page. */
   alternate?: { note: string; label: string; href: string };
   children: ReactNode;
 }

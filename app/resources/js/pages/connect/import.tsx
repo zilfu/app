@@ -19,9 +19,9 @@ interface Props {
 }
 
 /**
- * The page picker for a client on a connect link: their login returned
- * several Pages or organizations, and they choose which to share. The import
- * token in the URL is what authorizes it, not a session.
+ * Where a client picks the pages to share, after a login that returned several.
+ *
+ * The token in the URL authorizes it.
  */
 export default function ConnectImport({
   social,
@@ -42,8 +42,7 @@ export default function ConnectImport({
     pages,
     unavailableSids: unavailable_sids,
     existingSids: existing_sids,
-    // The agency's plan room is not shown to a client; the server refuses
-    // a selection that does not fit.
+    // Clients don't see the agency's limit, but the server still enforces it.
     remainingQuota: null,
     preselectExisting: false,
   });

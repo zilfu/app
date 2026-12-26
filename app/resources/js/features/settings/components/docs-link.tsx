@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** A link to one of the help pages, opened beside the app. */
+/** A link to the docs, in a new tab. */
 export function DocsLink({ path, children }: { path: string; children: ReactNode }) {
   return (
     <a

@@ -1,14 +1,11 @@
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 
-/**
- * Tables inside a detail tab: the listings' tracked-out header, flush with the
- * section heading instead of padded in from a card edge.
- */
+/** For a table in a tab, in line with the section's title. */
 export const SECTION_TABLE_CLASS =
   "[&_td]:py-2 [&_td:first-child]:pl-0 [&_th:first-child]:pl-0 [&_td:last-child]:pr-0 [&_th:last-child]:pr-0";
 
-/** A titled block of a detail tab. `empty` replaces the body when set. */
+/** A section of a tab. `empty` replaces its content. */
 export function DetailSection({
   title,
   description,

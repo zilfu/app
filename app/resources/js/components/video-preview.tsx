@@ -67,7 +67,7 @@ function Preview({ src, className, showBadge = true }: Props) {
           onLoadedMetadata={(event) => {
             const video = event.currentTarget;
 
-            // Seek just past the start to request a frame without playing the clip.
+            // Seek just past the start, which shows a frame without playing.
             if (Number.isFinite(video.duration) && video.duration > 0) {
               video.currentTime = Math.min(0.1, video.duration / 2);
             }

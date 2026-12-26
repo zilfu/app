@@ -2,7 +2,6 @@ import { Badge } from "@zilfu/design/badge";
 import { AccountAvatar } from "@/components/account-avatar";
 import type { Account } from "@/shared/types";
 
-/** A social account belonging to this space. */
 function AccountRow({ account }: { account: Account }) {
   return (
     <div className="flex items-center gap-3 py-2">

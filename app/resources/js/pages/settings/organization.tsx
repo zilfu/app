@@ -58,9 +58,7 @@ const onPickLogo = (file: File | undefined) => {
 function OrganizationSettings({ branding, timezone, weekly_digest_enabled }: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
 
-  /* One form for the whole page. The name is a column and the rest is a jsonb
-     blob, but that is storage, not something the reader should have to know
-     when deciding which Save button applies to what. */
+  /* The name and the brand are stored apart, but share one form. */
   const form = useForm({
     name: branding.name,
     timezone,
@@ -80,11 +78,7 @@ function OrganizationSettings({ branding, timezone, weekly_digest_enabled }: Pro
       title="Organization"
       description="Your agency or company, and the brand on every client report."
     >
-      {/**
-       * One form wraps every panel. The logo inside it uploads on its own — a
-       * file cannot wait for a Save that might never come — so its controls are
-       * type="button" and post separately.
-       */}
+      {/** The logo uploads on its own, so its buttons must not submit this form. */}
       <form onSubmit={onSubmit} className="flex flex-col gap-6">
         <SettingsPanel title="Details" description="Every workspace you own belongs to it.">
           <SettingsRows>
@@ -271,8 +265,6 @@ function OrganizationSettings({ branding, timezone, weekly_digest_enabled }: Pro
             </SettingsRow>
           </SettingsRows>
 
-          {/* Next to the controls that shape it: this brand goes to a client, on
-              the one page of the product its owner never otherwise opens. */}
           <div className="flex flex-col gap-3 rounded-lg bg-muted p-4 sm:p-6">
             <div className="mx-auto w-full max-w-md">
               <ReportBrandPreview

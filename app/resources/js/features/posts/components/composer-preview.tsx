@@ -4,12 +4,9 @@ import { PLATFORMS } from "@/shared/platforms/registry";
 import type { Account, Media } from "@/shared/types";
 
 /**
- * Roughly how the post will read on one account: who it is from, the text as
- * that account will send it, and the attachments in order.
+ * A rough preview of the post on one account.
  *
- * Deliberately a generic social card rather than a copy of any network's UI —
- * each one renders a little differently, and imitating them pixel for pixel
- * would promise a precision this cannot keep.
+ * It doesn't copy any network's design, because it couldn't be exact.
  */
 export function ComposerPreview({
   account,

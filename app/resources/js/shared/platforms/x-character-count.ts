@@ -8,7 +8,7 @@ const SINGLE_WEIGHT_RANGES = [
 const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
 const emoji = /[\p{Extended_Pictographic}\p{Regional_Indicator}\u20e3]/u;
 
-/** Mirrors X's weighted Unicode count: emoji and most non-Latin code points weigh two. */
+/** Count characters the way X does. Emoji and most non-Latin characters count as two. */
 export function xCharacterCount(value: string): number {
   let length = 0;
 

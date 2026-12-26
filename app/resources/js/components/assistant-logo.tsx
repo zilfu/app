@@ -5,10 +5,7 @@ import { SiClaude, SiCursor, SiGooglegemini } from "react-icons/si";
 import { VscVscode } from "react-icons/vsc";
 import { cn } from "@/shared/lib/utils";
 
-/**
- * Matched on what the name contains, because a client picks its own: Claude
- * Code calls itself "Claude Code (zilfu)". The first match wins.
- */
+/** Matched on a part of the name, because clients choose their own. The first match wins. */
 const LOGOS: {
   match: RegExp;
   icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
@@ -21,7 +18,7 @@ const LOGOS: {
   { match: /gemini/i, icon: SiGooglegemini, color: "text-[#1C7DFF]" },
 ];
 
-/** An assistant's own mark, or a plain bot for one we have no mark for. */
+/** An assistant's logo, or a robot when it has none. */
 export function AssistantLogo({ name, className }: { name: string; className?: string }) {
   const logo = LOGOS.find(({ match }) => {
     return match.test(name);

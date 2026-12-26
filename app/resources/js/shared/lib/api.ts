@@ -1,9 +1,6 @@
 import { ofetch } from "ofetch";
 
-/**
- * The CSRF token Laravel left in a cookie, for a request that has to carry it
- * in a header. Undefined before the first response has set it.
- */
+/** Get the CSRF token from its cookie, for a request header. */
 export function xsrfToken(): string | undefined {
   const xsrf = document.cookie
     .split("; ")

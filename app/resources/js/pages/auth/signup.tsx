@@ -38,7 +38,7 @@ export default function SignUp({ google_sign_in }: { google_sign_in: boolean }) 
       <AuthLayout
         title="Create your account"
         subtitle={
-          // A self-hosted server only offers this page to its first account.
+          // A self-hosted server only allows its first account to sign up.
           selfHosted
             ? "This is the first account on your server, so it will be the administrator."
             : "Start for free. No credit card required."

@@ -3,12 +3,9 @@ import { COUNT_PROPS } from "../domain/reload";
 import type { InboxFilters } from "../types";
 
 /**
- * The selected conversation lives in the URL (/inbox/{id}) so it can be
- * shared, bookmarked, and closed with the browser back button. Partial
- * visits keep the loaded list intact.
+ * Opens and closes conversations, which are stored in the URL.
  *
- * Every navigation carries the whole filter set plus the current page:
- * dropping either would silently reset the list on the first row click.
+ * Every visit carries the filters and the page, or the list would reset.
  */
 export function useConversationNavigation(filters: InboxFilters, page: number) {
   const query = (over: Partial<InboxFilters> & { page?: number } = {}) => {
@@ -46,7 +43,7 @@ export function useConversationNavigation(filters: InboxFilters, page: number) {
 
   const applyFilters = (over: Partial<InboxFilters>) => {
     router.get(
-      // A new tab or account filter starts at page 1 — its page N may not exist.
+      // Another filter may not have the current page.
       `/inbox?${query({ ...over, page: 1 })}`,
       {},
       {

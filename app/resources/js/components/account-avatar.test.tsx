@@ -16,10 +16,6 @@ it("badges the account's network onto its face", () => {
   expect(badge(container)).toBeInTheDocument();
 });
 
-/**
- * A social we don't know is not a reason to draw an empty chip over the face —
- * the roster can hold a connection made before a platform was renamed.
- */
 it("leaves the face unbadged when the network is absent or unknown", () => {
   const { container, rerender } = render(<AccountAvatar name="Atlas Coffee" />);
 
@@ -35,11 +31,6 @@ it("falls back to the account's initial", () => {
   expect(screen.getByText("A")).toBeInTheDocument();
 });
 
-/**
- * The glyph is decorative markup, so a mark standing on its own — a bare table
- * cell — has to say in words what it says in pixels. Rows that already name the
- * account and its network beside it stay quiet.
- */
 it("names the account and network only when asked", () => {
   const { rerender } = render(<AccountAvatar social="facebook" name="Atlas Coffee" />);
 
@@ -49,7 +40,6 @@ it("names the account and network only when asked", () => {
   expect(screen.getByText("Atlas Coffee on Facebook")).toBeInTheDocument();
 });
 
-/** The smallest size has to fit, badge and all, inside a 24px button. */
 it("keeps its badge at the smallest size", () => {
   const { container } = render(<AccountAvatar social="instagram" name="Atlas Coffee" size="2xs" />);
 

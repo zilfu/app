@@ -8,10 +8,7 @@ import { capture } from "@/analytics";
 import { paywallSummary } from "../domain/plans";
 import type { PlanInfo } from "../types";
 
-/**
- * The card form and the pay button, inside a CheckoutProvider for one plan.
- * confirm() handles payment, 3DS, and navigation to the session's return URL.
- */
+/** The card form. confirm() handles the payment, 3D Secure and the return URL. */
 export function PaywallPayment({ plan }: { plan: PlanInfo }) {
   const state = useCheckout();
   const [submitting, setSubmitting] = useState(false);

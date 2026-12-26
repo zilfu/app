@@ -1,10 +1,9 @@
 import { router, usePage } from "@inertiajs/react";
 
 /**
- * The open tab of a backoffice detail page, kept in `?tab=` so a reload, a
- * shared link, or a filter form that reloads the page lands back on it. The
- * default tab stays out of the URL. Switching is a client-side visit: no
- * request, the props already hold every tab.
+ * The open tab, stored in the URL.
+ *
+ * Changing it needs no request, because the page has the data of every tab.
  */
 export function useDetailTab<T extends string>(
   tabs: readonly T[],

@@ -20,11 +20,9 @@ import { NavMain } from "@/components/sidebar/nav-main";
 import type { NavGroup } from "@/components/sidebar/nav-main";
 
 /**
- * Every backoffice page that is a destination of its own.
+ * The pages of the backoffice.
  *
- * Users is the one list of accounts: an organization is its owner's (one per
- * owner), so organization and space detail pages are reached from a user and
- * keep the Users row lit.
+ * Organizations and spaces are opened from a user, so they highlight the Users row.
  */
 const groups: NavGroup[] = [
   {
@@ -43,15 +41,7 @@ const groups: NavGroup[] = [
   },
 ];
 
-/**
- * The backoffice shell's navigation.
- *
- * Deliberately not AppSidebar with an extra group bolted on: everything that
- * sidebar is built around — the space switcher, the account roster, the failed
- * post alerts — is scoped to one workspace, and none of it means anything on
- * pages that read across every organization in the product. What is shared is
- * the chrome (the floating panel and row styling), so that is what gets reused.
- */
+/** The navigation of the backoffice. */
 export function BackofficeSidebar({ className, ...props }: React.ComponentProps<typeof Sidebar>) {
   const { setOpenMobile } = useSidebar();
 
@@ -61,18 +51,12 @@ export function BackofficeSidebar({ className, ...props }: React.ComponentProps<
     });
   }, [setOpenMobile]);
 
-  // Same frame as AppSidebar — the floating panel flush with the content, the
-  // switcher-sized header, the panel-sized rows — so leaving the app for the
-  // backoffice changes the menu, not the chrome.
   return (
     <Sidebar collapsible="offcanvas" variant="floating" className={className} {...props}>
-      {/* `min-h-0` + the scroll live on this column so a short window
-            scrolls the pages rather than painting them over the footer. */}
+      {/* Scrolls the pages instead of covering the footer when the window is short. */}
       <SidebarContent className="gap-0 pt-2">
         <SidebarHeader asChild className="h-12 shrink-0 flex-row items-center">
           <header>
-            {/* The workspace switcher's shape, minus the menu: there is only
-                one backoffice to be in. */}
             <div className="flex h-12 w-full min-w-0 items-center gap-2.5 rounded-lg pr-2 pl-1.5">
               <span
                 aria-hidden="true"
@@ -94,8 +78,6 @@ export function BackofficeSidebar({ className, ...props }: React.ComponentProps<
         </section>
       </SidebarContent>
       <SidebarFooter className="shrink-0 p-2 pt-2">
-        {/* The one row that leaves the section, sized like the app's
-              footer rows: a way out, not another destination. */}
         <NavList>
           <NavListItem>
             <NavItem asChild>

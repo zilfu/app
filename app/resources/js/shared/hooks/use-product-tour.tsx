@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export type ProductTourResult = {
   completed: boolean;
-  /** The step it was closed on, 1-based. */
+  /** The step it was closed on, starting at 1. */
   step: number;
   steps: number;
 };
@@ -12,11 +12,11 @@ export type ProductTourResult = {
 type ProductTourState = {
   running: boolean;
   start: () => void;
-  /** Null when the run ended before showing anything: nothing to record, it is still owed. */
+  /** Null when no step was shown, so the tour still has to run. */
   finish: (result: ProductTourResult | null) => void;
 };
 
-/** Outside the app shell there is no tour to run, so asking does nothing. */
+/** The app's layout is the only one with a tour. */
 const inert: ProductTourState = {
   running: false,
   start: () => {},
@@ -26,19 +26,16 @@ const inert: ProductTourState = {
 const ProductTourContext = createContext<ProductTourState>(inert);
 
 /**
- * Whether the product tour is running, for the shell that draws it and the
- * user menu that replays it. Kept in shared code so the sidebar can start a
- * feature's tour without importing it.
+ * Starts and ends the product tour.
  *
- * It runs on its own once, the first time the server says it is owed; only
- * that run's close is recorded. A replay is local and leaves no trace.
+ * It runs by itself once. Only that run is recorded.
  */
 export function ProductTourProvider({ children }: { children: ReactNode }) {
   const { product_tour: owed, impersonating } = usePage().props;
   const [closed, setClosed] = useState(false);
   const [replaying, setReplaying] = useState(false);
 
-  // An admin looking through a new user's eyes must not use up their tour.
+  // An administrator must not use up the user's tour.
   const firstRun = owed && !impersonating && !closed;
   const running = firstRun || replaying;
 

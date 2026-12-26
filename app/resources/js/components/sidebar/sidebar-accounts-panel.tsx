@@ -66,9 +66,7 @@ export function SidebarAccountsPanel({
   const selectedAccountIds = new URLSearchParams(url.split("?")[1] ?? "").getAll("account_ids[]");
 
   return (
-    // `min-h-0` lets this column shrink past its content when the viewport is
-    // short, so it has to own the overflow: without `overflow-y-auto` the rows
-    // that cannot shrink (header, navigation) paint straight over the footer.
+    // Without a scroll area, the rows cover the footer when the window is short.
     <SidebarContent className="gap-0 pt-2">
       <SidebarHeader asChild className="h-12 shrink-0 flex-row items-center">
         <header aria-label="Workspace selector">{header}</header>
@@ -80,22 +78,15 @@ export function SidebarAccountsPanel({
         </section>
       )}
 
-      {/* A floor on the list so a short window scrolls the panel rather than
-          squeezing the accounts away to an unreachable zero-height box. */}
+      {/* Keeps a few accounts visible in a short window. */}
       <section className="flex min-h-32 flex-1 flex-col">
-        {/* Keep the 16px text inset and align trailing controls with the nav's 8px edge. */}
         <div className="flex shrink-0 items-center justify-between gap-2 pt-4 pr-2 pb-3 pl-4">
-          {/* Eyebrow and count, the page headers' label style. */}
           <h3 className="flex min-w-0 items-center gap-2 eyebrow text-sidebar-foreground/45">
             Accounts
             <span className="rounded-full bg-sidebar-accent px-1.5 text-2xs leading-4 tracking-normal text-sidebar-foreground/70 tabular-nums">
               {accounts.length}
             </span>
           </h3>
-          {/* Opens the accounts settings rather than a connect sheet of its own:
-              that page already carries the same platform grid under "Add an
-              account", and a sheet holding a copy of it meant two places to
-              keep the list of networks right. */}
           {canManageAccounts && (
             <Button variant="outline" size="sm" className="group/connect" asChild>
               <Link
@@ -114,8 +105,6 @@ export function SidebarAccountsPanel({
           )}
         </div>
 
-        {/* Caps the roster rather than sitting over the window: the rows below
-            carry the same colours, so the summary belongs against them. */}
         <AccountsAlert className="mr-2 mb-3 ml-4 shrink-0" />
 
         {accounts.length === 0 ? (
@@ -167,15 +156,7 @@ export function SidebarAccountsPanel({
   );
 }
 
-/**
- * One account: a filter link into the posts view, plus the repairs that used to
- * need a trip to a page of their own.
- *
- * The menu button is a sibling of the link rather than a child of it — a
- * dropdown trigger nested inside an anchor is neither, and clicking it would
- * navigate. On desktop the button appears on hover or focus; on touch-sized
- * screens it stays visible so account actions can be discovered.
- */
+/** An account, which links to its posts and has a menu. */
 function AccountRow({
   account,
   href,
@@ -195,8 +176,8 @@ function AccountRow({
   const disconnected = !!account.disconnected_at;
   const reconnectUrl = `/oauth/redirect?social=${account.social}&reconnect=${account.id}`;
 
-  // A dead connection outranks a missing permission: it stops publishing
-  // outright, and its reconnect repairs the permission on the way past.
+  // A disconnected account comes first, because reconnecting also restores the
+  // permissions.
   const status = disconnected
     ? { label: "Needs reconnect", className: "text-destructive" }
     : degraded
@@ -211,9 +192,6 @@ function AccountRow({
         href={href}
         aria-label={ariaLabel}
         className={cn(
-          // No hover fill: the row is a filter, not a button, and six of them
-          // lighting up under the pointer made the column read as a menu. What
-          // hover is for here is revealing the actions button beside it.
           "-ml-2.5 flex items-center gap-3 rounded-xl py-1 pr-8 pl-2.5 text-sidebar-foreground/70 transition-colors hover:text-sidebar-foreground",
           isSelected && "bg-sidebar-accent text-sidebar-foreground",
         )}
@@ -225,8 +203,6 @@ function AccountRow({
             name={account.display_name}
             size="xs"
           >
-            {/* Opposite corner from the platform mark so the two never collide,
-                and aria-hidden because the row's name already says it. */}
             {status && (
               <span
                 aria-hidden
@@ -270,9 +246,7 @@ function AccountRow({
                 Reconnect
               </a>
             </DropdownMenuItem>
-            {/* Platforms that give us no addressable profile (a LinkedIn
-                personal profile, a TikTok account with no username) offer
-                nothing to open, so the item is left out rather than dead. */}
+            {/* Some platforms don't give us a profile URL. */}
             {account.profile_url && (
               <DropdownMenuItem asChild>
                 <a href={account.profile_url} target="_blank" rel="noopener noreferrer">

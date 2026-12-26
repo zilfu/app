@@ -16,12 +16,10 @@ import {
 import { type ComposerDraft, ownsMetadata, scheduledCommentAction } from "../domain/post-composer";
 
 /**
- * Updating a single post.
+ * Update a post.
  *
- * Unlike creating one this goes out over `$fetch` rather than through Inertia,
- * because a save is really up to four calls — the post, the approval it may
- * need, and the follow-up comment it may gain, change or lose — and only the
- * first of them can carry a form.
+ * This doesn't use Inertia, because a save can take several requests: the post, its
+ * approval and its comment.
  */
 export function useUpdatePost({
   spaceId,
@@ -39,21 +37,12 @@ export function useUpdatePost({
     });
   }, []);
 
-  /**
-   * A refusal the composer makes itself. Keyed like the server's and sorted by
-   * the same normaliser, so it reads and marks identically whichever path the
-   * writer is on.
-   */
+  /** Add an error of the composer itself. */
   const refuse = useCallback((message: string, key: ComposerRefusalKey = "items") => {
     return setErrors(composerErrorsFromForm({ [key]: message }, [], "edit"));
   }, []);
 
-  /**
-   * Refusals from a surface that submits on its own — the approval thread —
-   * gathered into the same banner. They carry no field: the controls they are
-   * about belong to the review panel, and one of their keys collides with the
-   * post's own follow-up comment.
-   */
+  /** Add errors of the review, which have no field in the composer. */
   const report = useCallback((messages: string[]) => {
     return setErrors(composerIssuesFromMessages(messages, "edit"));
   }, []);
@@ -81,46 +70,24 @@ export function useUpdatePost({
     setErrors(NO_COMPOSER_ERRORS);
 
     /**
-     * Which call is in flight. The post endpoint and the comment endpoint both
-     * call the body `content`, so without this a rejected follow-up comment
-     * would mark the post body and leave the comment box looking fine.
+     * The request that is running. The post and the comment both name their text
+     * `content`.
      */
     let stage: ComposerStage = "post";
 
-    /**
-     * Whether the post itself already landed. Nothing here rolls back, so a
-     * refusal from the approval or the comment leaves an edit that is live
-     * while the sheet still reads like the save failed — and without this the
-     * list and the calendar behind it would keep rendering the old content
-     * until something else happened to reload them.
-     */
+    /** Whether the post was saved. If a later request fails, the page must still reload. */
     let saved = false;
 
     try {
       const body: Record<string, unknown> = { content: item.content, media: draft.media };
 
-      // Non-publishers edit content only: omitting is_draft/at leaves the post's
-      // draft/scheduled state untouched, so a scheduled post stays scheduled.
+      // Without publish rights, leave out the date so that the post keeps it.
       if (canPublish) {
         body.is_draft = draft.mode === "draft";
         body.at = draft.at;
       }
 
-      /**
-       * Sent whenever the platform has a settings surface, empty bag included.
-       *
-       * Api\PostController replaces the settings when the key is present and
-       * leaves them alone when it is absent, so omitting an empty one made the
-       * last setting on a network unclearable: blank a Threads topic tag and
-       * the stored one survived the save and came back when the sheet reopened.
-       * An empty bag clears them.
-       *
-       * Only the settings. What publishing wrote in the same column — the error
-       * the sheet reads back on a failed post, the permalink, the platform id —
-       * is kept by the controller, since nothing here has any business blanking
-       * it. Still omitted for a platform with no settings at all, where the bag
-       * would only ever be empty.
-       */
+      /** Sent even when empty, because the server only clears the settings that way. */
       if (ownsMetadata(item.account)) {
         body.metadata = item.metadata;
       }
@@ -148,10 +115,7 @@ export function useUpdatePost({
         scope: "edit",
       });
 
-      // A network drop, a 500, or a 422 whose bag came back empty: nothing here
-      // can explain it, so it goes to Sentry and the writer gets a plain
-      // sentence. Letting it escape left them looking at a dialog that had
-      // quietly done nothing.
+      // The server didn't explain the failure, so report it.
       if (parsed === null) {
         Sentry.captureException(error);
         setErrors({
@@ -178,17 +142,9 @@ export function useUpdatePost({
   };
 
   /**
-   * Call back a follow-up comment on its own, without touching the post.
+   * Cancel the comment without saving the post, and return whether it worked.
    *
-   * Offered inside the comment box rather than as a save: someone deleting the
-   * comment they scheduled has not necessarily finished editing the post, and
-   * making them save to drop it would publish edits they were not done with.
-   *
-   * Answers whether it went through. A cancel can be refused — the comment may
-   * have started publishing between the sheet opening and the click, and the
-   * button is offered on a teammate's comment too — and an unhandled rejection
-   * there left the sheet frozen open with the comment still listed and nothing
-   * said.
+   * The server refuses once the comment is being published.
    */
   const cancelComment = useCallback(
     async (commentId: number) => {
@@ -228,7 +184,6 @@ export function useUpdatePost({
   return { errors, processing, clearErrors, refuse, report, submit, cancelComment };
 }
 
-/** Issue whatever request the comment ladder decided on, if any. */
 async function syncComment({
   spaceId,
   postId,

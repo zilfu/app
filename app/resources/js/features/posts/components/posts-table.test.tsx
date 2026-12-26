@@ -79,12 +79,6 @@ describe("PostsTable pagination", () => {
     router.visit.mockClear();
   });
 
-  /**
-   * `posts` is a scroll prop the feed appends to. The table shows one page
-   * against a `Page N of M` counter, so paging has to replace the rows — an
-   * appended second page would leave the counter describing a fraction of what
-   * is on screen.
-   */
   it("replaces the rows rather than appending when paging forward", async () => {
     const user = userEvent.setup();
 

@@ -3,10 +3,7 @@ import { useMediaUpload } from "@/shared/hooks/use-media-upload";
 import { $fetch } from "@/shared/lib/api";
 import type { SessionItem, UploadSession } from "../types";
 
-/**
- * Guest upload session flow: presign+upload files, append/remove items on the
- * session, and mark it complete. All endpoints are token-scoped (no auth).
- */
+/** Upload files through an upload link, without a login. */
 export function useUploadSession(session: UploadSession) {
   const [items, setItems] = useState<SessionItem[]>(session.items);
   const [completed, setCompleted] = useState(session.status === "completed");

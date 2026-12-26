@@ -1,10 +1,7 @@
 import { AccountAvatar, type AccountAvatarSize } from "@/components/account-avatar";
 import type { InboxComment } from "../types";
 
-/**
- * The commenter's face, badged with the network the comment came in on — the
- * account's `social`, since the commenter has no platform of their own here.
- */
+/** The commenter's avatar, with the badge of the account's network. */
 export function CommentAvatar({
   comment,
   size = "md",

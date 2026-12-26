@@ -21,7 +21,7 @@ function Posts({
   const total = published_posts.meta.total;
   const everyStatus = filters.statuses.length === status_options.length;
 
-  /** Every status is the server default, so "all" leaves the param off. */
+  /** Every status is the default, so "all" isn't sent. */
   function visit(changes: Partial<Pick<typeof filters, "from" | "to" | "statuses">>) {
     const next = { ...filters, ...changes };
     const all = next.statuses.length === 0 || next.statuses.length === status_options.length;
@@ -37,7 +37,6 @@ function Posts({
     <PageShell variant="card">
       <header className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-4">
         <div className="flex min-w-0 flex-col gap-1">
-          {/* Below md the layout's bar already names the page. */}
           <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
             Posts
           </h1>

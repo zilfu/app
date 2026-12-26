@@ -6,11 +6,6 @@ import { useState } from "react";
 import { formatDateTime } from "@/shared/lib/dates";
 import type { ApiKeyState } from "../use-cases/use-api-key";
 
-/**
- * The key itself. It is the first thing on the screen because it is the only
- * thing most people came for — the API, the CLI and MCP all take this one
- * string, and there is nothing to create before using them.
- */
 export function ApiKeyCard({ apiKey }: { apiKey: ApiKeyState }) {
   const [copied, setCopied] = useState(false);
 
@@ -68,7 +63,6 @@ export function ApiKeyCard({ apiKey }: { apiKey: ApiKeyState }) {
               : " · Never used"}
           </p>
         ) : (
-          /** No key on record — reading one mints it, so Reveal is the way in. */
           <p className="text-xs text-muted-foreground">No key yet. Reveal or copy to create one.</p>
         )}
       </CardContent>

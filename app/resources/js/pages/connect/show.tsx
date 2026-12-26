@@ -33,7 +33,7 @@ interface Props {
   inviter_name: string | null;
   expires_at: string | null;
   socials: string[];
-  /** What the connect that just finished wrote; empty on any other visit. */
+  /** The accounts that were just connected. */
   connected: ConnectedAccount[];
   connect_success: FlashMessage | null;
   connect_error: FlashMessage | null;
@@ -46,9 +46,10 @@ function platformFor(social: string): Platform | undefined {
 }
 
 /**
- * The page an agency's client opens from a connect link. The reader may be
- * anyone — often someone who barely uses a computer — so every state says
- * what just happened, what happens next, and what is safe.
+ * The page a client opens to connect accounts.
+ *
+ * They may not be used to computers, so every state explains what happened and what comes
+ * next.
  */
 export default function ConnectLinkPage(props: Props) {
   const { status, organization_name, connected, connect_error } = props;
@@ -143,11 +144,6 @@ function ValidLink({
   return (
     <ConnectShell title={`Connect to ${org}`} wide>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
-        {/*
-          Left: who is asking, then either the intro or — once something is
-          connected — the result. The result replaces the intro rather than
-          stacking above the platform list, so the right column never moves.
-        */}
         <div className="flex flex-col gap-8">
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2.5">
@@ -195,7 +191,6 @@ function ValidLink({
           </div>
         </div>
 
-        {/* Right: the thing to do. Same shape before and after a connect. */}
         <div className="flex flex-col gap-6">
           {connect_error && <ErrorBox message={connect_error} org={org} />}
 
@@ -354,7 +349,7 @@ const TONES = {
   neutral: "bg-muted text-muted-foreground",
 };
 
-/** A single-message page: what happened, centred, then what to do about it. */
+/** A page with a single message. */
 function Notice({
   tone,
   icon,

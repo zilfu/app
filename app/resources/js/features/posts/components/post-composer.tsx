@@ -55,19 +55,13 @@ type ComposerCommon = {
   onSuccess?: () => void;
 };
 
-/**
- * The two intents take different props, and the `?: never` arms are what say
- * so out loud: a creation has no post to read back, and an editor has no
- * roster to fan out to. Without them `intent` would be a label the type system
- * ignored, and passing an editor a list of accounts would compile.
- */
+/** The props that only apply to one intent are `never` in the other. */
 export type PostComposerProps = ComposerCommon &
   (
     | {
         intent: "create";
-        /** The roster the account picker lists. */
         accounts: Account[];
-        /** The calendar cell the composer was opened from. */
+        /** The time the composer was opened from in the calendar. */
         initialSlot?: { slot: Slot; date: Date } | null;
         post?: never;
         readOnly?: never;
@@ -76,31 +70,19 @@ export type PostComposerProps = ComposerCommon &
       }
     | {
         intent: "edit";
-        /** The post being worked on, or null while none is selected. */
+        /** The post to edit, or null while none is selected. */
         post: Post | null;
-        /** Read the post back — and review it — without changing it. */
+        /** Whether to only show the post and its review. */
         readOnly?: boolean;
-        /** Whether the current member may permanently delete this post. */
         canDelete?: boolean;
-        /** Runs the shared confirmed-delete flow for this post. */
+        /** Deletes the post, after a confirmation. */
         onDelete?: (post: Post) => void;
         accounts?: never;
         initialSlot?: never;
       }
   );
 
-/**
- * The post composer, in all three of its shapes: writing a new post across
- * several accounts, editing one that exists, and reading one back with its
- * approval thread.
- *
- * They are one component because they are one form — the same body, the same
- * attachments, the same follow-up comment, the same schedule. What genuinely
- * differs is narrow: creating a post picks its accounts and fans out, editing
- * one is fixed to the account it already belongs to, and only an existing post
- * can carry a review. Everything else below is shared, and the pieces it is
- * built from live in their own files so each stays readable on its own.
- */
+/** The composer, to write a new post, or to edit or read an existing one. */
 export function PostComposer({
   intent,
   open,
@@ -124,45 +106,32 @@ export function PostComposer({
 
   const account = post?.account ?? null;
 
-  /** Everyone this composer can address: a whole roster, or the one post's account. */
+  /** The accounts the post can go to. */
   const roster = useMemo(() => {
     return creating ? (accounts ?? []) : account ? [account] : [];
   }, [creating, accounts, account]);
 
-  // Everything the picker lists.
   const activeAccounts = useMemo(() => {
     return roster.filter((a) => {
       return a.is_active;
     });
   }, [roster]);
 
-  // Posting to every connected account is the common case, so the composer
-  // opens with all of them on and unwanted ones get switched off — the reverse
-  // of picking them one by one on every post.
+  // Every connected account is selected at first.
   //
-  // Only the ones that can actually publish, though: `is_active` does not mean
-  // connected. A revoked account still carries `is_active: true` — only
-  // `disconnected_at` marks it dead — so defaulting on the flag alone would aim
-  // every new post at connections that fail at publish, silently. They stay
-  // listed and pickable by hand: the roster is where a reconnection gets
-  // explained, and hiding them here would only puzzle.
-  //
-  // The reverse no longer holds either. `is_active: false` now means parked —
-  // either the plan lapsed and AccountParker took the account back, or the owner
-  // switched it off in the roster — and `activeAccounts` above already drops
-  // those from the picker entirely, because there is nothing to fix per-post.
+  // A disconnected account is still active, but posts to it would fail, so it must be
+  // selected by hand.
   const publishableAccounts = useMemo(() => {
     return activeAccounts.filter((a) => {
       return !a.disconnected_at;
     });
   }, [activeAccounts]);
 
-  // A member without publish rights still schedules their own drafts; saving
-  // then routes the post into approval instead of going live.
+  // Without publish rights, a scheduled draft goes to approval when it is saved.
   const editingDraft = post ? String(post.status) === "3" : false;
   const canChooseSchedule = creating || canPublish || editingDraft;
 
-  /** The moment a fresh composer aims at: the slot it was opened from, or now. */
+  /** Get the initial date: the slot the composer was opened from, or now. */
   const openedAt = () => {
     if (!initialSlot) {
       return new Date();
@@ -176,7 +145,6 @@ export function PostComposer({
     return target;
   };
 
-  /** How the schedule reads for whatever this composer was opened on. */
   const scheduleSeed = (): ScheduleSeed => {
     return creating
       ? { mode: "schedule", at: openedAt() }
@@ -204,10 +172,7 @@ export function PostComposer({
     onOpenChange(false);
     media.reset();
 
-    // A post that went out leaves nothing behind it. The seeding effect would
-    // clear this on the next open anyway, but only if the sheet actually
-    // closes — and a composer still showing text it has already published is
-    // the one state worth never being one ignored callback away from.
+    // Clear the published post, even when the sheet doesn't close.
     if (creating) {
       setContent("");
     }
@@ -220,30 +185,20 @@ export function PostComposer({
 
   const submission = creating ? create : update;
 
-  /**
-   * A refusal about an account the writer has since deselected is no longer
-   * about anything — the payload it was keyed to is not the payload the next
-   * submit will send. Filtering here rather than clearing on toggle is what
-   * makes that self-healing: issues belonging to no account in particular,
-   * including every key the composer did not anticipate, always stand.
-   */
+  /** Hide the errors of accounts that are no longer selected. */
   const issues = useMemo(() => {
     return visibleComposerIssues(submission.errors.issues, perAccount.selectedIds);
   }, [submission.errors.issues, perAccount.selectedIds]);
 
-  /** Which control each refusal marks. The sentences stay in the banner. */
+  /** The field each error belongs to. */
   const marks = useMemo(() => {
     return composerMarks(issues);
   }, [issues]);
 
   /**
-   * A refusal about the follow-up comment opens the section holding it, so the
-   * control the banner is pointing at is on screen.
+   * Open the comment when there is an error about it.
    *
-   * Opened rather than held open: deriving the disclosure's `open` from the
-   * mark meant the writer's click closed it and the next render reopened it,
-   * with no way to put the section away until the banner cleared. The mark's
-   * id is stable while the refusal stands, so this fires once per refusal.
+   * An effect, so the user can still close it.
    */
   const commentMark = marks.any.comment;
   const openComment = comment.setOpen;
@@ -254,14 +209,7 @@ export function PostComposer({
     }
   }, [commentMark, openComment]);
 
-  /**
-   * Take the banner down when the writer starts answering it.
-   *
-   * The list describes a payload that no longer exists the moment anything in
-   * it changes, and a banner still insisting the post has no title while the
-   * title sits in the field above it is worse than no banner at all. The next
-   * submit brings back whatever is still true.
-   */
+  /** Clear the errors once the post changes, because they may no longer apply. */
   const clearIssues = submission.clearErrors;
 
   const linkPreview = useLinkPreview(content);
@@ -284,11 +232,7 @@ export function PostComposer({
 
   const contentSocial = selectedSocials.has("x") ? "x" : account?.social;
 
-  /**
-   * The tightest character limit among the selected accounts, so the one box
-   * everyone shares warns where the text will actually break — a bare count
-   * said nothing until an override further right turned red.
-   */
+  /** The lowest limit of the selected accounts. */
   const strictest = selectedAccounts
     .map((selected) => {
       return {
@@ -309,11 +253,8 @@ export function PostComposer({
       })?.name ?? strictest.social)
     : undefined;
 
-  // Judged against the networks actually selected: the video ceilings differ,
-  // and the strictest of the selection is what one shared file has to clear.
-  // Shape is the one rule not every network applies, so it can come back as a
-  // warning instead — refused by Instagram alone, the post still goes out to
-  // the rest, and only a selection that is entirely Instagram blocks submit.
+  // Every selected network must accept the media, except for the shape of images. When
+  // only some refuse that, the post still goes to the others.
   const {
     issues: mediaIssues,
     firstIssue: mediaIssue,
@@ -321,15 +262,11 @@ export function PostComposer({
     firstWarning: mediaWarning,
   } = useMediaIssues(media.media, [...selectedSocials]);
 
-  // A non-publisher saving anything other than a draft routes the post into approval.
+  // Without publish rights, anything but a draft goes to approval.
   const goesToApproval = !canPublish && canChooseSchedule && schedule.mode !== "draft";
 
-  // Gated on the platform only, deliberately. A connection can be missing the
-  // comment permission, but that is a transient state cured by reconnecting,
-  // and explaining it here means maintaining the same message on every surface
-  // that touches comments. The Accounts panel and the sidebar carry that signal
-  // instead; a comment scheduled on a connection that has lost it fails at
-  // publish, and the failure records itself so those surfaces light up.
+  // Based on the platform only. An account without the permission is flagged on the
+  // accounts page.
   const commentEligible = selectedAccounts.filter((a) => {
     return supportsScheduledComment(a.social);
   });
@@ -337,11 +274,7 @@ export function PostComposer({
   const canScheduleComment =
     commentEligible.length > 0 && (creating || comment.existing !== null || !readOnly);
 
-  /**
-   * Which version the editor shows. Tabs only exist for a fan-out; a tab whose
-   * account was deselected falls back to the main post rather than editing
-   * text that will never be sent.
-   */
+  /** The open version, or the shared one once its account is deselected. */
   const fanOut = creating && selectedAccounts.length > 1;
   const activeChannel = fanOut && perAccount.selectedIds.includes(channel) ? channel : ALL_CHANNELS;
 
@@ -356,10 +289,9 @@ export function PostComposer({
   const channelCustomized = channelId !== null && channelId in perAccount.overrides;
 
   /**
-   * Whose platform settings sit under the editor while creating: the open
-   * tab's account, or the only one selected. Asked of the domain, and
-   * load-bearing — a required setting (a YouTube title) with no control on
-   * screen would leave the writer no way past the refusal.
+   * The account whose settings are shown for a new post.
+   *
+   * A required setting must always have its field on the page.
    */
   const settingsAccount = creating
     ? fanOut
@@ -367,11 +299,7 @@ export function PostComposer({
       : (selectedAccounts[0] ?? null)
     : null;
 
-  /**
-   * Every selected account's readiness, worked out once for the tab dots and
-   * the checklist beside the preview: a refusal first, then text over the
-   * limit, then a required setting still empty, then customized, then fine.
-   */
+  /** The status of each selected account, with the most urgent problem first. */
   const checks: ChannelCheck[] = selectedAccounts.map((selected) => {
     const id = String(selected.id);
     const text = perAccount.overrides[id] ?? content;
@@ -414,22 +342,17 @@ export function PostComposer({
     return { account: selected, state: "ok", detail: `Main post · ${usage}` };
   });
 
-  /** Mounted only with something to show: opened, drafted, or already on the post. */
+  /** Only shown when there is a comment. */
   const showComment = comment.open || comment.existing !== null || comment.content.trim() !== "";
 
-  // One body fans out to every selected account, so it must fit the tightest limit.
+  // The comment must fit the lowest limit.
   const commentLimit = commentLimitAcrossSocials(
     commentEligible.map((a) => {
       return a.social;
     }),
   );
 
-  /**
-   * The live preview beside the editor, in every shape of the composer — a
-   * new post, an edit, a read-back — so the three are one layout. Never keyed
-   * to the selection: keyed to it, ticking an account widened the whole sheet
-   * under the cursor. An empty selection gets a placeholder instead.
-   */
+  /** Always shown, so the sheet keeps its width when accounts are selected. */
   const showColumn = true;
 
   const onPickMedia = (next: Parameters<typeof media.initialize>[0]) => {
@@ -437,12 +360,7 @@ export function PostComposer({
     media.initialize(next);
   };
 
-  /**
-   * Adding an account can only invalidate the refusals on screen — they were
-   * judged against a roster this is not. Removing one needs no clearing: its
-   * refusals filter themselves out above, and the ones about the accounts that
-   * stayed are still true.
-   */
+  /** Errors don't cover a new account. When one is removed, its errors hide themselves. */
   const onToggleAccount = (id: string) => {
     const { removed } = perAccount.toggle(id);
 
@@ -497,12 +415,7 @@ export function PostComposer({
       media: media.media.map((m) => {
         return { url: m.url, type: m.type };
       }),
-      /**
-       * A comment already on the post is always carried, even when the composer
-       * would not offer to write one — an owner-only network opened by someone
-       * else hides the whole section, and sending null there would read as "the
-       * writer cleared it" and delete a comment nobody touched.
-       */
+      /** Always include an existing comment, because null would delete it. */
       comment: canScheduleComment || comment.existing !== null ? comment.draft() : null,
       items: selectedAccounts.map((selected) => {
         const id = String(selected.id);
@@ -519,21 +432,14 @@ export function PostComposer({
   const submit = async () => {
     const mode = schedule.mode;
 
-    // Read-only inputs still trigger form submit on Enter; never persist from view mode.
+    // Enter still submits a form with read-only fields.
     if (readOnly) {
       return;
     }
 
-    // A new save answers to what it sends now; refusals about the last
-    // attempt no longer apply.
     clearIssues();
 
-    /**
-     * A "when" that was asked for and never answered. The server cannot refuse
-     * this — a non-draft with no `at` is publish-now by definition — so leaving
-     * it to the server means the post goes out to every selected account
-     * immediately, under a button that said "Schedule".
-     */
+    /** The server publishes a post without a date right away, so refuse that here. */
     if (mode !== "draft" && schedule.issue) {
       submission.refuse(schedule.issue, "at");
 
@@ -573,9 +479,7 @@ export function PostComposer({
     return <ComposerSheetPlaceholder open={open} onOpenChange={onOpenChange} />;
   }
 
-  // Editing a returned draft needs the latest feedback beside the work. The
-  // full conversation and all review actions stay in the dedicated Approvals
-  // panel, including when a post is opened read-only from Posts.
+  // Show the feedback next to the post. The review itself is on the approvals page.
   const requestedChanges =
     !readOnly && post?.review?.decision === "changes_requested" ? post.review : null;
 
@@ -588,16 +492,12 @@ export function PostComposer({
       return;
     }
 
-    // A refused cancel leaves the sheet open with the reason in the banner:
-    // the comment may have started publishing since the sheet opened, and
-    // closing on it would hide both the comment and the explanation.
+    // Keep the sheet open to show the error.
     if (!(await update.cancelComment(comment.existing.id))) {
       return;
     }
 
-    // Deliberately not `finish()`: the sheet is still on screen while it
-    // animates shut, and clearing the attachments would empty the strip in
-    // front of the writer for no reason. Nothing was published here.
+    // Not finish(), which would empty the sheet while it closes.
     onOpenChange(false);
     onSuccess?.();
   };
@@ -626,7 +526,7 @@ export function PostComposer({
           selectedIds={perAccount.selectedIds}
           onToggle={onToggleAccount}
           onSelect={(ids) => {
-            // Same rule as a single toggle: only adding can stale the refusals.
+            // Errors don't cover new accounts.
             if (perAccount.select(ids).added) {
               clearIssues();
             }
@@ -640,8 +540,6 @@ export function PostComposer({
       {requestedChanges && <ComposerRequestedChanges review={requestedChanges} />}
 
       <ComposerContentField
-        // No heading while creating: the box is the page's main job, and the
-        // open version is named in its toolbar instead.
         grow
         onReset={
           channelCustomized
@@ -683,8 +581,7 @@ export function PostComposer({
         }
         uploading={media.uploading}
         linkPreview={linkPreview}
-        // A refusal about one account's body marks that account's tab and its
-        // editor; on the main tab only the shared refusal applies.
+        // An account's error marks that account's tab only.
         mark={
           channelId
             ? marks.byAccount[channelId]?.content
@@ -782,7 +679,6 @@ export function PostComposer({
       open={open}
       onOpenChange={onOpenChange}
       title={creating ? "Create Post" : readOnly ? "View Post" : "Edit Post"}
-      // One width for every shape: the editor and the preview column.
       widthClassName="data-[side=right]:sm:max-w-4xl"
       onSubmit={onSubmit}
       overlays={
@@ -803,9 +699,7 @@ export function PostComposer({
       <ComposerIssues
         title={
           readOnly
-            ? // Nothing is being saved here — the refusal is about the review
-              // action the reader just took.
-              "That didn't go through"
+            ? "That didn't go through"
             : creating
               ? "This post can't be published"
               : "This post can't be saved"
@@ -846,10 +740,6 @@ export function PostComposer({
       )}
 
       {!readOnly && (
-        // The timing and the button that acts on it, side by side: the bar
-        // says when, the button says what, so neither needs a heading.
-        // One button that says what happens and when, with an arrow to change
-        // it — publish now, a slot, a date, or a draft.
         <SheetFooter className="flex-row items-center gap-2 border-t px-6 py-4">
           {!creating && canDelete && onDelete && (
             <Button

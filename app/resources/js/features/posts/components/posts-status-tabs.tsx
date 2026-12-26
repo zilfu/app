@@ -20,7 +20,7 @@ export function PostsStatusTabs({
   onChange: (tab: StatusTab) => void;
 }) {
   return (
-    // Manual activation: each change is a page visit, so arrow keys only move focus.
+    // Arrow keys only move the focus, because each change loads a page.
     <Tabs
       value={value}
       onValueChange={(next) => {
@@ -35,8 +35,7 @@ export function PostsStatusTabs({
           const count = counts[tab.value];
           const isErrors = tab.value === "errors";
 
-          // The Errors tab only exists while there is something to fix; keep it
-          // visible when active so clearing the last error doesn't strand the view.
+          // Only shown while there are errors, or while it is open.
           if (isErrors && count === 0 && !active) {
             return null;
           }

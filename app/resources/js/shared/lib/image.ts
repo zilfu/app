@@ -12,11 +12,10 @@ export type ImageTransformOptions = {
 };
 
 /**
- * Rewrite a media URL to use Cloudflare's on-the-fly image resizing.
+ * Resize an image through Cloudflare.
  *
- * Returns the URL unchanged when transforms are disabled or the URL is not
- * served from our media host (e.g. imported assets on a third-party CDN), so
- * callers can use it unconditionally with a safe fallback.
+ * The URL is returned as it is when this is off, or when the image isn't on our media
+ * host.
  */
 export function buildImageUrl(
   url: string,

@@ -20,11 +20,9 @@ vi.mock("@/shared/lib/api", () => {
 
 const space: Space = { id: 3, name: "Test space" };
 
-/** Well inside the rendered month, and far enough ahead never to be a past day. */
 const MONTH = new Date(2099, 5, 15);
 const DAY = "2099-06-15T10:00:00Z";
 
-/** A day that has been and gone: undraggable, but still openable. */
 const PAST_MONTH = new Date(2020, 5, 15);
 const PAST_DAY = "2020-06-15T10:00:00Z";
 
@@ -95,11 +93,6 @@ describe("PostsCalendar", () => {
     request.mockReset();
   });
 
-  /**
-   * A past day refuses every drop, so a card on one cannot be dragged — but
-   * reading it is still fair, and it opens. dnd-kit stamps aria-disabled on
-   * whatever it is given, which announces that openable card as disabled.
-   */
   it("does not announce an undraggable but openable card as disabled", async () => {
     const { onEdit } = renderCalendar(
       [post({ id: 7, status: "0", content: "Last year", scheduled_at: PAST_DAY })],
@@ -115,7 +108,6 @@ describe("PostsCalendar", () => {
     expect(onEdit).toHaveBeenCalled();
   });
 
-  /** The endpoint caps a page at 200, and a busy space plans more than that in a month. */
   it("shows every post of a month that spans several pages", async () => {
     const posts = Array.from({ length: 401 }, (_, i) => {
       return post({
@@ -125,7 +117,6 @@ describe("PostsCalendar", () => {
       });
     });
 
-    // Alone on its day, so nothing but a missing page could hide it.
     posts[400].scheduled_at = "2099-06-30T10:00:00Z";
 
     renderCalendar(posts);
@@ -133,7 +124,6 @@ describe("PostsCalendar", () => {
     expect(await screen.findByText("Post 401")).toBeInTheDocument();
   });
 
-  /** The one affordance meaning "show me the rest" must not compose instead. */
   it("expands the day from the overflow counter rather than opening the composer", async () => {
     const posts = Array.from({ length: 8 }, (_, i) => {
       return post({ id: i + 1, content: `Post ${i + 1}` });

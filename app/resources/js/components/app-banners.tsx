@@ -5,32 +5,17 @@ import type { ReactNode } from "react";
 import type { PinnedBanners } from "@/shared/hooks/use-app-banners";
 import { cn } from "@/shared/lib/utils";
 
-/**
- * The height of one bar.
- *
- * Exported rather than inferred: the bars are fixed to the viewport so they
- * span the sidebar too, and fixed elements take up no space. The shell pushes
- * both columns down by this much per bar, so it has to be one number, not two.
- */
+/** The height of one banner. The layout moves down by this much for each one. */
 export const APP_BANNER_HEIGHT = "2.5rem";
 
 /**
- * Everything the window has pinned across its top, stacked in one strip.
+ * The banners at the top of the window.
  *
- * A borrowed session, a charge that failed, and a confirmed provider incident
- * earn a bar. A broken individual connection does not: account rows carry that
- * signal against the account it is actually about, beside the menu that repairs
- * it.
- *
- * Fixed rather than scrolled with the page, and deliberately not dismissible:
- * each condition is still true after the reader looks away.
+ * They can't be dismissed, because each shows a problem that is still there.
  */
 export function AppBanners({ banners }: { banners: PinnedBanners }) {
   return (
     <div className="fixed inset-x-0 top-0 z-50">
-      {/* Impersonation sits above the failed charge: it frames everything below
-          it, that bar included, since the card being warned about belongs to
-          the impersonated user rather than the reader. */}
       {banners.impersonating && <ImpersonationBanner name={banners.impersonatedName} />}
       {banners.paymentFailed && <PaymentFailedBanner />}
       {banners.platformIncidents.length > 0 && (
@@ -77,7 +62,6 @@ function PlatformIncidentBanner({ incidents }: { incidents: PinnedBanners["platf
   );
 }
 
-/** One bar in the strip: fixed height, what happened on the left, the way out on the right. */
 function AppBanner({ className, children }: { className: string; children: ReactNode }) {
   return (
     <div
@@ -92,12 +76,9 @@ function AppBanner({ className, children }: { className: string; children: React
 }
 
 /**
- * A charge Stripe could not take.
+ * A failed payment.
  *
- * The only in-product sign that anything is wrong: past-due subscriptions are
- * deliberately kept active, so every plan cap survives the whole retry window
- * and the product behaves exactly as it did the day before. Miss Stripe's email
- * and the first symptom is the cancellation, about three weeks later.
+ * The plan stays active while Stripe retries, so nothing else in the app shows it.
  */
 function PaymentFailedBanner() {
   return (
@@ -106,8 +87,6 @@ function PaymentFailedBanner() {
         <TriangleAlertIcon className="size-4 shrink-0" />
         <p className="truncate">
           <span className="font-medium">Payment failed.</span>{" "}
-          {/* The headline alone carries the alert; the explanation is the first
-              thing to give up when the viewport is narrow. */}
           <span className="hidden text-white/85 sm:inline">
             Your plan keeps working while the card is retried, then it cancels.
           </span>
@@ -120,13 +99,7 @@ function PaymentFailedBanner() {
   );
 }
 
-/**
- * Whose account this is, for whoever is borrowing it.
- *
- * Violet rather than the amber it used to wear: amber means a degraded
- * connection wherever it appears in the shell, and one colour saying two things
- * reads as a single message.
- */
+/** The account an administrator is signed in as. */
 function ImpersonationBanner({ name }: { name?: string }) {
   return (
     <AppBanner className="bg-violet-600">

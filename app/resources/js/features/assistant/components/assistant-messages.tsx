@@ -16,7 +16,7 @@ import { AssistantSteps } from "./assistant-steps";
 import { ChatMediaTile } from "./chat-media-tile";
 import { ConfirmPostCard } from "./confirm-post-card";
 
-/** What the chat needs to know to name the accounts and times on a post. */
+/** The accounts and the timezone that a post is shown with. */
 type PostContext = { accounts: Account[]; timezone: string; spaceId: number | null };
 
 function CopyAnswer({ text, latest }: { text: string; latest: boolean }) {
@@ -27,8 +27,7 @@ function CopyAnswer({ text, latest }: { text: string; latest: boolean }) {
       variant="ghost"
       size="icon-sm"
       aria-label={copied ? "Copied" : "Copy answer"}
-      // Always there on the newest answer and on touch; on the others it waits
-      // for the pointer, so a long chat is not a column of buttons.
+      // Always visible on the newest answer and on touch screens.
       className={cn(
         "-mt-1 -ml-1.5 text-muted-foreground",
         !latest &&
@@ -83,7 +82,7 @@ function AssistantAnswer({
   ...context
 }: PostContext & {
   message: ChatMessage;
-  /** Whether this is the newest message: only there is a question still open. */
+  /** Whether this is the newest message, the only one that can be answered. */
   latest: boolean;
   pending: boolean;
   onDecide: (id: string, approved: boolean) => void;
@@ -121,8 +120,7 @@ function AssistantAnswer({
 
         const { part } = block;
 
-        // A card further up belongs to a turn the conversation has left behind:
-        // answering it would send nothing, so it is shown as what it became.
+        // An older card can't be answered anymore.
         const stage = postStage(part, latest, settled);
 
         if (stage.stage === "cancelled") {
@@ -149,13 +147,12 @@ function AssistantAnswer({
         );
       })}
 
-      {/* Nothing to take away from a message that ends on a card or a step. */}
       {settled && blocks.at(-1)?.kind === "text" && <CopyAnswer text={answer} latest={latest} />}
     </li>
   );
 }
 
-/** A request that failed, and the one thing that can be done about it. */
+/** A failed request, and what can be done about it. */
 export type ChatFailure = { message: string; action: "retry" | "reset" };
 
 export function AssistantMessages({
@@ -180,7 +177,7 @@ export function AssistantMessages({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Read out once an answer is whole, not at every word of it. */}
+      {/* Screen readers hear the answer once it is complete. */}
       <ul aria-live="polite" aria-busy={pending} className="flex flex-col gap-6">
         {messages.map((message, index) => {
           return message.role === "user" ? (
@@ -203,7 +200,6 @@ export function AssistantMessages({
           role="status"
           className={cn(
             "text-sm text-muted-foreground",
-            // Carries on from the steps above it, rather than starting anew.
             messages.at(-1)?.role === "assistant" && "-mt-3",
           )}
         >

@@ -1,2 +1,2 @@
-/** The public board where people ask for features and see what is planned. */
+/** The public board for feature requests. */
 export const FEEDBACK_URL = "https://zilfu.featurebase.app/";

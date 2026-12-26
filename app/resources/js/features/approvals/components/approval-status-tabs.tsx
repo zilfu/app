@@ -18,7 +18,7 @@ export function ApprovalStatusTabs({
   onChange: (tab: ApprovalTab) => void;
 }) {
   return (
-    // Manual activation: each change is a page visit, so arrow keys only move focus.
+    // Arrow keys only move the focus, because each change loads a page.
     <Tabs
       value={value}
       onValueChange={(next) => {

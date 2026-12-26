@@ -14,9 +14,8 @@ interface VerifyEmailProps {
 }
 
 /**
- * Where an email signup confirms its address, with the code from the email or
- * the link next to it. Confirming is what starts the free trial, so this is
- * the step between signing up and the app.
+ * Confirms the address of a new user, with the code or the link from the email. Doing so
+ * starts the free trial.
  */
 export default function VerifyEmail({ email }: VerifyEmailProps) {
   const [sending, setSending] = useState(false);
@@ -70,7 +69,8 @@ export default function VerifyEmail({ email }: VerifyEmailProps) {
               aria-describedby={form.errors.code ? "code-error" : undefined}
               value={form.data.code}
               onChange={(e) => {
-                // Not maxLength: it would cut a code pasted with spaces before they are removed.
+                // Not maxLength, which would cut a pasted code before its spaces are
+                // removed.
                 return form.setData(
                   "code",
                   e.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH),

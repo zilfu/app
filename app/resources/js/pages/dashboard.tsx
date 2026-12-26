@@ -24,7 +24,7 @@ interface Props {
   review_url: string | null;
 }
 
-/** The row is the only part of the page a post can change. */
+/** Reload the only part of the page that a post can change. */
 function reloadSchedule() {
   router.reload({ only: ["upcoming", "free_slots"] });
 }
@@ -64,7 +64,6 @@ function Dashboard({
   return (
     <PageShell variant="card">
       <header className="flex shrink-0 flex-col gap-1 px-6 pt-5 pb-4">
-        {/* Below md the layout's bar already names the page. */}
         <h1 className="hidden text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:block">
           Dashboard
         </h1>

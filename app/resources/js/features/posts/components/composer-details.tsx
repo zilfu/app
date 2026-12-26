@@ -23,11 +23,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/**
- * The facts about a post that exists: where it stands, where it came from,
- * when it went or goes out, and where to see it live. Under the preview, so
- * the column reads "what it looks like, then what it is".
- */
+/** The facts of an existing post: its status, source, date and link. */
 export function ComposerDetails({ post }: { post: Post }) {
   const status = String(post.status);
   const label = statusLabel[status] ?? status;

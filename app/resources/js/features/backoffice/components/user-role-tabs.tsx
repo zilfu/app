@@ -9,7 +9,6 @@ const ROLE_TABS: Omit<TabRailItem<BackofficeUserRole>, "count">[] = [
   { value: "member", label: "Members", icon: UsersIcon },
 ];
 
-/** The /posts status rail, over organization roles. */
 export function UserRoleTabs({
   value,
   counts,

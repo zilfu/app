@@ -1,9 +1,9 @@
 import { Button } from "@zilfu/design/button";
 
 /**
- * Google sign-in, shared by /signup and /signin. A plain anchor, not an
- * Inertia link: /auth/google/redirect leaves the app for Google's consent
- * screen, so the visit has to be a real navigation.
+ * The Google sign-in button.
+ *
+ * A normal link, because Inertia can't follow the redirect to Google.
  */
 export function GoogleButton({ label }: { label: string }) {
   return (

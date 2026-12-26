@@ -2,12 +2,9 @@ import { usePage } from "@inertiajs/react";
 import { PLATFORMS, type Platform } from "./registry";
 
 /**
- * The platforms this viewer is offered on a connect grid, in registry order.
+ * Get the platforms that can be connected.
  *
- * The gate lives on the server (`OAuthManager::isEnabled`: a platform is on
- * when its OAuth keys are set) and rides every response as `connect_socials`;
- * this only filters the registry by it, so enabling or disabling a platform is
- * an environment change with nothing to keep in step over here.
+ * The server decides, in OAuthManager::isEnabled().
  */
 export function useConnectableSocials(): Platform[] {
   const { connect_socials } = usePage().props;

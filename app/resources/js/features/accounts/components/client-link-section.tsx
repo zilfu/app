@@ -13,11 +13,11 @@ import { cn } from "@/shared/lib/utils";
 import { copyLink } from "../use-cases/use-connect-links";
 
 export interface ConnectLinksState {
-  /** Whether the space owner's plan includes client links. */
+  /** Whether the owner's plan includes client links. */
   available: boolean;
-  /** Whether the viewer owns the space, and so the plan an upgrade would change. */
+  /** Whether the viewer owns the space, and can upgrade it. */
   can_upgrade: boolean;
-  /** The live general link, if one is out. */
+  /** The link that is currently valid, if any. */
   active: { id: number; url: string; expires_at: string } | null;
 }
 
@@ -27,10 +27,7 @@ function expiresIn(iso: string): string {
   return `${hours}h`;
 }
 
-/**
- * Where an agency hands account connection to its client: a link the client
- * opens without a Zilfu login, signing in on each platform themselves.
- */
+/** A link through which clients connect their own accounts, without a Zilfu login. */
 export function ClientLinkSection({
   state,
   pending,
@@ -93,10 +90,7 @@ export function ClientLinkSection({
   );
 }
 
-/**
- * A link in a read-only field with Copy inside it. `children` adds more
- * buttons after Copy, inside the same field.
- */
+/** A read-only link with a copy button. `children` adds more buttons. */
 function LinkField({
   url,
   label,

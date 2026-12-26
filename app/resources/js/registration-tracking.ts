@@ -1,8 +1,9 @@
 import type { Telemetry } from "@zilfu/telemetry";
 
 /**
- * Reports a sign-up to Meta, now or once the visitor allows marketing. The id is the one the
- * server sends to the Conversions API (RecordSignup), so Meta counts both as one sign-up.
+ * Report a sign-up to Meta, now or once the visitor allows marketing.
+ *
+ * The server sends the same id, so Meta counts the two as one.
  */
 export function createRegistrationTracker(telemetry: Pick<Telemetry, "captureMeta" | "subscribe">) {
   let pending: string | null = null;
@@ -14,7 +15,7 @@ export function createRegistrationTracker(telemetry: Pick<Telemetry, "captureMet
 
     const eventId = pending;
 
-    // Capturing can notify subscribers, which calls flush again: don't send twice.
+    // Capturing can call flush() again, so clear this first.
     pending = null;
 
     if (!telemetry.captureMeta("CompleteRegistration", {}, eventId)) {

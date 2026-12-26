@@ -2,16 +2,7 @@ import { Button } from "@zilfu/design/button";
 import { usePlanPicker } from "@/shared/hooks/use-plan-picker";
 import { useTrialCountdown } from "@/shared/hooks/use-trial-countdown";
 
-/**
- * The trial's countdown, as one compact row above the sidebar footer: the
- * count and a small button that opens the plan picker, where picking a plan
- * and paying starts it on the spot.
- *
- * Kept to a single row with a solid hairline rather than the dashed empty-state
- * card: it shares the column with the accounts list, whose own empty card is
- * dashed and large, and two of those stacked read as competing panels. Shown
- * to the owner only, until a card is on file.
- */
+/** The days left in the free trial. Shown to the owner until they add a card. */
 export function SidebarTrialCard() {
   const trial = useTrialCountdown();
   const { show } = usePlanPicker();

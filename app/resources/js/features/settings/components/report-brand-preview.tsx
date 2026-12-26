@@ -7,15 +7,9 @@ interface Props {
 }
 
 /**
- * What the brand fields actually produce, mirroring the header and footer of
- * `resources/views/reports/show.blade.php`.
+ * A preview of the brand on a report.
  *
- * A branding form with no preview asks the reader to hold a colour, a logo and
- * a footer line in their head and imagine the page they combine into — on the
- * one artefact in the product that a client sees and the agency does not
- * re-open. It is deliberately a static mock rather than an iframe of a real
- * report: a report needs a link, and the brand has to be editable before the
- * first one exists.
+ * Mirrors the header and the footer of `resources/views/reports/show.blade.php`.
  */
 export function ReportBrandPreview({ name, logoUrl, accent, footer, hideZilfu }: Props) {
   return (

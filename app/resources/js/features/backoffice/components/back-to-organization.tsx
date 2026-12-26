@@ -2,12 +2,7 @@ import { Link } from "@inertiajs/react";
 import { ArrowLeftIcon } from "lucide-react";
 import type { BackofficeOrganizationRef } from "../types";
 
-/**
- * The way back out of a backoffice detail page.
- *
- * A space returns to the organization it belongs to, or to the users list —
- * the backoffice's one listing — when it has none.
- */
+/** The way back to the organization, or to the users when there is none. */
 export function BackToOrganization({
   organization,
 }: {

@@ -7,19 +7,9 @@ import { anchorsAtZero, hasReading, seriesValue, type SeriesVariant } from "../d
 export type SeriesPoint = { date: string; values: Record<string, number | null> | null };
 
 /**
- * One metric's shape, sized to sit inside a stat card.
+ * A metric's chart, for a card.
  *
- * It carries no axes, no grid and no legend on purpose. These are small
- * multiples: six of them share a screen, each on its own scale — 23.2K views
- * beside 9 likes — so a y-axis per card would be six different rulers competing
- * for the eye, and one shared ruler would be a lie. The magnitude is already on
- * the card, in the figure above the chart; the shape is what the chart adds,
- * and the tooltip carries the individual days.
- *
- * The axis is still anchored, invisibly: an area encodes its value as height
- * from the baseline, so letting recharts auto-scale the floor would make a
- * flat-but-nonzero week look like a mountain range. `anchorsAtZero` is what
- * keeps the geometry honest whether or not anyone can see the ticks.
+ * It has no axes, because the card shows the figure and the tooltip shows each day.
  */
 export function SeriesChart({
   points,
@@ -38,7 +28,7 @@ export function SeriesChart({
   connectNulls?: boolean;
   zeroFillQuietDays?: boolean;
 }) {
-  /** Each card draws its own gradient; a shared id would leak one fill into the rest. */
+  /** Unique for each chart, because the gradients share one document. */
   const gradientId = useId();
 
   const data = useMemo(() => {
@@ -50,11 +40,7 @@ export function SeriesChart({
     });
   }, [points, metricKey, zeroFillQuietDays]);
 
-  /**
-   * Asked of the payload rather than of the plotted values: zero-filling would
-   * otherwise turn a range that published nothing at all into a measured flat
-   * line along the baseline.
-   */
+  /** Check the report, because the plotted values may be filled with zeros. */
   if (!hasReading(points, metricKey)) {
     return null;
   }
@@ -63,26 +49,17 @@ export function SeriesChart({
     return point.value !== null;
   }).length;
 
-  /**
-   * A day whose neighbours are both gaps draws a zero-length segment, which
-   * paints nothing at all. Dots go on whenever the series has a gap, so those
-   * isolated days stay visible, and a single reading needs one because a
-   * dotless stroke needs two points to paint.
-   */
+  /** A line needs two points, so dots show the days between two gaps. */
   const dot = (!connectNulls && nonNull < data.length) || nonNull < 2 ? { r: 2 } : false;
 
   const config = { value: { label, color } };
 
   return (
     <ChartContainer config={config} className="h-16 w-full">
-      {/* ChartContainer supplies the ResponsiveContainer; a second one nests to zero height. */}
+      {/* Don't add a ResponsiveContainer. ChartContainer has one, and two collapse to no
+          height. */}
       <ComposedChart data={data} margin={{ top: 4, right: 2, bottom: 0, left: 2 }}>
-        {/**
-         * Hidden, but not optional: the tooltip takes its label from the
-         * category axis, so with no XAxis declared recharts hands the formatter
-         * the row index instead of the date and every tooltip reads "Invalid
-         * DateTime".
-         */}
+        {/** The tooltip takes its date from this hidden axis. */}
         <XAxis dataKey="date" hide />
         <YAxis hide domain={anchorsAtZero(variant) ? [0, "auto"] : ["auto", "auto"]} />
         <ChartTooltip
@@ -90,14 +67,8 @@ export function SeriesChart({
           content={<ChartTooltipContent labelFormatter={formatShortDate} />}
         />
         {/**
-         * The gradient and the Area are siblings rather than one fragment, and
-         * must stay that way. Recharts finds its graphical children by walking
-         * `children` through a `toArray` that unwraps fragments via react-is —
-         * but it bundles react-is 18, whose `isFragment` tests for the
-         * `react.element` marker React 19 renamed to
-         * `react.transitional.element`. It returns false, the fragment is
-         * never unwrapped, and the Area inside it is simply never found: the
-         * card draws nothing, with no error anywhere.
+         * Keep these out of a fragment. Recharts doesn't look inside one with React 19,
+         * and would draw nothing.
          */}
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">

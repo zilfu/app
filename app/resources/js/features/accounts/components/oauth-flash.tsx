@@ -6,11 +6,7 @@ interface Props {
   variant: "success" | "error";
 }
 
-/**
- * Connect outcomes carry an actionable next step (which permission was
- * declined, which Page to tick), so they render as icon + title + detail
- * rather than a single sentence that reads as noise.
- */
+/** The result of a connection, with the next step when it failed. */
 export function OAuthFlash({ message, variant }: Props) {
   const { title, description } =
     typeof message === "string" ? { title: message, description: null } : message;

@@ -11,7 +11,7 @@ interface ResetPasswordProps {
   email: string;
 }
 
-/** Where the emailed link lands. */
+/** The page that the reset link opens. */
 export default function ResetPassword({ token, email }: ResetPasswordProps) {
   const form = useForm({ token, email, password: "" });
 
@@ -33,7 +33,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-6">
           <FieldGroup className="gap-5">
-            {/* Shown for the reader and for password managers; the link decides the address. */}
+            {/* Shown for password managers. The link decides the address. */}
             <Field data-invalid={Boolean(form.errors.email)}>
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input

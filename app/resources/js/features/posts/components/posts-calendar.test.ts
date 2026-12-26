@@ -25,7 +25,6 @@ describe("scheduledAtOnDay", () => {
 });
 
 describe("isPostDraggable", () => {
-  // "0" is Scheduled, which EDITABLE_STATUSES allows; "1" is Published.
   const scheduled = { status: "0", scheduled_at: "2026-08-27T09:00:00Z" };
   const options = { canEdit: true, inPast: false, moving: false };
 
@@ -33,10 +32,6 @@ describe("isPostDraggable", () => {
     expect(isPostDraggable(scheduled, options)).toBe(true);
   });
 
-  /**
-   * The day it sits on refuses every drop, so dragging it could only ever end
-   * where it began.
-   */
   it("refuses to pick up a post whose day has passed", () => {
     expect(isPostDraggable(scheduled, { ...options, inPast: true })).toBe(false);
   });

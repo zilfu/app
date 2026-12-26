@@ -6,7 +6,7 @@ import { formatDate } from "@/shared/lib/dates";
 import type { BackofficeMembership, BackofficeOwnedOrganization } from "../types";
 import { DetailSection, SECTION_TABLE_CLASS } from "./detail-section";
 
-/** Every organization a user reaches: one row each, owned or joined. */
+/** The organizations the user owns or belongs to. */
 export function UserOrganizations({
   owned,
   memberships,

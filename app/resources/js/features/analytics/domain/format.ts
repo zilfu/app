@@ -1,27 +1,12 @@
 import type { MetricStatus, SortDirection } from "../types";
 
-/**
- * Every prop the page's two filters have to bring back, deferred and plain
- * alike.
- *
- * The account picker and the date picker each rewrite part of the query
- * string, so both need the whole list. They previously kept private copies
- * that disagreed, and the date picker's copy omitted `account_id`, so the
- * picker's label snapped back to the default account whenever the range moved.
- */
+/** The props that change with the account or the dates. */
 export const ANALYTICS_RELOAD_PROPS = ["account_id", "from", "to", "report", "posts"];
 
-/** Sorting and paging move the table and nothing else — the report is unchanged by either. */
+/** The props that change with the sort or the page. */
 export const POSTS_RELOAD_PROPS = ["posts"];
 
-/**
- * A view of the posts table, as the query string carries it.
- *
- * Sorting and paging are URL state rather than component state: the table
- * reloads only the `posts` prop, but the parameters travel through the address
- * so a refresh, a back button and a pasted link all land on the view the
- * reader was actually looking at.
- */
+/** The sort and the page of the posts table, as stored in the URL. */
 export type PostsView = {
   accountId: number;
   from: string;
@@ -47,17 +32,9 @@ export function postsUrl(view: PostsView): string {
 }
 
 /**
- * The ordering the URL is already carrying, for a filter to copy forward.
+ * Get the sort from the URL, to keep it when the dates change.
  *
- * The pickers rebuild the query string wholesale, so whatever they do not copy
- * is dropped — and the two parameters want opposite treatment. The ordering
- * belongs to the reader, not to the range, so moving the dates keeps it. The
- * page number does not survive either filter: page 7 of a window that now
- * holds two pages is an empty table the reader never asked for.
- *
- * Changing the ACCOUNT drops the sort too, which is why this is the date
- * picker's helper alone — a sort key is a metric key out of one platform's
- * catalogue, and carrying `saves` onto a Facebook page is a 422.
+ * The page isn't kept, because the new range may not have it.
  */
 export function carriedSort(search: string): Record<string, string> {
   const params = new URLSearchParams(search);
@@ -87,12 +64,7 @@ export function exportUrl(from?: string, to?: string, accountId?: number | null)
   return query ? `/analytics/export?${query}` : "/analytics/export";
 }
 
-/**
- * Plain-English copy for the reasons the report serves.
- *
- * The payload names causes, not sentences. Phrasing them in each component is
- * how the same missing permission came to be described three different ways.
- */
+/** The text for each reason that a metric is missing. */
 const REASONS: Record<string, string> = {
   permission_missing: "This connection is missing the permission it needs.",
   metric_deprecated: "The platform stopped reporting it.",
@@ -109,19 +81,7 @@ export function reasonLabel(reason: string | null | undefined): string | null {
   return REASONS[reason] ?? reason.replace(/_/g, " ");
 }
 
-/**
- * Whether a status still carries a number worth printing.
- *
- * The mirror of `MetricStatus::servesValue()` in
- * `app/Enums/Analytics/MetricStatus.php`, and it has to stay the mirror: the
- * two sides drifting is what blanked every tile on every paused account,
- * where collection has stopped but the history already on disk genuinely
- * happened. Only `unavailable` was never collected at all.
- *
- * This answers "can I show this number?". Whether to caveat it is a separate
- * question, and its answer is `status !== "ok"` — a paused figure is both
- * shown and explained.
- */
+/** Determine if a status has a number to show. Mirrors MetricStatus::servesValue(). */
 export function servesValue(status: MetricStatus): boolean {
   return status !== "unavailable";
 }
@@ -131,10 +91,7 @@ export function formatRate(value: number | null): string {
   return value === null ? "—" : `${value.toFixed(2)}%`;
 }
 
-/**
- * Signed movement, in percent for counts and percentage POINTS for rates —
- * reporting 2% to 3% as "50% up" was true and useless.
- */
+/** Format a change, as a percentage for counts and in percentage points for rates. */
 export function formatChange(value: number, unit: "percent" | "percentage_points"): string {
   const magnitude = Math.abs(value);
 

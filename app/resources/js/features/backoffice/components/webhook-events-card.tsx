@@ -18,7 +18,6 @@ const kindBadge: Record<BackofficeWebhookEvent["kind"], { label: string; classNa
   },
 };
 
-/** Recent inbound webhook events with expandable payloads. */
 export function WebhookEventsCard({ events }: { events: BackofficeWebhookEvent[] }) {
   const [expanded, setExpanded] = useState<number | null>(null);
 

@@ -5,13 +5,12 @@ export type TabRailItem<T extends string> = {
   value: T;
   label: string;
   icon: LucideIcon;
-  /** Shown as a pill after the label. */
   count?: number;
-  /** Marks a tab holding something in the attention list. */
+  /** Whether the tab has a problem to look at. */
   alert?: boolean;
 };
 
-/** The design system tab bar, with an icon, count pill and alert dot per tab. */
+/** The tabs, with an icon, a count and an alert each. */
 export function TabRail<T extends string>({
   items,
   value,
@@ -23,11 +22,10 @@ export function TabRail<T extends string>({
   value: T;
   onChange: (value: T) => void;
   label: string;
-  /** Match the buttons beside the bar; the app's toolbars use the default. */
   size?: "sm" | "default" | "lg";
 }) {
   return (
-    // Manual activation: callers may visit a page per change, so arrow keys only move focus.
+    // Arrow keys only move the focus, because each change may load a page.
     <Tabs
       value={value}
       onValueChange={(next) => {

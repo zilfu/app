@@ -22,12 +22,6 @@ function collection(overrides: Partial<ReportCollection> = {}): ReportCollection
 }
 
 describe("CollectionBanner", () => {
-  /**
-   * An account connected before its network was paused, that never got to
-   * collect, has no history to freeze. The banner sat directly above a KPI row
-   * of em-dashes and told the reader those em-dashes were real figures
-   * collected before the pause.
-   */
   it("does not promise frozen figures for a pause that predates the account", () => {
     render(
       <CollectionBanner collection={collection({ state: "paused", last_collected_at: null })} />,
@@ -43,12 +37,6 @@ describe("CollectionBanner", () => {
     expect(screen.getByText(/frozen at that point/)).toBeInTheDocument();
   });
 
-  /**
-   * An Instagram token without instagram_manage_insights fails every call, so
-   * nothing is ever collected and every metric is flagged. Promising numbers
-   * after the next sync describes a sync that has already failed identically,
-   * and the reader is never offered the reconnect that would fix it.
-   */
   it("names the blocking reason instead of promising the next sync", () => {
     render(
       <CollectionBanner
@@ -68,12 +56,6 @@ describe("CollectionBanner", () => {
     expect(screen.getByRole("link", { name: "Reconnect account" })).toBeInTheDocument();
   });
 
-  /**
-   * The dominant reason and the offered remedy answer different questions, so
-   * a Page whose most numerous failure is a deprecation can still be worth
-   * reconnecting. The button must not sit under a sentence that says the
-   * platform simply stopped reporting the numbers.
-   */
   it("explains a reconnect the named reason does not account for", () => {
     render(
       <CollectionBanner

@@ -19,10 +19,10 @@ const FIGURES = "flex justify-between gap-4 sm:justify-start sm:gap-9";
 const PLOT = "mt-4 h-40 w-full md:h-44";
 const DATES = "flex justify-between border-t pt-2 text-xs text-muted-foreground";
 
-/** How many dates sit under the chart. */
+/** The number of dates below the chart. */
 const DATE_COUNT = 5;
 
-/** The figure that opens first: the first one with something in it. */
+/** Get the first figure that has data. */
 function openingFigure(figures: ResultFigure[]): ResultFigure | undefined {
   return (
     figures.find((figure) => {
@@ -34,8 +34,7 @@ function openingFigure(figures: ResultFigure[]): ResultFigure | undefined {
 function Chart({ figures }: { figures: ResultFigure[] }) {
   const [chosen, setChosen] = useState<string | null>(null);
 
-  // Networks report different figures, so the chosen one can be gone after a
-  // switch to another account.
+  // The account may not have the figure that was selected before.
   const figure =
     figures.find(({ key }) => {
       return key === chosen;
@@ -93,11 +92,11 @@ function Chart({ figures }: { figures: ResultFigure[] }) {
   );
 }
 
-/** A quiet rise and fall, so the empty chart still reads as a chart. */
+/** The line of the empty chart. */
 const GHOST_LINE =
   "M0 78C24 76 48 74 71 72S119 76 143 75S190 69 214 66S262 60 286 60S333 66 357 67S405 72 429 71S476 63 500 62S548 57 571 58S619 63 643 65S690 71 714 70S762 65 786 64S833 57 857 55S905 49 929 50S976 55 1000 58";
 
-/** The chart's own shape in grey, with whatever there is to say over it. */
+/** An empty chart with a message over it. */
 function Placeholder({ loading = false, children }: { loading?: boolean; children?: ReactNode }) {
   const bone = cn("rounded-sm bg-foreground/7", loading && "animate-pulse");
 
@@ -138,7 +137,7 @@ function Placeholder({ loading = false, children }: { loading?: boolean; childre
   );
 }
 
-/** A title, a line and at most one button, in the middle of the empty chart. */
+/** A message with at most one button. */
 function Message({
   title,
   children,
@@ -150,7 +149,7 @@ function Message({
 }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center p-4">
-      {/* The glow clears the curve from behind the words. */}
+      {/* Hides the line behind the text. */}
       <div className="flex max-w-md flex-col items-center bg-[radial-gradient(closest-side,var(--card)_62%,transparent)] px-6 py-7 text-center md:px-14">
         <h3 className="text-base font-semibold tracking-tight">{title}</h3>
         <p className="text-sm text-balance text-muted-foreground">{children}</p>
@@ -160,10 +159,7 @@ function Message({
   );
 }
 
-/**
- * No account yet. The button turns the same card into the list of networks, so
- * connecting starts right here and comes back here.
- */
+/** Without an account, the card lists the networks to connect. */
 function NoAccount() {
   const [isPicking, setIsPicking] = useState(false);
   const { canManageAccounts } = usePermissions();
@@ -182,7 +178,7 @@ function NoAccount() {
       <Message
         title="See how your posts do"
         action={
-          // The settings say why there is nothing to pick from.
+          // The settings explain why there are no networks.
           socials.length === 0 ? (
             <Button asChild>
               <Link href="/settings/accounts">
@@ -235,7 +231,7 @@ function NoAccount() {
   );
 }
 
-/** An account with nothing to draw, and what would change that. */
+/** An account without data, with what to do about it. */
 function NoResults({
   state,
   account,
@@ -287,7 +283,7 @@ function NoResults({
   );
 }
 
-/** The last 30 days of one account: up to three figures and the chart of one. */
+/** The last 30 days of an account. */
 export function ResultsSection({
   accounts,
   accountId,
@@ -297,18 +293,13 @@ export function ResultsSection({
 }: {
   accounts: Account[];
   accountId: number | null;
-  /** Undefined until the deferred prop lands, null without an account. */
+  /** Undefined while loading, and null without an account. */
   results: Results | null | undefined;
-  /** Switches the account, once there is one. */
   picker?: ReactNode;
-  /** Opens the composer, for whoever can write a post. */
+  /** Opens the composer, if the user can write posts. */
   onWrite?: () => void;
 }) {
-  /**
-   * Saving a post reloads the page's props, and the deferred one goes back to
-   * undefined on the way. The numbers on screen are still right, so they stay
-   * instead of blinking into a skeleton.
-   */
+  /** Keeps the last results while they reload, so the numbers don't flicker. */
   const [last, setLast] = useState({ accountId, results });
 
   if (results !== undefined && (last.results !== results || last.accountId !== accountId)) {

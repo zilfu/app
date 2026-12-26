@@ -7,11 +7,9 @@ import { useSetFlag } from "../use-cases/use-set-flag";
 import { DetailSection, SECTION_TABLE_CLASS } from "./detail-section";
 
 /**
- * The feature flags as they stand for one person.
+ * The feature flags of a user.
  *
- * The switch is the person's own flag. A flag that is on for everyone reaches
- * them whatever it says, so the row says so rather than showing a switch that
- * looks off while the feature is on.
+ * A flag that is on for everyone applies whatever the user's own flag is.
  */
 export function UserFlags({ userId, flags }: { userId: number; flags: BackofficeUserFlag[] }) {
   const { setFlag } = useSetFlag(userId);

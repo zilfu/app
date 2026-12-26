@@ -3,12 +3,9 @@ import { useConfirmation } from "@/shared/hooks/use-confirmation";
 import type { Webhook } from "../types";
 
 /**
- * Issue a new signing secret for a webhook endpoint, after confirmation.
+ * Replace a webhook's signing secret, after a confirmation.
  *
- * There is no overlap period — the next delivery is signed with the new secret
- * — so the confirmation exists to stop someone rotating a live endpoint before
- * they are ready to update it. The new secret comes back as flash data and is
- * shown once, the same way a freshly created one is.
+ * The old one stops working right away, and the new one is only shown once.
  */
 export function useRotateWebhook(spaceId: number) {
   const { confirm } = useConfirmation();

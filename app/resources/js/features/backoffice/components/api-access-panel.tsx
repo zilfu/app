@@ -14,8 +14,9 @@ function Person({ user }: { user: { id: number; name: string | null } }) {
 }
 
 /**
- * API keys and MCP/OAuth connections. Every user is issued a primary key at
- * signup, so a key existing means nothing; its last use is the signal.
+ * The user's API keys and assistants.
+ *
+ * Every user gets a key when they sign up, so only its last use tells something.
  */
 export function ApiAccessPanel({
   access,

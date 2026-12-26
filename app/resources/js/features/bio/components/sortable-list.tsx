@@ -29,11 +29,7 @@ interface SortableListProps {
   children: React.ReactNode;
 }
 
-/**
- * Wraps a vertical list in a drag-and-drop context. The `ids` array must match
- * the rendered `SortableRow` ids in order; `onReorder` receives the moved item's
- * old and new index so the caller can persist the new order.
- */
+/** A list that can be sorted by dragging. The `ids` must be in the order of its rows. */
 export function SortableList({ ids, onReorder, className, children }: SortableListProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -72,10 +68,7 @@ interface SortableRowProps {
   children: React.ReactNode;
 }
 
-/**
- * A single draggable row. Renders a grip handle (the only drag activator, so
- * clicks elsewhere in the row behave normally) followed by `children`.
- */
+/** A row that is dragged by its handle. */
 export function SortableRow({ id, className, children }: SortableRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,

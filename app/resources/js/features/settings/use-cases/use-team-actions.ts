@@ -2,12 +2,7 @@ import { router } from "@inertiajs/react";
 import { useConfirmation } from "@/shared/hooks/use-confirmation";
 import type { OrganizationInvitation, OrganizationMember, OrganizationRoleKey } from "../types";
 
-/**
- * Mutations for the team-settings page: members, roles, invitations.
- *
- * All of them act on the organization, so a permission change or a removal
- * applies to every space it holds rather than to the one being viewed.
- */
+/** Manage the members, their roles and the invitations of an organization. */
 export function useTeamActions(organization: { id: number; name: string }, spaceCount: number) {
   const { confirm } = useConfirmation();
   const everySpace = spaceCount === 1 ? "the workspace" : `all ${spaceCount} workspaces`;

@@ -5,7 +5,6 @@ import { INBOX_STATUS } from "../domain/status";
 import { StatusBadge } from "./status-badge";
 
 describe("StatusBadge", () => {
-  /** The stored status is Archived; the UI has called it Ignored since Aug 2026. */
   it("shows the archived status as Ignored", () => {
     render(<StatusBadge status={INBOX_STATUS.Archived} />);
 

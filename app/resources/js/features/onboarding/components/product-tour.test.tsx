@@ -13,8 +13,7 @@ vi.mock("@inertiajs/react", async () => {
   return await import("@/test/inertia");
 });
 
-// Reduced motion zeroes every glide, so a step's card is up right after the
-// opening beat instead of after a second of travel.
+// Without motion, a step's card shows right away.
 beforeAll(() => {
   vi.stubGlobal("matchMedia", (query: string) => {
     return {
@@ -36,10 +35,9 @@ const WAIT = { timeout: 3000 };
 
 const user = userEvent.setup({ pointerEventsCheck: 0 });
 
-// The card is queried by text and label rather than role: jsdom lays nothing
-// out, so Radix reads the anchor as detached and hides the card, which drops
-// it from the accessibility tree the role queries walk. The same hiding sets
-// `pointer-events: none`, so the clicks skip that check.
+// Radix hides the card in jsdom, which has no layout.
+//
+// That also turns off pointer events and roles, so find it by its text.
 
 function Replay() {
   const { start } = useProductTour();
@@ -51,7 +49,7 @@ function Replay() {
   );
 }
 
-/** Connect, opening a stand-in for the accounts sheet as the real one does. */
+/** Connect, with a sheet as in the real app. */
 function Connect() {
   const [open, setOpen] = useState(false);
 
@@ -82,7 +80,7 @@ function Connect() {
   );
 }
 
-/** A dialog that has nothing to do with the tour. */
+/** A dialog unrelated to the tour. */
 function Preview() {
   const [open, setOpen] = useState(false);
 
@@ -112,7 +110,7 @@ function Preview() {
   );
 }
 
-/** A page-level target that goes away when the user leaves, and comes back. */
+/** A page whose target goes away and comes back. */
 function PostsPage() {
   const [here, setHere] = useState(true);
 
@@ -134,7 +132,7 @@ function PostsPage() {
   );
 }
 
-/** A stand-in shell: the elements the tour points at, minus the ones this user would not have. */
+/** The elements the tour points at. */
 function renderShell(extra?: React.ReactNode) {
   return render(
     <SidebarProvider>
@@ -164,7 +162,6 @@ it("walks the steps this user has and records the finish", async () => {
   await user.click(screen.getByText("Next"));
   expect(await screen.findByText("Write a post", undefined, WAIT)).toBeInTheDocument();
 
-  // No calendar, inbox or analytics in this shell: straight on to Settings.
   await user.click(screen.getByText("Next"));
   expect(await screen.findByText("3 of 3", undefined, WAIT)).toBeInTheDocument();
 
@@ -178,7 +175,6 @@ it("walks the steps this user has and records the finish", async () => {
     );
   });
 
-  // Recorded at once; the cursor fades out after.
   await vi.waitFor(() => {
     expect(screen.queryByTestId("tour-cursor")).toBeNull();
   });
@@ -205,7 +201,7 @@ it("records a skip with the step it was closed on", async () => {
 it("clicks through to a step's page before opening its card", async () => {
   let onFinish: ((event: unknown) => void) | null = null;
 
-  // Once: the next test must get the stock mock back, not this one.
+  // Only once, so the next test gets the normal mock.
   vi.mocked(router.on).mockImplementationOnce(((event: string, callback: () => void) => {
     if (event === "finish") {
       onFinish = callback;
@@ -226,7 +222,7 @@ it("clicks through to a step's page before opening its card", async () => {
       onClick={(event) => {
         event.preventDefault();
         visited();
-        // The layout's poll finishing is not this visit; the tour waits on.
+        // Another visit that finishes, which the tour must ignore.
         onFinish?.({ detail: { visit: { url: new URL("http://localhost/posts") } } });
         onFinish?.({ detail: { visit: { url: new URL("http://localhost/analytics") } } });
       }}
@@ -257,7 +253,6 @@ it("steps aside for what its card opened, then carries on from the next step", a
     expect(screen.queryByText("Connect your accounts")).toBeNull();
   });
 
-  // Nothing comes back over the sheet, however long it stays open.
   await new Promise((resolve) => {
     setTimeout(resolve, 700);
   });
@@ -283,7 +278,6 @@ it("picks up after a connect's round trip at the step after it", async () => {
   expect(screen.queryByText("Connect your accounts")).toBeNull();
 });
 
-/** Connecting goes through the platform's own sign-in, and comes back as a full page load. */
 it("counts a step as done once its link is followed", async () => {
   sessionStorage.setItem(
     "zilfu.product-tour",
@@ -361,7 +355,6 @@ it("ends only on an Escape aimed at the card", async () => {
 
   await screen.findByText("Connect your accounts", undefined, WAIT);
 
-  // Clearing a field elsewhere on the page leaves the tour alone.
   await user.click(screen.getByLabelText("Search"));
   await user.keyboard("{Escape}");
   expect(screen.getByText("Connect your accounts")).toBeInTheDocument();

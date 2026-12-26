@@ -51,11 +51,7 @@ const rangeLabel = (report: SharedReport) => {
     : `${report.starts_on} → ${report.ends_on}`;
 };
 
-/**
- * Sharing lives beside Export CSV because it is the same act — handing these
- * numbers to someone outside the app — and belongs next to its sibling rather
- * than behind a nav item of its own.
- */
+/** The report links that can be shared with clients. */
 export function ShareReportSheet({ reports, accounts, accountId, from, to, spaceName }: Props) {
   const { confirm } = useConfirmation();
   const [open, setOpen] = useState(false);
@@ -70,7 +66,6 @@ export function ShareReportSheet({ reports, accounts, accountId, from, to, space
     ends_on: string;
   }>({
     title: `${spaceName} — social performance`,
-    /* The account being looked at is the one most likely meant. */
     account_ids: accountId === null ? [] : [accountId],
     range_mode: "rolling",
     rolling_days: 30,
@@ -78,12 +73,7 @@ export function ShareReportSheet({ reports, accounts, accountId, from, to, space
     ends_on: to,
   });
 
-  /**
-   * Every mutation redirects back to this page, and a full re-render re-fires
-   * the page's other deferred props — so rotating a link made the report and
-   * the posts table below blank out and reload for no reason. Reloading only
-   * this panel's own prop keeps the numbers behind the sheet untouched.
-   */
+  /** Without this, every change here would reload the whole report. */
   const reloadPanelOnly = {
     only: ["shared_reports", "flash"],
     preserveScroll: true,
@@ -299,9 +289,6 @@ export function ShareReportSheet({ reports, accounts, accountId, from, to, space
                       · {report.view_count} view{report.view_count === 1 ? "" : "s"}
                     </p>
                   </div>
-                  {/* The link is the point of the row, so copying it is the one
-                    action that stays visible; the destructive pair sits behind
-                    the menu. */}
                   <Button
                     type="button"
                     size="icon"

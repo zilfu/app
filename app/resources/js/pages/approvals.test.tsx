@@ -105,8 +105,6 @@ it("renders a selected approval using the production resource shape", () => {
     />,
   );
 
-  // Radix hides the page from the accessibility tree while the modal sheet is
-  // open, but the table must remain mounted behind it.
   expect(document.querySelector('table[aria-label="Post reviews"]')).toBeInTheDocument();
   expect(screen.getByRole("dialog", { name: "Review submission for Example Coffee" })).toHaveClass(
     "overflow-hidden",

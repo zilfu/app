@@ -1,7 +1,6 @@
 import { router } from "@inertiajs/react";
 import { useState } from "react";
 
-/** Create recurring weekly slots for the selected days at one time. */
 export function useAddSlots(spaceId: number) {
   const [error, setError] = useState<string | null>(null);
 

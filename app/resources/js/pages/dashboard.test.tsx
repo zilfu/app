@@ -16,7 +16,7 @@ vi.mock("@inertiajs/react", async () => {
   return await import("@/test/inertia");
 });
 
-// The composer has tests of its own. Here it only matters what it is opened with.
+// The composer has its own tests, so only check what it is opened with.
 vi.mock("@/features/posts", () => {
   return {
     PostComposer: ({
@@ -170,7 +170,6 @@ it("switches the chart between the figures", async () => {
 
   const figures = screen.getByRole("group", { name: "Figure on the chart" });
 
-  // It opens on a figure with something in it, not on a flat line.
   expect(within(figures).getByRole("button", { name: /Followers/ })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -212,7 +211,6 @@ it("keeps the chart up while a saved post reloads the page", () => {
   rerender(page(7));
   expect(screen.getByRole("group", { name: "Figure on the chart" })).toBeInTheDocument();
 
-  // Another account's numbers are not a stand-in for this one's.
   rerender(page(8));
   expect(screen.queryByRole("group", { name: "Figure on the chart" })).not.toBeInTheDocument();
 });

@@ -25,21 +25,15 @@ import { useSpace } from "@/shared/hooks/use-space";
 import { cn } from "@/shared/lib/utils";
 import type { Space } from "@/shared/types";
 
-/** Circles a row may show, the +N count included — not three avatars plus it. */
+/** The most circles in a row, with the "+N" one. */
 const MAX_CIRCLES = 3;
 
 type SpaceGroup = { id: number | null; name: string | null; spaces: Space[] };
 
 /**
- * The switcher lists every space the user can reach, and that can span several
- * organizations: someone who owns their own and sits on two agencies' teams
- * sees all three organizations' spaces in one list. Grouping says which is
- * which — switching row silently changes what the header, Manage, and Invite
- * Members above it refer to.
+ * Group the spaces by organization, both in alphabetical order.
  *
- * Alphabetical throughout, organizations then spaces: the list has to sit still
- * between visits, and floating the current organization to the top moves every
- * row the moment someone switches.
+ * The current one doesn't move to the top, so the list stays the same after a switch.
  */
 export function groupSpacesByOrganization(spaces: Space[]): SpaceGroup[] {
   const groups = new Map<number | null, SpaceGroup>();
@@ -77,14 +71,6 @@ function PeopleAvatars({ people }: { people: { id: number; name: string }[] }) {
   const overflow = people.length - visible.length;
 
   return (
-    /**
-     * No `size="sm"`: that prop's `data-[size=sm]:size-6` outranks a plain
-     * `size-5` on specificity and tailwind-merge does not see the two as the
-     * same class, so the avatars sat at 24px — as heavy as the gear beside
-     * them — however small the override said they were. Sized off the base
-     * class instead, which does merge, and toned down so a row reads name
-     * first and its people second.
-     */
     <AvatarGroup className="-space-x-1">
       {visible.map((person) => {
         return (
@@ -111,7 +97,7 @@ export function SpaceSwitcher() {
   const [createOpen, setCreateOpen] = useState(false);
 
   const groups = groupSpacesByOrganization(spaces);
-  /** One organization needs no headings — the block above already names it. */
+  /** The block above already names a single organization. */
   const showsOrganizationHeadings = groups.length > 1;
 
   if (!space) {
@@ -128,16 +114,12 @@ export function SpaceSwitcher() {
               aria-description={organization?.name}
               title={space.name}
             >
-              {/* Neutral, not the brand fill the open space wears in the menu:
-                    the sidebar's one blue belongs to New post right below. */}
               <span
                 aria-hidden="true"
                 className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-sidebar-accent text-sm font-semibold text-sidebar-foreground/80"
               >
                 {space.name.charAt(0).toUpperCase()}
               </span>
-              {/* Organization over space, the eyebrow-over-headline order
-                    the page headers use. */}
               <span className="flex min-w-0 flex-1 flex-col text-left">
                 {organization && (
                   <span
@@ -157,10 +139,6 @@ export function SpaceSwitcher() {
             side={isMobile ? "bottom" : "right"}
             sideOffset={4}
           >
-            {/**
-             * The organization heads the menu because it is what every space
-             * below it belongs to.
-             */}
             {organization && (
               <>
                 <div className="flex items-center gap-3 px-2 pt-2 pb-2.5">
@@ -179,17 +157,8 @@ export function SpaceSwitcher() {
                       {organization.people.length > 1 && ` · ${organization.people.length} people`}
                     </span>
                   </div>
-                  {/**
-                   * The team sits with the organization it belongs to, not on
-                   * every space row. A roster of one is only you, so it earns
-                   * no avatars.
-                   */}
+                  {/** A team of one is only the user. */}
                   {organization.people.length > 1 && <PeopleAvatars people={organization.people} />}
-                  {/**
-                   * "Set it up" and "get people in" are the two things that
-                   * matter right after an organization exists. Team lives on
-                   * the organization, so inviting is not space-scoped.
-                   */}
                   {(isOwner || canManageTeam) && (
                     <div className="flex shrink-0 items-center">
                       {isOwner && (
@@ -246,12 +215,6 @@ export function SpaceSwitcher() {
                         }}
                         className="gap-2.5 px-2 py-1.5"
                       >
-                        {/**
-                         * The same neutral initial the trigger shows, so a row
-                         * and the button it will become read as the same thing.
-                         * The open space is marked by a check rather than a
-                         * brand fill: blue stays New post's alone.
-                         */}
                         <div
                           className={cn(
                             "flex size-7 shrink-0 items-center justify-center rounded-md border text-xs font-semibold",

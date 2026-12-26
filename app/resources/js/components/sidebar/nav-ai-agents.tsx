@@ -4,14 +4,9 @@ import { NavItem, NavListItem } from "@zilfu/design/nav";
 import { BotIcon } from "lucide-react";
 import { AssistantLogo } from "@/components/assistant-logo";
 
-/** More than this and the logos start pushing the label around. */
 const MAX_LOGOS = 3;
 
-/**
- * A shortcut to one section of the settings, because using Zilfu from an
- * assistant is worth finding without knowing it is a setting. The end of the row says whether
- * one is connected: its logo when it is, an invitation when nothing is.
- */
+/** A shortcut to the AI agents settings, with the logos of the connected assistants. */
 export function NavAiAgents() {
   const { url, props } = usePage();
   const assistants = props.connected_assistants;

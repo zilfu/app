@@ -10,12 +10,9 @@ import type { SettingsSectionId } from "@/shared/hooks/use-settings-sections";
 import { cn } from "@/shared/lib/utils";
 
 /**
- * One section of the settings: the list of sections on the sidebar's own
- * surface, and the section on the page's grey beside it.
+ * A page of the settings, next to the list of sections.
  *
- * Under 1100px the two do not fit side by side, so the list is a page of its
- * own (`/settings`) and a section shows the way back to it: here from md up,
- * and in the layout's bar below that, where the bar is already on screen.
+ * Below 1100px, the list is a page of its own and this one links back to it.
  */
 export function SettingsPage({
   section,

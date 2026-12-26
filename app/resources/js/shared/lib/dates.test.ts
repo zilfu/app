@@ -36,8 +36,6 @@ describe("formatDateTime", () => {
 });
 
 describe("formatShortDate", () => {
-  // A negative-offset zone is where UTC-midnight parsing of a date-only string
-  // shifts the rendered day backwards, so pin one for the regression to show.
   it("keeps date-only values on their calendar day regardless of timezone", () => {
     const prevTZ = process.env.TZ;
 
@@ -74,7 +72,7 @@ describe("formatShortDateTime", () => {
   });
 });
 
-/** Built off the frozen clock so "today" holds whatever timezone the suite runs in. */
+/** Based on the mocked clock, so it works in any timezone. */
 const at = (days: number, hour: number): string => {
   return (
     DateTime.now().plus({ days }).set({ hour, minute: 30, second: 0, millisecond: 0 }).toISO() ?? ""
@@ -112,7 +110,6 @@ describe("formatCalendarDateTime", () => {
     expect(formatCalendarDateTime(iso)).toBe(`Tomorrow, ${time(iso)}`);
   });
 
-  /** Calendar days, not a rolling 24 hours: 11pm tonight is still Today. */
   it("splits on the calendar day", () => {
     expect(formatCalendarDateTime(at(0, 23))).toMatch(/^Today, /);
     expect(formatCalendarDateTime(at(1, 1))).toMatch(/^Tomorrow, /);

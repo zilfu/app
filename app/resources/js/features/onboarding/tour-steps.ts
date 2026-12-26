@@ -1,24 +1,16 @@
 export type TourStep = {
-  /** The `data-tour` value of the element the step points at. */
+  /** The element to point at, by its `data-tour` value. */
   target: string;
   title: string;
   body: string;
-  /** Which side of the target the card opens on. */
+  /** The side of the target the card opens on. */
   side: "right" | "bottom";
   align?: "start" | "center" | "end";
-  /**
-   * A `data-tour` link the cursor clicks first when it leads to another page:
-   * the target itself for a nav row, or the row that reaches a page-level
-   * target. Skipped when its page is already the one showing.
-   */
+  /** The link to click first, when the target is on another page. */
   via?: string;
 };
 
-/**
- * The tour, in the order the week runs: connect, write, schedule, reply,
- * measure, hand some of it to an assistant, then where the setup lives. A step whose element is not on screen
- * for this user (no permission for it) is dropped when the tour starts.
- */
+/** The steps of the tour. The ones without a target on the page are skipped. */
 export const TOUR_STEPS: TourStep[] = [
   {
     target: "connect",

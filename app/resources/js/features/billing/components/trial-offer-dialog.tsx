@@ -19,13 +19,10 @@ const stayOpen = (event: Event) => {
 };
 
 /**
- * The free trial, presented to a new owner as already theirs: "you've got a
- * trial", and one button that acknowledges it rather than a choice to make.
- * Pressing it is what starts the Stripe trial behind the scenes.
+ * The dialog that starts the free trial of a new owner.
  *
- * Deliberately impossible to dismiss: with no plan there is nothing to connect
- * or publish. The browser's timezone goes along, so the new workspace starts
- * on local time; the server answers with a full page visit, which clears it.
+ * It can't be closed, because nothing works without a plan. The browser's timezone
+ * becomes the space's.
  */
 export function TrialOfferDialog() {
   const { trial_offer: offer, flash } = usePage().props;

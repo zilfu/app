@@ -14,10 +14,7 @@ export interface SettingsListProps {
 
 type Hint = { text: string; tone?: "error" | "warning" };
 
-/**
- * Every section as a row, for a screen too narrow to keep the list beside the
- * section. Each row says how things stand, so a glance can be the whole visit.
- */
+/** The sections as a list of its own, for small screens. */
 export function SettingsList({ slot_count, webhook_count }: SettingsListProps) {
   const groups = useSettingsSections();
   const hints = useHints({ slot_count, webhook_count });
@@ -73,7 +70,7 @@ export function SettingsList({ slot_count, webhook_count }: SettingsListProps) {
   );
 }
 
-/** How each section stands, in a word or two. A section with nothing to say has none. */
+/** Get the short status of each section, if it has one. */
 function useHints({
   slot_count,
   webhook_count,

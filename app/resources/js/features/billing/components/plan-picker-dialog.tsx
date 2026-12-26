@@ -1,6 +1,6 @@
 import { usePage } from "@inertiajs/react";
 import { CheckoutProvider } from "@stripe/react-stripe-js/checkout";
-// The plain entry point loads Stripe.js on every page, as soon as it is imported.
+// The normal import would load Stripe.js on every page.
 import { loadStripe } from "@stripe/stripe-js/pure";
 import {
   Dialog,
@@ -55,13 +55,10 @@ function errorMessage(error: unknown): string {
 }
 
 /**
- * Choosing a plan and paying for it, as a dialog over the app rather than a
- * page of its own.
+ * The dialog to choose a plan and pay for it.
  *
- * Two ways in. An owner with no plan (trial ended, or never had one) sees it
- * over every page and cannot dismiss it, since there is nothing to do in the
- * app without one. A trialist opens it from an Upgrade button and can close
- * it: paying starts the plan today and ends the trial.
+ * An owner without a plan can't close it. During the trial it can be closed, and paying
+ * ends the trial.
  */
 export function PlanPickerDialog() {
   const { plan_picker: picker } = usePage().props;
@@ -95,7 +92,7 @@ export function PlanPickerDialog() {
   );
 }
 
-/** Mounted only while open, so Stripe.js loads when someone is about to pay. */
+/** Only mounted while open, so that Stripe.js loads when it is needed. */
 function PlanPickerContent({ picker }: { picker: PlanPickerProps }) {
   const { plan: requested } = usePlanPicker();
   const [planKey, setPlanKey] = useState<PlanKey>(requested ?? "pro");
@@ -109,7 +106,7 @@ function PlanPickerContent({ picker }: { picker: PlanPickerProps }) {
     return false;
   });
 
-  // Stripe's iframe needs explicit colors and its own font source.
+  // Stripe's iframe can't read our CSS variables or fonts.
   const elementsOptions = useMemo(() => {
     return {
       fonts: [
@@ -144,10 +141,7 @@ function PlanPickerContent({ picker }: { picker: PlanPickerProps }) {
     });
   }, [requested, picker.trial_ended, picker.required]);
 
-  /**
-   * A Checkout Session's price is fixed, so every plan gets its own:
-   * the provider below is keyed by plan and asks for a fresh secret on switch.
-   */
+  /** A Checkout session has a fixed price, so each plan needs its own. */
   const fetchClientSecret = useCallback(async () => {
     try {
       const data = await $fetch<{ client_secret: string }>("/paywall/session", {

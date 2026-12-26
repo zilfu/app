@@ -56,26 +56,14 @@ describe("mediaIssue", () => {
     ).toMatch(/^This video is/);
   });
 
-  /**
-   * Every network scales an oversized image rather than refusing it — Meta says
-   * so outright, and LinkedIn's own pixel ceiling is met by a resize on the way
-   * out — so a big export is only a problem once it passes what we can decode
-   * to do that resizing with.
-   */
   it("passes an image far wider than any network displays", () => {
     expect(mediaIssue(media({ width: 4283, height: 6425 }), limits)).toBeNull();
   });
 
-  /** The photo this used to refuse: 6048x8064 is what an iPhone shoots. */
   it("passes the picture an iPhone takes", () => {
     expect(mediaIssue(media({ width: 6048, height: 8064 }), limits)).toBeNull();
   });
 
-  /**
-   * An image between a network's limit and ours is not the user's problem — the
-   * publisher resizes a copy for that network. Only our own processing ceiling
-   * is worth mentioning, and it asks for a smaller upload, not a smaller export.
-   */
   it("says nothing about an image a network would refuse but we can resize", () => {
     expect(mediaIssue(media({ size: 8 * 1024 * 1024 }), limits)).toBeNull();
   });
@@ -101,31 +89,17 @@ describe("mediaIssue", () => {
     );
   });
 
-  /**
-   * The ordinary vertical video: 1920 tall, and no network minds. A height cap
-   * would have refused the single most common thing anyone uploads.
-   */
   it("passes a vertical video taller than the width limit", () => {
     const vertical = media({ type: "video", mime: "video/mp4", width: 1080, height: 2340 });
 
     expect(mediaIssue(vertical, limits)).toBeNull();
   });
 
-  /**
-   * A stored zero is a row nobody measured at ingest, not a file we opened and
-   * failed to read — a difference only the server can settle, and it does, by
-   * measuring the row on save. Refusing it here would block the very request
-   * that repairs it, leaving an old post uneditable down to its caption.
-   */
   it("lets an image the server has yet to measure through", () => {
     expect(mediaIssue(media({ width: 0, height: 0 }), limits)).toBeNull();
     expect(mediaIssue(media({ width: 0, height: 1080 }), limits)).toBeNull();
   });
 
-  /**
-   * Containers vary far more than image headers do, so a video the server could
-   * not measure is let through rather than blocked on a guess.
-   */
   it("lets an unmeasured video through", () => {
     const unmeasured = media({ type: "video", mime: "video/mp4", width: 0, height: 0 });
 
@@ -144,7 +118,6 @@ describe("mediaIssue", () => {
     expect(mediaIssue(media({ mime: "image/gif" }), limits)).toContain("image/gif");
   });
 
-  /** Imported analytics media was never ours to measure, so it is never judged. */
   it("ignores an attachment that was never measured", () => {
     const imported = media({ width: null, height: null, size: null });
 
@@ -169,7 +142,6 @@ describe("mediaIssues", () => {
     expect(firstIssue).toContain("bad.jpg");
   });
 
-  /** The strip renders before the page props arrive on a full reload. */
   it("flags nothing when the limits are not known yet", () => {
     const { issues, firstIssue } = mediaIssues([media({ width: 9000, height: 9000 })], undefined);
 
@@ -187,10 +159,6 @@ describe("uploadIssue", () => {
     expect(uploadIssue(file("photo.jpg", "image/jpeg", 12 * 1024 * 1024), limits)).toBeNull();
   });
 
-  /**
-   * Far above the publishing limits on purpose: an 12MB photo still uploads and
-   * still gets flagged in the composer. This only turns away the absurd.
-   */
   it("refuses a file past the ceiling, naming it", () => {
     const huge = file("scan.jpg", "image/jpeg", 300 * 1024 * 1024);
 
@@ -212,7 +180,6 @@ describe("uploadIssue", () => {
     expect(uploadIssue(file("anim.gif", "image/gif", 1000), limits)).toContain("image/gif");
   });
 
-  /** The picker renders before the page props arrive on a full reload. */
   it("waves everything through when the limits are not known yet", () => {
     expect(uploadIssue(file("scan.jpg", "image/jpeg", 900 * 1024 * 1024), undefined)).toBeNull();
   });
@@ -286,7 +253,6 @@ describe("shapeIssue", () => {
     expect(shapeIssue(portrait, shaped, "linkedin")).toBeNull();
   });
 
-  /** A 9:16 reel is 0.5625, and the most ordinary thing Instagram takes. */
   it("leaves a vertical video alone", () => {
     const reel = media({ type: "video", mime: "video/mp4", width: 1080, height: 1920 });
 
@@ -305,11 +271,6 @@ describe("shapeIssue", () => {
     expect(firstWarning).toBeNull();
   });
 
-  /**
-   * The composer sends one set of attachments for the whole fan-out, so a
-   * refusal here would hold LinkedIn's copy hostage to Instagram's taste in
-   * shapes. It warns instead, and the Instagram post fails on its own later.
-   */
   it("only warns when the shape suits some of the selection", () => {
     const { firstIssue, firstWarning, warnings } = mediaIssues([portrait], shaped, [
       "instagram",
@@ -328,7 +289,6 @@ describe("shapeIssue", () => {
     expect(firstWarning).toBeNull();
   });
 
-  /** A refusal outranks a shape warning: one attachment, one thing said about it. */
   it("keeps a real refusal over a shape warning", () => {
     const huge = media({ name: "huge.jpg", width: 9000, height: 9000, size: 40 * 1024 * 1024 });
     const { firstIssue, firstWarning } = mediaIssues([huge], shaped, ["instagram", "linkedin"]);

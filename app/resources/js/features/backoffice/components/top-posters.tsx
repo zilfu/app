@@ -5,10 +5,7 @@ import { cn } from "@/shared/lib/utils";
 import { useSocials } from "@/shared/platforms/use-socials";
 import type { BackofficePosters } from "../types";
 
-/**
- * Who is behind the posts: how many people posted, and the busiest ones. Post counts follow the page's status filter, so with
- * only Error selected this reads as "who is failing", not "who is active".
- */
+/** The people with the most posts, for the current status filter. */
 export function TopPosters({ posters }: { posters: BackofficePosters }) {
   const { socials } = useSocials();
   const busiest = posters.top[0]?.posts ?? 0;

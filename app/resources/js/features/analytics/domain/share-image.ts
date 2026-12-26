@@ -73,10 +73,7 @@ async function resolveAvatarDataUrl(url: string | null): Promise<string | null> 
   return pending;
 }
 
-/**
- * Satori and the embedded font files stay outside the Analytics page bundle.
- * They load only when a reader opens a chart's share preview.
- */
+/** Imported on demand, to keep Satori and its fonts out of the page's bundle. */
 export async function buildShareChartSvg(input: ShareChartImageInput): Promise<string> {
   const { renderShareChartSvg } = await import("./share-image-template");
   const avatarUrl = await resolveAvatarDataUrl(input.avatarUrl);

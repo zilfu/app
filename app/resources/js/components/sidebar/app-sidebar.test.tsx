@@ -14,9 +14,6 @@ vi.mock("@inertiajs/react", async () => {
   return await import("@/test/inertia");
 });
 
-// jsdom ships no matchMedia, and SidebarProvider's useIsMobile reaches for it.
-// Taking the viewport as an argument keeps a test that wants the phone shell
-// from leaving it stubbed that way for everything after it.
 function stubViewport(isMobile: boolean) {
   vi.stubGlobal("innerWidth", isMobile ? 375 : 1024);
   vi.stubGlobal("matchMedia", (query: string) => {
@@ -31,7 +28,6 @@ function stubViewport(isMobile: boolean) {
 
 beforeEach(() => {
   stubViewport(false);
-  // The support row only exists where a Crisp website id does.
   vi.stubGlobal("__ZILFU_TELEMETRY__", { crispWebsiteId: "website-id" });
 });
 
@@ -95,8 +91,6 @@ function renderSidebar({
   });
 
   return render(
-    // The account rows offer "Remove account", so the panel now sits under the
-    // same confirmation context the app root mounts.
     <ConfirmationProvider>
       <TooltipProvider>
         <SidebarProvider>
@@ -108,9 +102,6 @@ function renderSidebar({
   );
 }
 
-/** The Posts row goes to the calendar, where a failure is just another tile —
- * so the failure gets a control of its own, pointed at the list that can retry
- * it. Nothing to fix, nothing to show. */
 it("shortcuts to the failed posts only while publishing is broken", () => {
   const { unmount } = renderSidebar({ failedPosts: true });
 
@@ -150,7 +141,6 @@ it("groups product links and a single support menu in named navigation landmarks
   expect(within(support).getByRole("link", { name: "Feedback & Roadmap" })).toBeInTheDocument();
 });
 
-/** Whatever someone's role is, this is where signing in takes them. */
 it.each([
   { isOwner: true },
   { isOwner: false, permissions: ["approve_posts"] as SpacePermission[] },
@@ -249,10 +239,6 @@ it("shows the current workspace accounts in a separate navigation panel", () => 
   expect(account).toHaveAttribute("href", "/posts?tab=all&account_ids%5B%5D=17");
 });
 
-/**
- * Both used to open a sheet of their own holding a second copy of the platform
- * grid. The accounts page already has that grid, so they point at it instead.
- */
 it("sends the accounts action to the page that already connects accounts", () => {
   renderSidebar();
 
@@ -473,8 +459,6 @@ it("uses the panel menu and account roster in the mobile drawer", async () => {
   );
 });
 
-/** The assistant is behind a feature flag, so the row is there only for the
- * people it has been turned on for. */
 it("lists the assistant only when its feature flag is on", () => {
   const { unmount } = renderSidebar();
 
@@ -485,7 +469,6 @@ it("lists the assistant only when its feature flag is on", () => {
   expect(screen.getByRole("link", { name: "Assistant" }).getAttribute("href")).toBe("/assistant");
 });
 
-/** It is what Zilfu is promoted on, so everyone gets the row, whatever their role. */
 it("offers AI agents to everyone, and says what is connected", () => {
   const { unmount } = renderSidebar({ isOwner: false });
 
@@ -504,7 +487,6 @@ it("offers AI agents to everyone, and says what is connected", () => {
   expect(screen.queryByText("Connect")).not.toBeInTheDocument();
 });
 
-/** The list of sections is beside the section where it fits, and a page of its own where not. */
 it("opens the settings on a section only where the list fits beside it", () => {
   const { unmount } = renderSidebar();
 

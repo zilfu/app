@@ -8,7 +8,6 @@ vi.mock("@zilfu/telemetry", () => {
 });
 
 beforeEach(() => {
-  // The page's settings are read once, when the module loads.
   vi.resetModules();
 });
 

@@ -1,7 +1,7 @@
 import { type Platform, platformNetwork } from "@/shared/platforms/registry";
 import { useSocials } from "@/shared/platforms/use-socials";
 
-/** The whole platform record — prefer this when you need more than one field. */
+/** Get the platform's record. */
 export function useSocial(social?: string): Platform | undefined {
   const { socials } = useSocials();
 
@@ -12,11 +12,7 @@ export function useSocial(social?: string): Platform | undefined {
     : undefined;
 }
 
-/**
- * The network as it reads in a sentence. The inbox talks *about* the network
- * ("anyone on Facebook can see it"), never about the connect-flow product
- * ("Facebook Page"), so it must not use `platform.name`.
- */
+/** Get the name of the network, such as "Facebook" and not "Facebook Page". */
 export function useSocialNetwork(social?: string): string | undefined {
   const platform = useSocial(social);
 

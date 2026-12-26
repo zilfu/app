@@ -5,7 +5,6 @@ import { DetailSection } from "./detail-section";
 import { FactList } from "./fact-list";
 import { UserStatCard } from "./user-stat-card";
 
-/** `17 / 20`, or `17 / ∞` where the plan doesn't cap. */
 function usage(used: number, limit: number | null): string {
   return `${used} / ${limit ?? "∞"}`;
 }
@@ -15,9 +14,9 @@ function capitalize(value: string): string {
 }
 
 /**
- * The plan, what it allows and what has been spent, and the Stripe lifecycle
- * behind it. Both pools belong to the plan holder and count across every space
- * they own; a post costs one per account it targets.
+ * The plan, its usage and its subscription.
+ *
+ * The usage covers every space the owner has.
  */
 export function BillingPanel({ billing }: { billing: BackofficeBilling }) {
   const postsFull =

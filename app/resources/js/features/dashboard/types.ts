@@ -1,7 +1,4 @@
-/**
- * The shape `App\Services\Analytics\Reporting\DashboardResults` serves.
- * `tests/Feature/DashboardTest.php` is the authoritative spec.
- */
+/** The types of `App\Services\Analytics\Reporting\DashboardResults`. */
 
 export type ResultPoint = { date: string; value: number | null };
 
@@ -9,10 +6,7 @@ export type ResultFigure = {
   key: string;
   label: string;
   value: number;
-  /**
-   * `daily` is what the posts of each day earned; `level` is a standing count
-   * such as followers, known only on the days it was read.
-   */
+  /** "daily" is what each day's posts earned, and "level" is a total such as followers. */
   kind: "daily" | "level";
   points: ResultPoint[];
 };
