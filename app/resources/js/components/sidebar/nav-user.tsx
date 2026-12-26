@@ -1,4 +1,4 @@
-import { Link, router, usePage } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import { Avatar, AvatarFallback } from "@zilfu/design/avatar";
 import {
   DropdownMenu,
@@ -11,22 +11,18 @@ import {
 import { SidebarSwitcher, useSidebar } from "@zilfu/design/sidebar";
 import { toggleVariants } from "@zilfu/design/toggle";
 import {
-  Building2,
   Compass,
   Cookie,
-  CreditCard,
   LogOut,
   Monitor,
   Moon,
   ShieldIcon,
   Sun,
-  Users,
   type LucideIcon,
 } from "lucide-react";
 import { useAppearance } from "@/shared/hooks/use-appearance";
 import type { Appearance } from "@/shared/hooks/use-appearance";
 import { useInitials } from "@/shared/hooks/use-initials";
-import { usePermissions } from "@/shared/hooks/use-permissions";
 import { useProductTour } from "@/shared/hooks/use-product-tour";
 import { useSession } from "@/shared/hooks/use-session";
 import { cn } from "@/shared/lib/utils";
@@ -41,8 +37,6 @@ const THEMES: { value: Appearance; label: string; icon: LucideIcon }[] = [
 export function NavUser() {
   const { isMobile } = useSidebar();
   const { user } = useSession();
-  const { self_hosted: selfHosted } = usePage().props;
-  const { isOwner, canManageTeam } = usePermissions();
   const initials = useInitials(user?.name ?? "");
   const [appearance, setAppearance] = useAppearance();
   const { start: startTour } = useProductTour();
@@ -130,41 +124,8 @@ export function NavUser() {
             })}
           </div>
         </div>
-        {(isOwner || canManageTeam) && (
-          <>
-            <DropdownMenuSeparator />
-            {/* Workspace settings used to sit here, above Team, where it read
-                    as one of the account's own preferences. It lives on the space
-                    itself now — the gear on each row of the space switcher. */}
-            <DropdownMenuLabel className={eyebrow}>Organization</DropdownMenuLabel>
-            {canManageTeam && (
-              <DropdownMenuItem asChild>
-                <Link href="/settings/organization/team">
-                  <Users />
-                  Team
-                </Link>
-              </DropdownMenuItem>
-            )}
-            {isOwner && (
-              <DropdownMenuItem asChild>
-                <Link href="/settings/organization">
-                  <Building2 />
-                  Settings
-                </Link>
-              </DropdownMenuItem>
-            )}
-            {isOwner && !selfHosted && (
-              <DropdownMenuItem asChild>
-                <Link href="/settings/subscription">
-                  <CreditCard />
-                  Plan &amp; billing
-                </Link>
-              </DropdownMenuItem>
-            )}
-          </>
-        )}
-        {/* A group of its own: those are this account's settings, this is
-                the whole product's. Gated on administrators. */}
+        {/* Settings are not repeated here: the sidebar's own Settings row, a few
+                rows above this menu's trigger, opens all of them. */}
         {user.is_admin && (
           <>
             <DropdownMenuSeparator />

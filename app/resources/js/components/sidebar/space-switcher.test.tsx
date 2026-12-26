@@ -119,40 +119,13 @@ it("shows the organization in the selector and preserves keyboard access to swit
   expect(router.reload).toHaveBeenCalled();
 });
 
-it("opens a space's own settings from its row, on the space it was clicked for", async () => {
-  const user = await openSwitcher();
-
-  await user.click(await screen.findByRole("button", { name: "Settings for Atlas Coffee" }));
-
-  // The settings page reads the space from the cookie, so the gear has to leave
-  // it pointing at the row it was clicked on — and get there without the reload
-  // a plain switch would have kicked off.
-  expect(document.cookie).toContain("space_id=1");
-  expect(router.visit).toHaveBeenCalledWith("/settings/space");
-  expect(router.reload).not.toHaveBeenCalled();
-});
-
-it("hides the gear on a space the user only belongs to", async () => {
+/** Settings has a row of its own in the sidebar, so a row here only switches. */
+it("offers no settings on the rows, even to an owner", async () => {
   await openSwitcher();
 
-  expect(await screen.findByText("Client Space")).toBeInTheDocument();
-  expect(
-    screen.queryByRole("button", { name: "Settings for Client Space" }),
-  ).not.toBeInTheDocument();
-});
+  const row = await screen.findByRole("menuitem", { name: /Atlas Coffee/ });
 
-it("shows the workspace settings gear to a manager", async () => {
-  const user = userEvent.setup();
-
-  renderSwitcher([
-    atlasSpaces[0],
-    { ...atlasSpaces[1], role: "manager", permissions: ["manage_accounts", "manage_team"] },
-  ]);
-  await user.click(screen.getByRole("button", { name: /Atlas Coffee/ }));
-
-  expect(
-    await screen.findByRole("button", { name: "Settings for Client Space" }),
-  ).toBeInTheDocument();
+  expect(within(row).queryByRole("button")).not.toBeInTheDocument();
 });
 
 it("groups by organization, alphabetical throughout", () => {

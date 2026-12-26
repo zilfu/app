@@ -1,4 +1,4 @@
-import { Link, router, usePage } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@zilfu/design/avatar";
 import { Button } from "@zilfu/design/button";
 import {
@@ -18,7 +18,6 @@ import {
   SettingsIcon,
   UserPlusIcon,
 } from "lucide-react";
-import type { MouseEvent } from "react";
 import { Fragment, useState } from "react";
 import { SpaceFormDialog } from "@/components/sidebar/space-form-dialog";
 import { usePermissions } from "@/shared/hooks/use-permissions";
@@ -109,24 +108,7 @@ export function SpaceSwitcher() {
   const { organization, auth } = usePage().props;
   const pausedOrganizations = auth.paused_organizations ?? [];
   const { isOwner, canManageTeam } = usePermissions();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-
-  /**
-   * Settings are per-space and the page reads the space from the cookie, so the
-   * gear has to switch first and navigate after — without a reload in between,
-   * or the visit would race the reload it kicked off.
-   */
-  const openSpaceSettings = (event: MouseEvent<HTMLButtonElement>, id: number): void => {
-    event.stopPropagation();
-    setSpace(id, { reload: false });
-    setDropdownOpen(false);
-    router.visit("/settings/space");
-  };
-
-  const managesAnySpace = spaces.some((s) => {
-    return s.is_owner || s.role === "manager";
-  });
 
   const groups = groupSpacesByOrganization(spaces);
   /** One organization needs no headings — the block above already names it. */
@@ -139,7 +121,7 @@ export function SpaceSwitcher() {
   return (
     <>
       <div className="w-full min-w-0">
-        <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+        <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarSwitcher
               aria-label={`Switch workspace: ${space.name}`}
@@ -177,10 +159,7 @@ export function SpaceSwitcher() {
           >
             {/**
              * The organization heads the menu because it is what every space
-             * below it belongs to, and because its settings had no reachable
-             * home otherwise — the brand page was buried in the user menu,
-             * which reads as a personal preference rather than as something
-             * every client report is presented under.
+             * below it belongs to.
              */}
             {organization && (
               <>
@@ -289,33 +268,6 @@ export function SpaceSwitcher() {
                             aria-label="Current space"
                             className="size-3.5 shrink-0 text-muted-foreground"
                           />
-                        )}
-                        {/**
-                         * The space's own settings, reachable from the space itself.
-                         * They used to live in the user menu at the bottom of the
-                         * sidebar, next to the account's own preferences, which read
-                         * as though they belonged to the person rather than to the
-                         * workspace they were about to switch away from.
-                         *
-                         * A member's row keeps the column empty rather than closing
-                         * it up, so one un-owned space among owned ones does not drag
-                         * every gear out of line.
-                         */}
-                        {s.is_owner || s.role === "manager" ? (
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            className="text-muted-foreground hover:text-foreground"
-                            aria-label={`Settings for ${s.name}`}
-                            title="Workspace settings"
-                            onClick={(event) => {
-                              return openSpaceSettings(event, s.id);
-                            }}
-                          >
-                            <SettingsIcon className="size-3.5" />
-                          </Button>
-                        ) : (
-                          managesAnySpace && <span aria-hidden className="size-6 shrink-0" />
                         )}
                       </DropdownMenuItem>
                     );
