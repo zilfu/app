@@ -12,7 +12,10 @@ use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Description(
     "Get one connected account's full analytics report for a date range: the platform's metric ".
@@ -27,6 +30,9 @@ use Laravel\Mcp\Server\Tool;
     'list-account-posts-tool. Call list-account-analytics-tool first to discover the accounts in a '.
     'space. Defaults to the last 7 days in the organization timezone.'
 )]
+#[Title("Read an account's results")]
+#[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetAccountAnalyticsTool extends Tool
 {
     /**

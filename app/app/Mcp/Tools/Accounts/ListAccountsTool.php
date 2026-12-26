@@ -10,9 +10,15 @@ use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Description('List all connected social accounts for a space, ordered by display name.')]
+#[Title('List social accounts')]
+#[IsReadOnly]
+#[IsOpenWorld(false)]
 class ListAccountsTool extends Tool
 {
     /**

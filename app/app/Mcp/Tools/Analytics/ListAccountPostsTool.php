@@ -12,7 +12,10 @@ use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Description(
     'List every post one connected account published in a date range, one page at a time, sorted by '.
@@ -27,6 +30,9 @@ use Laravel\Mcp\Server\Tool;
     'and get-account-analytics-tool for the account-level totals. Defaults to the last 7 days in the '.
     'organization timezone, 20 posts a page, newest first — pass `sort` to rank them.'
 )]
+#[Title("List an account's published posts")]
+#[IsReadOnly]
+#[IsOpenWorld(false)]
 class ListAccountPostsTool extends Tool
 {
     /**

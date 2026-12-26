@@ -10,9 +10,15 @@ use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Description("List the next free posting times in a space, soonest first, up to nine. A time is free when it is in the space's weekly slots and no scheduled post has taken it. Pass a `timestamp_ms` as `at` to create-posts-tool or update-post-tool to schedule a post in that slot. Empty when the space has no slots.")]
+#[Title('List free posting times')]
+#[IsReadOnly]
+#[IsOpenWorld(false)]
 class ListFreeSlotsTool extends Tool
 {
     /**

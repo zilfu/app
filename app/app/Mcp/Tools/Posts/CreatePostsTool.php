@@ -18,10 +18,16 @@ use Illuminate\Support\Facades\Gate;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 #[Description('Create one or more posts in a space as a cluster. Supports drafts, scheduled posts, immediate publishing, thread replies, media attachments, and per-platform metadata.')]
+#[Title('Create, schedule or publish posts')]
+#[IsDestructive(false)]
+#[IsOpenWorld]
 class CreatePostsTool extends Tool
 {
     use ChargesPublishBudget;
