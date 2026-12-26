@@ -19,8 +19,8 @@ class ReviewCommentResource extends JsonResource
             'id' => $this->id,
             'body' => $this->body,
             'author' => [
-                'type' => 'member',
-                'name' => $this->author?->name ?: ($this->author?->email ?? 'Unknown'),
+                'type' => $this->author_name !== null ? 'client' : 'member',
+                'name' => $this->author_name ?? ($this->author?->name ?: ($this->author?->email ?? 'Unknown')),
             ],
             'created_at' => $this->created_at,
         ];

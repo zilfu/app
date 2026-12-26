@@ -95,7 +95,7 @@ class SentryFingerprint
         $value = (string) preg_replace('#/reset-password/[^\s"\'<>]+#', '/reset-password/[token]', $value);
 
         // These tokens are in the path, not the query.
-        return (string) preg_replace('#/(connect|oauth/import)/(?!done\b)[^/?\s"\'<>]+#', '/$1/[token]', $value);
+        return (string) preg_replace('#/(connect|approve|oauth/import)/(?!done\b)[^/?\s"\'<>]+#', '/$1/[token]', $value);
     }
 
     private static function fingerprint(Event $event, ?EventHint $hint): Event

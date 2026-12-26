@@ -106,6 +106,7 @@ function Activity({ review }: { review: PostReview }) {
               <div className="min-w-0 pt-0.5">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <p className="text-sm font-medium">{comment.author.name ?? "Unknown"}</p>
+                  {comment.author.type === "client" && <Badge variant="outline">Client</Badge>}
                   <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                     {relativeTime(comment.created_at)}
                   </span>
@@ -132,7 +133,8 @@ function Activity({ review }: { review: PostReview }) {
             </span>
             <div>
               <p className="text-sm font-medium">
-                {review.decided_by?.name ?? "A reviewer"}{" "}
+                {review.decided_by?.name ?? "A reviewer"}
+                {review.decided_by?.type === "client" && " (client)"}{" "}
                 {review.decision === "approved" ? "approved this post" : "sent this post back"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">

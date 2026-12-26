@@ -14,6 +14,7 @@ class ReviewComment extends Model
     protected $fillable = [
         'post_review_id',
         'user_id',
+        'author_name',
         'body',
     ];
 

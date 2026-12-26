@@ -3,9 +3,11 @@
 namespace App\Http\Resources;
 
 use App\Enums\Analytics\MetricScope;
+use App\Models\Media;
 use App\Services\Analytics\AnalyticsManager;
 use App\Services\Analytics\Metrics\MetricDefinition;
 use App\Services\Analytics\Reporting\CollectionStatus;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -25,11 +27,7 @@ class PostResource extends JsonResource
             'scheduled_at' => $this->scheduled_at,
             'published_at' => $this->published_at,
             'metadata' => $this->metadata,
-            'type' => $this->whenLoaded('media', fn () => match (true) {
-                $this->media->count() > 1 => 'carousel',
-                $this->media->count() === 1 => $this->media->first()->type->value,
-                default => 'text',
-            }),
+            'type' => $this->whenLoaded('media', fn () => self::type($this->media)),
             'cluster_id' => $this->cluster_id,
             'parent_id' => $this->parent_id,
             'user_id' => $this->user_id,
@@ -44,6 +42,20 @@ class PostResource extends JsonResource
             'media' => MediaResource::collection($this->whenLoaded('media')),
             'review' => $this->whenLoaded('review', fn () => $this->review ? new PostReviewResource($this->review) : null),
         ];
+    }
+
+    /**
+     * Get what kind of post its media make it.
+     *
+     * @param  Collection<int, Media>  $media
+     */
+    public static function type(Collection $media): string
+    {
+        return match (true) {
+            $media->count() > 1 => 'carousel',
+            $media->count() === 1 => $media->first()->type->value,
+            default => 'text',
+        };
     }
 
     /**

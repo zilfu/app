@@ -47,7 +47,25 @@ The writer can select **Withdraw to edit**. The post becomes a draft again, with
 
 ## Let a client approve posts
 
-Invite the client to your team with the **Approver** role. Under **Workspaces**, tick only theirs. They get a login and never see your other clients. [More about limiting someone](/docs/team#limit-someone-to-some-workspaces).
+There are two ways. Both only show posts that a **Creator** submitted.
+
+### With a link
+
+The client needs no account. They open the link, see the posts that are waiting in this workspace, and approve them or ask for changes.
+
+1. Open [**Approvals**](/approvals) in the client's workspace.
+2. Select **Approval link**, then **Create link**.
+3. Copy the link and send it to your client.
+
+The client types their name once. You see it next to each decision, and the writer gets an email. The client sees only posts that are waiting, and never your team's comments. We do not email the client, so tell them when there is something new. The link stays the same.
+
+> Anyone with the link can approve posts, so share it only with your client. If it reaches the wrong person, select **Replace link** or **Turn off link**.
+
+You need to be an owner or manager, and the workspace needs a paid plan. The link stops working if the person who created it leaves the team or can no longer open this workspace.
+
+### With their own login
+
+Invite the client to your team with the **Approver** role. Under **Workspaces**, tick only theirs, so they never see your other clients. [More about limiting someone](/docs/team#limit-someone-to-some-workspaces). They also get an email for each new post, and can comment.
 
 ## Keep an AI assistant in check
 

@@ -49,6 +49,13 @@ class PostReviewResource extends JsonResource
             ];
         }
 
+        if ($this->decided_by_name !== null) {
+            return [
+                'type' => 'client',
+                'name' => $this->decided_by_name,
+            ];
+        }
+
         return null;
     }
 }

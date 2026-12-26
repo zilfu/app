@@ -24,6 +24,7 @@ class PostReview extends Model
         'requested_by_user_id',
         'requested_at',
         'decided_by_user_id',
+        'decided_by_name',
         'decision',
         'decided_at',
         'publish_now',

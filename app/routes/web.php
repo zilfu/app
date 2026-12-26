@@ -29,9 +29,11 @@ use App\Http\Controllers\Web\AnalyticsAvatarController;
 use App\Http\Controllers\Web\AnalyticsExportController;
 use App\Http\Controllers\Web\AnalyticsPageController;
 use App\Http\Controllers\Web\AppRatingController;
+use App\Http\Controllers\Web\ApprovalLinkController;
 use App\Http\Controllers\Web\ApprovalsPageController;
 use App\Http\Controllers\Web\AssistantController;
 use App\Http\Controllers\Web\CheckoutCompleteController;
+use App\Http\Controllers\Web\ClientApprovalController;
 use App\Http\Controllers\Web\ConnectedAssistantController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DevToolsController;
@@ -166,6 +168,16 @@ Route::get('/connect/{token}/{social}', [ConnectLinkController::class, 'redirect
 Route::middleware(['auth', 'plan'])->group(function () {
     Route::post('/spaces/{space}/connect-links', [ConnectLinkController::class, 'store'])->whereNumber('space')->middleware('throttle:20,1,connect-links')->name('connect-links.store');
     Route::delete('/spaces/{space}/connect-links/{connectLink}', [ConnectLinkController::class, 'destroy'])->whereNumber(['space', 'connectLink'])->name('connect-links.destroy');
+});
+
+/**
+ * A client's approval page. The token is the credential, so guessing it is
+ * throttled.
+ */
+Route::middleware('throttle:approve')->group(function () {
+    Route::get('/approve/{token}', [ClientApprovalController::class, 'show'])->name('approve.show');
+    Route::post('/approve/{token}/reviews/{review}/approve', [ClientApprovalController::class, 'approve'])->whereNumber('review')->name('approve.approve');
+    Route::post('/approve/{token}/reviews/{review}/request-changes', [ClientApprovalController::class, 'requestChanges'])->whereNumber('review')->name('approve.request-changes');
 });
 
 /** CLI Authorization (loopback browser flow) */
@@ -527,6 +539,8 @@ Route::middleware(['auth', 'plan'])->group(function () {
     })->middleware(['space', 'writer'])->name('accounts.page');
 
     /** Approvals */
+    Route::post('/spaces/{space}/approval-link', [ApprovalLinkController::class, 'store'])->whereNumber('space')->middleware('throttle:20,1,approval-link')->name('approval-link.store');
+    Route::delete('/spaces/{space}/approval-link', [ApprovalLinkController::class, 'destroy'])->whereNumber('space')->name('approval-link.destroy');
     Route::post('/spaces/{space}/reviews/submit', [PostReviewController::class, 'submit'])->whereNumber('space')->name('reviews.submit');
     Route::post('/spaces/{space}/reviews/{post}/approve', [PostReviewController::class, 'approve'])->whereNumber(['space', 'post'])->middleware('throttle:publish')->name('reviews.approve');
     Route::post('/spaces/{space}/reviews/{post}/request-changes', [PostReviewController::class, 'requestChanges'])->whereNumber(['space', 'post'])->name('reviews.request-changes');

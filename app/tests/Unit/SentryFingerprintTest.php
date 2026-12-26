@@ -110,6 +110,11 @@ it('cuts client connect tokens out of the request url', function () {
     expect($request['url'])->toBe('https://zilfu.test/connect/[token]/threads?x=1');
 });
 
+it('cuts approval link tokens out', function () {
+    expect(sentValueOf('POST /approve/AbC123secret/reviews/4/approve failed'))
+        ->toBe('POST /approve/[token]/reviews/4/approve failed');
+});
+
 it('cuts picker tokens out but keeps the connect result page readable', function () {
     expect(sentValueOf('GET /oauth/import/tok-abc failed'))->toBe('GET /oauth/import/[token] failed')
         ->and(sentValueOf('GET /connect/done failed'))->toBe('GET /connect/done failed');

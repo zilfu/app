@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AccountResource;
 use App\Http\Resources\PostReviewResource;
+use App\Models\ApprovalLink;
 use App\Models\PostReview;
 use App\Models\Space;
+use App\Models\User;
+use App\Services\AccountQuota;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -92,6 +95,7 @@ class ApprovalsPageController extends Controller
                 'account_ids' => $selectedAccountIds->all(),
             ],
             'counts' => $counts,
+            'approval_link' => $this->approvalLink($space, $user),
             'reviews' => PostReviewResource::collection($reviews),
             // Resolve the complete response, so nested resources have the same
             // shape as in the paginated list.
@@ -99,5 +103,24 @@ class ApprovalsPageController extends Controller
                 ? PostReviewResource::make($review)->response($request)->getData(true)['data']
                 : null,
         ]);
+    }
+
+    /**
+     * Get the link for clients, or null for someone who can't manage it.
+     *
+     * @return array{available: bool, can_upgrade: bool, url: string|null}|null
+     */
+    private function approvalLink(Space $space, User $user): ?array
+    {
+        if (! $space->canManageSettingsBy($user)) {
+            return null;
+        }
+
+        return [
+            'available' => app(AccountQuota::class)->allowsConnectLinks($space->user),
+            // The plan belongs to the owner, so only they can upgrade.
+            'can_upgrade' => $space->isOwnedBy($user),
+            'url' => ApprovalLink::activeFor($space)?->url(),
+        ];
     }
 }
