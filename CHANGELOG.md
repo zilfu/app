@@ -1,3 +1,9 @@
+## [1.36.0](https://github.com/zilfu/app/compare/v1.35.0...v1.36.0) (2026-12-26)
+
+### Features
+
+* **app:** give settings their own pages and ai agents a place in the sidebar ([#107](https://github.com/zilfu/app/issues/107)) ([268afe9](https://github.com/zilfu/app/commit/268afe9a6f38274b18905ed81711272635e8901c))
+
 ## [1.35.0](https://github.com/zilfu/app/compare/v1.34.2...v1.35.0) (2026-12-26)
 
 ### Features
