@@ -124,7 +124,9 @@ export default function Page({ loaderData }: Route.ComponentProps) {
                 {article.faq.map((item) => {
                   return (
                     <div key={item.question}>
-                      <h3 className="mb-3 text-base font-semibold">{item.question}</h3>
+                      <h3 className="mb-3 text-base font-semibold wrap-anywhere">
+                        {item.question}
+                      </h3>
                       <MarkdownContent html={item.html} />
                     </div>
                   );
