@@ -22,7 +22,7 @@ it('authenticates a user with valid credentials', function () {
     $this->post('/signin', [
         'email' => $user->email,
         'password' => 'password',
-    ])->assertRedirect('/posts');
+    ])->assertRedirect('/dashboard');
 
     $this->assertAuthenticatedAs($user);
 });
@@ -33,7 +33,7 @@ it('authenticates with a mixed-case email', function () {
     $this->post('/signin', [
         'email' => 'Jane@Example.com',
         'password' => 'password',
-    ])->assertRedirect('/posts');
+    ])->assertRedirect('/dashboard');
 
     $this->assertAuthenticatedAs($user);
 });
@@ -71,5 +71,5 @@ it('redirects authenticated users away from sign-in', function () {
 
     $this->actingAs($user)
         ->get('/signin')
-        ->assertRedirect('/posts');
+        ->assertRedirect('/dashboard');
 });

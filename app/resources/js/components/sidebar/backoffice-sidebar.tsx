@@ -99,7 +99,7 @@ export function BackofficeSidebar({ className, ...props }: React.ComponentProps<
         <NavList>
           <NavListItem>
             <NavItem asChild>
-              <Link href="/posts">
+              <Link href="/dashboard">
                 <ArrowLeftIcon />
                 <span>Back to app</span>
               </Link>

@@ -69,6 +69,9 @@ return [
 
     'self_hosted' => (bool) env('SELF_HOSTED', false),
 
+    /** Where the dashboard sends people to review Zilfu. Blank: the feedback board. */
+    'review_url' => env('REVIEW_URL') ?: null,
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

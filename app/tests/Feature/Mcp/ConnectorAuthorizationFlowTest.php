@@ -235,7 +235,7 @@ it('returns a new Google user to consent with their free trial started', functio
      * Google already verified the address, so the paywall sends them into the
      * app, where the trial offer waits; consent stays saved for after it.
      */
-    $this->get('/paywall')->assertRedirect(route('posts', ['upgrade' => 'pro']));
+    $this->get('/paywall')->assertRedirect(route('dashboard', ['upgrade' => 'pro']));
 
     Illuminate\Support\Facades\Queue::fake();
     fakeStripeTrials();

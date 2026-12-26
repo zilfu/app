@@ -104,7 +104,7 @@ it('does not report a returning Google login', function (?string $googleId) {
     fakeGoogleUser();
     chooseMarketing();
 
-    $this->get('/auth/google/callback')->assertRedirect('/posts');
+    $this->get('/auth/google/callback')->assertRedirect('/dashboard');
 
     Http::assertNothingSent();
 })->with(['same Google account' => 'google-123', 'email account linked to Google' => null]);

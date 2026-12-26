@@ -122,7 +122,7 @@ export default function AccessSuspended({ organizations }: Props) {
 
               <div className="mt-5 flex flex-col gap-2 sm:flex-row">
                 <Button asChild className="sm:flex-1">
-                  <Link href="/posts">
+                  <Link href="/dashboard">
                     <RefreshCwIcon />
                     Check access again
                   </Link>

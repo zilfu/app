@@ -212,9 +212,9 @@ it('gives a former team member a usable owned workspace after checkout', functio
     $organization->update(['name' => 'My Business', 'timezone' => 'Europe/Malta']);
     fakeStripeCheckoutRetrieval(stripeCheckoutSession());
 
-    $this->actingAs($user)->get('/paywall')->assertRedirect(route('posts', ['upgrade' => 'pro']));
+    $this->actingAs($user)->get('/paywall')->assertRedirect(route('dashboard', ['upgrade' => 'pro']));
     $this->get('/subscription/complete?source=paywall&session_id=cs_test_123')
-        ->assertRedirect(route('posts'));
+        ->assertRedirect(route('dashboard'));
 
     $this->app['auth']->forgetGuards();
     $this->actingAs($user->fresh())->get('/posts')->assertOk();

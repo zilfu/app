@@ -8,6 +8,8 @@ updated_at: 2026-12-26
 
 [Analytics](/analytics) shows one account at a time. Choose an account and a date range, and you see how its posts did, how its audience changed, and which posts worked best. Everyone on the team can open it.
 
+The [Dashboard](/dashboard) shows the short version: views, interactions and followers over the last 30 days.
+
 Zilfu collects new numbers every 4 hours for posts from the last 90 days.
 
 ## What the numbers mean

@@ -442,6 +442,19 @@ class User extends Authenticatable
         $this->save();
     }
 
+    /** The stars this person last gave Zilfu on the dashboard, one to five. */
+    public function appRating(): ?int
+    {
+        return $this->metadata['app_rating'] ?? null;
+    }
+
+    public function rateApp(int $stars): void
+    {
+        $this->metadata = array_merge($this->metadata ?? [], ['app_rating' => $stars]);
+
+        $this->save();
+    }
+
     /**
      * Laravel's hook for the verification mail, pointed at our own Mailable so
      * it carries the app's mail layout like every other message we send.

@@ -53,5 +53,5 @@ it("keeps account details out of the backoffice sidebar", () => {
   expect(screen.queryByText("App owner only")).not.toBeInTheDocument();
   expect(screen.getByText("Backoffice")).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Backoffice" })).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Back to app" })).toHaveAttribute("href", "/posts");
+  expect(screen.getByRole("link", { name: "Back to app" })).toHaveAttribute("href", "/dashboard");
 });

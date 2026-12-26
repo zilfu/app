@@ -30,7 +30,7 @@ it('makes the first account an administrator with full access and no offer to pa
     expect($user->isAdmin())->toBeTrue();
     $this->assertAuthenticatedAs($user);
 
-    $this->get('/paywall')->assertRedirect('/posts');
+    $this->get('/paywall')->assertRedirect('/dashboard');
     $this->get('/posts')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -94,7 +94,7 @@ it('still signs in a known Google account', function () {
     $user = User::factory()->create(['google_id' => 'google-1']);
     Socialite::fake('google', (new SocialiteUser)->map(['id' => 'google-1', 'name' => $user->name, 'email' => $user->email]));
 
-    $this->get('/auth/google/callback')->assertRedirect('/posts');
+    $this->get('/auth/google/callback')->assertRedirect('/dashboard');
 
     $this->assertAuthenticatedAs($user);
 });
@@ -108,7 +108,7 @@ it('lets an invited person create an account, without making them an administrat
         ->create(['email' => 'grace@example.com']);
 
     $this->post("/invitations/{$raw}/signup", ['name' => 'Grace', 'password' => 'password123', 'password_confirmation' => 'password123'])
-        ->assertRedirect('/posts');
+        ->assertRedirect('/dashboard');
 
     $grace = User::query()->where('email', 'grace@example.com')->sole();
     $this->assertAuthenticatedAs($grace);

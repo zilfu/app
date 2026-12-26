@@ -32,6 +32,6 @@ class ProductTourController extends Controller
             $user->markProductTourSeen();
         }
 
-        return back(fallback: route('posts'));
+        return back(fallback: route('dashboard'));
     }
 }

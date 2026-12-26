@@ -28,10 +28,12 @@ use App\Http\Controllers\Reports\PublicReportController;
 use App\Http\Controllers\Web\AnalyticsAvatarController;
 use App\Http\Controllers\Web\AnalyticsExportController;
 use App\Http\Controllers\Web\AnalyticsPageController;
+use App\Http\Controllers\Web\AppRatingController;
 use App\Http\Controllers\Web\ApprovalsPageController;
 use App\Http\Controllers\Web\AssistantController;
 use App\Http\Controllers\Web\CheckoutCompleteController;
 use App\Http\Controllers\Web\ConnectedAssistantController;
+use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DevToolsController;
 use App\Http\Controllers\Web\LinkPreviewController;
 use App\Http\Controllers\Web\MediaUploadSessionController;
@@ -62,7 +64,7 @@ use Laravel\Cashier\Http\Controllers\PaymentController;
 use Laravel\Cashier\Http\Controllers\WebhookController as CashierWebhookController;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
-Route::redirect('/', '/posts')->name('home');
+Route::redirect('/', '/dashboard')->name('home');
 
 Route::get('/status', fn (PlatformStatus $status) => inertia('status', [
     'providers' => $status->providerStatuses(),
@@ -135,6 +137,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/paywall/session', [PaywallController::class, 'session'])->middleware(['billing', 'throttle:20,1,paywall-session'])->name('paywall.session');
     Route::post('/paywall/trial', [PaywallController::class, 'trial'])->middleware(['billing', 'throttle:6,1,paywall-trial'])->name('paywall.trial');
     Route::post('/tour/seen', ProductTourController::class)->middleware('throttle:6,1,tour-seen')->name('tour.seen');
+    Route::post('/rating', AppRatingController::class)->middleware('throttle:10,1,app-rating')->name('rating.store');
     Route::post('/dev/product-tour/reset', [DevToolsController::class, 'resetProductTour'])->name('dev.product-tour.reset');
     Route::get('/oauth/redirect', [OAuthController::class, 'redirect'])->middleware(['space', 'writer', 'throttle:oauth'])->name('oauth.redirect');
 });
@@ -221,7 +224,7 @@ Route::middleware(['auth', 'plan'])->group(function () {
 Route::middleware(['auth', 'plan'])->group(function () {
     Route::get('/access-suspended', function (Request $request) {
         if ($request->user()->accessibleSpaces()->exists()) {
-            return redirect()->route('posts');
+            return redirect()->route('dashboard');
         }
 
         $organizations = OrganizationMember::query()
@@ -237,6 +240,8 @@ Route::middleware(['auth', 'plan'])->group(function () {
 
         return inertia('access-suspended', ['organizations' => $organizations]);
     })->name('access.suspended');
+
+    Route::get('/dashboard', DashboardController::class)->middleware('space')->name('dashboard');
 
     Route::get('/approvals', ApprovalsPageController::class)->middleware('space')->name('approvals.index');
     Route::get('/approvals/{review}', ApprovalsPageController::class)->whereNumber('review')->middleware('space')->name('approvals.show');

@@ -5,6 +5,7 @@ import {
   BarChart3Icon,
   ClipboardCheckIcon,
   FileTextIcon,
+  LayoutDashboardIcon,
   LinkIcon,
   MessagesSquareIcon,
   SparklesIcon,
@@ -61,10 +62,17 @@ export function AppSidebar({ className, ...props }: React.ComponentProps<typeof 
         }
       : undefined;
 
+    const dashboard: NavItem = {
+      title: "Dashboard",
+      url: "/dashboard",
+      icon: LayoutDashboardIcon,
+    };
+
     if (isReadOnly) {
       return [
         {
           items: [
+            dashboard,
             {
               title: "Posts",
               url: postsUrl,
@@ -80,6 +88,7 @@ export function AppSidebar({ className, ...props }: React.ComponentProps<typeof 
 
     // Ordered as the week runs: what you do daily first, what you set up once last.
     const loopItems: NavItem[] = [
+      dashboard,
       ...(!isReviewer
         ? [
             {

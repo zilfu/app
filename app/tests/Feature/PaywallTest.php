@@ -88,7 +88,7 @@ it('lets a verified new owner into the app, with the trial offer over it', funct
     $user = User::factory()->withoutPlan()->create();
     Space::factory()->for($user)->create();
 
-    $this->actingAs($user)->get('/paywall')->assertRedirect(route('posts', ['upgrade' => 'pro']));
+    $this->actingAs($user)->get('/paywall')->assertRedirect(route('dashboard', ['upgrade' => 'pro']));
 
     $this->actingAs($user)
         ->get('/posts')
@@ -127,7 +127,7 @@ it('starts the Stripe trial from the offer and goes on into the app', function (
 
     $this->actingAs($user)
         ->post('/paywall/trial', ['timezone' => 'Europe/Rome'])
-        ->assertRedirect(route('posts'))
+        ->assertRedirect(route('dashboard'))
         ->assertSessionHas('ph_events', fn (array $events) => $events[0]['name'] === 'trial_started');
 
     $user->refresh();
@@ -147,7 +147,7 @@ it('ignores a timezone PHP does not recognise when starting the trial', function
     fakeStripeTrials();
     $user = User::factory()->withoutPlan()->create();
 
-    $this->actingAs($user)->post('/paywall/trial', ['timezone' => 'Mars/Olympus_Mons'])->assertRedirect(route('posts'));
+    $this->actingAs($user)->post('/paywall/trial', ['timezone' => 'Mars/Olympus_Mons'])->assertRedirect(route('dashboard'));
 
     expect($user->currentOrganization()->timezone)->toBe('UTC');
 });
@@ -196,8 +196,8 @@ it('skips confirming the email where verification is switched off', function () 
     config(['auth.verify_email_before_trial' => false]);
     $user = User::factory()->withoutPlan()->unverified()->create();
 
-    $this->actingAs($user)->get('/paywall')->assertRedirect(route('posts', ['upgrade' => 'pro']));
-    $this->actingAs($user)->post('/paywall/trial')->assertRedirect(route('posts'));
+    $this->actingAs($user)->get('/paywall')->assertRedirect(route('dashboard', ['upgrade' => 'pro']));
+    $this->actingAs($user)->post('/paywall/trial')->assertRedirect(route('dashboard'));
 
     expect($user->fresh()->subscription('default')->onTrial())->toBeTrue();
 });
@@ -219,7 +219,7 @@ it('offers the trial once the emailed link is opened', function () {
     $this->actingAs($user)->get($url)->assertRedirect(route('paywall'));
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
 
-    $this->actingAs($user->fresh())->get('/paywall')->assertRedirect(route('posts', ['upgrade' => 'pro']));
+    $this->actingAs($user->fresh())->get('/paywall')->assertRedirect(route('dashboard', ['upgrade' => 'pro']));
 });
 
 it('tries the confirmation mail again when it could not be sent', function () {
@@ -272,7 +272,7 @@ it('resends the link on request and leaves verified users on the paywall path', 
 it('shows the plan picker, preselected, once the trial is used', function () {
     $user = paywallUser();
 
-    $this->actingAs($user)->get('/paywall?plan=business')->assertRedirect(route('posts', ['upgrade' => 'business']));
+    $this->actingAs($user)->get('/paywall?plan=business')->assertRedirect(route('dashboard', ['upgrade' => 'business']));
 
     $this->actingAs($user)
         ->get('/posts?upgrade=business')
@@ -298,7 +298,7 @@ it('greets a returning customer with plans, not a trial that ended', function ()
 it('preselects Pro when the requested plan is not for sale', function () {
     $this->actingAs(paywallUser())
         ->get('/paywall?plan=free')
-        ->assertRedirect(route('posts', ['upgrade' => 'pro']));
+        ->assertRedirect(route('dashboard', ['upgrade' => 'pro']));
 });
 
 it('gives a churned customer plans rather than a free week', function () {
@@ -332,7 +332,7 @@ it('starts no trial for an invited teammate, who rides the owner plan', function
         'joined_at' => now(),
     ]);
 
-    $this->actingAs($member)->get('/paywall')->assertRedirect(route('posts'));
+    $this->actingAs($member)->get('/paywall')->assertRedirect(route('dashboard'));
 
     expect($member->fresh()->trial_started_at)->toBeNull();
 });
@@ -340,7 +340,7 @@ it('starts no trial for an invited teammate, who rides the owner plan', function
 it('starts no trial for a legacy Free account', function () {
     $user = User::factory()->create();
 
-    $this->actingAs($user)->get('/paywall')->assertRedirect(route('posts'));
+    $this->actingAs($user)->get('/paywall')->assertRedirect(route('dashboard'));
 
     expect($user->fresh()->trial_started_at)->toBeNull();
 });
@@ -349,7 +349,7 @@ it('offers a trialist the plan picker to open on demand', function () {
     $user = User::factory()->withoutPlan()->onFreeTrial()->create();
     Space::factory()->for($user)->create();
 
-    $this->actingAs($user)->get('/paywall?plan=business')->assertRedirect(route('posts', ['upgrade' => 'business']));
+    $this->actingAs($user)->get('/paywall?plan=business')->assertRedirect(route('dashboard', ['upgrade' => 'business']));
 
     $this->actingAs($user)
         ->get('/posts')
@@ -376,7 +376,7 @@ it('lets a user with a plan through', function () {
     $user = User::factory()->create();
     Space::factory()->for($user)->create();
 
-    $this->actingAs($user)->get('/paywall')->assertRedirect(route('posts'));
+    $this->actingAs($user)->get('/paywall')->assertRedirect(route('dashboard'));
 });
 
 it('lets someone without a plan look but not act', function () {
@@ -468,5 +468,5 @@ it('continues into the app after a paywall checkout', function () {
 
     $this->actingAs($user)
         ->get('/subscription/complete?source=paywall')
-        ->assertRedirect(route('posts'));
+        ->assertRedirect(route('dashboard'));
 });

@@ -14,7 +14,7 @@ test('email sign-in records activity without changing the profile timestamp', fu
     $this->post('/signin', [
         'email' => $user->email,
         'password' => 'password',
-    ])->assertRedirect('/posts');
+    ])->assertRedirect('/dashboard');
 
     expect($user->fresh()->last_activity_at?->toDateTimeString())->toBe(now()->toDateTimeString())
         ->and($user->fresh()->updated_at)->toEqual($updatedAt);
