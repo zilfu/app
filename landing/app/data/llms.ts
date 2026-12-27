@@ -222,12 +222,12 @@ export const llmsSections = {
     {
       path: "/channels/facebook",
       label: "Facebook",
-      blurb: "Publish and schedule Facebook posts.",
+      blurb: "Publish and schedule posts, Reels and Stories on Facebook Pages.",
     },
     {
       path: "/channels/instagram",
       label: "Instagram",
-      blurb: "Publish and schedule Instagram posts.",
+      blurb: "Publish and schedule Instagram posts, carousels, Reels and Stories.",
     },
     { path: "/channels/threads", label: "Threads", blurb: "Publish and schedule Threads posts." },
     { path: "/channels/tiktok", label: "TikTok", blurb: "Publish and schedule TikTok posts." },

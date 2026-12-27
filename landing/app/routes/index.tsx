@@ -728,10 +728,10 @@ const showcase = [
 ];
 
 const channels = [
-  { id: "instagram" as const, name: "Instagram", body: "Reels, carousels and photos" },
+  { id: "instagram" as const, name: "Instagram", body: "Reels, Stories and carousels" },
   { id: "tiktok" as const, name: "TikTok", body: "Videos and photo carousels" },
   { id: "linkedin" as const, name: "LinkedIn", body: "Profiles and company pages" },
-  { id: "facebook" as const, name: "Facebook", body: "Page posts, photos and Reels" },
+  { id: "facebook" as const, name: "Facebook", body: "Page posts, Reels and Stories" },
   { id: "pinterest" as const, name: "Pinterest", body: "Image and video pins" },
   { id: "threads" as const, name: "Threads", body: "Posts, photos and carousels" },
   { id: "x" as const, name: "X", body: "Posts, images and video" },

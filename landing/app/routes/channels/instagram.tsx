@@ -23,10 +23,10 @@ import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
 import { openGraphImage, siteOrigin } from "~/lib/meta";
 
-const pageTitle = "Instagram Scheduler: Schedule Reels, Carousels and Photos | Zilfu";
+const pageTitle = "Instagram Scheduler: Schedule Reels, Stories and Carousels | Zilfu";
 
 const description =
-  "Plan a week of Instagram Reels, carousels and photos in one sitting. Zilfu posts them on time, adds your first comment and shows you what's working.";
+  "Plan a week of Instagram Reels, Stories, carousels and photos in one sitting. Zilfu posts them on time, adds your first comment and shows you what's working.";
 
 const url = `${siteOrigin}/channels/instagram`;
 
@@ -394,7 +394,7 @@ function ApproveVisual() {
 const showcase = [
   {
     title: "Plan a week in one sitting",
-    body: "Reels, carousels and photos laid out across the week, each posting at its own time.",
+    body: "Reels, Stories, carousels and photos laid out across the week, each posting at its own time.",
     visual: <PlanVisual />,
   },
   {
@@ -503,7 +503,7 @@ export default function Page() {
             Instagram scheduler
           </p>
           <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            Schedule Instagram posts, Reels and carousels
+            Schedule Instagram posts, Reels and Stories
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
             Plan your week in one sitting and let Zilfu post it for you, on time, with your first
@@ -528,8 +528,8 @@ export default function Page() {
             </p>
           </div>
           <p className="text-2xl leading-[1.45] font-medium tracking-tight text-pretty text-muted-foreground sm:text-3xl">
-            Posting well on Instagram is more than one caption: Reels, carousels, hashtags, timing,
-            sign-off and knowing what landed.{" "}
+            Posting well on Instagram is more than one caption: Reels, Stories, carousels, hashtags,
+            timing, sign-off and knowing what landed.{" "}
             <span className="text-foreground">Zilfu keeps it together.</span> Plan on one{" "}
             <FeatureLink href="/features/scheduling" icon={CalendarDays}>
               schedule
