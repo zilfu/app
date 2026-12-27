@@ -36,7 +36,7 @@ const faq = [
   },
   {
     question: "Which networks can I connect?",
-    answer: "Threads, Instagram, TikTok, Facebook, Pinterest, LinkedIn and X.",
+    answer: "Threads, Instagram, TikTok, YouTube, Facebook, Pinterest, LinkedIn and X.",
   },
   {
     question: "How do I choose which accounts a post goes to?",

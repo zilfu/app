@@ -47,7 +47,7 @@ const faq = [
   {
     question: "Which networks can I schedule to?",
     answer:
-      "Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X. Write once, pick the accounts, and each network's own settings and limits are applied when the post goes out.",
+      "Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Threads and X. Write once, pick the accounts, and each network's own settings and limits are applied when the post goes out.",
   },
   {
     question: "What happens if a scheduled post fails?",

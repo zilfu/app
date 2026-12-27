@@ -218,7 +218,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
   {
     title: "Automation & API",
     rows: [
-      ["REST API", "Every plan", "Higher tiers", "zilfu"],
+      ["REST API", "Every plan", "None, Zapier only", "zilfu"],
       ["MCP server for AI agents", "Hosted, included", "None", "zilfu"],
     ],
   },

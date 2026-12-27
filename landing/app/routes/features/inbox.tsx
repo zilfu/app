@@ -19,7 +19,7 @@ const faq = [
   {
     question: "Which networks does the inbox cover?",
     answer:
-      "Threads, Instagram and Facebook. Comments on those accounts' posts arrive in the inbox and can be answered from it. X, LinkedIn, TikTok and Pinterest aren't covered yet, though you can still schedule to all seven.",
+      "Threads, Instagram and Facebook. Comments on those accounts' posts arrive in the inbox and can be answered from it. X, LinkedIn, TikTok, YouTube and Pinterest aren't covered yet, though you can still schedule to all eight.",
   },
   {
     question: "Does it include direct messages?",

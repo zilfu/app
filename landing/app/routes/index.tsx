@@ -28,6 +28,7 @@ import {
   FaThreads,
   FaTiktok,
   FaXTwitter,
+  FaYoutube,
 } from "react-icons/fa6";
 import { RiOpenaiFill } from "react-icons/ri";
 import { SiClaude, SiCursor, SiMake, SiZapier } from "react-icons/si";
@@ -68,7 +69,7 @@ const faq = [
   {
     question: "Which networks can I publish to?",
     answer:
-      "Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X, each with its own settings, like TikTok privacy controls and Pinterest board selection.",
+      "Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Threads and X, each with its own settings, like TikTok privacy controls and Pinterest board selection.",
   },
   {
     question: "How much does Zilfu cost?",
@@ -214,6 +215,7 @@ function N8nIcon({ className }: { className?: string }) {
 const networkLogos = [
   { label: "Instagram", icon: FaInstagram, to: "/channels/instagram" },
   { label: "TikTok", icon: FaTiktok, to: "/channels/tiktok" },
+  { label: "YouTube", icon: FaYoutube, to: "/docs/youtube" },
   { label: "Facebook", icon: FaFacebookF, to: "/channels/facebook" },
   { label: "LinkedIn", icon: FaLinkedinIn, to: "/channels/linkedin" },
   { label: "Pinterest", icon: FaPinterestP, to: "/channels/pinterest" },
@@ -399,6 +401,7 @@ const network = {
   pinterest: { icon: FaPinterestP, tone: "bg-[#e60023]" },
   threads: { icon: FaThreads, tone: "bg-black" },
   x: { icon: FaXTwitter, tone: "bg-black" },
+  youtube: { icon: FaYoutube, tone: "bg-[#ff0000]" },
 };
 
 function NetworkMark({ id, className }: { id: keyof typeof network; className?: string }) {
@@ -730,6 +733,7 @@ const showcase = [
 const channels = [
   { id: "instagram" as const, name: "Instagram", body: "Reels, Stories and carousels" },
   { id: "tiktok" as const, name: "TikTok", body: "Videos and photo carousels" },
+  { id: "youtube" as const, name: "YouTube", body: "Videos and Shorts", to: "/docs/youtube" },
   { id: "linkedin" as const, name: "LinkedIn", body: "Profiles and company pages" },
   { id: "facebook" as const, name: "Facebook", body: "Page posts, Reels and Stories" },
   { id: "pinterest" as const, name: "Pinterest", body: "Image and video pins" },
@@ -939,14 +943,14 @@ export default function Page() {
             }
             lead="Each with its own settings, from TikTok privacy to Pinterest boards."
           />
-          <ul className="mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3">
             {channels.map((channel) => {
               const Icon = network[channel.id].icon;
 
               return (
                 <li key={channel.id}>
                   <Link
-                    to={`/channels/${channel.id}`}
+                    to={channel.to ?? `/channels/${channel.id}`}
                     className="group flex h-full flex-col rounded-2xl border p-5 transition-colors hover:bg-muted/30"
                   >
                     <Icon className="size-6 text-foreground" aria-hidden />
@@ -956,7 +960,7 @@ export default function Page() {
                 </li>
               );
             })}
-            <li className="flex flex-col rounded-2xl border border-dashed p-5">
+            <li className="col-span-2 flex flex-col rounded-2xl border border-dashed p-5 sm:col-span-1">
               <Plus className="size-6 text-muted-foreground" aria-hidden />
               <span className="mt-6 font-medium">Coming soon</span>
               <span className="mt-1 text-sm text-muted-foreground">More networks on the way</span>

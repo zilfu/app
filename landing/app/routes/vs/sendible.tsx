@@ -220,7 +220,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
   {
     title: "Automation & API",
     rows: [
-      ["REST API", "Every plan", "Higher tiers", "zilfu"],
+      ["REST API", "Every plan", "Announced, not live yet", "zilfu"],
       ["MCP server for AI agents", "Hosted, included", "None", "zilfu"],
     ],
   },
@@ -490,7 +490,7 @@ const reasons = [
     label: "Developer tools",
     figure: "API and MCP included",
     body: "A documented REST API and a hosted MCP server, so your stack and your AI agents can publish directly.",
-    rival: "No MCP server; API access sits on higher tiers.",
+    rival: "No MCP server, and its publishing API isn't out yet.",
     icon: Code,
   },
 ];
