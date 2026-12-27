@@ -369,8 +369,17 @@ export interface BackofficeUserFlag {
 /** A social platform, which shows in the app when it is on and has its env variables. */
 export interface BackofficePlatform {
   id: string;
-  /** Whether its switch is on, even when `missing_env` keeps it hidden. */
+  /** Whether it is on for everyone, even when `missing_env` keeps it hidden. */
   enabled: boolean;
   /** The names of the env variables the server still needs. */
   missing_env: string[];
+  /** The number of users it was turned on for. */
+  people: number;
+}
+
+/** A social platform that is off for everyone, on a user's page. */
+export interface BackofficeUserPlatform {
+  id: string;
+  /** Whether this user has it anyway. */
+  enabled: boolean;
 }

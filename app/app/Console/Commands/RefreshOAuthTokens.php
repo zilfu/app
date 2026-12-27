@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Account;
 use App\Services\OAuth\OAuthManager;
 use Illuminate\Console\Command;
 
@@ -20,10 +19,7 @@ class RefreshOAuthTokens extends Command
          * A disabled platform has no credentials, and a refresh without them
          * could disconnect accounts.
          */
-        $accounts = Account::query()
-            ->whereIn('social', $manager->enabled())
-            ->whereNull('disconnected_at')
-            ->get();
+        $accounts = $manager->connectedAccounts($manager->supported());
 
         $isDue = fn (?array $session): bool => isset($session['access_token'], $session['expires_at'])
             && ($this->option('force') || $session['expires_at'] <= $threshold);

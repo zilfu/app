@@ -8,18 +8,16 @@ use App\Services\Analytics\Drivers\XAnalyticsDriver;
 use App\Services\OAuth\OAuthManager;
 use Illuminate\Support\Facades\Queue;
 
-it('drops a social without OAuth keys from the supported list', function () {
+it('does not collect analytics for a social without OAuth keys', function () {
+    $manager = app(AnalyticsManager::class);
+    $x = Account::factory()->x()->create();
+
+    expect($manager->collects($x))->toBeTrue();
+
     disableSocial('x');
 
-    $supported = app(AnalyticsManager::class)->supported();
-
-    expect($supported)->not->toContain('x')
-        ->and($supported)->toContain('threads');
-});
-
-it('keeps every social supported when every one has its keys', function () {
-    expect(app(AnalyticsManager::class)->supported())
-        ->toBe(['instagram', 'threads', 'tiktok', 'facebook', 'pinterest', 'x', 'linkedin', 'youtube']);
+    expect($manager->collects($x))->toBeFalse()
+        ->and($manager->collects(Account::factory()->threads()->create()))->toBeTrue();
 });
 
 it('still resolves the driver of a disabled social for backoffice debugging', function () {

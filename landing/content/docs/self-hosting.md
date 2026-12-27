@@ -121,7 +121,7 @@ The proxy must pass on the `Host`, `X-Forwarded-For`, and `X-Forwarded-Proto` he
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign in with Google. The redirect address is your address followed by `/auth/google/callback`                       |
 | `ANTHROPIC_API_KEY`                        | The assistant inside Zilfu. Turn it on at `/backoffice/flags` as well. For OpenAI or Gemini, also set `AI_PROVIDER` |
 
-The settings of each network are in [Connect networks](/docs/self-hosting-networks). To turn a network off without removing its settings, open `/backoffice/platforms`. Less common ones are in [`.env.example`](https://github.com/zilfu/app/blob/main/app/.env.example).
+The settings of each network are in [Connect networks](/docs/self-hosting-networks). To turn a network off without removing its settings, open `/backoffice/platforms`. You can still turn it on for one person, for example to test it first: open that person in `/backoffice/users`. Less common ones are in [`.env.example`](https://github.com/zilfu/app/blob/main/app/.env.example).
 
 ## Upgrade
 

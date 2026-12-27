@@ -59,7 +59,7 @@ class OAuthController extends Controller
          * A platform without OAuth keys, or switched off in the backoffice, is
          * off for connects and reconnects alike.
          */
-        if (! $manager->isEnabled($social)) {
+        if (! $manager->isEnabled($social, $space->user)) {
             $this->recordConnectFailure($social, 'redirect', 'not_enabled');
 
             return redirect()->route('settings.accounts')
@@ -174,7 +174,7 @@ class OAuthController extends Controller
         /**
          * The platform may have been switched off in the meantime.
          */
-        if (! $manager->isEnabled($social)) {
+        if (! $manager->isEnabled($social, $space->user)) {
             $this->recordConnectFailure($social, 'callback', 'not_enabled');
 
             return $context->fail($this->platformName($social).' is not available yet.');

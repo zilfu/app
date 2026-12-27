@@ -6,6 +6,7 @@ use App\Contracts\DeclaresRefreshWindow;
 use App\Contracts\OAuthDriver;
 use App\Exceptions\OAuthRefreshException;
 use App\Models\Account;
+use App\Models\User;
 use App\Services\OAuth\Drivers\BlueskyDriver;
 use App\Services\OAuth\Drivers\FacebookDriver;
 use App\Services\OAuth\Drivers\InstagramDriver;
@@ -16,6 +17,7 @@ use App\Services\OAuth\Drivers\TikTokDriver;
 use App\Services\OAuth\Drivers\XDriver;
 use App\Services\OAuth\Drivers\YouTubeDriver;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class OAuthManager
@@ -80,24 +82,65 @@ class OAuthManager
     }
 
     /**
-     * Get the socials that are on, for connecting and for analytics.
+     * Get the socials that are on for everyone, or for the given person.
      *
      * @return string[]
      */
-    public function enabled(): array
+    public function enabled(?User $owner = null): array
     {
-        return array_values(array_filter($this->supported(), $this->isEnabled(...)));
+        return array_values(array_filter(
+            $this->supported(),
+            fn (string $social): bool => $this->isEnabled($social, $owner),
+        ));
     }
 
     /**
      * Determine if a social has a driver and its OAuth keys, and is switched on
-     * in the backoffice.
+     * in the backoffice, for everyone or for the given person.
+     *
+     * The person is the owner of the space, so the whole team can use what the
+     * owner was given.
      */
-    public function isEnabled(string $social): bool
+    public function isEnabled(string $social, ?User $owner = null): bool
     {
         return isset($this->drivers[$social])
             && $this->missingEnv($social) === []
-            && $this->switches->isOn($social);
+            && ($this->switches->isOn($social)
+                || ($owner !== null && $this->switches->isPicked($social, $owner)));
+    }
+
+    /**
+     * Determine if an account's social is on for the owner of its space.
+     */
+    public function isEnabledFor(Account $account): bool
+    {
+        /**
+         * The owner only matters for a platform that is off.
+         */
+        $owner = $this->switches->isOn($account->social) ? null : $account->space?->user;
+
+        return $this->isEnabled($account->social, $owner);
+    }
+
+    /**
+     * Get the connected accounts of the given socials that are on for their
+     * owner.
+     *
+     * @param  string[]  $socials
+     * @return Collection<int, Account>
+     */
+    public function connectedAccounts(array $socials): Collection
+    {
+        $accounts = Account::query()
+            ->whereNull('disconnected_at')
+            ->whereIn('social', $socials)
+            ->get();
+
+        $accounts
+            ->reject(fn (Account $account): bool => $this->switches->isOn($account->social))
+            ->load('space.user');
+
+        return $accounts->filter($this->isEnabledFor(...))->values();
     }
 
     /**
@@ -130,7 +173,7 @@ class OAuthManager
             return;
         }
 
-        if (! $this->isEnabled($account->social)) {
+        if (! $this->isEnabledFor($account)) {
             if (Carbon::parse($session['expires_at'])->isFuture()) {
                 return;
             }

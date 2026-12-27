@@ -60,7 +60,7 @@ class FetchPostAnalytics implements ShouldQueue
      */
     public function handle(AnalyticsManager $manager, OAuthManager $oauth): void
     {
-        if (! $oauth->isEnabled($this->account->social)) {
+        if (! $oauth->isEnabledFor($this->account)) {
             return;
         }
 

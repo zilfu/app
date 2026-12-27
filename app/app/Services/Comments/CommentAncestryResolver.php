@@ -32,7 +32,7 @@ class CommentAncestryResolver
     {
         $account = $comment->account;
 
-        if (! $this->oauth->isEnabled($account->social)) {
+        if (! $this->oauth->isEnabledFor($account)) {
             return false;
         }
 

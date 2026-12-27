@@ -71,7 +71,7 @@ class SyncAccountComments implements ShouldQueue
     public function handle(CommentManager $comments, InboxCommentWriter $writer, OAuthManager $oauth): void
     {
         // Checked here too, for the jobs that were already queued.
-        if (! $oauth->isEnabled($this->account->social)) {
+        if (! $oauth->isEnabledFor($this->account)) {
             return;
         }
 

@@ -11,6 +11,7 @@ export { PlanBadge } from "./components/plan-badge";
 export { PostsList } from "./components/posts-list";
 export { TabRail } from "./components/tab-rail";
 export { UserFlags } from "./components/user-flags";
+export { UserPlatforms } from "./components/user-platforms";
 export { UserOrganizations } from "./components/user-organizations";
 export { organizationAttention, userAttention } from "./domain/attention";
 export { useDetailTab } from "./use-cases/use-detail-tab";
