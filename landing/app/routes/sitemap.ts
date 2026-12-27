@@ -12,7 +12,7 @@ type Page = [url: string, lastmod: string, priority: number, changefreq: EnumCha
 // The pages without front matter, with the day their text last changed. Google ignores the dates
 // when they are wrong, so change the date with the page. The others are added below.
 const pages: Page[] = [
-  ["/", "2026-12-26", 1.0, weekly],
+  ["/", "2026-12-27", 1.0, weekly],
   ["/pricing", "2026-12-26", 0.9, weekly],
   ["/for/agencies", "2026-12-26", 0.9, weekly],
   ["/for/business", "2026-12-26", 0.9, weekly],
@@ -46,8 +46,8 @@ const pages: Page[] = [
   ["/features/multiple-accounts", "2026-08-12", 0.8, weekly],
   ["/features/api", "2026-12-26", 0.8, weekly],
   ["/features/ai-assistant", "2026-12-26", 0.8, weekly],
-  ["/channels/facebook", "2026-12-26", 0.7, weekly],
-  ["/channels/instagram", "2026-12-26", 0.7, weekly],
+  ["/channels/facebook", "2026-12-27", 0.7, weekly],
+  ["/channels/instagram", "2026-12-27", 0.7, weekly],
   ["/channels/threads", "2026-08-12", 0.7, weekly],
   ["/channels/tiktok", "2026-12-26", 0.7, weekly],
   ["/channels/linkedin", "2026-08-12", 0.7, weekly],
