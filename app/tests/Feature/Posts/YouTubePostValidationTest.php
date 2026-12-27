@@ -343,7 +343,7 @@ it('does not name youtube in a media refusal on another platform', function () {
         ->put("/spaces/{$this->space->id}/posts/{$post->id}", [
             'media' => [['url' => $this->imageUrl, 'type' => 'gif']],
         ])
-        ->assertSessionHasErrors(['media.0.type' => 'An attachment must be an image or a video.']);
+        ->assertSessionHasErrors(['media.0.type' => 'An attachment must be an image, a video or a PDF.']);
 });
 
 it('applies the platform content ceiling on the update path', function () {

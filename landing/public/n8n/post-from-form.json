@@ -17,14 +17,14 @@
       "parameters": {
         "responseMode": "lastNode",
         "formTitle": "New post",
-        "formDescription": "Send one photo or video to your social accounts.",
+        "formDescription": "Send one photo or video to your social accounts, or a PDF to LinkedIn.",
         "formFields": {
           "values": [
             {
               "fieldLabel": "File",
               "fieldType": "file",
               "multipleFiles": false,
-              "acceptFileTypes": ".jpg,.jpeg,.png,.webp,.mp4,.mov",
+              "acceptFileTypes": ".jpg,.jpeg,.png,.webp,.mp4,.mov,.pdf",
               "requiredField": true
             },
             {
@@ -232,7 +232,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  space_id: $('Get workspace').item.json.data[0].id,\n  is_draft: $('New post form').item.json.When === 'Save as a draft' || ($('New post form').item.json.When === 'Next free posting time' && !$('Get free posting times').item.json.data[$itemIndex]),\n  at: $('New post form').item.json.When === 'Next free posting time' && $('Get free posting times').item.json.data[$itemIndex] ? $('Get free posting times').item.json.data[$itemIndex].timestamp_ms : null,\n  items: $('Get accounts').item.json.data\n    .filter(account => account.is_active && $('New post form').item.json.Networks.map(name => name.toLowerCase()).includes(account.social))\n    .map(account => ({\n      account_id: account.id,\n      social: account.social,\n      main: {\n        content: $('New post form').item.json.Caption,\n        media: [{\n          url: $('Get upload address').item.json.url,\n          type: $('New post form').item.binary.File.mimeType.startsWith('video/') ? 'video' : 'image'\n        }]\n      },\n      metadata: account.social === 'tiktok' ? { privacy_level: 'PUBLIC_TO_EVERYONE' } : null\n    }))\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  space_id: $('Get workspace').item.json.data[0].id,\n  is_draft: $('New post form').item.json.When === 'Save as a draft' || ($('New post form').item.json.When === 'Next free posting time' && !$('Get free posting times').item.json.data[$itemIndex]),\n  at: $('New post form').item.json.When === 'Next free posting time' && $('Get free posting times').item.json.data[$itemIndex] ? $('Get free posting times').item.json.data[$itemIndex].timestamp_ms : null,\n  items: $('Get accounts').item.json.data\n    .filter(account => account.is_active && $('New post form').item.json.Networks.map(name => name.toLowerCase()).includes(account.social))\n    .map(account => ({\n      account_id: account.id,\n      social: account.social,\n      main: {\n        content: $('New post form').item.json.Caption,\n        media: [{\n          url: $('Get upload address').item.json.url,\n          type: $('New post form').item.binary.File.mimeType === 'application/pdf' ? 'document' : $('New post form').item.binary.File.mimeType.startsWith('video/') ? 'video' : 'image',\n          name: $('New post form').item.binary.File.fileName\n        }]\n      },\n      metadata: account.social === 'tiktok' ? { privacy_level: 'PUBLIC_TO_EVERYONE' } : null\n    }))\n}) }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBearerAuth",
         "options": {}

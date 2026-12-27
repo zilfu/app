@@ -4,11 +4,9 @@ import { ArrowUpIcon, LoaderCircleIcon, PaperclipIcon, SquareIcon, XIcon } from 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { useMediaUpload } from "@/shared/hooks/use-media-upload";
+import { ACCEPT, mediaTypeForMime } from "@/shared/lib/media-type";
 import type { ChatMedia } from "../types";
 import { ChatMediaTile } from "./chat-media-tile";
-
-/** The same files as the post composer. */
-const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime";
 
 /** The server accepts no more in one message. */
 export const MAX_ATTACHMENTS = 10;
@@ -36,7 +34,7 @@ export function AssistantComposer({
     onSend(
       content.trim(),
       media.map((item) => {
-        return { url: item.url, type: item.type === "video" ? "video" : "image", name: item.name };
+        return { url: item.url, type: mediaTypeForMime(item.mime), name: item.name };
       }),
     );
     setContent("");
@@ -58,7 +56,7 @@ export function AssistantComposer({
       await upload(files);
     } catch {
       toast.error("Couldn't upload that file", {
-        description: "Check that it is an image or a video and try again.",
+        description: "Check that it is an image, a video or a PDF and try again.",
       });
     }
   };

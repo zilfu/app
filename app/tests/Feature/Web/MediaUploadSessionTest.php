@@ -71,6 +71,19 @@ it('stores the original filename on appended items when provided', function () {
     ]);
 });
 
+it('appends a pdf as a document', function () {
+    $session = MediaUploadSession::factory()->create();
+    $item = [
+        'url' => "https://s3.test/uploads/{$session->user_id}/deck.pdf",
+        'type' => 'document',
+        'name' => 'Five hiring tips.pdf',
+    ];
+
+    $this->postJson("/uploads/{$session->id}/append", $item)->assertOk();
+
+    expect($session->fresh()->items)->toBe([$item]);
+});
+
 it('rejects an append url that does not belong to the session user', function () {
     $session = MediaUploadSession::factory()->create();
 

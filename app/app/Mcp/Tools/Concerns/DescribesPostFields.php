@@ -17,9 +17,10 @@ trait DescribesPostFields
         return $schema->array()
             ->items($schema->object([
                 'url' => $schema->string()->required()->description('URL of a file uploaded to Zilfu, exactly as you were given it.'),
-                'type' => $schema->string()->enum(['image', 'video'])->required()->description('Media type.'),
+                'type' => $schema->string()->enum(['image', 'video', 'document'])->required()->description('Media type. A document is a PDF.'),
+                'name' => $schema->string()->description('Name of the file, if you were given it (max 255 chars).'),
             ]))
-            ->description('Images and videos uploaded to Zilfu.');
+            ->description('Files uploaded to Zilfu: images, videos, or one PDF. LinkedIn shows a PDF as a carousel of its pages. No other network takes one, and it must be the only file.');
     }
 
     private function metadataSchema(JsonSchema $schema): Type
@@ -35,7 +36,7 @@ trait DescribesPostFields
             'branded_content' => $schema->boolean(),
             'brand_organic' => $schema->boolean(),
             'board_id' => $schema->string(),
-            'title' => $schema->string()->description('Title (max 100 chars). Optional on Pinterest, required on YouTube. Cannot contain < or >.'),
+            'title' => $schema->string()->description('Title (max 100 chars). Optional on Pinterest, required on YouTube. On LinkedIn, the title readers see on a PDF: always send one with a PDF. Cannot contain < or >.'),
             'cover_image_url' => $schema->string()->description('Cover image URL.'),
             'privacy_status' => $schema->string()->enum(PostFieldRules::YOUTUBE_PRIVACY_STATUSES)->description('YouTube audience for the video. Defaults to private.'),
             'made_for_kids' => $schema->boolean()->description("YouTube's required child-directed audience declaration. Defaults to false."),

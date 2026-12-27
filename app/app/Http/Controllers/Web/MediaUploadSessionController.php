@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\MediaType;
 use App\Enums\MediaUploadSessionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\MediaUploadSession;
@@ -59,7 +60,7 @@ class MediaUploadSessionController extends Controller
 
         $data = $request->validate([
             'url' => ['required', 'string'],
-            'type' => ['required', 'in:image,video'],
+            'type' => ['required', Rule::enum(MediaType::class)],
             'name' => ['nullable', 'string', 'max:255'],
         ]);
 

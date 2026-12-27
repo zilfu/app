@@ -1,12 +1,12 @@
 ---
 title: Media
-description: Which image and video files you can post with Zilfu, how large they can be, and how the media library works.
+description: Which image, video, and PDF files you can post with Zilfu, how large they can be, and how the media library works.
 section: Using Zilfu
 order: 230
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
-Select **Media** in the composer to add images and videos. Everything you upload is kept in the workspace's library, so your team can use it again.
+Select **Media** in the composer to add images, videos, and PDFs. Everything you upload is kept in the workspace's library, so your team can use it again.
 
 ## Formats and sizes
 
@@ -17,6 +17,8 @@ Select **Media** in the composer to add images and videos. Everything you upload
 | Width                | Any                  | Up to 1920 px                     |
 
 GIF files are not supported.
+
+**PDF files** only go to LinkedIn, which shows them as a carousel. They can have up to 100 MB and 300 pages. See [Post a PDF carousel](/docs/linkedin#post-a-pdf-carousel).
 
 You can upload larger files to the library, but the composer does not let you post them.
 
@@ -59,7 +61,7 @@ It depends on the network:
 | ------------------ | ------------------------------------------------------------- |
 | Instagram, Threads | One, or several as a carousel. Images and videos can be mixed |
 | Facebook           | Several images, or one video                                  |
-| LinkedIn           | Several images, or one video                                  |
+| LinkedIn           | Several images, one video, or one PDF                         |
 | TikTok             | Several images, or one video                                  |
 | Pinterest          | One image, or one video with a cover image                    |
 | X                  | Several images, or one video                                  |
@@ -73,9 +75,11 @@ Select the bin icon on the file. Posts that already use it keep it.
 
 | Message                                               | What to do                                                                |
 | ----------------------------------------------------- | ------------------------------------------------------------------------- |
-| "… which the platforms do not accept"                 | Save it as JPEG, PNG, WebP, or MP4                                        |
+| "… which the platforms do not accept"                 | Save it as JPEG, PNG, WebP, MP4, or PDF                                   |
 | "… the maximum is … Compress it and upload it again." | Make the file smaller                                                     |
 | "… Trim it and upload it again."                      | Shorten the video, or take the network with the lowest limit off the post |
 | "… Export it narrower and upload it again."           | Export the video at 1920 px wide or less                                  |
 | "… could not be read as an image"                     | The file is damaged. Export it again                                      |
+| "… is a PDF, which only LinkedIn can publish"         | Take the other networks off the post                                      |
+| "… which must be the only file in a post"             | Remove the other files                                                    |
 | "… which Instagram does not accept"                   | Crop the image to between 4:5 and 1.91:1                                  |

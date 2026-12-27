@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Assistant;
 
+use App\Enums\MediaType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -53,7 +54,8 @@ class SendAssistantMessageRequest extends FormRequest
             // tool uses it.
             'messages.*.metadata.media' => ['array', 'max:10'],
             'messages.*.metadata.media.*.url' => ['required', 'url', 'max:2048'],
-            'messages.*.metadata.media.*.type' => ['required', Rule::in(['image', 'video'])],
+            'messages.*.metadata.media.*.type' => ['required', Rule::enum(MediaType::class)],
+            'messages.*.metadata.media.*.name' => ['nullable', 'string', 'max:255'],
         ];
     }
 

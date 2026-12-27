@@ -2,6 +2,7 @@ import { Link } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
 import { PlusIcon } from "lucide-react";
 import { AccountAvatar } from "@/components/account-avatar";
+import { DocumentPreview } from "@/components/document-preview";
 import { VideoPreview } from "@/components/video-preview";
 import { useMediaImage } from "@/shared/hooks/use-media-image";
 import { usePermissions } from "@/shared/hooks/use-permissions";
@@ -31,6 +32,10 @@ function PostPicture({ post }: { post: Post }) {
 
   if (media.type === "video") {
     return <VideoPreview src={media.url} />;
+  }
+
+  if (media.type === "document") {
+    return <DocumentPreview name={media.name} />;
   }
 
   return (

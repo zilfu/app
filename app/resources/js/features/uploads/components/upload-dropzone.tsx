@@ -1,8 +1,7 @@
 import { UploadCloud } from "lucide-react";
 import { useRef, useState } from "react";
+import { ACCEPT } from "@/shared/lib/media-type";
 import { cn } from "@/shared/lib/utils";
-
-const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime";
 
 interface Props {
   locked: boolean;
@@ -45,7 +44,7 @@ export function UploadDropzone({ locked, uploading, onFiles }: Props) {
           <span className="font-medium text-neutral-900 dark:text-neutral-100">
             {uploading ? "Uploading…" : "Drop files or click to browse"}
           </span>
-          <span className="text-xs">JPEG, PNG, WebP, MP4, MOV</span>
+          <span className="text-xs">JPEG, PNG, WebP, MP4, MOV, PDF</span>
         </button>
       )}
 

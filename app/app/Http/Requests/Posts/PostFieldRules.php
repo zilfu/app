@@ -40,7 +40,10 @@ class PostFieldRules
         return [
             $key => $rootRules,
             "{$key}.*.url" => ['required', 'string'],
-            "{$key}.*.type" => ['required', 'in:image,video'],
+            // `document` is a PDF, which only LinkedIn publishes, as a carousel of its pages. It must be the only file.
+            "{$key}.*.type" => ['required', 'in:image,video,document'],
+            // The name of the file. LinkedIn shows it on a PDF whose post has no title. A file already in the library keeps its name.
+            "{$key}.*.name" => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -63,7 +66,8 @@ class PostFieldRules
             "{$key}.branded_content" => ['nullable', 'boolean'],
             "{$key}.brand_organic" => ['nullable', 'boolean'],
             "{$key}.board_id" => ['nullable', 'string'],
-            // Used by both Pinterest and YouTube, which share this limit.
+            // Used by Pinterest, YouTube and LinkedIn documents, which share
+            // this limit.
             // YouTubePostShape and UpdatePostRequest add YouTube's own rules.
             //
             // Don't turn this into a docblock, because Scramble would publish

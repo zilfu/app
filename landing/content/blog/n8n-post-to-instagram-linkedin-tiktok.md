@@ -7,7 +7,7 @@ related:
   - how-to-schedule-social-media-posts-with-an-api
 category: Guide
 published_at: 2026-12-24
-updated_at: 2026-12-24
+updated_at: 2026-12-27
 read_minutes: 6
 author:
   name: Maria
@@ -144,7 +144,7 @@ The [API recipes](/docs/api-recipes) have each request in full. If you use Make 
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
 | `401`                                            | The key is wrong or was rotated. Copy it again, without spaces                                 |
 | "Select at least one account."                   | You have no active account on the networks you chose. Connect one in Zilfu                     |
-| "The selected mime is invalid."                  | Use JPEG, PNG, WebP, MP4 or MOV. iPhone photos in HEIC have to be converted                    |
+| "The selected mime is invalid."                  | Use JPEG, PNG, WebP, MP4, MOV or PDF. iPhone photos in HEIC have to be converted               |
 | `403` when the file is uploaded                  | The upload address only works for 15 minutes. Run the workflow again                           |
 | The post was created, but the network refused it | Open the post in Zilfu to see the reason. [Webhooks](/docs/webhooks) can tell n8n about it too |
 

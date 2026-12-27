@@ -47,7 +47,7 @@ curl "$API/media/sign" -H "$AUTH" -H "$JSON" \
   -d '{ "mime": "image/jpeg" }'
 ```
 
-The response has an `upload_url`, where you send the file, and a `url`, which you use in the post. Accepted types are `image/jpeg`, `image/png`, `image/webp`, `video/mp4`, and `video/quicktime`.
+The response has an `upload_url`, where you send the file, and a `url`, which you use in the post. Accepted types are `image/jpeg`, `image/png`, `image/webp`, `video/mp4`, `video/quicktime`, and `application/pdf`. A PDF has the type `document` in the post. Add its `name` too, because LinkedIn shows it when the post has no `metadata.title`.
 
 **2. Upload the file** within 15 minutes. The `Content-Type` must match the `mime` you asked for.
 

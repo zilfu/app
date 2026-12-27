@@ -11,14 +11,22 @@ import {
 import { limitsKeyFor } from "./stories";
 
 const limits: MediaLimits = {
-  mimes: ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime"],
-  upload: { image: 100 * 1024 * 1024, video: 2 * 1024 * 1024 * 1024 },
+  mimes: [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "video/mp4",
+    "video/quicktime",
+    "application/pdf",
+  ],
+  upload: { image: 100 * 1024 * 1024, video: 2 * 1024 * 1024 * 1024, document: 100 * 1024 * 1024 },
   image: { max_bytes: 32 * 1024 * 1024, max_pixels: 60_000_000 },
   video: {
     max_bytes: 1024 * 1024 * 1024,
     max_width: 1920,
     max_duration: 1200,
   },
+  documents: { linkedin: { max_bytes: 100 * 1024 * 1024 } },
 };
 
 function media(overrides: Partial<Media> = {}): Media {
@@ -331,5 +339,44 @@ describe("shapeIssue", () => {
 
     expect(firstIssue).toContain("huge.jpg");
     expect(firstWarning).toBeNull();
+  });
+});
+
+describe("a PDF", () => {
+  const pdf = media({
+    type: "document",
+    url: "https://cdn.test/deck.pdf",
+    name: "deck.pdf",
+    mime: "application/pdf",
+    width: 0,
+    height: 0,
+  });
+
+  it("goes to LinkedIn, or to no network yet", () => {
+    expect(mediaIssues([pdf], limits, ["linkedin"]).firstIssue).toBeNull();
+    expect(mediaIssues([pdf], limits).firstIssue).toBeNull();
+  });
+
+  it("is refused when another network is selected too", () => {
+    expect(mediaIssues([pdf], limits, ["linkedin", "instagram"]).firstIssue).toBe(
+      "deck.pdf is a PDF, which only LinkedIn can publish. Remove the file, or take the other networks off this post.",
+    );
+  });
+
+  it("is refused next to other files", () => {
+    const { issues } = mediaIssues([media(), pdf], limits, ["linkedin"]);
+
+    expect(issues).toEqual({
+      [pdf.url]:
+        "deck.pdf is a PDF, which must be the only file in a post. Remove the other files.",
+    });
+  });
+
+  it("is refused above LinkedIn's limit", () => {
+    const heavy = { ...pdf, size: 101 * 1024 * 1024 };
+
+    expect(mediaIssues([heavy], limits, ["linkedin"]).firstIssue).toBe(
+      "deck.pdf is 101MB; the maximum is 100MB. Compress it and upload it again.",
+    );
   });
 });

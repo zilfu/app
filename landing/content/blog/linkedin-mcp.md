@@ -32,7 +32,7 @@ faq:
   - q: Can Claude read my LinkedIn messages or search for people?
     a: "Not with Zilfu or the other schedulers here. Some open source servers can, by controlling a browser that is signed in as you. That is the kind that can put your account at risk."
   - q: Can Claude post a PDF carousel to LinkedIn?
-    a: "Not with Zilfu, which publishes text, images and one video. <strong>Buffer's</strong> MCP server accepts documents for LinkedIn."
+    a: "Yes, with <strong>Zilfu</strong> or <strong>Buffer</strong>. In Zilfu, ask Claude for an upload link, add your PDF, and give it a title. LinkedIn shows each page as a slide. The PDF can have up to 100 MB and 300 pages."
 ---
 
 A LinkedIn MCP server lets an AI assistant, such as Claude or ChatGPT, work with your LinkedIn account. LinkedIn's own server only posts a job, so to publish normal posts you connect your assistant to a scheduler. That takes about two minutes, and prices start at $0.
@@ -83,7 +83,7 @@ We compared six that people often find. Only five of them can publish a post.
 
 Here is a quick way to choose:
 
-- **You want it free, or you post PDF carousels:** Buffer. Its server accepts documents for LinkedIn.
+- **You want it free:** Buffer. Its free plan includes LinkedIn.
 - **You have many accounts, or clients who approve posts:** Zilfu.
 - **You want LinkedIn to react to other apps:** Zapier.
 - **You are a developer and build your own agent:** Composio. For company pages, plan to use your own LinkedIn app.
@@ -165,7 +165,7 @@ Copy one of these, and change the names and times. Always say if you mean your p
 
 > Schedule both for Thursday 14 January at 9:00, Rome time. Add the link to the article as a comment five minutes later.
 
-**Add a photo or video:**
+**Add a photo, a video or a PDF carousel:**
 
 > I want to add a photo to that draft. Give me the upload link.
 
@@ -186,7 +186,7 @@ Here is what you can publish to LinkedIn with Zilfu, and what you can't:
 | Text only                       | Yes, up to 3,000 characters      |
 | One or several images           | Yes, with text                   |
 | One video                       | Yes, with text, up to 20 minutes |
-| PDF documents and carousels     | No                               |
+| PDF documents and carousels     | Yes, one PDF of up to 300 pages  |
 | Polls                           | No                               |
 | Mentions of people or companies | No, `@name` stays normal text    |
 | Posts for your connections only | No, posts are always public      |
@@ -219,7 +219,7 @@ If a client owns the page, you don't need their password. Send them a [client li
 **Choose something else if:**
 
 - **You want a free plan.** Zilfu has a 7-day trial, without a card. Buffer has a free plan that includes LinkedIn.
-- **You often post PDF carousels, polls or mentions.** Buffer and Metricool both have documents and mentions for LinkedIn in their apps, and Metricool also has polls.
+- **You often post polls or mentions.** Buffer and Metricool both have mentions for LinkedIn in their apps, and Metricool also has polls.
 - **You want to find people, jobs or leads.** Zilfu only works with your own accounts and posts.
 - **You want the AI to be included.** Zilfu does not come with a model. You use your own Claude or ChatGPT.
 

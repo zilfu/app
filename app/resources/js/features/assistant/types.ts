@@ -1,6 +1,7 @@
 import type { UIMessage } from "ai";
+import type { MediaType } from "@/shared/types";
 
-export type ChatMedia = { url: string; type: "image" | "video"; name: string | null };
+export type ChatMedia = { url: string; type: MediaType; name: string | null };
 
 /** The server turns the attached media into URLs for the assistant. */
 export type ChatMessage = UIMessage<{ media?: ChatMedia[] }>;

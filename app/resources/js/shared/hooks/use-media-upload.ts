@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { $fetch } from "@/shared/lib/api";
+import { mediaTypeForMime } from "@/shared/lib/media-type";
 import type { Media } from "@/shared/types";
 
 export type SignResponse = {
@@ -50,7 +51,7 @@ export function useMediaUpload(options?: { signEndpoint?: string }) {
 
           return {
             id: 0,
-            type: mime.startsWith("video/") ? "video" : "image",
+            type: mediaTypeForMime(mime),
             url: sign.url,
             name: file.name || null,
             mime,

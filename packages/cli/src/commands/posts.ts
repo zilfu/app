@@ -656,6 +656,18 @@ function preflight(
     );
   }
 
+  if (
+    media.length > 1 &&
+    media.some((item) => {
+      return item.type === "document";
+    })
+  ) {
+    throw new Error(
+      `Account ${accountId} (${social}) has a PDF and other files; a PDF must be the only file.\n` +
+        "Attach the PDF alone with --media.",
+    );
+  }
+
   // LinkedIn only takes several files when they include an image.
   if (
     social === "linkedin" &&
@@ -666,7 +678,7 @@ function preflight(
   ) {
     throw new Error(
       `Account ${accountId} (linkedin) has ${media.length} media files and no image; LinkedIn only takes several files as a multi-image post.\n` +
-        "Attach a single video with --media, or include at least one image.",
+        "Attach a single video or PDF with --media, or include at least one image.",
     );
   }
 
@@ -772,7 +784,7 @@ const create = defineCommand({
     },
     title: {
       type: "string",
-      description: `Pinterest: pin title, max ${PIN_TITLE_MAX} characters`,
+      description: `Pinterest: pin title. LinkedIn: title shown on a PDF. Max ${PIN_TITLE_MAX} characters`,
     },
     link: {
       type: "string",

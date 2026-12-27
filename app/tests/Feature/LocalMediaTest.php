@@ -100,3 +100,9 @@ it('gives the browser the address media is served from', function () {
     $this->get('/signin')->assertInertia(fn (Assert $page) => $page
         ->where('media.host', 'https://social.example.com/storage'));
 });
+
+it('holds a PDF to its own upload limit', function () {
+    config(['media.limits.upload.document' => 10]);
+
+    putUpload(signUpload(User::factory()->create(), 'application/pdf')['upload_url'], str_repeat('x', 11))->assertStatus(413);
+});

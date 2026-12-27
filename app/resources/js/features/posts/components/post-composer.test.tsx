@@ -368,3 +368,48 @@ it("does not offer a photo title for TikTok videos", () => {
   );
   expect(screen.queryByRole("textbox", { name: "Photo title" })).not.toBeInTheDocument();
 });
+
+it("names the PDF of a LinkedIn post, and suggests its file name", async () => {
+  resetInertia();
+  request.mockResolvedValue({});
+  render(
+    <PostComposer
+      intent="edit"
+      open
+      onOpenChange={vi.fn()}
+      space={space}
+      canPublish
+      post={post({
+        account: account({ social: "linkedin" }),
+        media: [
+          {
+            id: 1,
+            url: "https://example.com/deck.pdf",
+            type: "document",
+            name: "final-v3.pdf",
+            mime: "application/pdf",
+            width: 0,
+            height: 0,
+            size: 1000,
+            alt: null,
+            order: 0,
+          },
+        ],
+      })}
+    />,
+  );
+  const title = screen.getByRole("textbox", { name: "Document title" });
+
+  expect(title).toHaveAttribute("placeholder", "final-v3");
+  await userEvent.type(title, "Hiring in 2027");
+  await userEvent.click(screen.getByRole("button", { name: "Update Schedule" }));
+  expect(request).toHaveBeenCalledWith(
+    "/spaces/7/posts/10",
+    expect.objectContaining({
+      body: expect.objectContaining({
+        media: [{ url: "https://example.com/deck.pdf", type: "document" }],
+        metadata: { title: "Hiring in 2027" },
+      }),
+    }),
+  );
+});

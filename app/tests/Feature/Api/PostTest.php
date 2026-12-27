@@ -191,6 +191,7 @@ it('derives the post type from its media', function (callable $attach, string $e
     'text (no media)' => [fn (Post $post) => null, 'text'],
     'single image' => [fn (Post $post) => Media::factory()->create(['post_id' => $post->id, 'type' => MediaType::Image]), 'image'],
     'single video' => [fn (Post $post) => Media::factory()->video()->create(['post_id' => $post->id]), 'video'],
+    'single PDF' => [fn (Post $post) => Media::factory()->document()->create(['post_id' => $post->id]), 'document'],
     'carousel' => [fn (Post $post) => Media::factory()->count(2)->create(['post_id' => $post->id]), 'carousel'],
 ]);
 
@@ -400,6 +401,40 @@ it('creates posts with media', function () {
 
     $post = Post::where('content', 'With media')->first();
     expect($post->media)->toHaveCount(1);
+});
+
+it('creates a LinkedIn post with a PDF, and refuses it on other networks', function () {
+    Bus::fake();
+
+    $space = Space::factory()->create();
+    $linkedin = Account::factory()->linkedin()->for($space)->create();
+    $threads = Account::factory()->threads()->for($space)->create();
+    $pdf = Media::factory()->document()->create(['user_id' => $space->user_id, 'space_id' => $space->id]);
+
+    $item = fn (Account $account): array => [
+        'account_id' => $account->id,
+        'social' => $account->social,
+        'main' => ['content' => 'With a PDF', 'media' => [['url' => $pdf->url, 'type' => 'document']]],
+        'metadata' => ['title' => 'Hiring in 2027'],
+    ];
+
+    $create = fn (array $items) => $this->actingAs($space->user)
+        ->postJson("/api/spaces/{$space->id}/posts", [
+            'at' => now()->addHour()->getTimestampMs(),
+            'space_id' => $space->id,
+            'items' => $items,
+        ]);
+
+    $create([$item($linkedin), $item($threads)])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['media' => 'which only LinkedIn can publish']);
+
+    $create([$item($linkedin)])->assertCreated();
+
+    $post = Post::where('content', 'With a PDF')->sole();
+
+    expect($post->media->sole()->type)->toBe(MediaType::Document)
+        ->and($post->metadata['title'])->toBe('Hiring in 2027');
 });
 
 it('validates store required fields', function () {

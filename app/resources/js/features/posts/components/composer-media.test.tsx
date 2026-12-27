@@ -26,6 +26,15 @@ function media(name: string, overrides: Partial<Media> = {}): Media {
 }
 
 describe("ComposerMedia", () => {
+  it("shows the name of a PDF, which has no picture", () => {
+    const pdf = media("deck.pdf", { type: "document", mime: "application/pdf" });
+
+    const { container } = render(<ComposerMedia media={[pdf]} />);
+
+    expect(screen.getByText("deck.pdf")).toBeInTheDocument();
+    expect(container.querySelector("img")).toBeNull();
+  });
+
   it("shows a thumbnail per attachment, in order", () => {
     render(<ComposerMedia media={[media("first"), media("second")]} onRemove={vi.fn()} />);
 

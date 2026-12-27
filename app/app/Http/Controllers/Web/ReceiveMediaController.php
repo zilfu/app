@@ -23,7 +23,11 @@ class ReceiveMediaController extends Controller
 
         abort_unless(is_numeric($size), 411);
 
-        $mime = in_array(pathinfo($path, PATHINFO_EXTENSION), ['mp4', 'mov'], true) ? 'video/mp4' : 'image/jpeg';
+        $mime = match (pathinfo($path, PATHINFO_EXTENSION)) {
+            'mp4', 'mov' => 'video/mp4',
+            'pdf' => 'application/pdf',
+            default => 'image/jpeg',
+        };
 
         abort_if($limits->uploadViolation((int) $size, $mime) !== null, 413);
 

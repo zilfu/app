@@ -72,16 +72,14 @@ describe("stories", () => {
 describe("ownsMetadata", () => {
   it("separates the platforms with a settings surface from those without", () => {
     expect(
-      ["threads", "tiktok", "pinterest", "youtube", "instagram", "facebook"].map((s) => {
-        return ownsMetadata(account(1, s));
-      }),
-    ).toEqual([true, true, true, true, true, true]);
+      ["threads", "tiktok", "pinterest", "youtube", "instagram", "facebook", "linkedin"].map(
+        (s) => {
+          return ownsMetadata(account(1, s));
+        },
+      ),
+    ).toEqual([true, true, true, true, true, true, true]);
 
-    expect(
-      ["x", "linkedin"].map((s) => {
-        return ownsMetadata(account(1, s));
-      }),
-    ).toEqual([false, false]);
+    expect(ownsMetadata(account(1, "x"))).toBe(false);
   });
 });
 
@@ -166,4 +164,15 @@ it("sends an explicit TikTok title only with photos", () => {
   );
   expect(metadataForAccount(tiktok, settings, [{ type: "video" }])).not.toHaveProperty("title");
   expect(metadataForAccount(tiktok, meta(), [{ type: "image" }])).not.toHaveProperty("title");
+});
+
+it("sends a LinkedIn title only with a PDF", () => {
+  const linkedin = account(1, "linkedin");
+  const settings = meta({ title: "Hiring in 2027" });
+
+  expect(metadataForAccount(linkedin, settings, [{ type: "document" }])).toEqual({
+    title: "Hiring in 2027",
+  });
+  expect(metadataForAccount(linkedin, settings, [{ type: "image" }])).toEqual({});
+  expect(metadataForAccount(linkedin, settings)).toEqual({});
 });

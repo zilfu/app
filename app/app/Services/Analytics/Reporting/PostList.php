@@ -5,6 +5,7 @@ namespace App\Services\Analytics\Reporting;
 use App\Enums\Analytics\CollectionState;
 use App\Enums\Analytics\MetricScope;
 use App\Enums\Analytics\MetricStatus;
+use App\Enums\MediaType;
 use App\Models\Account;
 use App\Models\Post;
 use App\Services\Analytics\AnalyticsManager;
@@ -453,6 +454,16 @@ class PostList
     }
 
     /**
+     * Get the first file's URL, unless it can't be shown as a picture.
+     */
+    private function thumbnail(Post $post): ?string
+    {
+        $media = $post->media->first();
+
+        return $media?->type === MediaType::Document ? null : $media?->url;
+    }
+
+    /**
      * Get the page's posts as rows, in the order of the given ids.
      *
      * @param  list<int>  $ids
@@ -489,7 +500,7 @@ class PostList
                 'permalink' => $post->metadata['permalink'] ?? null,
                 'imported' => isset($post->metadata['imported_at']),
                 'excerpt' => Str::limit((string) $post->content, self::EXCERPT_CHARS),
-                'thumbnail' => $post->media->first()?->url,
+                'thumbnail' => $this->thumbnail($post),
                 'metrics' => $this->metrics($post, $set, $columns, $health),
                 'interactions' => [
                     'total' => $serves ? $set->interactionsFor($post->analytics) : null,

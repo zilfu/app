@@ -25,7 +25,7 @@ export default function UploadsShow({ session }: Props) {
           <header className="flex flex-col gap-1">
             <h1 className="text-2xl font-semibold tracking-tight">Upload media</h1>
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              Drag and drop images or videos below. When you're done, click
+              Drag and drop images, videos or PDFs below. When you're done, click
               <span className="font-medium"> Done </span>
               and tell your assistant you've finished.
             </p>
