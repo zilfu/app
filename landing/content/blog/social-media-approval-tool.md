@@ -1,14 +1,14 @@
 ---
-title: "Social Media Approval Tool: What a Reviewer Costs"
-excerpt: "Social media approval tool pricing from five vendors' own pages: the same two that bill the reviewer as a full seat also gate approval above the entry plan."
+title: "Social Media Approval Tools: 13 Where Clients Need No Account"
+excerpt: "We compared 13 social media approval tools that let a client approve posts without an account. They cost $15 to $199 a month for two clients, with prices for 10 and 20 clients too."
 related:
+  - social-media-scheduler-pricing
   - best-hootsuite-alternatives
-  - social-media-automation-tools
-  - best-metricool-alternatives
-category: Guide
+  - white-label-social-media-management
+category: Comparison
 published_at: 2026-08-08
-updated_at: 2026-12-26
-read_minutes: 10
+updated_at: 2026-12-27
+read_minutes: 8
 author:
   name: Maria
   title: Content Lead
@@ -18,133 +18,179 @@ funnel:
   - landing.features.team
   - landing.for.agencies
 faq:
-  - q: What is a social media approval tool?
-    a: "It is software that holds a post in a pending state until a named person approves it, instead of publishing the moment someone hits schedule. A social media approval process is the sequence around it: who submits, who signs off, and what happens to a post that is sent back. The useful question is not whether a tool has one, because five of five here do. It is **what the tool caps when you add the person doing the approving**. Across five tools there are four different answers, because two of them meter the same unit."
-  - q: Which social media approval tool is cheapest for adding a client reviewer?
-    a: 'The ones that do not meter people on paid plans. **Planable bills "$33 per workspace per month" with "Unlimited users"**, Gain includes **"Send content to unlimited reviewers for approval"** on every plan, and every paid Zilfu plan includes unlimited members. Hootsuite and Agorapulse both price per user, so a reviewer is a licence.'
-  - q: Do you pay per seat for social media approvals?
-    a: "On two of the five, yes. Hootsuite states its **plans are \"sold per user (or \\\"seat\\\")\"** and Agorapulse prices **\"per user /month\"** from $79. That makes the reviewer the most expensive person per login in the workflow, because a client who approves twice a month costs the same as a manager who works in the tool daily."
-  - q: Which plan tier unlocks approval workflows?
-    a: 'Two of five gate the feature above their entry plan and a third gates the useful version. Hootsuite lists **"Review and approve content with your team"** under Advanced. Agorapulse puts **"Simple approval workflows"** on Professional. Planable ships optional approval on entry-level Basic but reserves **"Required"** for Pro, so the version that actually blocks a post is the paid step. Gain includes approval on every plan; Zilfu includes it on every paid plan.'
-  - q: What is a multi-level approval workflow?
-    a: 'A chain where a post passes more than one approver in order, and three of the five offer one. Hootsuite is most explicit: **"Hootsuite Super Admins can designate up to three layers of approvals"**, with a named **"first, second, or third approver"**. Planable describes its Enterprise version as **"Stack approval steps in the order you need them, team lead, client, legal, etc."** and Agorapulse reserves **"multi-step approval workflows"** for Custom.'
-  - q: Does Zilfu support multi-stage approvals?
-    a: "No, though the distinction matters. Zilfu is single-stage, not single-reviewer: the space owner and every member holding the approve permission can be the one to decide, but the review records one decision and there is no chain, quorum or second stage. That covers a client signing off or a lead checking a junior's work. If your process genuinely needs team lead, then client, then legal in sequence, Hootsuite, Planable Enterprise and Agorapulse Custom are built for it and Zilfu is not."
-  - q: Can a client approve posts without paying for a seat?
-    a: "In Zilfu, yes on paid plans. You can send them an approval link, which needs no account, or invite them as a workspace member holding the approve permission without the publish one. Pro, Business, and Scale include both, and unlimited members, so adding the person who signs off changes nothing on the paid bill."
-  - q: What happens to a post while it waits for approval?
-    a: "It sits in a pending state, not a draft, so it stays visible in the queue with its intended time attached. In Zilfu the monthly post quota is charged when the post is submitted, not when it is approved, deliberately: charging at both ends would bill the same post twice, and refusing at approval time is what used to publish a multi-account post to some accounts and not the rest."
-  - q: Can reviewers leave private comments?
-    a: "No, and that is deliberate. Comments carry one of two visibilities, internal or client, and a member who can only approve is clamped to client-visible notes. Internal notes are for people who can manage content. A reviewing client therefore cannot leave a remark the client side is not meant to see, which is the correct default for an outside approver."
-  - q: Is a free social media approval tool worth using?
-    a: "It depends on what the free tier meters. Free approval exists; free approval that does not meter the approver is rarer. Zilfu plans start at $19/month for 10 connected accounts, with unlimited posts, team members, approvals, and API access. Check whether the free plan caps the approver before you build a process on it."
+  - q: Which social media tools let clients approve posts without an account?
+    a: "We found 13 with a published price: <strong>Posterly, Zilfu, PostEverywhere, Pallyy, Rella, OneUp, Metricool, SocialPilot, Cloud Campaign, Gain, HeyOrca, Vista Social and Agorapulse</strong>. The client opens a link, and approves or asks for changes there."
+  - q: What is the cheapest social media approval tool?
+    a: "For two clients with 10 accounts, <strong>Posterly</strong> costs $15 a month and <strong>Zilfu</strong> $19. For 10 clients with 50 accounts, Posterly costs $49, <strong>Rella</strong> $59 for one person, <strong>Metricool</strong> $67 and Zilfu $79."
+  - q: Which approval tools have unlimited approvers?
+    a: "<strong>Zilfu</strong>, <strong>Metricool</strong>, <strong>Gain</strong> and <strong>Cloud Campaign</strong> say that they don't limit reviewers. Posterly says that clients never need a seat. On <strong>Rella</strong>, anyone with the link can approve."
+  - q: Is there a free social media approval tool?
+    a: "We found no free hosted plan that clearly includes client approval without an account. <strong>Zilfu</strong> is open source, so you can run it on your own server with no license fee. The approval link works there too."
+  - q: Can a client approve posts in Planable without an account?
+    a: "Only one post at a time, from an email. That link works for 14 days. For everything else, the client creates a free account. A public link lets people see posts and comment."
+  - q: Can a client approve posts in Buffer or Hootsuite without an account?
+    a: "We found no way to do it. In <strong>Buffer</strong>, the people who approve are users of your organization. In <strong>Hootsuite</strong>, your team can record an approval that the client gave somewhere else, such as by email."
+  - q: What happens if the client doesn't approve in time?
+    a: "It depends on the tool. In <strong>Zilfu</strong>, a post never goes out without an approval. If the client approves after the planned time, it goes out at once. <strong>Metricool</strong> waits three more hours, and then the post stays unpublished."
+  - q: Does Zilfu have approval in several steps?
+    a: "No. One person decides, and that decision counts. If a post must pass a manager, then the client, then a lawyer, look at <strong>Vista Social</strong> or Planable's Enterprise plan."
 ---
 
-Every social media approval tool here has approvals. So asking whether one supports them sorts nothing, and the question that actually changes your bill is narrower: what does the tool cap when you add the person who approves? Read five pricing pages and you get four different answers. Two of the five bill the reviewer as a full seat.
+At least 13 social media tools let a client approve posts without an account. For two clients with five accounts each, they cost from $15 to $199 a month. Posterly is the cheapest and Zilfu is next at $19.
+
+The price for more clients changes the order. Some tools charge for each client, so 10 clients can cost from $49 to $449 a month.
 
 > **Key takeaways**
 >
-> - Two of five gate approval outright, and a third charges extra for the version that blocks a post.
-> - Per seat, per workspace, per client and per account do not divide.
-> - Gain includes unlimited reviewers and asks for no client login at all, but caps both clients and team members on every tier.
-> - Zilfu is single-stage. No chains.
+> - **2 clients:** Posterly costs $15 a month, Zilfu $19 and PostEverywhere $29.
+> - **10 clients:** Posterly costs $49, Rella $59 for one person, Metricool $67 and Zilfu $79.
+> - **20 clients:** Posterly costs $49, Rella $59 for one person and Zilfu $79.
+> - **Open source:** Zilfu. You can run it on your own server, approval link included.
+> - **Several approvals in a row:** Vista Social, from $199.
+> - Planable, Loomly and Kontentino ask the client to create an account.
 
-## What does a social media approval tool actually do?
+> **Good to know:** we make Zilfu, one of the tools on this page. We list what it can't do, and when another tool is the better choice.
 
-It holds a post in a pending state until a named person signs off, instead of publishing the moment someone hits schedule. That much is common to all five compared here. What differs is everything around it: who may approve, how many of them there are, whether the post can go back with a comment, and what any of it costs.
+## What is a social media approval tool?
 
-The mechanics are worth naming because vendors describe them at very different resolutions. Planable sells approval _types_, and its Basic plan carries **"2 types of approval"** described as **"None & Optional"**, while Pro carries **"3 types"** including **"Required"** ([Planable](https://planable.io/pricing/)). An optional approval is a flag. A required one is a gate. Those are not the same product, and one is a tier upgrade away from the other. Our [Zilfu and Planable comparison](/vs/planable) puts the two side by side.
+It holds a post back until someone says yes. You write the post and choose a time. Your client sees it as it will look, and approves it or asks for changes. Only then does it go out.
 
-> **Worth knowing:** Zilfu sells one of the tools on this page, so read it as an argument rather than a verdict. What we can do instead of asking for trust is quote each vendor's own pricing page and name the unit it meters, which is what the rest of this page does.
+Most schedulers have approvals for your own team. Fewer let a client approve without a login, and that is what saves time. Nobody has to remember a password for something they do twice a month.
 
-## What gets capped when you add a reviewer?
+## Which tools let clients approve without an account, and what do they cost?
 
-Four different units across the five tools, because two of them cap the same one. None of the five pricing pages puts it this way, which is understandable: asked that question directly, two of them look expensive.
+These are prices for one person who writes the posts and pays month by month, in US dollars and without tax. We counted five accounts for each client, all on different networks. Each price is for the cheapest plan with client approval, and the tools are in order of their price for 10 clients.
 
-![List of five approval tools and the unit each caps: Hootsuite and Agorapulse cap the seat, Planable caps posts, Gain caps clients and team members, Zilfu caps connected accounts](/images/articles/approval-what-gets-capped.svg)
+| Tool                  | 2 clients, 10 accounts | 10 clients, 50 accounts | 20 clients, 100 accounts | Plan you need |
+| --------------------- | ---------------------- | ----------------------- | ------------------------ | ------------- |
+| **Posterly**          | $15                    | $49                     | $49                      | Pro           |
+| **Rella**             | $59                    | $59                     | $59                      | Premium       |
+| **Metricool**         | $67                    | $67                     | $107                     | Advanced      |
+| **Zilfu**             | $19                    | $79                     | $79                      | Any           |
+| **Pallyy**            | $35                    | $99                     | $199                     | Pro           |
+| **OneUp**             | $60                    | $180                    | $320                     | Intermediate  |
+| **Gain** \*           | $99                    | $199                    | $399                     | Any           |
+| **SocialPilot**       | $100                   | $200                    | $400                     | Premium       |
+| **Cloud Campaign**    | $98                    | $344                    | $634                     | Any           |
+| **HeyOrca** \*\*      | $118                   | About $354              | Custom                   | Basic         |
+| **Vista Social**      | $199                   | $449                    | Not listed               | Advanced      |
+| **PostEverywhere**    | $29                    | Not listed              | Not listed               | Growth        |
+| **Agorapulse** \*\*\* | $199                   | Not listed              | Not listed               | Advanced      |
 
-- **Hootsuite** caps the seat. Its plans page states they are **"sold per user (or "seat")"** ([Hootsuite](https://www.hootsuite.com/plans)).
-- **Agorapulse** caps the seat too, priced **"per user /month"**, from $79 on Standard to $149 on Advanced ([Agorapulse](https://www.agorapulse.com/pricing/)).
-- **Planable** caps posts, at 60 a workspace a month on Basic and 150 on Pro, while stating **"Unlimited users"** ([Planable](https://planable.io/pricing/)).
-- **Gain** caps clients and team members: Starter at $99 a month on annual billing covers **"up to 6 clients"** and **"Up to 3 team members"**, rising to 30 clients and 20 members on Agency Premium ([Gain](https://gainapp.com/pricing)).
-- **Zilfu** caps connected accounts, 10 on Pro to 300 on Scale, with unlimited posts on every plan.
+\* Gain only shows its prices for yearly billing. You pay more if you pay month by month.
 
-Those units do not convert into each other. A seat is a person, a workspace is a container, a client is a relationship and an account is a social profile. Dividing one by another produces a number about nothing, so this page does not rank them by price.
+\*\* HeyOrca costs $59 for each client. Its page shows 40% off from five clients, and we used that for 10.
 
-<!-- [UNIQUE INSIGHT] -->
+\*\*\* Agorapulse includes 10 accounts and five shared calendars for each person.
 
-What the units do reveal is who absorbs the reviewer. On the two per-seat tools, the reviewer arrives as a licence. That is the expensive shape, because the reviewer is by definition the lightest user in the workflow: a client who opens the tool twice a month to click approve is billed identically to a social manager living in it every day. Cost per login is worst for the person who logs in least.
+![Monthly cost of client approval for 10 clients with 50 accounts: Posterly 49 dollars, Rella 59, Metricool 67, Zilfu 79, Pallyy 99, OneUp 180, Gain 199, SocialPilot 200, Cloud Campaign 344, HeyOrca about 354 and Vista Social 449](/images/articles/approval-cost-ten-clients.svg)
 
-## Which plan tier unlocks approval?
+ContentStudio, Sked Social, Statusbrew and GoHighLevel also have approval without an account. We did not compare their prices.
 
-Two of the five put the feature above their entry plan, and a third sells the version of it that actually blocks publishing.
+For prices without approvals, see [what schedulers cost for 10 to 300 accounts](/blog/social-media-scheduler-pricing).
 
-![Chart of the plan tier at which approval unlocks: Gain on every plan, Zilfu on paid plans, Planable tiering the approval type across Basic, Pro and Enterprise, Agorapulse on Professional and Custom, Hootsuite on Advanced](/images/articles/approval-tier-gate.svg)
+## Which tools have unlimited approvers?
 
-Hootsuite puts it two steps up. **"Review and approve content with your team"** sits on its own Advanced tier, above Standard and Professional. Agorapulse splits the feature in two, putting **"Simple approval workflows"** on Agorapulse Professional and reserving **"multi-step approval workflows"** for its Custom tier. Planable is the odd one: it gates the _type_, not the feature, so Basic gets optional approval and Pro gets required.
+Zilfu, Metricool, Gain and Cloud Campaign say that they don't limit reviewers. On all 13 tools, a client who uses the link takes no paid seat.
 
-The per-seat list and the gated list are the same two names. Hootsuite and Agorapulse both bill the reviewer as a seat _and_ put approval above their entry plan, and those two facts multiply rather than add. Agorapulse prices it in public: reaching **"Simple approval workflows"** means moving from Standard at $79 to Professional at $119 per user per month, a 51% rise on every seat you already had, before the reviewer becomes one more seat at the higher rate. A five-person team goes from $395 to $595 a month to unlock the feature, then pays $119 for the client who logs in twice.
+The number of colleagues who write posts matters more for the price:
 
-Gain does not gate it by plan. Gain states **"Send content to unlimited reviewers for approval"** and **"Create unlimited approval workflows"** on every plan, spending its metering on clients instead, and it goes further than anyone here on the reviewer's own experience: **"one-click approvals, no login required for clients"** ([Gain](https://gainapp.com/)). Zilfu works both ways: a reviewer is a workspace member, or a client who opens an approval link without an account. Either is included on every paid plan without a per-seat charge.
+- **No limit on your team:** Zilfu, Metricool and Cloud Campaign.
+- **A set number:** Posterly has 3 people on Pro and 10 on Agency. SocialPilot has 6 on Premium. Gain has 3 on Starter.
+- **You pay for each person:** Rella and Agorapulse. Three people on Rella cost $177 a month, so it is only cheap if you work alone.
 
-There is a pattern here. The teams that most need approval are [agencies](/for/agencies) with clients and regulated brands with sign-off requirements, and those are exactly the buyers pushed upward by three of these five, two for approval itself and one for the version that blocks. The feature is gated where the need is highest. That is a pricing decision, not an engineering one.
+## Which one should you choose?
 
-## Is a multi-level approval chain what you actually need?
+- **You want the lowest price:** Posterly. It also checks the client's email address.
+- **Several people write posts for your clients:** Zilfu or Metricool. Both let you add your whole team.
+- **You want open source:** Zilfu. It is the only open source tool of the 13, so you can run it on your own server.
+- **You work alone with many clients:** Rella, at $59 for any number of accounts.
+- **A post needs several approvals in a row:** Vista Social.
+- **Every reviewer must say yes:** Metricool. You choose if one approval is enough, or if all must approve.
+- **Your client only answers emails:** Metricool, Gain, SocialPilot or PostEverywhere. They send the client an email when there is something to check.
 
-Probably not, but check before you buy, because it is the most expensive thing you can buy here by accident. A multi-level chain routes a post through more than one approver in sequence, and three of the five offer one. Hootsuite is the most explicit: **"Hootsuite Super Admins can designate up to three layers of approvals"**, and **"Hootsuite lets you set your approvers in a specific order. Set your first, second, or third approver"** ([Hootsuite](https://www.hootsuite.com/platform/social-media-approval-tool)). Planable describes its Enterprise version as **"Stack approval steps in the order you need them, team lead, client, legal, etc."** and Agorapulse puts **"multi-step approval workflows"** on Custom pricing only.
+## How does the client get in without an account?
 
-One person signing off? Then a chain is a tier you are paying for and not using. But if your process genuinely has legal after the client, no amount of single-stage approval substitutes for it, and the three vendors above are built for exactly that.
+This is where the tools differ most. A link that anyone can open is the easiest for your client. It is also the easiest to forward to the wrong person.
 
-<!-- [PERSONAL EXPERIENCE] -->
+| Tool               | What the client does                          | Does it check who they are?      |
+| ------------------ | --------------------------------------------- | -------------------------------- |
+| **Zilfu**          | Opens one link for all posts                  | No, they type a name             |
+| **OneUp**          | Opens a shared calendar                       | No, anyone with the link         |
+| **HeyOrca**        | Opens a link                                  | No, they pick a name from a list |
+| **Rella**          | Opens a public link                           | No, they type a name and email   |
+| **Vista Social**   | Opens a shared calendar                       | You can add a password           |
+| **Pallyy**         | Opens a shared calendar                       | Not stated                       |
+| **Cloud Campaign** | Opens a link                                  | Not stated                       |
+| **Metricool**      | Opens a link from an email                    | The link goes to their email     |
+| **SocialPilot**    | Opens a link from an email                    | The link goes to their email     |
+| **Gain**           | Opens a link from an email, good for 24 hours | The link goes to their email     |
+| **Agorapulse**     | Asks for a sign-in link by email              | Yes, by email                    |
+| **Posterly**       | Types their email, then a code                | Yes, by email                    |
+| **PostEverywhere** | Opens a link, then types a code               | Yes, by email                    |
 
-> **Our finding:** Zilfu is single-stage. We would rather say so here than let you find out in a trial. A review records one decision, with no chain, quorum or second stage, though any member holding the approve permission can be the one to make it. That covers a client signing off, or a lead checking a junior's work. It does not cover legal-after-client, and stacking that on top of a single decision would be pretending.
+Ask one more question before you choose: can you turn the link off? In Zilfu, you can replace it or turn it off at any time. HeyOrca says that its shared links can't be turned off for now.
 
-## Two details that quietly break a content approval workflow
+## Which tools need an account for the client?
 
-A post awaiting approval should behave like a scheduled post that has not been cleared yet, not like a draft. That difference is operational: a pending post keeps its intended publish time, so the queue shows what would go out, and when, if someone approved it now. Two questions decide whether a social media approval workflow holds up in practice, and both are worth putting to any vendor on this list.
+These tools have approvals too, but the client has to sign up or join your team:
 
-**Does review use up a post allowance?** Zilfu includes unlimited posts on Pro, Business, and Scale, so sending a post for review does not use a monthly post allowance or add a charge. In tools that meter posts, check whether a pending approval counts toward the limit before you queue a whole campaign.
+- **Planable:** the client creates a free account. They can also approve a single post from an email, for 14 days. People with a public link can only see posts and comment. Our [comparison with Planable](/vs/planable) has more.
+- **Loomly:** the client creates a free account.
+- **Kontentino:** you invite the client, and they count as one of your users. The smallest plan has three.
+- **Later:** people outside your team can comment from a link, but not approve.
+- **Buffer:** the people who approve are users of your organization, on the Team plan.
+- **Hootsuite:** your team can record an approval that a client gave somewhere else. See our [Hootsuite alternatives](/blog/best-hootsuite-alternatives).
 
-**What does rejection do?** Sending a post back with a comment attached is a different outcome from rejecting it outright. Zilfu returns the post with the note on it. Comments carry one of two visibilities, internal or client, and a member who can only approve is clamped to the client-visible kind, so an outside reviewer cannot accidentally leave a remark that was meant for the team.
+## How do you set up client approval?
 
-## What does each social media approval tool meter?
+The steps are similar in most tools. In Zilfu, they take a few minutes:
 
-One table, five tools, the three columns beyond the name.
+1. Create one workspace for each client, and connect their accounts.
+2. Invite the people who write posts with the [Creator role](/docs/team#roles). What they write always waits for approval.
+3. Open **Approvals** in the client's workspace. Select **Approval link**, then **Create link**.
+4. Send the link to your client. It stays the same, so they can save it.
+5. The client types their name, then approves each post or writes what should change.
 
-| Approval tool | Meters                   | Approval on entry plan         | Multi-level             |
-| ------------- | ------------------------ | ------------------------------ | ----------------------- |
-| Hootsuite     | per seat                 | no, Advanced                   | yes, up to three layers |
-| Agorapulse    | per seat                 | no, Professional               | yes, Custom tier        |
-| Planable      | posts per workspace      | optional only, Required on Pro | yes, Enterprise         |
-| Gain          | clients and team members | yes                            | not specified           |
-| Zilfu         | connected accounts       | yes                            | no, single-stage        |
+The writer gets an email with the answer. If the client asks for changes, the post becomes a draft again. The [guide to approvals](/docs/approvals) explains every step.
 
-Two rows deserve a second look. **Gain** says on its own pages that a client can approve without an account at all, which removes the friction that usually kills client sign-off. Zilfu's approval link does the same. Gain publishes no stage count, so the last column stays open. **Zilfu** is the only outright "no" in that column, and that is a scope choice, not a roadmap gap.
-
-## Which social media approval software should you pick?
-
-Match the metering to the shape of your team, in this order.
-
-1. **Count the people who will only ever approve.** If that number is above one or two and the tool prices per user, that is your dominant cost, not the base plan. This is the question that separates general content approval software from something built for a client approval process.
-2. **Check the tier, not the feature list.** Two of five here put approval above the entry plan and a third puts the blocking version there, so the row on the comparison table and the row on the invoice are different rows.
-3. **Decide whether you need a chain.** One approver and a sequence of approvers are different products at very different prices.
-4. **Ask what the free plan meters.** Free approval exists; free approval that does not count the approver is rarer.
-
-For the wider pricing picture on one of these vendors, our [Hootsuite alternatives breakdown](/blog/best-hootsuite-alternatives) works through its per-seat model in detail, and the [social media automation tools guide](/blog/social-media-automation-tools) covers where approval routing sits among the other things automation software does.
+It works the same for posts written by an AI assistant, if you connect it as a Creator.
 
 ## Where Zilfu fits, and where it does not
 
-Zilfu treats approval as a permission on a workspace member. A reviewer is a [team member](/features/team) who can approve and cannot publish, or a client with an [approval link](/docs/approvals#with-a-link), who needs no account. [Pro, Business, and Scale](/pricing) include unlimited members, so adding a client reviewer never changes the paid price. [Approvals](/features/approvals) are present on every paid plan, and the same routing applies to posts created through the API or an AI agent rather than only ones typed into the dashboard.
+Zilfu costs $19 a month for 10 accounts, $79 for 100 and $179 for 300. Every [plan](/pricing) includes the approval link, unlimited reviewers and unlimited team members. It fits [agencies](/for/agencies) where several people write posts and the client has the last word.
 
-Three honest limits. It is **single-stage**, as described above, so a legal-after-client chain is out of scope. Single-stage is not single-reviewer: the owner and every member holding the approve permission can decide, but only one decision is recorded. Pro includes 10 connected accounts; larger agencies can choose Business for 100 or Scale for 300. And approval is a permission rather than an enforced policy: it routes people who lack publish rights, so it assists a process rather than locking one down.
+**Choose something else if:**
 
-Pick a social media approval tool by what it meters. A feature grid will tell you all five have approvals, which is true and useless. What it will not tell you is the price of the person who signs off twice a month, and on two of these five that person costs a full seat on a tier you had to climb to.
+- **You work alone.** Only posts from a Creator wait for approval. What you write as the owner goes out without it, so you would need a second login for writing. Posterly and Rella are simpler here.
+- **You want the tool to remind your client.** With the link, Zilfu does not email them about new posts. You tell them yourself, or invite them with their own login.
+- **You need proof of who approved.** We save the name that the client types, and we don't check it.
+- **You need several approvals in a row.** Zilfu records one decision for each post and account.
+- **You have 11 to 50 accounts and price comes first.** Zilfu goes from $19 to $79 at the 11th account.
+
+You can try [approvals in Zilfu](/features/approvals) for 7 days without a card.
 
 ## Sources
 
-- Hootsuite, Plans and pricing, retrieved 2026-08-08, https://www.hootsuite.com/plans
-- Planable, Pricing, retrieved 2026-08-08, https://planable.io/pricing/
-- Agorapulse, Pricing, retrieved 2026-08-08, https://www.agorapulse.com/pricing/
-- Gain, Pricing, retrieved 2026-08-08, https://gainapp.com/pricing
-- Gain, Product homepage: content approval, retrieved 2026-08-08, https://gainapp.com/
-- Hootsuite, Social media approval tool, retrieved 2026-08-08, https://www.hootsuite.com/platform/social-media-approval-tool
+We checked these pages on 26 and 27 December 2026. We did not test the other tools ourselves. Prices are in US dollars, without tax, for monthly billing.
+
+- **Zilfu.** [Approvals](/docs/approvals), [team and roles](/docs/team) and [pricing](/pricing).
+- **Posterly.** [Client approvals](https://poster.ly/features/client-approvals) and [pricing](https://www.poster.ly/pricing).
+- **Rella.** [Sharing and approvals](https://support.getrella.com/articles/3799117250) and [plans explained](https://getrella.com/blog-post/rella-pricing-explained-which-plan-is-right-for-your-social-media-team).
+- **Metricool.** [Approval system](https://metricool.com/social-media-approval-tool/) and [pricing](https://metricool.com/pricing/).
+- **PostEverywhere.** [Approvals](https://posteverywhere.ai/blog/we-rebuilt-approvals) and [pricing](https://posteverywhere.ai/pricing).
+- **Pallyy.** [Client approval](https://pallyy.com/help/get-client-approval-on-posts) and [pricing](https://pallyy.com/pricing).
+- **OneUp.** [Post approvals](https://help.oneupapp.io/en-us/article/post-approvals-can-i-send-posts-for-approval-to-a-client-or-team-member-so-they-can-approve-or-reject-posts-f50fav/) and [pricing](https://www.oneupapp.io/price).
+- **Gain.** [How clients get in](https://help.gainapp.com/article/69-how-can-clients-access-the-system) and [pricing](https://gainapp.com/pricing).
+- **SocialPilot.** [Client approval](https://help.socialpilot.co/article/339-how-to-approve-posts-sent-for-approval). The prices come from [ContentStudio](https://contentstudio.io/blog/socialpilot-pricing).
+- **Cloud Campaign.** [Approval without a login](https://www.cloudcampaign.com/answers/client-approvals-without-login) and [pricing](https://cloudcampaign.com/pricing).
+- **HeyOrca.** [Approving content](https://help.heyorca.com/en/articles/8864260-approve-content-shared-with-you), [shared links](https://help.heyorca.com/en/articles/30919-share-your-heyorca-content) and [pricing](https://www.heyorca.com/pricing).
+- **Vista Social.** [Shared calendar](https://support.vistasocial.com/hc/en-us/articles/18158890067355-Shared-Calendar-Reviewing-content-without-logging-in) and [pricing](https://vistasocial.com/pricing/). The monthly prices come from [SchedPilot](https://schedpilot.com/vista-social-pricing/).
+- **Agorapulse.** [Shared calendar](https://support.agorapulse.com/en/articles/9979006-shared-calendar-explained) and [pricing](https://www.agorapulse.com/pricing/).
+- **Planable.** [Approving content](https://help.planable.io/hc/en-us/articles/28043963146140-Approving-content) and [public links](https://help.planable.io/en/articles/3803135-share-posts-with-a-public-link).
+- **Loomly.** [Client handbook](https://intercom.help/loomly/en/articles/4429999-client-handbook-how-to-use-loomly).
+- **Kontentino.** Facts from [Rella's comparison](https://getrella.com/blog/client-approval-tools-without-login).
+- **Later.** [Approvals](https://help.later.com/hc/en-us/articles/40954654500375-Team-Collaboration-and-Content-Approvals).
+- **Buffer.** [Approving drafts](https://support.buffer.com/en-us/articles/requesting-approval-and-approving-draft-posts-57li7M8tDA).
+- **Hootsuite.** [External approvals](https://www.hootsuite.com/whats-new/document-external-approvals).
+- **Others.** [ContentStudio](https://docs.contentstudio.io/article/957-share-posts-for-approval-with-a-public-link), [Sked Social](https://skedsocial.com/blog/client-approval-without-a-login), [Statusbrew](https://statusbrew.com/help/articles/external-approvers) and [GoHighLevel](https://help.gohighlevel.com/support/solutions/articles/155000007623-external-link-approval-flow-in-social-planner).
