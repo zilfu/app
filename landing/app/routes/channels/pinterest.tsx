@@ -44,6 +44,10 @@ const faq = [
       "Image pins and video pins. Each one can have a title of up to 100 characters, a description of up to 500, and a link to your site.",
   },
   {
+    question: "How long can a video pin be?",
+    answer: "Up to 5 minutes and 1 GB.",
+  },
+  {
     question: "How do video pins get a cover?",
     answer:
       "Pinterest needs a cover image for every video pin. Add a photo alongside the video and Zilfu uses it as the cover.",

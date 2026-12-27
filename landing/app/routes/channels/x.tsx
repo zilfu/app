@@ -43,6 +43,10 @@ const faq = [
       "Text posts, posts with images, and posts with a video. Each one publishes on its own at the time you pick.",
   },
   {
+    question: "How long can a video on X be?",
+    answer: "Up to 20 minutes and 1 GB. One video per post, with your text.",
+  },
+  {
     question: "How are characters counted?",
     answer:
       "The way X counts them. Emoji count as two characters, so the counter in Zilfu matches what X will accept and nothing gets refused at posting time.",

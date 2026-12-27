@@ -55,6 +55,10 @@ const faq = [
       "Pro includes 10 social accounts, Business 100 and Scale 300, across every workspace you own. Each Page counts as one account, and you choose which Pages each post goes to.",
   },
   {
+    question: "How long can a Facebook video be?",
+    answer: "Up to 20 minutes and 1 GB. A video in a Story can be up to 60 seconds.",
+  },
+  {
     question: "Does Zilfu include Facebook analytics?",
     answer:
       "Yes. Reach, reactions, comments, shares and clicks for every post, plus follower growth for the Page, refreshed every four hours.",

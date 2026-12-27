@@ -45,6 +45,10 @@ const faq = [
       "Text posts, a single image, several images in one post, and video. Document posts (the PDF carousels) aren't supported yet.",
   },
   {
+    question: "How long can a LinkedIn video be?",
+    answer: "Up to 20 minutes and 500 MB, on your profile and on company pages.",
+  },
+  {
     question: "Will my links show a preview card?",
     answer:
       "Yes. LinkedIn doesn't build link previews for scheduled posts, so Zilfu does it for you: paste a link and it goes out with the page's title, description and image. If you attach your own media, that's what shows instead.",
