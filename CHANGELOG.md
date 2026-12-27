@@ -1,3 +1,17 @@
+## [1.43.0](https://github.com/zilfu/app/compare/v1.42.0...v1.43.0) (2026-12-27)
+
+### Features
+
+* **app:** connect bluesky accounts and publish to them ([#158](https://github.com/zilfu/app/issues/158)) ([8487648](https://github.com/zilfu/app/commit/848764873200f2d653e556a19f96694eebb74b92))
+* **landing:** compare nine postiz alternatives by price and features ([#160](https://github.com/zilfu/app/issues/160)) ([09604be](https://github.com/zilfu/app/commit/09604be7f4a39877ed8e09219d9e2b7734b07f14))
+* **landing:** explain how to leave hootsuite without losing scheduled posts ([#162](https://github.com/zilfu/app/issues/162)) ([17069de](https://github.com/zilfu/app/commit/17069de2543f3466ef7e24cca60bb8f4e0d64858))
+* **landing:** list webhook events and compare schedulers with a public api ([#159](https://github.com/zilfu/app/issues/159)) ([e5071c0](https://github.com/zilfu/app/commit/e5071c027fe714510cc8838bd5a8fbd1372d9802))
+
+### Bug Fixes
+
+* **landing:** correct brightbean studio and openpost facts in four articles ([#161](https://github.com/zilfu/app/issues/161)) ([6f9f90c](https://github.com/zilfu/app/commit/6f9f90cc08dd9f45e3a81a4833ee9f381bf86f69))
+* **landing:** remove the github icon from the top bar ([#163](https://github.com/zilfu/app/issues/163)) ([54b86e2](https://github.com/zilfu/app/commit/54b86e2a40980c29d877050c87c316e5087933e4))
+
 ## [1.42.0](https://github.com/zilfu/app/compare/v1.41.0...v1.42.0) (2026-12-27)
 
 ### Features
