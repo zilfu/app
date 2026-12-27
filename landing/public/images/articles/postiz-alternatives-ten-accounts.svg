@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 482" width="680" height="482" role="img" aria-labelledby="pz-title pz-desc" font-family="'Bricolage Grotesque', 'Outfit', system-ui, sans-serif">
+  <title id="pz-title">Ten social accounts cost from $0 to $60 a month on Postiz and nine alternatives</title>
+  <desc id="pz-desc">Horizontal bars showing the monthly price of the hosted version for 10 social accounts. BrightBean Studio costs $0, Posterly costs $15, Zilfu costs $19, TryPost costs $19, FeedHive costs $22, OpenPost costs $29, Mixpost Cloud costs $29, Postiz costs $39, Zernio costs $48, Buffer costs $60.</desc>
+
+  <text x="0" y="20" font-size="16" font-weight="600" fill="#1a1714">10 accounts on Postiz and nine alternatives</text>
+  <text x="0" y="40" font-size="13" fill="#847a70">Monthly price of the hosted version, on the cheapest plan that fits.</text>
+
+  <g transform="translate(0,26)">
+    <g font-size="11" fill="#847a70">
+      <text x="190" y="42" text-anchor="middle">$0</text>
+      <text x="257" y="42" text-anchor="middle">$10</text>
+      <text x="325" y="42" text-anchor="middle">$20</text>
+      <text x="392" y="42" text-anchor="middle">$30</text>
+      <text x="459" y="42" text-anchor="middle">$40</text>
+      <text x="527" y="42" text-anchor="middle">$50</text>
+      <text x="594" y="42" text-anchor="middle">$60</text>
+    </g>
+    <g stroke="rgba(26,23,20,0.10)" stroke-width="1">
+      <line x1="257" y1="48" x2="257" y2="416"/>
+      <line x1="325" y1="48" x2="325" y2="416"/>
+      <line x1="392" y1="48" x2="392" y2="416"/>
+      <line x1="459" y1="48" x2="459" y2="416"/>
+      <line x1="527" y1="48" x2="527" y2="416"/>
+      <line x1="594" y1="48" x2="594" y2="416"/>
+    </g>
+    <line x1="190" y1="48" x2="190" y2="416" stroke="rgba(26,23,20,0.28)" stroke-width="1"/>
+    <g font-size="12.5" fill="#1a1714">
+      <text x="182" y="72" text-anchor="end">BrightBean Studio</text>
+      <text x="182" y="108" text-anchor="end">Posterly</text>
+      <text x="182" y="144" text-anchor="end">Zilfu</text>
+      <text x="182" y="180" text-anchor="end">TryPost</text>
+      <text x="182" y="216" text-anchor="end">FeedHive</text>
+      <text x="182" y="252" text-anchor="end">OpenPost</text>
+      <text x="182" y="288" text-anchor="end">Mixpost Cloud</text>
+      <text x="182" y="324" text-anchor="end">Postiz</text>
+      <text x="182" y="360" text-anchor="end">Zernio</text>
+      <text x="182" y="396" text-anchor="end">Buffer</text>
+    </g>
+    <g font-size="10" fill="#847a70">
+      <text x="182" y="85" text-anchor="end">Open source, hosted free</text>
+      <text x="182" y="121" text-anchor="end">Pro, 12 accounts</text>
+      <text x="182" y="157" text-anchor="end">Pro, open source</text>
+      <text x="182" y="193" text-anchor="end">Socials, open source</text>
+      <text x="182" y="229" text-anchor="end">Brand, billed yearly</text>
+      <text x="182" y="265" text-anchor="end">Solo, open source</text>
+      <text x="182" y="301" text-anchor="end">Spark, 11 accounts</text>
+      <text x="182" y="337" text-anchor="end">Team, open source</text>
+      <text x="182" y="373" text-anchor="end">8 paid accounts</text>
+      <text x="182" y="409" text-anchor="end">Essentials</text>
+    </g>
+    <rect x="190" y="132" width="128" height="20" rx="3" fill="#ff5a36" opacity="0.75"/>
+    <g fill="#1a1714" opacity="0.28">
+      <rect x="190" y="96" width="101" height="20" rx="3"/>
+      <rect x="190" y="168" width="128" height="20" rx="3"/>
+      <rect x="190" y="204" width="148" height="20" rx="3"/>
+      <rect x="190" y="240" width="195" height="20" rx="3"/>
+      <rect x="190" y="276" width="195" height="20" rx="3"/>
+      <rect x="190" y="312" width="263" height="20" rx="3"/>
+      <rect x="190" y="348" width="323" height="20" rx="3"/>
+      <rect x="190" y="384" width="404" height="20" rx="3"/>
+    </g>
+    <g font-size="11.5" font-weight="600" fill="#847a70">
+      <text x="198" y="74">$0</text>
+      <text x="299" y="110">$15</text>
+      <text x="326" y="146">$19</text>
+      <text x="326" y="182">$19</text>
+      <text x="346" y="218">$22</text>
+      <text x="393" y="254">$29</text>
+      <text x="393" y="290">$29</text>
+      <text x="461" y="326">$39</text>
+      <text x="521" y="362">$48</text>
+      <text x="602" y="398">$60</text>
+    </g>
+    <text x="0" y="436" font-size="12" fill="#847a70">Checked on 27 December 2026. Monthly billing, except FeedHive.</text>
+  </g>
+</svg>
