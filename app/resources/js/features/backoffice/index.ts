@@ -27,7 +27,7 @@ export { OrganizationAccess } from "./components/organization-access";
 export { OrganizationMembers } from "./components/organization-members";
 export { UserRoleTabs } from "./components/user-role-tabs";
 export { UserStatCard } from "./components/user-stat-card";
-export { WebhookEventsCard } from "./components/webhook-events-card";
+export { WebhookEventsTable } from "./components/webhook-events-table";
 export { WebhookPlatformCard } from "./components/webhook-platform-card";
 export { useDeleteUser } from "./use-cases/use-delete-user";
 export { useDeleteUsers } from "./use-cases/use-delete-users";

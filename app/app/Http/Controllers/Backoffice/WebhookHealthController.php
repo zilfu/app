@@ -4,32 +4,50 @@ namespace App\Http\Controllers\Backoffice;
 
 use App\Enums\InboundWebhookEventKind;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Backoffice\IndexWebhookEventRequest;
+use App\Http\Resources\BackofficeWebhookEventResource;
 use App\Models\InboundWebhookEvent;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Inertia\Response;
 
 class WebhookHealthController extends Controller
 {
-    private const PLATFORMS = ['threads', 'instagram', 'facebook'];
-
-    public function index(): Response
+    public function index(IndexWebhookEventRequest $request): Response
     {
+        $platform = $request->validated('platform') ?? '';
+        $kind = $request->validated('kind') ?? '';
+
+        // Leaves out the kind tab, so each tab's count follows the platform
+        // filter.
+        $filtered = fn (): Builder => InboundWebhookEvent::query()
+            ->when($platform !== '', fn (Builder $query) => $query->where('platform', $platform));
+
+        $counts = $filtered()
+            ->toBase()
+            ->selectRaw('kind, COUNT(*) as total')
+            ->groupBy('kind')
+            ->pluck('total', 'kind')
+            ->map(fn (mixed $total): int => (int) $total);
+
         return inertia('backoffice/webhooks', [
-            'platforms' => collect(self::PLATFORMS)
+            'platforms' => collect(IndexWebhookEventRequest::PLATFORMS)
                 ->map(fn (string $platform) => $this->platformHealth($platform))
                 ->values(),
-            'events' => InboundWebhookEvent::query()
-                ->latest('id')
-                ->limit(50)
-                ->get()
-                ->map(fn (InboundWebhookEvent $event) => [
-                    'id' => $event->id,
-                    'platform' => $event->platform,
-                    'kind' => $event->kind->value,
-                    'events_count' => $event->events_count,
-                    'payload' => $event->payload,
-                    'created_at' => $event->created_at?->toIso8601String(),
-                ]),
+            'events' => BackofficeWebhookEventResource::collection(
+                $filtered()
+                    ->when($kind !== '', fn (Builder $query) => $query->where('kind', $kind))
+                    ->latest('id')
+                    ->paginate(25)
+                    ->withQueryString(),
+            ),
+            'counts' => [
+                'all' => $counts->sum(),
+                ...collect(InboundWebhookEventKind::cases())
+                    ->mapWithKeys(fn (InboundWebhookEventKind $kind) => [$kind->value => $counts->get($kind->value, 0)])
+                    ->all(),
+            ],
+            'filters' => ['platform' => $platform, 'kind' => $kind],
         ]);
     }
 
@@ -38,34 +56,14 @@ class WebhookHealthController extends Controller
      */
     private function platformHealth(string $platform): array
     {
-        $query = fn () => InboundWebhookEvent::query()->where('platform', $platform);
+        $events = fn (InboundWebhookEventKind $kind): Builder => InboundWebhookEvent::query()
+            ->where('platform', $platform)
+            ->where('kind', $kind);
 
-        $lastReceivedAt = $query()
-            ->where('kind', InboundWebhookEventKind::Received)
-            ->max('created_at');
+        $lastReceivedAt = $events(InboundWebhookEventKind::Received)->max('created_at');
         $lastReceivedAt = $lastReceivedAt ? Carbon::parse($lastReceivedAt) : null;
 
-        $lastVerificationAt = $query()
-            ->where('kind', InboundWebhookEventKind::Verification)
-            ->max('created_at');
-
-        $received24h = $query()
-            ->where('kind', InboundWebhookEventKind::Received)
-            ->where('created_at', '>=', now()->subDay())
-            ->count();
-
-        $received7d = $query()
-            ->where('kind', InboundWebhookEventKind::Received)
-            ->where('created_at', '>=', now()->subDays(7))
-            ->count();
-
-        $invalidSignature24h = $query()
-            ->where('kind', InboundWebhookEventKind::InvalidSignature)
-            ->where('created_at', '>=', now()->subDay())
-            ->count();
-
-        $syncCaught7d = (int) $query()
-            ->where('kind', InboundWebhookEventKind::SyncCaught)
+        $syncCaught7d = (int) $events(InboundWebhookEventKind::SyncCaught)
             ->where('created_at', '>=', now()->subDays(7))
             ->sum('events_count');
 
@@ -73,10 +71,15 @@ class WebhookHealthController extends Controller
             'platform' => $platform,
             'status' => $this->status($lastReceivedAt, $syncCaught7d),
             'last_received_at' => $lastReceivedAt?->toIso8601String(),
-            'last_verification_at' => $lastVerificationAt ? Carbon::parse($lastVerificationAt)->toIso8601String() : null,
-            'received_24h' => $received24h,
-            'received_7d' => $received7d,
-            'invalid_signature_24h' => $invalidSignature24h,
+            'received_24h' => $events(InboundWebhookEventKind::Received)
+                ->where('created_at', '>=', now()->subDay())
+                ->count(),
+            'received_7d' => $events(InboundWebhookEventKind::Received)
+                ->where('created_at', '>=', now()->subDays(7))
+                ->count(),
+            'invalid_signature_7d' => $events(InboundWebhookEventKind::InvalidSignature)
+                ->where('created_at', '>=', now()->subDays(7))
+                ->count(),
             'sync_caught_7d' => $syncCaught7d,
         ];
     }
@@ -88,7 +91,7 @@ class WebhookHealthController extends Controller
     private function status(?Carbon $lastReceivedAt, int $syncCaught7d): string
     {
         return match (true) {
-            $syncCaught7d > 0 => 'dead',
+            $syncCaught7d > 0 => 'missing',
             $lastReceivedAt === null => 'unknown',
             $lastReceivedAt->lt(now()->subHours(72)) => 'dead',
             $lastReceivedAt->lt(now()->subHours(24)) => 'warn',

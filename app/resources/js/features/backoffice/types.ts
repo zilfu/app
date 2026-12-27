@@ -313,22 +313,36 @@ export type BackofficePublishedDay = {
 
 export type BackofficeWebhookPlatform = {
   platform: string;
-  status: "ok" | "warn" | "dead" | "unknown";
+  /** `missing` means that the sync found comments no webhook delivered. */
+  status: "ok" | "warn" | "dead" | "missing" | "unknown";
   last_received_at: string | null;
-  last_verification_at: string | null;
   received_24h: number;
   received_7d: number;
-  invalid_signature_24h: number;
+  invalid_signature_7d: number;
+  /** The number of comments, not events. */
   sync_caught_7d: number;
 };
+
+export type BackofficeWebhookEventKind =
+  | "received"
+  | "sync_caught"
+  | "invalid_signature"
+  | "verification";
 
 export type BackofficeWebhookEvent = {
   id: number;
   platform: string;
-  kind: "received" | "invalid_signature" | "verification" | "sync_caught";
+  kind: BackofficeWebhookEventKind;
+  /** The number of comments in the event. */
   events_count: number;
   payload: unknown;
   created_at: string | null;
+};
+
+/** An empty string means no filter. */
+export type BackofficeWebhookFilters = {
+  platform: string;
+  kind: BackofficeWebhookEventKind | "";
 };
 
 /** A feature flag on the flags page. */
