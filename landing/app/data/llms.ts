@@ -155,7 +155,7 @@ export const llmsSections = {
       path: "/features/link-in-bio",
       label: "Link in bio",
       blurb:
-        "A Linktree alternative built into Zilfu’s scheduler: a mobile-friendly link-in-bio page at zilfu.app/u/your-slug with links, image and video embeds, social icons that sync from connected accounts, five customizable themes, and a live preview — included with your plan, no separate subscription, with a separate page per workspace for creators, businesses, and agencies.",
+        "A Linktree alternative built into Zilfu’s scheduler: a mobile-friendly link-in-bio page at app.zilfu.app/u/your-name with links, images, video and music embeds, social icons for the accounts you have connected, five customizable themes, and an editor that shows the page as you change it — included with your plan, no separate subscription, with a separate page per workspace for creators, businesses, and agencies.",
     },
     {
       path: "/features/first-comment",
