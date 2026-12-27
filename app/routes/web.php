@@ -12,13 +12,6 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\SigninController;
 use App\Http\Controllers\Auth\SignoutController;
 use App\Http\Controllers\Auth\SignupController;
-use App\Http\Controllers\Backoffice\FlagController as BackofficeFlagController;
-use App\Http\Controllers\Backoffice\OrganizationController as BackofficeOrganizationController;
-use App\Http\Controllers\Backoffice\PlatformController as BackofficePlatformController;
-use App\Http\Controllers\Backoffice\PostController as BackofficePostController;
-use App\Http\Controllers\Backoffice\SpaceController as BackofficeSpaceController;
-use App\Http\Controllers\Backoffice\UserController as BackofficeUserController;
-use App\Http\Controllers\Backoffice\WebhookHealthController as BackofficeWebhookHealthController;
 use App\Http\Controllers\Bio\BioPageController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InvitationController;
@@ -549,29 +542,8 @@ Route::middleware(['auth', 'plan'])->group(function () {
     Route::post('/spaces/{space}/reviews/{post}/comments', [PostReviewController::class, 'comment'])->whereNumber(['space', 'post'])->name('reviews.comments.store');
 });
 
-Route::middleware(['auth', 'admin'])->prefix('backoffice')->group(function () {
-    Route::get('/', fn () => redirect()->route('backoffice.users'))->name('backoffice');
-    // The old address of the organizations, which are now part of the users.
-    Route::get('/organizations', fn () => redirect()->route('backoffice.users'))->name('backoffice.organizations');
-    Route::get('/organizations/{organization}', [BackofficeOrganizationController::class, 'show'])->whereNumber('organization')->name('backoffice.organizations.show');
-    Route::get('/users', [BackofficeUserController::class, 'index'])->name('backoffice.users');
-    Route::get('/users/{user}', [BackofficeUserController::class, 'show'])->whereNumber('user')->name('backoffice.users.show');
-    Route::get('/spaces/{space}', [BackofficeSpaceController::class, 'show'])->whereNumber('space')->name('backoffice.spaces.show');
-    Route::get('/posts', [BackofficePostController::class, 'index'])->name('backoffice.posts');
-    Route::post('/users/{user}/impersonate', [BackofficeUserController::class, 'impersonate'])->whereNumber('user')->name('backoffice.impersonate');
-    Route::post('/spaces/{space}/fetch-analytics', [BackofficeSpaceController::class, 'fetchAnalytics'])->whereNumber('space')->name('backoffice.spaces.fetch-analytics');
-    Route::post('/users/{user}/gift', [BackofficeUserController::class, 'gift'])->whereNumber('user')->middleware('billing')->name('backoffice.users.gift');
-    Route::delete('/users', [BackofficeUserController::class, 'destroyMany'])->name('backoffice.users.destroy-many');
-    Route::delete('/users/{user}', [BackofficeUserController::class, 'destroy'])->whereNumber('user')->name('backoffice.users.destroy');
-    Route::get('/webhooks', [BackofficeWebhookHealthController::class, 'index'])->name('backoffice.webhooks');
-    Route::get('/flags', [BackofficeFlagController::class, 'index'])->name('backoffice.flags');
-    Route::post('/flags/{flag}', [BackofficeFlagController::class, 'update'])->name('backoffice.flags.update');
-    Route::get('/platforms', [BackofficePlatformController::class, 'index'])->name('backoffice.platforms');
-    Route::post('/platforms/{platform}', [BackofficePlatformController::class, 'update'])->name('backoffice.platforms.update');
-    Route::post('/users/{user}/flags/{flag}', [BackofficeFlagController::class, 'updateForUser'])->whereNumber('user')->name('backoffice.users.flags.update');
-});
-
-Route::middleware('auth')->post('/backoffice/impersonate/stop', [BackofficeUserController::class, 'stopImpersonate'])->name('backoffice.impersonate.stop');
+/** Backoffice Routes */
+require __DIR__.'/backoffice.php';
 
 Route::get('/u/{slug}', [BioPageController::class, 'show'])->name('bio.public');
 
