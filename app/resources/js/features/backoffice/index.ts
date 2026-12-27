@@ -34,6 +34,7 @@ export { useDeleteUsers } from "./use-cases/use-delete-users";
 export { useFetchSpaceAnalytics } from "./use-cases/use-fetch-space-analytics";
 export { useImpersonateUser } from "./use-cases/use-impersonate-user";
 export { useSetFlag } from "./use-cases/use-set-flag";
+export { setPlatform } from "./use-cases/set-platform";
 export { useToggleUserGift } from "./use-cases/use-toggle-user-gift";
 export type * from "./types";
 

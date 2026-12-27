@@ -311,8 +311,8 @@ class HandleInertiaRequests extends Middleware
              */
             'dev_tools' => fn (): bool => app()->environment('local'),
             /**
-             * The platforms this server has OAuth keys for, so the app offers
-             * exactly what OAuthController accepts.
+             * The platforms that have OAuth keys and are switched on, so the
+             * app offers exactly what OAuthController accepts.
              */
             'connect_socials' => fn (): array => app(OAuthManager::class)->enabled(),
             'media' => [

@@ -3,7 +3,7 @@ title: Self-hosting
 description: Run Zilfu on your own server with Docker. Covers the setup, all settings, upgrades, and backups.
 section: Self-hosting
 order: 800
-updated_at: 2026-12-22
+updated_at: 2026-12-27
 ---
 
 Zilfu is open source, so you can run it on your own server for free. You get every feature, with no limits.
@@ -121,7 +121,7 @@ The proxy must pass on the `Host`, `X-Forwarded-For`, and `X-Forwarded-Proto` he
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign in with Google. The redirect address is your address followed by `/auth/google/callback`                       |
 | `ANTHROPIC_API_KEY`                        | The assistant inside Zilfu. Turn it on at `/backoffice/flags` as well. For OpenAI or Gemini, also set `AI_PROVIDER` |
 
-The settings of each network are in [Connect networks](/docs/self-hosting-networks). Less common ones are in [`.env.example`](https://github.com/zilfu/app/blob/main/app/.env.example).
+The settings of each network are in [Connect networks](/docs/self-hosting-networks). To turn a network off without removing its settings, open `/backoffice/platforms`. Less common ones are in [`.env.example`](https://github.com/zilfu/app/blob/main/app/.env.example).
 
 ## Upgrade
 
@@ -165,7 +165,7 @@ docker compose up -d
 | The browser warns about the address | Your domain points to the server, and ports 80 and 443 are open. See the messages of `https` |
 | Posts stay **Scheduled**            | The messages of `scheduler` and `publisher`                                                  |
 | No email arrives                    | Your [email settings](#email), and the messages of `worker`                                  |
-| You cannot choose a network         | Both of its [settings](/docs/self-hosting-networks#settings-and-permissions) are filled in   |
+| You cannot choose a network         | It says **Available** at `/backoffice/platforms`. If not, that page shows why                |
 | A network cannot load your image    | Your address opens from outside your own network                                             |
 
 For automatic checks, use your address followed by `/api/health`. It answers `200` when the app and the database work.

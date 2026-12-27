@@ -16,6 +16,7 @@ use App\Services\Analytics\Metrics\MetricHealthRecorder;
 use App\Services\ConnectedAssistants;
 use App\Services\FreeTrial;
 use App\Services\OAuth\OAuthManager;
+use App\Services\OAuth\PlatformSwitches;
 use App\Services\Posts\FirstPostReporter;
 use App\Services\Publishing\PublishManager;
 use App\Services\SubscriptionLapse;
@@ -54,7 +55,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(OAuthManager::class);
+        $this->app->scoped(PlatformSwitches::class);
+        $this->app->scoped(OAuthManager::class);
         $this->app->singleton(PublishManager::class);
         $this->app->scoped(AnalyticsManager::class);
         $this->app->singleton(AccountQuota::class);
