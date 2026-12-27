@@ -34,7 +34,7 @@ faq:
   - q: Which Hootsuite plan includes approvals?
     a: "Advanced, at <strong>$399 a month for each user</strong> if you pay yearly. Essentials, Standard and Professional do not have approval workflows. That makes Hootsuite expensive for teams where a client or manager checks posts first."
   - q: Can I move my scheduled posts from Hootsuite to another tool?
-    a: "Plan to do it by hand. You connect your accounts to the new tool and schedule your next posts there. Posts that are already published stay online. Download your Hootsuite reports before you cancel."
+    a: "Yes. From the <strong>Standard</strong> plan up, Hootsuite exports up to a year of scheduled posts as a CSV file. Some tools accept such a file, and in others you create the posts again. Posts that are already published stay online."
 ---
 
 The best Hootsuite alternative for most small teams is one that does not charge for each person. SocialPilot, Metricool and Zilfu all cost less than $70 a month for three people, ten accounts and approvals. The same team pays $1,197 a month on Hootsuite, even with yearly billing. If you work alone with a few accounts, start with Buffer, which has a free plan.
@@ -193,7 +193,7 @@ For planning posts, publishing them on time and getting approval, you can pay a 
 2. **Check which plan has what you need.** Look at approvals and the inbox first, because they are often on a more expensive plan.
 3. **Download your reports.** You may not be able to open them after you cancel.
 4. **Test with one brand.** Connect its accounts to the new tool and schedule one week of posts.
-5. **Clear the old queue.** Remove the scheduled posts from Hootsuite, so nothing is published twice.
+5. **Move your scheduled posts.** Export them, create them in the new tool, and remove them from Hootsuite, so nothing is published twice. Our guide to [leaving Hootsuite](/blog/switch-from-hootsuite) has every step.
 6. **Cancel before your plan renews.** This matters most if you pay yearly.
 
 You can try [Zilfu](/pricing) for 7 days without a card, or read the [full comparison with Hootsuite](/vs/hootsuite). If you mostly plan Instagram posts, our guide to [Later alternatives](/blog/best-later-alternatives) compares tools made for that.
