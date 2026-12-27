@@ -27,6 +27,7 @@ import type { NavGroup } from "@/components/sidebar/nav-main";
  */
 const groups: NavGroup[] = [
   {
+    label: "Customers",
     items: [
       {
         title: "Users",
@@ -36,6 +37,11 @@ const groups: NavGroup[] = [
         alsoActiveUnder: ["/backoffice/organizations", "/backoffice/spaces"],
       },
       { title: "Posts", url: "/backoffice/posts", icon: FileTextIcon },
+    ],
+  },
+  {
+    label: "System",
+    items: [
       { title: "Webhooks", url: "/backoffice/webhooks", icon: WebhookIcon },
       { title: "Feature flags", url: "/backoffice/flags", icon: FlagIcon },
       { title: "Social platforms", url: "/backoffice/platforms", icon: Share2Icon },
@@ -73,8 +79,8 @@ export function BackofficeSidebar({ className, ...props }: React.ComponentProps<
             </div>
           </header>
         </SidebarHeader>
-        <section className="shrink-0 border-b border-sidebar-border pt-2 pb-4">
-          <nav aria-label="Backoffice" className="flex flex-col gap-0.5">
+        <section className="shrink-0 border-b border-sidebar-border py-4">
+          <nav aria-label="Backoffice" className="flex flex-col gap-5">
             <NavMain groups={groups} />
           </nav>
         </section>
