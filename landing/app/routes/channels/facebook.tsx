@@ -24,10 +24,10 @@ import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
 import { openGraphImage, siteOrigin } from "~/lib/meta";
 
-const pageTitle = "Facebook Scheduler: Schedule Page Posts, Photos and Reels | Zilfu";
+const pageTitle = "Facebook Scheduler: Schedule Page Posts, Reels and Stories | Zilfu";
 
 const description =
-  "Plan a month of Facebook Page posts in one sitting. Zilfu publishes photos, albums and Reels on time, adds your first comment and shows you what's working.";
+  "Plan a month of Facebook Page posts in one sitting. Zilfu publishes photos, albums, Reels and Stories on time, adds your first comment and shows you what's working.";
 
 const url = `${siteOrigin}/channels/facebook`;
 
@@ -48,6 +48,11 @@ const faq = [
     question: "What kinds of Facebook posts can I schedule?",
     answer:
       "Text posts, a single photo, several photos in one post, Reels, and Page Stories. Each one publishes on its own at the time you pick.",
+  },
+  {
+    question: "Can I schedule Facebook Stories?",
+    answer:
+      "Yes, on the Pages you manage. Add one image or a video of up to 60 seconds, choose Story, and it publishes on its own. Stickers such as links, polls and music only exist in the Facebook app.",
   },
   {
     question: "How many Facebook Pages can I connect?",
@@ -454,7 +459,7 @@ function ApproveVisual() {
 const showcase = [
   {
     title: "Plan a month, then step away",
-    body: "Photos, albums and Reels laid out across the month, each posting at its own time.",
+    body: "Photos, albums, Reels and Stories laid out across the month, each posting at its own time.",
     visual: <PlanVisual />,
   },
   {
@@ -562,7 +567,7 @@ export default function Page() {
             Facebook scheduler
           </p>
           <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            Schedule Facebook posts, photos and Reels
+            Schedule Facebook posts, Reels and Stories
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
             Plan your Page in one sitting and let Zilfu post it for you, on time, with your first
@@ -587,8 +592,8 @@ export default function Page() {
             </p>
           </div>
           <p className="text-2xl leading-[1.45] font-medium tracking-tight text-pretty text-muted-foreground sm:text-3xl">
-            Running a Facebook Page well is more than one post: photos, Reels, links, timing,
-            sign-off and knowing what landed.{" "}
+            Running a Facebook Page well is more than one post: photos, Reels, Stories, links,
+            timing, sign-off and knowing what landed.{" "}
             <span className="text-foreground">Zilfu keeps it together.</span> Plan on one{" "}
             <FeatureLink href="/features/scheduling" icon={CalendarDays}>
               schedule

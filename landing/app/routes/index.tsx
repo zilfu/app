@@ -63,7 +63,7 @@ const faq = [
   {
     question: "How do approvals work?",
     answer:
-      "Send a post for approval instead of straight to the queue. A reviewer, whether a client, owner or manager, can approve it or send it back without touching your accounts, billing or settings.",
+      "Send a post for approval instead of straight to the queue. A manager approves it in Zilfu, or a client does from a link, without an account. They can also send it back with a note. Nothing goes out until someone says yes.",
   },
   {
     question: "Which networks can I publish to?",
@@ -688,7 +688,7 @@ function BioVisual() {
       </div>
       <span className={cn(chip, "absolute -top-4 -right-20 flex rotate-6 items-center gap-1.5")}>
         <LinkIcon className="size-3.5 text-primary" />
-        zilfu.link/lumenstudio
+        app.zilfu.app/u/lumenstudio
       </span>
     </div>
   );
@@ -707,7 +707,7 @@ const showcase = [
   },
   {
     title: "Review before anything publishes",
-    body: "Send a post to a client or manager. They approve it or send it back, and never touch your accounts.",
+    body: "Send your client one link. They approve posts or ask for changes, without an account.",
     visual: <ApproveVisual />,
   },
   {
@@ -728,10 +728,10 @@ const showcase = [
 ];
 
 const channels = [
-  { id: "instagram" as const, name: "Instagram", body: "Reels, carousels and photos" },
+  { id: "instagram" as const, name: "Instagram", body: "Reels, Stories and carousels" },
   { id: "tiktok" as const, name: "TikTok", body: "Videos and photo carousels" },
   { id: "linkedin" as const, name: "LinkedIn", body: "Profiles and company pages" },
-  { id: "facebook" as const, name: "Facebook", body: "Page posts, photos and Reels" },
+  { id: "facebook" as const, name: "Facebook", body: "Page posts, Reels and Stories" },
   { id: "pinterest" as const, name: "Pinterest", body: "Image and video pins" },
   { id: "threads" as const, name: "Threads", body: "Posts, photos and carousels" },
   { id: "x" as const, name: "X", body: "Posts, images and video" },

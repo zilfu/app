@@ -3,7 +3,7 @@ title: Troubleshooting
 description: Find out why a post failed, fix it, and send it again. Also covers connections, sign-in, and missing posts.
 section: Using Zilfu
 order: 295
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
 ## A post failed
@@ -80,7 +80,9 @@ Your role decides what you see. For example, only owners and managers see **Sett
 
 ## I can't edit a post
 
-You can only edit your own posts, and only before they are published. Delete the post and create it again if you have to.
+- **Someone else wrote it.** Only owners and managers can edit posts that others wrote. See [Roles](/docs/team#roles).
+- **It is waiting for approval.** The writer can select [**Withdraw to edit**](/docs/approvals#take-a-post-back).
+- **It is already published.** Change it on the network itself.
 
 ## My assistant or script stopped working
 

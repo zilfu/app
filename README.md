@@ -23,7 +23,7 @@ Plan, publish and analyze posts across every platform, from the browser, the ter
 - **Calendar and queue.** Drag posts around a month view, or let recurring posting slots fill the queue.
 - **Analytics.** Daily snapshots of followers and post performance, engagement rates, CSV export and shareable public reports.
 - **Unified inbox.** Comments from every account in one place, reply without leaving Zilfu.
-- **Approvals.** Teams and clients review posts before they go out, with comments and review rounds.
+- **Approvals.** Teams review posts before they go out, and clients approve them from a link, without an account.
 - **Link in bio.** A themeable bio page per workspace, linked to your accounts.
 - **Teams and workspaces.** Organizations, spaces and per-member permissions.
 - **Built for automation.** REST API, TypeScript SDK, CLI, outbound webhooks and an MCP server for Claude, Cursor and other agents.
