@@ -179,7 +179,7 @@ export const llmsSections = {
       path: "/features/approvals",
       label: "Approvals",
       blurb:
-        "Content approval workflows on every paid plan: posts enter a Pending state that holds the schedule until an approver signs off or requests changes, reviewers do not add a seat charge, and per-post comments keep internal notes separate from client-visible ones.",
+        "Content approval workflows on every paid plan: posts enter a Pending state that holds the schedule until an approver signs off or requests changes, clients can approve from one link without a Zilfu account, reviewers do not add a seat charge, and per-post comments keep internal notes separate from client-visible ones.",
     },
     {
       path: "/features/scheduling",

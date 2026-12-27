@@ -57,7 +57,7 @@ const faq = [
   {
     question: "Can clients approve posts on Zilfu?",
     answer:
-      "Yes, on every plan: send a post for sign-off and it holds in a pending state until a reviewer approves it or requests changes. Reviewers add no charge. Pallyy also supports client review through a shared calendar link.",
+      "Yes, on every plan: send a post for sign-off and it holds in a pending state until a reviewer approves it or requests changes. Clients can do it from a link, without an account. Reviewers add no charge. Pallyy also supports client review through a shared calendar link.",
   },
   {
     question: "Which networks does each support?",
@@ -193,7 +193,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
   {
     title: "Approvals & team",
     rows: [
-      ["Client review", "Approve or request changes", "Shared calendar link", null],
+      ["Client review", "Link, no account needed", "Shared calendar link", null],
       ["Team members", "Unlimited", "1 on Pro, 3 on Agency", "zilfu"],
     ],
   },

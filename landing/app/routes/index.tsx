@@ -63,7 +63,7 @@ const faq = [
   {
     question: "How do approvals work?",
     answer:
-      "Send a post for approval instead of straight to the queue. A reviewer, whether a client, owner or manager, can approve it or send it back without touching your accounts, billing or settings.",
+      "Send a post for approval instead of straight to the queue. A manager approves it in Zilfu, or a client does from a link, without an account. They can also send it back with a note. Nothing goes out until someone says yes.",
   },
   {
     question: "Which networks can I publish to?",
@@ -707,7 +707,7 @@ const showcase = [
   },
   {
     title: "Review before anything publishes",
-    body: "Send a post to a client or manager. They approve it or send it back, and never touch your accounts.",
+    body: "Send your client one link. They approve posts or ask for changes, without an account.",
     visual: <ApproveVisual />,
   },
   {
