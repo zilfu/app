@@ -55,8 +55,11 @@ describe("open source", () => {
     expect(tags).toContain("Is Zilfu open source?");
   });
 
-  it("links the repository from the header", () => {
-    expect(render(<SiteHeader />)).toContain(`href="${repositoryUrl}"`);
+  it("links the repository from the phone menu, but not from the top bar", () => {
+    const [topBar, phoneMenu] = render(<SiteHeader />).split("<details");
+
+    expect(topBar).not.toContain(repositoryUrl);
+    expect(phoneMenu).toContain(`href="${repositoryUrl}"`);
   });
 
   it("is in both llms files", () => {
