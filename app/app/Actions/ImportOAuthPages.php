@@ -9,6 +9,7 @@ use App\Services\Analytics\Metrics\MetricHealthRecorder;
 use App\Services\AvatarUploader;
 use App\Services\OAuth\AccountScopes;
 use App\Services\OAuth\ConnectContext;
+use App\Services\OAuth\Drivers\GoogleBusinessDriver;
 use App\Services\WebhookDispatcher;
 use Illuminate\Http\Request;
 
@@ -64,6 +65,8 @@ class ImportOAuthPages
                     'handler' => $page['name'],
                     'avatar' => $avatar,
                     'session' => json_encode(array_filter([
+                        // Anything else the driver needs later.
+                        ...($page['session'] ?? []),
                         'access_token' => $page['access_token'] ?? null,
                         'expires_at' => isset($page['expires_in'])
                             ? now()->addSeconds($page['expires_in'])->toIso8601String()
@@ -124,13 +127,26 @@ class ImportOAuthPages
          * lost access. A client's login only returns their own.
          */
         if (! $context->isGuest()) {
-            $space->accounts()
+            $missing = $space->accounts()
                 ->where('social', $social)
                 ->whereNotIn('sid', $pageIds)
                 ->whereNull('disconnected_at')
                 // A client's account was never reachable through this login.
-                ->whereNull('client_connected_at')
-                ->update(['disconnected_at' => now()]);
+                ->whereNull('client_connected_at');
+
+            /**
+             * People often have several Google accounts, so one login says
+             * nothing about the profiles of another.
+             */
+            if ($social === 'google_business') {
+                $login = $pages->first()['session']['login'] ?? null;
+
+                $missing->whereKey($missing->get()
+                    ->filter(fn (Account $account): bool => GoogleBusinessDriver::login($account) === $login)
+                    ->modelKeys());
+            }
+
+            $missing->update(['disconnected_at' => now()]);
         }
 
         return $imported;

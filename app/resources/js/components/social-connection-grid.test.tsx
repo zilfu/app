@@ -38,6 +38,7 @@ const ALL_TILES = [
   "Pinterest",
   "X",
   "YouTube",
+  "Google Business Profile",
 ];
 
 it("offers every platform the server has keys for, to any user", () => {

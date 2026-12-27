@@ -28,7 +28,10 @@ const EXTRA_PLATFORMS: { id: string; label: string; icon: IconType }[] = [
 ];
 
 export const SOCIAL_PLATFORMS: { id: string; label: string; icon: IconType }[] = [
-  ...PLATFORMS.map((p) => {
+  ...PLATFORMS.filter((p) => {
+    // A business profile is a place on Google Maps, not a page to follow.
+    return p.id !== "google_business";
+  }).map((p) => {
     return {
       id: p.id as string,
       label: BIO_LABELS[p.id] ?? p.name,

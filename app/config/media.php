@@ -95,6 +95,7 @@ return [
         'x' => ['max_bytes' => 5 * 1024 * 1024, 'max_width' => null],
         'linkedin' => ['max_bytes' => 5 * 1024 * 1024, 'max_width' => null, 'max_pixels' => 36_152_320],
         'pinterest' => ['max_bytes' => 20 * 1024 * 1024, 'max_width' => null],
+        'google_business' => ['max_bytes' => 5 * 1024 * 1024, 'max_width' => null, 'mimes' => ['image/jpeg', 'image/png']],
         'tiktok' => ['max_bytes' => 20 * 1024 * 1024, 'max_width' => 1080, 'max_height' => 1080, 'mimes' => ['image/jpeg', 'image/webp']],
     ],
 

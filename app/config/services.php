@@ -65,6 +65,15 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    // Separate from the clients for sign-in and YouTube, because Google has to
+    // approve the project before it may use these APIs.
+    'google_business' => [
+        'client_id' => env('GOOGLE_BUSINESS_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_BUSINESS_CLIENT_SECRET'),
+        'redirect_uri' => env('GOOGLE_BUSINESS_REDIRECT_URI'),
+        'scopes' => 'https://www.googleapis.com/auth/business.manage',
+    ],
+
     'instagram' => [
         'client_id' => env('INSTAGRAM_CLIENT_ID'),
         'client_secret' => env('INSTAGRAM_CLIENT_SECRET'),

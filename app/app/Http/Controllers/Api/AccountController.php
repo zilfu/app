@@ -6,7 +6,7 @@ use App\Enums\WebhookEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Accounts\UpdateAccountRequest;
 use App\Http\Resources\AccountResource;
-use App\Jobs\RevokeYouTubeAccess;
+use App\Jobs\RevokeGoogleAccess;
 use App\Models\Account;
 use App\Models\Space;
 use App\Models\User;
@@ -128,7 +128,7 @@ class AccountController extends Controller
 
         app(UnsubscribeCommentWebhooks::class)->handle($account);
 
-        RevokeYouTubeAccess::dispatchForDeleted(collect([$account]));
+        RevokeGoogleAccess::dispatchForDeleted(collect([$account]));
 
         app(WebhookDispatcher::class)->dispatch(WebhookEvent::AccountDisconnected, $space, $payload);
 

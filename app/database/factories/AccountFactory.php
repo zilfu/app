@@ -126,6 +126,21 @@ class AccountFactory extends Factory
         ]);
     }
 
+    public function googleBusiness(string $login = 'accounts/100'): static
+    {
+        return $this->state(fn () => [
+            'social' => 'google_business',
+            'sid' => 'locations/'.fake()->unique()->numberBetween(1_000_000, 9_999_999),
+            'session' => json_encode([
+                'login' => $login,
+                'account' => $login,
+                'access_token' => 'fake-google-business-token',
+                'expires_at' => now()->addHour()->toIso8601String(),
+                'refresh_token' => 'fake-google-business-refresh',
+            ]),
+        ]);
+    }
+
     public function x(): static
     {
         return $this->state(fn () => [

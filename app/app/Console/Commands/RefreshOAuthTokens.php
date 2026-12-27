@@ -58,6 +58,7 @@ class RefreshOAuthTokens extends Command
 
             $account->update([
                 'session' => json_encode(array_filter([
+                    ...$session,
                     'access_token' => $tokens['access_token'],
                     'expires_at' => now()->addSeconds($tokens['expires_in'])->toIso8601String(),
                     'refresh_token' => $tokens['refresh_token'] ?? $session['refresh_token'] ?? null,

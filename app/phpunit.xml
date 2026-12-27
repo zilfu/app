@@ -54,6 +54,9 @@
         <env name="YOUTUBE_CLIENT_ID" value="test-youtube-client-id"/>
         <env name="YOUTUBE_CLIENT_SECRET" value="test-youtube-client-secret"/>
         <env name="YOUTUBE_REDIRECT_URI" value="https://zilfu.test/oauth/callback"/>
+        <env name="GOOGLE_BUSINESS_CLIENT_ID" value="test-google-business-client-id"/>
+        <env name="GOOGLE_BUSINESS_CLIENT_SECRET" value="test-google-business-client-secret"/>
+        <env name="GOOGLE_BUSINESS_REDIRECT_URI" value="https://zilfu.test/oauth/callback"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PENNANT_STORE" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

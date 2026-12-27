@@ -20,6 +20,7 @@ return [
         'linkedin' => 'LinkedIn',
         'x' => 'X',
         'youtube' => 'YouTube',
+        'google_business' => 'Google Business Profile',
     ],
 
     /*
@@ -91,6 +92,9 @@ return [
         // YouTube, whose scopes are URLs
         'https://www.googleapis.com/auth/youtube.readonly' => 'Read your channel and videos',
         'https://www.googleapis.com/auth/youtube.upload' => 'Upload videos',
+
+        // Google Business Profile
+        'https://www.googleapis.com/auth/business.manage' => 'Manage your business profiles',
     ],
 
     /*

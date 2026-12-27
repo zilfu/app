@@ -32,6 +32,21 @@ class PostFieldRules
     ];
 
     /**
+     * The buttons a Google Business Profile post can have. `CALL` dials the
+     * number on the profile, and the others open `link`.
+     *
+     * @var list<string>
+     */
+    public const CALLS_TO_ACTION = [
+        'LEARN_MORE',
+        'BOOK',
+        'ORDER',
+        'SHOP',
+        'SIGN_UP',
+        'CALL',
+    ];
+
+    /**
      * @param  array<int, mixed>  $rootRules
      * @return array<string, array<int, mixed>>
      */
@@ -77,6 +92,8 @@ class PostFieldRules
             "{$key}.privacy_status" => ['nullable', 'string', 'in:'.implode(',', self::YOUTUBE_PRIVACY_STATUSES)],
             "{$key}.made_for_kids" => ['nullable', 'boolean'],
             "{$key}.category_id" => ['nullable', 'string', 'regex:/^[0-9]+$/'],
+            // The button on a Google Business Profile post. Every button except `CALL` opens `link`.
+            "{$key}.call_to_action" => ['nullable', 'string', 'in:'.implode(',', self::CALLS_TO_ACTION)],
         ];
     }
 

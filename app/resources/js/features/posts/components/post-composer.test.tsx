@@ -413,3 +413,95 @@ it("names the PDF of a LinkedIn post, and suggests its file name", async () => {
     }),
   );
 });
+
+async function chooseButton(name: string) {
+  await userEvent.click(screen.getByRole("combobox", { name: "Button" }));
+  await userEvent.click(await screen.findByRole("option", { name }));
+}
+
+describe("Google Business Profile", () => {
+  const profile = account({ social: "google_business", display_name: "Corner Bakery" });
+
+  const image = {
+    id: 1,
+    url: "https://example.com/bread.jpg",
+    type: "image" as const,
+    name: null,
+    mime: "image/jpeg",
+    width: 1080,
+    height: 1080,
+    size: 1000,
+    alt: null,
+    order: 0,
+  };
+
+  function edit(overrides: Partial<Post>) {
+    render(
+      <PostComposer
+        intent="edit"
+        open
+        onOpenChange={vi.fn()}
+        space={space}
+        canPublish
+        post={post({ account: profile, ...overrides })}
+      />,
+    );
+  }
+
+  beforeEach(() => {
+    resetInertia();
+    request.mockReset();
+    request.mockResolvedValue({});
+  });
+
+  it("asks for a link once the post has a button that opens one", async () => {
+    edit({});
+
+    expect(screen.queryByRole("textbox", { name: "Button link" })).not.toBeInTheDocument();
+
+    await chooseButton("Book");
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Button link" }),
+      "https://example.com/book",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Update Schedule" }));
+
+    expect(request).toHaveBeenCalledWith(
+      "/spaces/7/posts/10",
+      expect.objectContaining({
+        body: expect.objectContaining({
+          metadata: { call_to_action: "BOOK", link: "https://example.com/book" },
+        }),
+      }),
+    );
+  });
+
+  it("drops the link when the button calls the business instead", async () => {
+    edit({ metadata: { call_to_action: "BOOK", link: "https://example.com/book" } });
+
+    await chooseButton("Call now");
+
+    expect(screen.queryByRole("textbox", { name: "Button link" })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Update Schedule" }));
+
+    expect(request).toHaveBeenCalledWith(
+      "/spaces/7/posts/10",
+      expect.objectContaining({
+        body: expect.objectContaining({ metadata: { call_to_action: "CALL" } }),
+      }),
+    );
+  });
+
+  it("warns about media the network does not take", () => {
+    edit({ media: [image, { ...image, id: 2, order: 1 }] });
+
+    expect(screen.getByText(/takes one image/)).toBeInTheDocument();
+  });
+
+  it("warns about a video", () => {
+    edit({ media: [{ ...image, type: "video", mime: "video/mp4" }] });
+
+    expect(screen.getByText(/does not take videos/)).toBeInTheDocument();
+  });
+});
