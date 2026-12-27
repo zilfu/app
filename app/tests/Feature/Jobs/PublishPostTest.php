@@ -677,7 +677,8 @@ it('fails a post outright when the platform refuses on permission', function () 
     Mail::fake();
 
     $account = Account::factory()->x()->create(['handler' => 'zilfu']);
-    $post = Post::factory()->create(['account_id' => $account->id]);
+    // A random paragraph is sometimes longer than X allows, and is then never sent.
+    $post = Post::factory()->create(['account_id' => $account->id, 'content' => 'Hello']);
 
     PublishPost::dispatchSync($post);
 
@@ -745,7 +746,8 @@ it('still lets the queue retry a platform that merely stumbled', function () {
     Mail::fake();
 
     $account = Account::factory()->x()->create(['handler' => 'zilfu']);
-    $post = Post::factory()->create(['account_id' => $account->id]);
+    // A random paragraph is sometimes longer than X allows, and is then never sent.
+    $post = Post::factory()->create(['account_id' => $account->id, 'content' => 'Hello']);
 
     expect(fn () => PublishPost::dispatchSync($post))
         ->toThrow(Illuminate\Http\Client\RequestException::class);
