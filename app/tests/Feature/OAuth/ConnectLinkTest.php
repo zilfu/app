@@ -152,7 +152,7 @@ describe('the client page', function () {
                 ->component('connect/show')
                 ->where('status', 'valid')
                 ->where('inviter_name', $space->user->name)
-                ->where('socials', ['threads', 'tiktok', 'facebook', 'instagram', 'pinterest', 'linkedin', 'x']));
+                ->where('socials', ['threads', 'tiktok', 'facebook', 'instagram', 'pinterest', 'linkedin', 'x', 'bluesky']));
     });
 
     it('treats an expired, revoked or unknown token alike', function (string $case) {

@@ -107,9 +107,9 @@ class CreatePostsTool extends Tool
     {
         $item = $schema->object([
             'account_id' => $schema->integer()->required()->description('Account ID to post to. Must belong to the given space.'),
-            'social' => $schema->string()->required()->description("Social platform identifier, which must be the account's own: one of threads, x, instagram, linkedin, tiktok, facebook, pinterest, youtube. YouTube is in limited release — only accounts already connected to it can be posted to, and a YouTube item needs a video and metadata.title."),
+            'social' => $schema->string()->required()->description("Social platform identifier, which must be the account's own: one of threads, x, instagram, linkedin, tiktok, facebook, pinterest, youtube, bluesky. YouTube is in limited release — only accounts already connected to it can be posted to, and a YouTube item needs a video and metadata.title."),
             'main' => $schema->object([
-                'content' => $schema->string()->description('Post content, required except for a Story, which shows no text, and on YouTube, where it is the optional video description and cannot contain < or >. Per-platform length limit: x 280, threads/pinterest 500, instagram/tiktok 2200, linkedin 3000, youtube 5000, facebook 63206.'),
+                'content' => $schema->string()->description('Post content, required except for a Story, which shows no text, and on YouTube, where it is the optional video description and cannot contain < or >. Per-platform length limit: x 280, bluesky 300, threads/pinterest 500, instagram/tiktok 2200, linkedin 3000, youtube 5000, facebook 63206.'),
                 'media' => $this->mediaSchema($schema),
             ])->required()->description('The parent post content and media.'),
             'children' => $this->childrenSchema($schema),

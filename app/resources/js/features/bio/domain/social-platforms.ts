@@ -50,6 +50,7 @@ const TILES: Record<string, string> = {
   linkedin: "bg-[#0A66C2]",
   youtube: "bg-[#FF0000]",
   pinterest: "bg-[#E60023]",
+  bluesky: "bg-[#0085FF]",
   twitch: "bg-[#9146FF]",
   discord: "bg-[#5865F2]",
   telegram: "bg-[#229ED9]",

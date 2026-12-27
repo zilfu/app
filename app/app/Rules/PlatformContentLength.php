@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Support\GraphemeCounter;
 use App\Support\Story;
 use App\Support\XCharacterCounter;
 use Closure;
@@ -20,6 +21,7 @@ class PlatformContentLength implements DataAwareRule, ValidationRule
         'facebook' => 63206,
         'pinterest' => 500,
         'youtube' => 5000,
+        'bluesky' => 300,
     ];
 
     /** @var array<string, mixed> */
@@ -75,7 +77,11 @@ class PlatformContentLength implements DataAwareRule, ValidationRule
         }
 
         $limit = self::LIMITS[$social];
-        $length = $social === 'x' ? XCharacterCounter::count($value) : mb_strlen($value);
+        $length = match ($social) {
+            'x' => XCharacterCounter::count($value),
+            'bluesky' => GraphemeCounter::count($value),
+            default => mb_strlen($value),
+        };
 
         if ($length > $limit) {
             $fail("Content for {$social} cannot exceed {$limit} characters.");

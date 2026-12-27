@@ -20,6 +20,7 @@ return [
         'linkedin' => 'LinkedIn',
         'x' => 'X',
         'youtube' => 'YouTube',
+        'bluesky' => 'Bluesky',
     ],
 
     /*
@@ -91,6 +92,12 @@ return [
         // YouTube, whose scopes are URLs
         'https://www.googleapis.com/auth/youtube.readonly' => 'Read your channel and videos',
         'https://www.googleapis.com/auth/youtube.upload' => 'Upload videos',
+
+        // Bluesky
+        'atproto' => 'Basic profile access',
+        'repo:app.bsky.feed.post?action=create' => 'Publish posts',
+        'blob:*/*' => 'Upload images and videos',
+        'rpc:com.atproto.repo.uploadBlob?aud=*' => 'Upload videos',
     ],
 
     /*

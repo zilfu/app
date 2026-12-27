@@ -107,9 +107,13 @@ class OAuthController extends Controller
 
         $state = OAuthState::encode($social, $space->id, $user->id, $request->input('redirect_to'), null, $reconnectSid);
 
-        $url = $manager->driver($social)->getAuthUrl($state);
+        try {
+            return redirect()->away($manager->driver($social)->getAuthUrl($state));
+        } catch (OAuthConnectRefusedException $e) {
+            $this->recordConnectFailure($social, 'redirect', 'driver_refused');
 
-        return redirect()->away($url);
+            return redirect()->route('settings.accounts')->with('oauth_error', $e->getMessage());
+        }
     }
 
     public function callback(Request $request, OAuthManager $manager, AvatarUploader $avatarUploader, AccountQuota $quota, CaptureProductEvent $events): RedirectResponse
@@ -146,6 +150,7 @@ class OAuthController extends Controller
         }
 
         $stateData['state'] = $rawState;
+        $stateData['iss'] = $request->input('iss');
 
         $social = $stateData['social'];
 
@@ -357,11 +362,7 @@ class OAuthController extends Controller
             'display_name' => $profile['display_name'] ?? $profile['username'],
             'handler' => $profile['username'],
             'avatar' => $avatar,
-            'session' => json_encode(array_filter([
-                'access_token' => $tokens['access_token'],
-                'expires_at' => now()->addSeconds($tokens['expires_in'])->toIso8601String(),
-                'refresh_token' => $tokens['refresh_token'] ?? null,
-            ])),
+            'session' => $manager->encodeSession($tokens),
             'is_active' => true,
             'disconnected_at' => null,
             'client_connected_at' => $context->isGuest() ? now() : null,

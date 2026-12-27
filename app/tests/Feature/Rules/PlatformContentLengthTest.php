@@ -165,3 +165,16 @@ it('passes youtube content at exactly 5000 chars', function () {
 
     expect($v->errors()->has('items.0.main.content'))->toBeFalse();
 });
+
+it('counts an emoji on bluesky as one character however it is built', function () {
+    $content = fn (int $length) => validatePostsPayload([
+        [
+            'account_id' => 1,
+            'social' => 'bluesky',
+            'main' => ['content' => str_repeat('👨‍👩‍👧', $length)],
+        ],
+    ])->errors()->first('items.0.main.content');
+
+    expect($content(300))->toBe('')
+        ->and($content(301))->toBe('Content for bluesky cannot exceed 300 characters.');
+});

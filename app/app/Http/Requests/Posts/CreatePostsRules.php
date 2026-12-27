@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Posts;
 
 use App\Rules\AccountInSpace;
+use App\Rules\BlueskyMedia;
 use App\Rules\CommentContentLength;
 use App\Rules\MatchesAccountSocial;
 use App\Rules\PlatformContentLength;
@@ -44,7 +45,8 @@ class CreatePostsRules
             PostFieldRules::children('items.*.children', new PlatformContentLength),
             PostFieldRules::metadata('items.*.metadata'),
             [
-                'items.*.main.media' => ['required_if:items.*.social,pinterest,instagram,tiktok', 'nullable', 'array'],
+                'items.*.main.media' => ['required_if:items.*.social,pinterest,instagram,tiktok', 'nullable', 'array', new BlueskyMedia],
+                'items.*.children.*.media' => ['nullable', 'array', new BlueskyMedia],
                 'items.*.metadata.board_id' => ['required_if:items.*.social,pinterest', 'nullable', 'string'],
             ],
         );

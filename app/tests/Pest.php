@@ -72,7 +72,13 @@ function mcpSessionEmail(array $headers = []): ?string
  */
 function disableSocial(string $social): void
 {
-    config(["services.{$social}.".($social === 'tiktok' ? 'client_key' : 'client_id') => null]);
+    $key = match ($social) {
+        'tiktok' => 'client_key',
+        'bluesky' => 'private_key',
+        default => 'client_id',
+    };
+
+    config(["services.{$social}.{$key}" => null]);
 }
 
 function mp4Box(string $type, string $payload): string

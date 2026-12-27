@@ -88,6 +88,7 @@ const defaultPageProps = {
     "linkedin",
     "x",
     "youtube",
+    "bluesky",
   ],
   media: { transform: false, host: null },
   quota: null,

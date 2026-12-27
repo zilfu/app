@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-#[Description('Add a follow-up comment to a post, or change the one it has. The comment is posted under the post some minutes after it goes live. A post has one follow-up comment. Works on Threads, Instagram, Facebook, and LinkedIn, and only for the person who wrote the post.')]
+#[Description('Add a follow-up comment to a post, or change the one it has. The comment is posted under the post some minutes after it goes live. A post has one follow-up comment. Works on Threads, Instagram, Facebook, LinkedIn, and Bluesky, and only for the person who wrote the post.')]
 #[Title('Add or change a follow-up comment')]
 #[IsDestructive]
 #[IsOpenWorld]

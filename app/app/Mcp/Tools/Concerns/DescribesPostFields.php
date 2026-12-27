@@ -47,7 +47,7 @@ trait DescribesPostFields
     private function childrenSchema(JsonSchema $schema): Type
     {
         $child = $schema->object([
-            'content' => $schema->string()->required()->description('Reply content. Per-platform length limit: x 280, threads/pinterest 500, instagram/tiktok 2200, linkedin 3000, youtube 5000, facebook 63206.'),
+            'content' => $schema->string()->required()->description('Reply content. Per-platform length limit: x 280, bluesky 300, threads/pinterest 500, instagram/tiktok 2200, linkedin 3000, youtube 5000, facebook 63206.'),
             'media' => $this->mediaSchema($schema),
         ]);
 

@@ -1,4 +1,5 @@
 import {
+  FaBluesky,
   FaFacebook,
   FaInstagram,
   FaLinkedin,
@@ -19,7 +20,8 @@ export type PlatformId =
   | "tiktok"
   | "youtube"
   | "pinterest"
-  | "x";
+  | "x"
+  | "bluesky";
 
 export interface Platform {
   id: PlatformId;
@@ -93,6 +95,13 @@ export const PLATFORMS: Platform[] = [
     icon: FaXTwitter,
     color: "text-foreground",
     chartColor: "#71717A",
+  },
+  {
+    id: "bluesky",
+    name: "Bluesky",
+    icon: FaBluesky,
+    color: "text-[#0085FF]",
+    chartColor: "#0085FF",
   },
 ];
 

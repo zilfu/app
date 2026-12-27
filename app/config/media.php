@@ -86,6 +86,9 @@ return [
     |
     | https://developers.tiktok.com/docs/en/content-posting-api-media-transfer-guide
     |
+    | Bluesky gets a new copy of every JPEG, because it publishes the file as it
+    | is: photos would carry their location, and lose their rotation.
+    |
     */
 
     'publish' => [
@@ -96,6 +99,7 @@ return [
         'linkedin' => ['max_bytes' => 5 * 1024 * 1024, 'max_width' => null, 'max_pixels' => 36_152_320],
         'pinterest' => ['max_bytes' => 20 * 1024 * 1024, 'max_width' => null],
         'tiktok' => ['max_bytes' => 20 * 1024 * 1024, 'max_width' => 1080, 'max_height' => 1080, 'mimes' => ['image/jpeg', 'image/webp']],
+        'bluesky' => ['max_bytes' => 2_000_000, 'max_width' => 4000, 'max_height' => 4000, 'mimes' => ['image/png', 'image/webp']],
     ],
 
     /*
@@ -131,6 +135,8 @@ return [
 
         // Channels that never verified their phone number can't go above this.
         'youtube' => ['max_duration' => 15 * 60],
+
+        'bluesky' => ['max_bytes' => 300_000_000, 'max_duration' => 10 * 60],
 
         // Stories have their own limits, named by App\Support\Story.
         'instagram_story' => ['max_bytes' => 100 * 1024 * 1024, 'max_duration' => 60],

@@ -176,6 +176,7 @@ class Account extends Model
                 ? "https://www.youtube.com/channel/{$handle}"
                 : "https://www.youtube.com/@{$handle}",
             'x' => "https://x.com/{$handle}",
+            'bluesky' => "https://bsky.app/profile/{$handle}",
             default => null,
         };
     }

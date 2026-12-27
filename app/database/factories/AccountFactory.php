@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Space;
+use App\Services\Bluesky\SigningKey;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -67,6 +68,22 @@ class AccountFactory extends Factory
             'social' => 'facebook',
             'session' => json_encode([
                 'access_token' => 'fake-page-token',
+            ]),
+        ]);
+    }
+
+    public function bluesky(): static
+    {
+        return $this->state(fn () => [
+            'sid' => 'did:plc:'.fake()->unique()->regexify('[a-z2-7]{24}'),
+            'social' => 'bluesky',
+            'handler' => fake()->unique()->regexify('[a-z]{12}').'.bsky.social',
+            'session' => json_encode([
+                'access_token' => 'fake-bluesky-token',
+                'expires_at' => now()->addHour()->toIso8601String(),
+                'refresh_token' => 'fake-bluesky-refresh',
+                'signing_key' => SigningKey::generate()->toString(),
+                'server' => 'https://pds.example.com',
             ]),
         ]);
     }

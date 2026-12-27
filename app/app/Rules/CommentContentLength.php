@@ -17,6 +17,7 @@ class CommentContentLength implements DataAwareRule, ValidationRule
         'instagram' => 2200,
         'facebook' => 8000,
         'linkedin' => 1250,
+        'bluesky' => 300,
     ];
 
     /**

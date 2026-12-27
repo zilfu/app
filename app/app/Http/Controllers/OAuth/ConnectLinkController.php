@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\OAuth;
 
+use App\Exceptions\OAuthConnectRefusedException;
 use App\Http\Controllers\Controller;
 use App\Mail\Workspace\ConnectLinkUsedMail;
 use App\Models\Account;
@@ -163,7 +164,13 @@ class ConnectLinkController extends Controller
 
         $state = OAuthState::encodeForLink($social, $link->space_id, $link->id);
 
-        return redirect()->away($manager->driver($social)->getAuthUrl($state));
+        try {
+            return redirect()->away($manager->driver($social)->getAuthUrl($state));
+        } catch (OAuthConnectRefusedException $e) {
+            $this->recordFailure($social, 'driver_refused');
+
+            return redirect()->route('connect.show', $token)->with('connect_error', $e->getMessage());
+        }
     }
 
     /**

@@ -108,6 +108,14 @@ return [
         'scopes' => 'tweet.read tweet.write users.read offline.access media.write',
     ],
 
+    'bluesky' => [
+        // The sign-in server for every account that Bluesky itself hosts.
+        'service' => 'https://bsky.social',
+        'private_key' => env('BLUESKY_PRIVATE_KEY'),
+        // The last one is for videos, which go through a service of their own.
+        'scopes' => 'atproto repo:app.bsky.feed.post?action=create blob:*/* rpc:com.atproto.repo.uploadBlob?aud=*',
+    ],
+
     'linkedin' => [
         'client_id' => env('LINKEDIN_CLIENT_ID'),
         'client_secret' => env('LINKEDIN_CLIENT_SECRET'),

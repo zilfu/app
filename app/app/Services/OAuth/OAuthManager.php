@@ -6,6 +6,7 @@ use App\Contracts\DeclaresRefreshWindow;
 use App\Contracts\OAuthDriver;
 use App\Exceptions\OAuthRefreshException;
 use App\Models\Account;
+use App\Services\OAuth\Drivers\BlueskyDriver;
 use App\Services\OAuth\Drivers\FacebookDriver;
 use App\Services\OAuth\Drivers\InstagramDriver;
 use App\Services\OAuth\Drivers\LinkedInDriver;
@@ -20,12 +21,15 @@ use Illuminate\Support\Facades\Cache;
 class OAuthManager
 {
     /**
-     * The config key of the app's public id, where it isn't `client_id`.
+     * The config keys a social needs, where they aren't the usual three.
      *
-     * @var array<string, string>
+     * Bluesky has no developer portal, so it only needs a key of our own.
+     *
+     * @var array<string, list<string>>
      */
-    private const CLIENT_ID_KEYS = [
-        'tiktok' => 'client_key',
+    private const REQUIRED_KEYS = [
+        'tiktok' => ['client_key', 'client_secret', 'redirect_uri'],
+        'bluesky' => ['private_key'],
     ];
 
     /**
@@ -51,6 +55,7 @@ class OAuthManager
         'linkedin' => LinkedInDriver::class,
         'x' => XDriver::class,
         'youtube' => YouTubeDriver::class,
+        'bluesky' => BlueskyDriver::class,
     ];
 
     public function __construct(private readonly PlatformSwitches $switches) {}
@@ -103,7 +108,7 @@ class OAuthManager
      */
     public function missingEnv(string $social): array
     {
-        $keys = [self::CLIENT_ID_KEYS[$social] ?? 'client_id', 'client_secret', 'redirect_uri'];
+        $keys = self::REQUIRED_KEYS[$social] ?? ['client_id', 'client_secret', 'redirect_uri'];
         $missing = array_filter($keys, fn (string $key): bool => blank(config("services.{$social}.{$key}")));
 
         return array_values(array_map(fn (string $key): string => strtoupper("{$social}_{$key}"), $missing));
@@ -112,9 +117,7 @@ class OAuthManager
     /**
      * Refresh the account's access token when it is about to expire.
      *
-     * Disconnects the account when the refresh permanently fails. Refreshes are
-     * locked per account, because some providers rotate the refresh token and a
-     * second refresh would then fail.
+     * Disconnects the account when the refresh permanently fails.
      *
      * A disabled social is never sent to the provider, because blank
      * credentials could wrongly disconnect the account.
@@ -137,13 +140,29 @@ class OAuthManager
             throw new OAuthRefreshException("{$platform} is not available right now, so this account's connection could not be renewed.");
         }
 
-        Cache::lock("oauth-refresh:{$account->id}", 60)->block(15, function () use ($account) {
+        $this->renew($account, fn (?array $session): bool => $this->needsRefresh($session, $account->social));
+    }
+
+    /**
+     * Renew the account's tokens, if they are still due once the lock is held.
+     *
+     * Every renewal goes through here, because some providers rotate the refresh
+     * token and end the connection when an old one is used again.
+     *
+     * @param  callable(array<string, mixed>|null): bool  $isDue
+     * @return bool whether the tokens were renewed
+     *
+     * @throws OAuthRefreshException
+     */
+    public function renew(Account $account, callable $isDue): bool
+    {
+        return Cache::lock("oauth-refresh:{$account->id}", 60)->block(15, function () use ($account, $isDue): bool {
             $account->refresh();
 
             $session = json_decode($account->session, true);
 
-            if (! $this->needsRefresh($session, $account->social)) {
-                return;
+            if (! $isDue($session)) {
+                return false;
             }
 
             try {
@@ -156,16 +175,31 @@ class OAuthManager
                 throw $e;
             }
 
-            $account->update([
-                'session' => json_encode(array_filter([
-                    'access_token' => $tokens['access_token'],
-                    'expires_at' => now()->addSeconds($tokens['expires_in'])->toIso8601String(),
-                    'refresh_token' => $tokens['refresh_token'] ?? $session['refresh_token'] ?? null,
-                ])),
-            ]);
+            $account->update(['session' => $this->encodeSession($tokens, $session)]);
 
             $account->refresh();
+
+            return true;
         });
+    }
+
+    /**
+     * Encode the session to store for a driver's tokens. A provider that sends
+     * no new refresh token keeps the previous one, and so does whatever else a
+     * driver keeps under `session`.
+     *
+     * @param  array<string, mixed>  $tokens
+     * @param  array<string, mixed>  $previous
+     */
+    public function encodeSession(array $tokens, array $previous = []): string
+    {
+        return json_encode(array_filter([
+            ...$previous,
+            ...($tokens['session'] ?? []),
+            'access_token' => $tokens['access_token'],
+            'expires_at' => now()->addSeconds($tokens['expires_in'])->toIso8601String(),
+            'refresh_token' => $tokens['refresh_token'] ?? $previous['refresh_token'] ?? null,
+        ]));
     }
 
     /**
