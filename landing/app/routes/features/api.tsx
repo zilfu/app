@@ -9,7 +9,7 @@ import { openGraphImage, siteOrigin } from "~/lib/meta";
 const pageTitle = "Social Media Scheduling API, SDK, CLI and Webhooks | Zilfu";
 
 const description =
-  "A full REST API on every plan: schedule posts to many accounts, upload media, read analytics and get webhooks when posts go live. TypeScript SDK and CLI included.";
+  "A public API and signed webhooks on every plan, from $19 a month for 10 accounts. See the eight events, the limits, and how other schedulers compare.";
 
 const url = `${siteOrigin}/features/api`;
 
@@ -19,7 +19,12 @@ const faq = [
   {
     question: "Is API access included?",
     answer:
-      "Yes. Every plan has the full REST API, with no developer add-on or higher tier to unlock.",
+      "Yes. Every plan has the full REST API and webhooks, with no developer add-on or higher tier to unlock. Plans start at $19 a month for 10 accounts and $39 for 30, and the 7-day trial needs no card. On your own server, both are free.",
+  },
+  {
+    question: "Which social media schedulers have a public API and webhooks?",
+    answer:
+      "Zilfu, TryPost, FeedHive, PostEverywhere, Postiz, Zernio, Mixpost and ContentStudio have both. For 10 accounts, monthly prices run from $19 for Zilfu and TryPost to $69 for ContentStudio, checked on 27 December 2026. Buffer has a public API, but its documentation lists no webhooks.",
   },
   {
     question: "How do I authenticate?",
@@ -69,7 +74,12 @@ export function meta() {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Zilfu", item: `${siteOrigin}/` },
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Zilfu",
+            item: `${siteOrigin}/`,
+          },
           { "@type": "ListItem", position: 2, name: "API", item: url },
         ],
       },
@@ -398,6 +408,277 @@ const shapes = ["sm:col-span-2", "sm:row-span-2", "", "", "", "", "sm:col-span-2
 
 const hero = new Set([0, 1, 6]);
 
+const events: [string, string][] = [
+  ["post.scheduled", "A post gets a publishing time, or an approved post is scheduled"],
+  ["post.published", "A post is live. The message has its link"],
+  ["post.failed", "A post failed after the last automatic try. The message has the error"],
+  ["comment.published", "Your follow-up comment is live"],
+  ["comment.failed", "Your follow-up comment failed"],
+  ["comment.received", "Someone comments on one of your posts"],
+  ["account.connected", "A social account is connected"],
+  ["account.disconnected", "A social account is deleted from Zilfu"],
+];
+
+const limits: { title: string; text: string }[] = [
+  {
+    title: "Connect a social account",
+    text: "You connect and reconnect accounts in the app, because each network asks you to sign in.",
+  },
+  {
+    title: "Approve a post",
+    text: "Approving stays with a person, in the app or on the client's review page.",
+  },
+  {
+    title: "Read or answer comments",
+    text: "A webhook tells you about a new comment. You answer it in the inbox.",
+  },
+  {
+    title: "Send old webhook messages again",
+    text: "Zilfu tries three times over about two minutes and keeps no list. After that, read the state from the API.",
+  },
+];
+
+/** Prices are for 10 accounts, paid monthly unless the row says otherwise. */
+const schedulers: {
+  name: string;
+  price: string;
+  api: string;
+  webhooks: string;
+  sources: [string, string][];
+}[] = [
+  {
+    name: "Zilfu",
+    price: "$19",
+    api: "Every plan",
+    webhooks: "8 events, signed, 3 tries",
+    sources: [
+      ["pricing", "/pricing"],
+      ["webhooks", "/docs/webhooks"],
+    ],
+  },
+  {
+    name: "TryPost",
+    price: "$19",
+    api: "Every plan",
+    webhooks: "8 events, signed, 3 tries",
+    sources: [
+      ["pricing", "https://trypost.it/en/pricing"],
+      ["webhooks", "https://docs.trypost.it/knowledge-base/settings/webhooks.md"],
+    ],
+  },
+  {
+    name: "FeedHive",
+    price: "$22, billed yearly",
+    api: "Yes, plan not stated",
+    webhooks: "4 events, signed, you resend by hand",
+    sources: [
+      ["pricing", "https://www.feedhive.com/pricing"],
+      ["webhooks", "https://docs.feedhive.com/webhooks/introduction"],
+    ],
+  },
+  {
+    name: "PostEverywhere",
+    price: "$29",
+    api: "Every plan",
+    webhooks: "13 events, signed, 6 tries",
+    sources: [
+      ["pricing", "https://posteverywhere.ai/pricing"],
+      ["webhooks", "https://posteverywhere.ai/docs/webhooks"],
+    ],
+  },
+  {
+    name: "Postiz",
+    price: "$39",
+    api: "Every plan",
+    webhooks: "When a post publishes. Signing not documented",
+    sources: [
+      ["pricing", "https://postiz.com/pricing"],
+      ["webhooks", "https://docs.postiz.com/general/automations/webhooks"],
+    ],
+  },
+  {
+    name: "Zernio",
+    price: "$48",
+    api: "Every plan",
+    webhooks: "Many events, signed, 7 tries over 51 hours",
+    sources: [
+      ["pricing", "https://zernio.com/pricing"],
+      ["webhooks", "https://docs.zernio.com/webhooks"],
+    ],
+  },
+  {
+    name: "Mixpost Cloud",
+    price: "$49",
+    api: "From Momentum, not on Spark at $29",
+    webhooks: "8 events, signed, up to 3 tries",
+    sources: [
+      ["pricing", "https://mixpost.app/pricing"],
+      ["webhooks", "https://docs.mixpost.app/webhooks/"],
+    ],
+  },
+  {
+    name: "ContentStudio",
+    price: "$69",
+    api: "Every plan, with a monthly request limit",
+    webhooks: "7 events, signed. Retries not documented",
+    sources: [
+      ["pricing", "https://contentstudio.io/pricing"],
+      [
+        "webhooks",
+        "https://docs.contentstudio.io/articles/public-webhooks-in-contentstudio-7712cb06",
+      ],
+    ],
+  },
+];
+
+const link =
+  "font-medium text-foreground underline decoration-primary/40 underline-offset-4 hover:decoration-primary";
+
+function Table({
+  label,
+  columns,
+  className,
+  children,
+}: {
+  label: string;
+  columns: string[];
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="overflow-x-auto rounded-2xl border"
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+    >
+      <table className={cn("w-full border-collapse text-left text-sm", className)}>
+        <thead>
+          <tr className="border-b bg-muted/20">
+            {columns.map((column) => {
+              return (
+                <th key={column} scope="col" className="px-5 py-4 font-medium">
+                  {column}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function Events() {
+  return (
+    <section className="mx-auto max-w-5xl pb-24 sm:pb-32">
+      <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        Which webhooks <span className="text-muted-foreground">does Zilfu send?</span>
+      </h2>
+      <p className="mt-5 max-w-2xl text-lg leading-8 text-pretty text-muted-foreground">
+        Eight events, on every plan. Each message is signed with HMAC-SHA256, and a post to five
+        accounts sends five messages, so you know which one failed. The{" "}
+        <Link to="/docs/webhooks" className={link}>
+          webhook guide
+        </Link>{" "}
+        has the fields and the code to check a signature.
+      </p>
+      <div className="mt-10">
+        <Table label="Webhook events" columns={["Event", "Sent when"]}>
+          {events.map(([event, when]) => {
+            return (
+              <tr key={event} className="border-b last:border-b-0">
+                <th scope="row" className="px-5 py-3.5 font-mono text-[13px] font-normal">
+                  {event}
+                </th>
+                <td className="px-5 py-3.5 text-muted-foreground">{when}</td>
+              </tr>
+            );
+          })}
+        </Table>
+      </div>
+
+      <h2 className="mt-24 text-3xl font-semibold tracking-tight sm:mt-32 sm:text-4xl">
+        What can't <span className="text-muted-foreground">the API do?</span>
+      </h2>
+      <dl className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+        {limits.map(({ title, text }) => {
+          return (
+            <div key={title} className="border-t pt-5">
+              <dt className="font-medium">{title}</dt>
+              <dd className="mt-2 text-pretty text-muted-foreground">{text}</dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  );
+}
+
+function Comparison() {
+  return (
+    <section className="mx-auto max-w-5xl pb-24 sm:pb-32">
+      <h2 className="max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+        Which social media schedulers{" "}
+        <span className="text-muted-foreground">have a public API and webhooks?</span>
+      </h2>
+      <p className="mt-5 max-w-2xl text-lg leading-8 text-pretty text-muted-foreground">
+        These eight have both. The price is for 10 accounts, paid by the month unless we say
+        otherwise, on the cheapest plan that fits. We checked each one on 27 December 2026.
+      </p>
+      <div className="mt-10">
+        <Table
+          label="Schedulers with a public API and webhooks"
+          columns={["Scheduler", "10 accounts, a month", "Public API", "Webhooks", "Sources"]}
+          className="min-w-3xl"
+        >
+          {schedulers.map((scheduler) => {
+            return (
+              <tr key={scheduler.name} className="border-b align-top last:border-b-0">
+                <th scope="row" className="px-5 py-4 font-medium">
+                  {scheduler.name}
+                </th>
+                <td className="px-5 py-4 tabular-nums">{scheduler.price}</td>
+                <td className="px-5 py-4 text-muted-foreground">{scheduler.api}</td>
+                <td className="px-5 py-4 text-muted-foreground">{scheduler.webhooks}</td>
+                <td className="px-5 py-4 text-muted-foreground">
+                  {scheduler.sources.map(([label, href], index) => {
+                    return (
+                      <span key={href}>
+                        {index > 0 && ", "}
+                        <a href={href} className={link}>
+                          {label}
+                        </a>
+                      </span>
+                    );
+                  })}
+                </td>
+              </tr>
+            );
+          })}
+        </Table>
+      </div>
+      <div className="mt-8 max-w-2xl space-y-4 text-pretty text-muted-foreground">
+        <p>
+          We make Zilfu, so here is when to pick another one. Zernio keeps trying for 51 hours,
+          which suits a server that can be down for a while. TryPost has no account limit on its $19
+          plan. Postiz covers more than 30 networks.
+        </p>
+        <p>
+          Buffer has a public API on every plan, but its documentation lists no webhooks, so you
+          have to keep asking whether a post went out. Later, Loomly and SocialBee have no public
+          API. If you build a product where your own customers connect their accounts, read our{" "}
+          <Link to="/blog/social-media-scheduling-api" className={link}>
+            comparison of scheduling APIs
+          </Link>{" "}
+          instead.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function ChoreGrid() {
   return (
     <ul className="grid gap-4 sm:auto-rows-[18rem] sm:grid-cols-2">
@@ -464,8 +745,8 @@ export default function Page() {
             <span className="text-muted-foreground">Hear back when it's live.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            A full REST API, a typed TypeScript SDK, a CLI and signed webhooks, on every plan.
-            Everything you do in the app, from your own tools.
+            Zilfu has a public REST API and signed webhooks on every plan, from $19 a month for 10
+            accounts. A typed TypeScript SDK and a CLI come with it.
           </p>
           <div className="mt-10">
             <Ctas />
@@ -486,6 +767,10 @@ export default function Page() {
           </div>
           <ChoreGrid />
         </section>
+
+        <Events />
+
+        <Comparison />
 
         <section className="pb-24 sm:pb-32">
           <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">

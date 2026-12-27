@@ -44,7 +44,7 @@ const pages: Page[] = [
   ["/features/analytics", "2026-08-12", 0.8, weekly],
   ["/features/team", "2026-12-27", 0.8, weekly],
   ["/features/multiple-accounts", "2026-12-27", 0.8, weekly],
-  ["/features/api", "2026-12-26", 0.8, weekly],
+  ["/features/api", "2026-12-27", 0.8, weekly],
   ["/features/ai-assistant", "2026-12-27", 0.8, weekly],
   ["/channels/facebook", "2026-12-27", 0.7, weekly],
   ["/channels/instagram", "2026-12-27", 0.7, weekly],
