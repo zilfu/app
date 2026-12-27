@@ -68,7 +68,7 @@ const faq = [
   {
     question: "How much does Zilfu cost?",
     answer:
-      "Pro is $19/month for 10 connected accounts, Business is $79/month for 100, and Scale is $179/month for 300. Every plan includes unlimited team members and posts.",
+      "Pro is $19/month for 10 connected accounts, Growth is $39/month for 30, Business is $79/month for 100, and Scale is $179/month for 300. Every plan includes unlimited team members and posts.",
   },
   {
     question: "I run several locations. Does that work?",
@@ -224,6 +224,7 @@ const pains = [
 // Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
 const plans = [
   { name: "Pro", limit: 10, price: 19 },
+  { name: "Growth", limit: 30, price: 39 },
   { name: "Business", limit: 100, price: 79 },
   { name: "Scale", limit: 300, price: 179 },
 ];

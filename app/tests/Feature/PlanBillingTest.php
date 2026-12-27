@@ -15,6 +15,7 @@ use Stripe\Subscription as StripeSubscription;
 beforeEach(function () {
     config([
         'stripe.prices.pro' => 'price_pro_test',
+        'stripe.prices.growth' => 'price_growth_test',
         'stripe.prices.business' => 'price_business_test',
         'stripe.prices.scale' => 'price_scale_test',
     ]);
@@ -105,11 +106,13 @@ it('returns the Free plan for unsubscribed users', function () {
 it('publishes one owner on Free and unlimited members on paid plans', function () {
     expect(Plan::Free->teamMemberLimit())->toBe(1)
         ->and(Plan::Pro->teamMemberLimit())->toBeNull()
+        ->and(Plan::Growth->teamMemberLimit())->toBeNull()
         ->and(Plan::Business->teamMemberLimit())->toBeNull()
         ->and(Plan::Scale->teamMemberLimit())->toBeNull()
         ->and(collect(Plan::catalog())->pluck('team_member_limit', 'key')->all())->toBe([
             'free' => 1,
             'pro' => null,
+            'growth' => null,
             'business' => null,
             'scale' => null,
         ]);
@@ -340,6 +343,7 @@ it('ends a trial when switching to a plan without one', function (Plan $target) 
     expect($unchangedSubscription->stripe_price)->toBe(Plan::Pro->priceId())
         ->and($unchangedSubscription->onTrial())->toBeTrue();
 })->with([
+    'Growth' => Plan::Growth,
     'Business' => Plan::Business,
     'Scale' => Plan::Scale,
 ]);

@@ -7,7 +7,7 @@ related:
   - social-media-automation-tools
 category: Comparison
 published_at: 2026-06-21
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 read_minutes: 8
 author:
   name: Maria
@@ -124,7 +124,7 @@ SocialPilot is close to Hootsuite in what it covers, for a much lower price. Sta
 
 ### Zilfu: for teams and clients who approve posts
 
-Zilfu costs $19 a month for 10 accounts, $79 for 100 and $179 for 300. Every plan has unlimited posts and people, and [approvals](/features/approvals) are included, so a client can say yes to a post without a paid seat. There is also an [inbox for comments](/features/inbox) from Instagram, Facebook and Threads.
+Zilfu costs $19 a month for 10 accounts, $39 for 30, $79 for 100 and $179 for 300. Every plan has unlimited posts and people, and [approvals](/features/approvals) are included, so a client can say yes to a post without a paid seat. There is also an [inbox for comments](/features/inbox) from Instagram, Facebook and Threads.
 
 It is open source, and you can post from your own code or an [AI assistant](/agents) on every plan.
 

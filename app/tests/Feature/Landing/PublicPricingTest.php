@@ -16,7 +16,7 @@ it('serves the public paid plan catalog without authentication or private billin
 
     expect($response->headers->get('Cache-Control'))
         ->toContain('public', 'max-age=300', 's-maxage=300');
-    expect(array_column($response->json('plans'), 'key'))->toBe(['pro', 'business', 'scale']);
+    expect(array_column($response->json('plans'), 'key'))->toBe(['pro', 'growth', 'business', 'scale']);
 });
 
 it('publishes the free trial length the app grants', function () {

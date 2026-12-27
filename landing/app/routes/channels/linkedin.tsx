@@ -66,7 +66,7 @@ const faq = [
   {
     question: "How many LinkedIn accounts can I connect?",
     answer:
-      "Pro includes 10 social accounts, Business 100 and Scale 300, across every workspace you own. Your profile and each company page count as one account each.",
+      "Pro includes 10 social accounts, Growth 30, Business 100 and Scale 300, across every workspace you own. Your profile and each company page count as one account each.",
   },
   {
     question: "Does Zilfu include LinkedIn analytics?",

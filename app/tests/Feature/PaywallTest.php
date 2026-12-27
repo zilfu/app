@@ -17,6 +17,7 @@ use Stripe\StripeClient;
 beforeEach(function () {
     config([
         'stripe.prices.pro' => 'price_pro_test',
+        'stripe.prices.growth' => 'price_growth_test',
         'stripe.prices.business' => 'price_business_test',
         'stripe.prices.scale' => 'price_scale_test',
         'cashier.key' => 'pk_test_paywall',
@@ -282,7 +283,7 @@ it('shows the plan picker, preselected, once the trial is used', function () {
             ->where('plan_picker.required', true)
             ->where('plan_picker.trial_ended', true)
             ->where('plan_picker.stripe_key', 'pk_test_paywall')
-            ->has('plan_picker.plans', 3)
+            ->has('plan_picker.plans', 4)
             ->where('plan_picker.plans.0.key', 'pro')
         );
 });
@@ -416,7 +417,7 @@ it('attaches no trial to any checkout once the free week is used', function (str
 
     expect($sessions->options['line_items'][0]['price'])->toBe("price_{$plan}_test")
         ->and($sessions->options)->not->toHaveKey('subscription_data.trial_period_days');
-})->with(['pro', 'business']);
+})->with(['pro', 'growth', 'business']);
 
 it('refuses a second subscription', function () {
     paywallSessions();

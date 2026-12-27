@@ -17,6 +17,7 @@ use Laravel\Sanctum\Sanctum;
 beforeEach(function () {
     config([
         'stripe.prices.pro' => 'price_pro_test',
+        'stripe.prices.growth' => 'price_growth_test',
         'stripe.prices.business' => 'price_business_test',
         'stripe.prices.scale' => 'price_scale_test',
     ]);

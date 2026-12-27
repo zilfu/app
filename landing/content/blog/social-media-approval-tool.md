@@ -158,7 +158,7 @@ It works the same for posts written by an AI assistant, if you connect it as a C
 
 ## Where Zilfu fits, and where it does not
 
-Zilfu costs $19 a month for 10 accounts, $79 for 100 and $179 for 300. Every [plan](/pricing) includes the approval link, unlimited reviewers and unlimited team members. It fits [agencies](/for/agencies) where several people write posts and the client has the last word.
+Zilfu costs $19 a month for 10 accounts, $39 for 30, $79 for 100 and $179 for 300. Every [plan](/pricing) includes the approval link, unlimited reviewers and unlimited team members. It fits [agencies](/for/agencies) where several people write posts and the client has the last word.
 
 **Choose something else if:**
 
@@ -166,7 +166,7 @@ Zilfu costs $19 a month for 10 accounts, $79 for 100 and $179 for 300. Every [pl
 - **You want the tool to remind your client.** With the link, Zilfu does not email them about new posts. You tell them yourself, or invite them with their own login.
 - **You need proof of who approved.** We save the name that the client types, and we don't check it.
 - **You need several approvals in a row.** Zilfu records one decision for each post and account.
-- **You have 11 to 50 accounts and price comes first.** Zilfu goes from $19 to $79 at the 11th account.
+- **You have 11 to 50 accounts and price comes first.** Zilfu goes from $19 to $39 at the 11th account, and to $79 at the 31st.
 
 You can try [approvals in Zilfu](/features/approvals) for 7 days without a card.
 

@@ -1,5 +1,7 @@
+export const planKeys = ["pro", "growth", "business", "scale"] as const;
+
 export type PricingPlan = {
-  key: "pro" | "business" | "scale";
+  key: (typeof planKeys)[number];
   label: string;
   account_limit: number;
   monthly_price_cents: number;
@@ -16,6 +18,7 @@ export type Pricing = {
 
 export const planDescriptions: Record<PricingPlan["key"], string> = {
   pro: "For creators running a few brands.",
+  growth: "For small teams with a few clients.",
   business: "For agencies managing many clients.",
   scale: "For larger agencies and operators.",
 };

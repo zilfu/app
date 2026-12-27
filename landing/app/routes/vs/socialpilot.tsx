@@ -29,6 +29,7 @@ const image = openGraphImage("/vs/socialpilot");
 // Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
 const plans = [
   { name: "Pro", limit: 10, price: 19 },
+  { name: "Growth", limit: 30, price: 39 },
   { name: "Business", limit: 100, price: 79 },
   { name: "Scale", limit: 300, price: 179 },
 ];
@@ -47,7 +48,7 @@ const faq = [
   {
     question: "How are extra accounts and users billed on SocialPilot?",
     answer:
-      "Each tier includes a fixed allowance (7, 15, 25 or 50 accounts and 1, 3, 6 or unlimited users); beyond that, extra social accounts are $4/month each and extra users $5/month each. Zilfu uses flat tiers (Pro $19/mo for 10 accounts, Business $79/mo for 100) with unlimited team members and no add-on line items.",
+      "Each tier includes a fixed allowance (7, 15, 25 or 50 accounts and 1, 3, 6 or unlimited users); beyond that, extra social accounts are $4/month each and extra users $5/month each. Zilfu uses flat tiers (Pro $19/mo for 10 accounts, Growth $39/mo for 30, Business $79/mo for 100) with unlimited team members and no add-on line items.",
   },
   {
     question: "Does SocialPilot have an API?",
@@ -57,7 +58,7 @@ const faq = [
   {
     question: "Can I connect multiple accounts from the same network?",
     answer:
-      "Both tools allow it. On SocialPilot every connected account counts against your tier's cap (7, 15, 25 or 50), and each account past it is $4/month. A Zilfu workspace holds as many accounts per network as you connect, up to your plan's flat total: 10 on Pro, 100 on Business, 300 on Scale.",
+      "Both tools allow it. On SocialPilot every connected account counts against your tier's cap (7, 15, 25 or 50), and each account past it is $4/month. A Zilfu workspace holds as many accounts per network as you connect, up to your plan's flat total: 10 on Pro, 30 on Growth, 100 on Business, 300 on Scale.",
   },
   {
     question: "What does SocialPilot do that Zilfu does not?",
@@ -495,7 +496,7 @@ const reasons = [
   {
     label: "Pricing",
     figure: "Flat, not add-on math",
-    body: "$19/mo covers 10 accounts and unlimited teammates; $79 covers 100. No line items creeping onto the invoice.",
+    body: "$19/mo covers 10 accounts and unlimited teammates; $39 covers 30 and $79 covers 100. No line items creeping onto the invoice.",
     rival: "$30 buys 7 accounts and 1 user; extras run $4/account and $5/user every month.",
     icon: Users,
   },

@@ -18,7 +18,7 @@ class StartPaywallCheckoutRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'plan' => ['required', Rule::in(['pro', 'business', 'scale'])],
+            'plan' => ['required', Rule::in(['pro', 'growth', 'business', 'scale'])],
             'timezone' => ['required', 'string', 'timezone'],
         ];
     }

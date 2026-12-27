@@ -1,5 +1,5 @@
 import { appUrl } from "~/data/docs";
-import type { Pricing, PricingPlan } from "~/data/pricing";
+import { planKeys, type Pricing, type PricingPlan } from "~/data/pricing";
 
 const cacheLifetime = 300_000;
 const cache = new Map<string, { pricing: Pricing; expiresAt: number }>();
@@ -7,6 +7,10 @@ const pending = new Map<string, Promise<Pricing>>();
 
 function isLimit(value: unknown): value is number | null {
   return value === null || (Number.isSafeInteger(value) && (value as number) >= 0);
+}
+
+function isKnownPlan(value: unknown): boolean {
+  return (planKeys as readonly unknown[]).includes((value as { key?: unknown } | null)?.key);
 }
 
 function isPlan(value: unknown): value is PricingPlan {
@@ -17,7 +21,7 @@ function isPlan(value: unknown): value is PricingPlan {
   const plan = value as Record<string, unknown>;
 
   return (
-    ["pro", "business", "scale"].includes(plan.key as string) &&
+    isKnownPlan(plan) &&
     typeof plan.label === "string" &&
     plan.label.trim().length > 0 &&
     Number.isSafeInteger(plan.account_limit) &&
@@ -42,19 +46,28 @@ function readPricing(value: unknown): Pricing {
     !/^[A-Z]{3}$/.test(pricing.currency) ||
     !Number.isSafeInteger(pricing.trial_days) ||
     (pricing.trial_days as number) < 0 ||
-    !Array.isArray(pricing.plans) ||
-    pricing.plans.length !== 3 ||
-    !pricing.plans.every(isPlan) ||
-    new Set(
-      pricing.plans.map((plan) => {
-        return plan.key;
-      }),
-    ).size !== 3
+    !Array.isArray(pricing.plans)
   ) {
     throw new Error("Invalid pricing response");
   }
 
-  return pricing as Pricing;
+  // The app and this site are deployed one after the other, so the app may already sell a plan
+  // that this version can't describe, or not sell the newest one yet.
+  const plans = pricing.plans.filter(isKnownPlan);
+
+  if (
+    plans.length === 0 ||
+    !plans.every(isPlan) ||
+    new Set(
+      plans.map((plan) => {
+        return plan.key;
+      }),
+    ).size !== plans.length
+  ) {
+    throw new Error("Invalid pricing response");
+  }
+
+  return { ...pricing, plans } as Pricing;
 }
 
 export async function getPricing(): Promise<Pricing> {

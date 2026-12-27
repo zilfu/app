@@ -30,6 +30,7 @@ const image = openGraphImage("/vs/socialbee");
 // Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
 const plans = [
   { name: "Pro", limit: 10, price: 19 },
+  { name: "Growth", limit: 30, price: 39 },
   { name: "Business", limit: 100, price: 79 },
   { name: "Scale", limit: 300, price: 179 },
 ];
@@ -498,7 +499,7 @@ const reasons = [
   {
     label: "Multi-account",
     figure: "No per-profile add-ons",
-    body: "Connect several accounts per network up to your plan cap: 10 on Pro, 100 on Business, 300 on Scale.",
+    body: "Connect several accounts per network up to your plan cap: 10 on Pro, 30 on Growth, 100 on Business, 300 on Scale.",
     rival: "social profiles are capped per tier; more are paid add-ons.",
     icon: Scale,
   },

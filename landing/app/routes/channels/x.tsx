@@ -54,7 +54,7 @@ const faq = [
   {
     question: "How many X accounts can I connect?",
     answer:
-      "Pro includes 10 social accounts, Business 100 and Scale 300, across every workspace you own. Give each brand or client its own workspace and switch in one click.",
+      "Pro includes 10 social accounts, Growth 30, Business 100 and Scale 300, across every workspace you own. Give each brand or client its own workspace and switch in one click.",
   },
   {
     question: "Does Zilfu include X analytics?",

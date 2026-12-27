@@ -23,7 +23,7 @@ faq:
   - q: How much does a social media scheduler cost for 10 accounts?
     a: "Between <strong>$15 and $149 a month</strong> for one person. Posterly costs $15, Zilfu $19 and Metricool $25 for two brands. Buffer costs $60 and Hootsuite $149."
   - q: What is the cheapest scheduler for 20 accounts?
-    a: "<strong>Posterly</strong> costs $25 a month for up to 30 accounts. <strong>Metricool</strong> also costs $25 if your 20 accounts belong to 4 or 5 brands. <strong>SchedPilot</strong> costs $39. Zilfu is not the best price at this size, because 11 accounts or more need the $79 plan."
+    a: "<strong>Posterly</strong> costs $25 a month for up to 30 accounts. <strong>Metricool</strong> also costs $25 if your 20 accounts belong to 4 or 5 brands. <strong>Zilfu</strong> and <strong>SchedPilot</strong> cost $39, and Zilfu's price covers up to 30 accounts."
   - q: How much does Buffer cost for 100 channels?
     a: "<strong>$245 a month on Essentials</strong> and $355 on Team, if you pay monthly. The first 10 channels cost the most. After that, each extra channel costs less."
   - q: Which schedulers don't charge for each user?
@@ -39,7 +39,7 @@ No tool is the cheapest at every size. Most have a point where the price jumps, 
 > **Key takeaways**
 >
 > - **10 accounts:** Posterly costs $15, Zilfu $19 and Metricool $25.
-> - **30 accounts:** Posterly costs $25, Metricool $45 and Postiz $49. Zilfu costs $79 here, so it is not the best price.
+> - **30 accounts:** Posterly costs $25, Zilfu $39, Metricool $45 and Postiz $49.
 > - **100 accounts:** Posterly costs $49, Zilfu $79, and Postiz and SchedPilot $99.
 > - **300 accounts:** Posterly costs $149 and Zilfu $179. Many tools ask you to contact sales.
 > - Check the people too. On Hootsuite, each person pays the full price.
@@ -53,7 +53,7 @@ These are prices for one person who pays month by month, in US dollars and witho
 | Tool              | 10 accounts | 30 accounts | 50 accounts | 100 accounts | 300 accounts |
 | ----------------- | ----------- | ----------- | ----------- | ------------ | ------------ |
 | **Posterly**      | $15         | $25         | $49         | $49          | $149         |
-| **Zilfu**         | $19         | $79         | $79         | $79          | $179         |
+| **Zilfu**         | $19         | $39         | $79         | $79          | $179         |
 | **Postiz**        | $39         | $49         | $99         | $99          | Not listed   |
 | **SchedPilot**    | $39         | $59         | $99         | $99          | Custom       |
 | **Metricool** \*  | $25         | $45         | $45         | $107         | Custom       |
@@ -102,9 +102,9 @@ If you have 3 accounts, start with Buffer's free plan. For 10 accounts, Posterly
 
 ### 11 to 50 accounts
 
-Here the smaller plans of other tools beat Zilfu, which goes from $19 to $79 at the 11th account. Posterly costs $25 for up to 30 accounts and $49 above that. Postiz costs $49 for 30. Metricool costs $45 for 10 brands, if one person does all the work.
+Up to 30 accounts, Posterly costs $25 and Zilfu $39. Postiz costs $49. Metricool costs $25 for 5 brands and $45 for 10, if one person does all the work.
 
-Zilfu makes sense at this size if you expect to grow, because the price then stays the same up to 100 accounts.
+Above 30 accounts, Zilfu goes up to $79, and the price then stays the same up to 100 accounts. Posterly costs $49 here, and Metricool still costs $45 for 10 brands.
 
 ### 51 to 100 accounts
 
@@ -135,13 +135,13 @@ Zilfu has no yearly price. If you are sure that you will stay for a year, compar
 
 ## Where Zilfu fits, and where it does not
 
-Zilfu has three [plans](/pricing): $19 for 10 accounts, $79 for 100 and $179 for 300. Every plan includes unlimited posts and people, approvals, an API and a [connection for AI assistants](/features/ai-assistant). You can try it for 7 days without a card.
+Zilfu has four [plans](/pricing): $19 for 10 accounts, $39 for 30, $79 for 100 and $179 for 300. Every plan includes unlimited posts and people, approvals, an API and a [connection for AI assistants](/features/ai-assistant). You can try it for 7 days without a card.
 
 It works best for [agencies](/for/agencies) with 50 to 300 accounts, and for teams where clients approve posts.
 
 **Choose something else if:**
 
-- **You have 11 to 50 accounts and price comes first.** Look at Posterly, Metricool or Postiz.
+- **You have 11 to 50 accounts and price comes first.** Look at Posterly, or at Metricool if your accounts belong to a few brands.
 - **You need Bluesky, Reddit or Google Business Profile.** Zilfu publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn and Pinterest. Postiz covers about 30 networks.
 - **You need private messages or social listening.** Hootsuite does both. The [inbox](/features/inbox) in Zilfu is for comments.
 

@@ -32,7 +32,7 @@ const faq = [
   {
     question: "Is there an extra charge for a second Instagram or Facebook account?",
     answer:
-      "No. Your plan caps the total number of connected accounts (10 on Pro, 100 on Business, 300 on Scale), not how many sit on one network.",
+      "No. Your plan caps the total number of connected accounts (10 on Pro, 30 on Growth, 100 on Business, 300 on Scale), not how many sit on one network.",
   },
   {
     question: "Which networks can I connect?",
@@ -282,7 +282,7 @@ const chores: { when: string; now: React.ReactNode; before: string }[] = [
   {
     when: "Your plan",
     before: "Counting how many accounts each network allows.",
-    now: "10, 100 or 300 in total. Spread them however you like.",
+    now: "10, 30, 100 or 300 in total. Spread them however you like.",
   },
 ];
 

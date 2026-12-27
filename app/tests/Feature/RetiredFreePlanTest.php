@@ -15,6 +15,7 @@ use Laravel\Cashier\Events\WebhookHandled;
 beforeEach(function () {
     config([
         'stripe.prices.pro' => 'price_pro_test',
+        'stripe.prices.growth' => 'price_growth_test',
         'stripe.prices.business' => 'price_business_test',
         'stripe.prices.scale' => 'price_scale_test',
     ]);
@@ -151,7 +152,7 @@ it('allows no accounts and no posts without a plan', function () {
 });
 
 it('leaves no plan out of the catalog', function () {
-    expect(array_column(Plan::catalog(), 'key'))->toBe(['free', 'pro', 'business', 'scale']);
+    expect(array_column(Plan::catalog(), 'key'))->toBe(['free', 'pro', 'growth', 'business', 'scale']);
 });
 
 it('forfeits the legacy Free plan when a subscription goes live', function () {

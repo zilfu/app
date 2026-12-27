@@ -31,6 +31,7 @@ const image = openGraphImage("/vs/postiz");
 // Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
 const plans = [
   { name: "Pro", limit: 10, price: 19 },
+  { name: "Growth", limit: 30, price: 39 },
   { name: "Business", limit: 100, price: 79 },
   { name: "Scale", limit: 300, price: 179 },
 ];
@@ -44,7 +45,7 @@ const faq = [
   {
     question: "How much does Postiz cost?",
     answer:
-      "As of December 2026, the hosted version costs $29 a month for 5 channels and one person, $39 for 10 channels with a team, $49 for 30 channels and $99 for 100 channels. Paying yearly is cheaper: $23, $31, $39 and $79 a month. Zilfu costs $19 a month for 10 accounts, $79 for 100 and $179 for 300, always with unlimited people.",
+      "As of December 2026, the hosted version costs $29 a month for 5 channels and one person, $39 for 10 channels with a team, $49 for 30 channels and $99 for 100 channels. Paying yearly is cheaper: $23, $31, $39 and $79 a month. Zilfu costs $19 a month for 10 accounts, $39 for 30, $79 for 100 and $179 for 300, always with unlimited people.",
   },
   {
     question: "Does Postiz have an approval workflow?",
@@ -192,7 +193,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Cheapest plan", "$19 / month, 10 accounts", "$29 / month, 5 channels", "zilfu"],
       ["First teammate", "Included", "Needs Team, $39 / month", "zilfu"],
-      ["30 accounts", "$79 / month", "$49 / month", "postiz"],
+      ["30 accounts", "$39 / month", "$49 / month", "zilfu"],
       ["100 accounts", "$79 / month", "$99 / month", "zilfu"],
     ],
   },
@@ -417,8 +418,7 @@ const postizPlans = [
   { name: "Ultimate", price: 99, channels: 100, users: Infinity },
 ];
 
-// Common setups, on the smallest plan that fits. Postiz is cheaper from 11 to 30
-// accounts, which the 25 accounts show.
+// Common setups, on the smallest plan that fits.
 const scenarios = [
   { who: "One creator", setup: "1 person, 5 accounts", people: 1, accounts: 5 },
   { who: "Small team", setup: "4 people, 10 accounts", people: 4, accounts: 10 },
@@ -604,8 +604,7 @@ export default function Page() {
               What the same setup <span className="text-muted-foreground">costs.</span>
             </h2>
             <p className="mt-4 max-w-64 text-muted-foreground">
-              Four common setups on the hosted versions, at December 2026 monthly rates. Between 11
-              and 30 accounts, Postiz is cheaper.
+              Four common setups on the hosted versions, at December 2026 monthly rates.
             </p>
           </div>
           <ul className="border-t">

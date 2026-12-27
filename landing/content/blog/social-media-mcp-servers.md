@@ -140,12 +140,12 @@ For other assistants, such as ChatGPT, Cursor and Gemini CLI, see [Connect an as
 
 ## Where Zilfu fits, and where it does not
 
-The [Zilfu MCP server](/features/ai-assistant) has 25 tools. The assistant can draft, schedule, publish, move and delete posts, manage posting times, add a first comment, answer comments on Instagram, Facebook and Threads, and read the analytics. It is included in every [plan](/pricing): $19 for 10 accounts, $79 for 100 and $179 for 300.
+The [Zilfu MCP server](/features/ai-assistant) has 25 tools. The assistant can draft, schedule, publish, move and delete posts, manage posting times, add a first comment, answer comments on Instagram, Facebook and Threads, and read the analytics. It is included in every [plan](/pricing): $19 for 10 accounts, $39 for 30, $79 for 100 and $179 for 300.
 
 **Choose something else if:**
 
 - **You want a free plan.** Zilfu has a 7-day trial, without a card. Buffer and Metricool have free plans.
-- **You have 11 to 50 accounts and price comes first.** Zilfu goes from $19 to $79 at the 11th account. Posterly, Metricool and Postiz cost less at most of these sizes.
+- **You have 11 to 50 accounts and price comes first.** Zilfu goes from $19 to $39 at the 11th account, and to $79 at the 31st. Posterly and Metricool cost less at most of these sizes.
 - **You want the assistant to answer private messages, or comments on every network.** Zilfu only covers public comments on Instagram, Facebook and Threads.
 - **You need more networks.** Posterly has 18 and Blotato has 13.
 

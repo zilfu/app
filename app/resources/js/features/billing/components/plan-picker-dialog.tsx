@@ -187,7 +187,7 @@ function PlanPickerContent({ picker }: { picker: PlanPickerProps }) {
             return setPlanKey(value as PlanKey);
           }}
           aria-labelledby="plan-picker-plans"
-          className="grid gap-3 sm:grid-cols-3"
+          className="grid gap-3 sm:grid-cols-2"
         >
           {picker.plans.map((option) => {
             return (

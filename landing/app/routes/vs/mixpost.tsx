@@ -31,6 +31,7 @@ const image = openGraphImage("/vs/mixpost");
 // Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
 const plans = [
   { name: "Pro", limit: 10, price: 19 },
+  { name: "Growth", limit: 30, price: 39 },
   { name: "Business", limit: 100, price: 79 },
   { name: "Scale", limit: 300, price: 179 },
 ];
@@ -415,8 +416,7 @@ const mixpostPlans = [
   { name: "Agency", price: 149, channels: 180, users: Infinity },
 ];
 
-// Common setups, on the smallest plan that fits. Mixpost is cheaper for one user with 11
-// to 24 accounts, which the 20 accounts show.
+// Common setups, on the smallest plan that fits.
 const scenarios = [
   { who: "One creator", setup: "1 person, 8 accounts", people: 1, accounts: 8 },
   { who: "One freelancer", setup: "1 person, 20 accounts", people: 1, accounts: 20 },
@@ -601,8 +601,8 @@ export default function Page() {
               What the same setup <span className="text-muted-foreground">costs.</span>
             </h2>
             <p className="mt-4 max-w-64 text-muted-foreground">
-              Four common setups on the hosted versions, at December 2026 monthly rates. For one
-              person with 11 to 24 accounts, Mixpost is cheaper.
+              Four common setups on the hosted versions, at December 2026 monthly rates. Mixpost is
+              cheaper for one person with 11 accounts, and from 101 to 180 accounts.
             </p>
           </div>
           <ul className="border-t">

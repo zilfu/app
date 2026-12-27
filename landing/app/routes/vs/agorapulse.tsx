@@ -31,6 +31,7 @@ const image = openGraphImage("/vs/agorapulse");
 // Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
 const plans = [
   { name: "Pro", limit: 10, price: 19 },
+  { name: "Growth", limit: 30, price: 39 },
   { name: "Business", limit: 100, price: 79 },
   { name: "Scale", limit: 300, price: 179 },
 ];
@@ -54,7 +55,7 @@ const faq = [
   {
     question: "Is there a limit on accounts per network?",
     answer:
-      "A Zilfu workspace holds as many accounts per network as you connect, up to your plan's total account cap (10 on Pro, 100 on Business, 300 on Scale). Agorapulse caps every paid plan at 10 social profiles regardless of team size, and additional profiles are paid add-ons.",
+      "A Zilfu workspace holds as many accounts per network as you connect, up to your plan's total account cap (10 on Pro, 30 on Growth, 100 on Business, 300 on Scale). Agorapulse caps every paid plan at 10 social profiles regardless of team size, and additional profiles are paid add-ons.",
   },
   {
     question: "What does Agorapulse do that Zilfu does not?",
@@ -189,7 +190,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
       ["Pricing model", "Flat tiers", "Per seat, per tier", "zilfu"],
       ["Entry price", "$19 / month", "~$79 / seat / month", "zilfu"],
       ["Team members", "Unlimited", "Paid per seat", "zilfu"],
-      ["Profile cap", "10, 100 or 300 by plan", "10, then paid add-ons", "zilfu"],
+      ["Profile cap", "10, 30, 100 or 300 by plan", "10, then paid add-ons", "zilfu"],
     ],
   },
   {
@@ -470,7 +471,7 @@ const reasons = [
   {
     label: "Accounts",
     figure: "No 10-profile wall",
-    body: "Connect several accounts per network up to your plan cap: 10 on Pro, 100 on Business, 300 on Scale.",
+    body: "Connect several accounts per network up to your plan cap: 10 on Pro, 30 on Growth, 100 on Business, 300 on Scale.",
     rival: "every paid plan caps at 10 profiles; more cost extra.",
     icon: Layers,
   },

@@ -30,6 +30,7 @@ const image = openGraphImage("/vs/vista-social");
 // Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
 const plans = [
   { name: "Pro", limit: 10, price: 19 },
+  { name: "Growth", limit: 30, price: 39 },
   { name: "Business", limit: 100, price: 79 },
   { name: "Scale", limit: 300, price: 179 },
 ];
@@ -38,7 +39,7 @@ const faq = [
   {
     question: "Is Zilfu a cheaper Vista Social alternative?",
     answer:
-      "At the price points that matter, yes. Vista Social's entry plan is $79/month for 15 profiles and 3 users, with X (Twitter) as a $29/month add-on per connected X profile. Zilfu Pro is $19/month for 10 accounts, and Zilfu Business is $79/month for up to 100, both with unlimited team members and X included. Vista Social is a broader suite (DMs, listening, review management), so it does more, at a metered price.",
+      "At the price points that matter, yes. Vista Social's entry plan is $79/month for 15 profiles and 3 users, with X (Twitter) as a $29/month add-on per connected X profile. Zilfu Pro is $19/month for 10 accounts, Growth is $39/month for 30, and Business is $79/month for up to 100, all with unlimited team members and X included. Vista Social is a broader suite (DMs, listening, review management), so it does more, at a metered price.",
   },
   {
     question: "Does Vista Social have a free plan in 2026?",
@@ -53,7 +54,7 @@ const faq = [
   {
     question: "Can I connect multiple Instagram or TikTok accounts on each tool?",
     answer:
-      "Both tools allow multiple accounts from the same network. Vista Social counts every account against its 15, 30 or 70 profile caps, and going past a cap means jumping to the next tier, $79 to $149. Zilfu counts accounts against flat plan totals of 10, 100 or 300, any mix of networks.",
+      "Both tools allow multiple accounts from the same network. Vista Social counts every account against its 15, 30 or 70 profile caps, and going past a cap means jumping to the next tier, $79 to $149. Zilfu counts accounts against flat plan totals of 10, 30, 100 or 300, any mix of networks.",
   },
   {
     question: "How do client approvals compare?",
