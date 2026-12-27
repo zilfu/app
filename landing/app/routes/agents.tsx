@@ -887,7 +887,7 @@ const surfaces = [
   {
     icon: Sparkles,
     title: "Hosted MCP server",
-    body: "For agents that speak MCP rather than shell. Twenty-two tools that cover the same ground as the CLI, plus editing and retrying posts.",
+    body: "For agents that speak MCP rather than shell. Twenty-five tools that cover the same ground as the CLI, plus editing and retrying posts and answering comments.",
     entry: "app.zilfu.app/mcp/social-media",
     to: "/features/ai-assistant",
   },
