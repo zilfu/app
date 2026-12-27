@@ -12,5 +12,5 @@ class AssistantChat
 
     public const LABEL = 'Assistant';
 
-    public const DESCRIPTION = 'The chat page that can look things up and schedule posts. It also needs an AI provider key on the server.';
+    public const DESCRIPTION = 'The chat page. Needs an AI provider key.';
 }

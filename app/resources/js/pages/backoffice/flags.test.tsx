@@ -31,17 +31,29 @@ beforeEach(() => {
   resetInertia();
 });
 
+function everyoneSwitch() {
+  return screen.getByRole("switch", { name: "Assistant for everyone" });
+}
+
 it("says who has each flag", () => {
-  const { rerender } = render(<Flags flags={[assistant]} />);
+  const { rerender } = render(<Flags flags={[{ ...assistant, people: 3 }]} />);
 
-  expect(screen.getByText("Off")).toBeTruthy();
-
-  rerender(<Flags flags={[{ ...assistant, people: 3 }]} />);
-  expect(screen.getByText("On for some")).toBeTruthy();
   expect(screen.getByRole("cell", { name: "3" })).toBeTruthy();
+  expect(everyoneSwitch().getAttribute("aria-checked")).toBe("false");
 
   rerender(<Flags flags={[{ ...assistant, everyone: true, people: 3 }]} />);
-  expect(screen.getByText("On for everyone")).toBeTruthy();
+  expect(screen.getByRole("cell", { name: "3" })).toBeTruthy();
+  expect(everyoneSwitch().getAttribute("aria-checked")).toBe("true");
+});
+
+it("counts the flags that are on for everyone", () => {
+  render(
+    <Flags flags={[assistant, { ...assistant, name: "inbox", label: "Inbox", everyone: true }]} />,
+  );
+
+  expect(screen.getByText("features,").parentElement?.textContent).toBe(
+    "2 features, 1 on for everyone",
+  );
 });
 
 it("turns a flag on for everyone", async () => {
