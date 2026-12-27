@@ -213,16 +213,6 @@ export function SiteHeader() {
 
         <div className="ml-auto flex items-center gap-2">
           <a
-            href={repositoryUrl}
-            target="_blank"
-            rel="noopener"
-            title="Zilfu on GitHub"
-            className="hidden size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground sm:grid"
-          >
-            <FaGithub className="size-4.5" aria-hidden />
-            <span className="sr-only">Zilfu on GitHub</span>
-          </a>
-          <a
             href={appUrl("/signin")}
             className="hidden h-9 items-center px-3 text-sm text-muted-foreground transition-colors hover:text-foreground sm:flex"
           >
