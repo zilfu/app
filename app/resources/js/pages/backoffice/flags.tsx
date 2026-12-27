@@ -1,5 +1,3 @@
-import { Link } from "@inertiajs/react";
-import { Badge } from "@zilfu/design/badge";
 import { Switch } from "@zilfu/design/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@zilfu/design/table";
 import { DATA_TABLE_CLASS, DATA_TABLE_HEADER_CLASS, EDGE_TO_EDGE } from "@/components/data-table";
@@ -16,6 +14,10 @@ interface Props {
 function Flags({ flags }: Props) {
   const { setFlag } = useSetFlag();
 
+  const onForEveryone = flags.filter((flag) => {
+    return flag.everyone;
+  }).length;
+
   return (
     <PageShell variant="card">
       <header className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-4">
@@ -26,31 +28,27 @@ function Flags({ flags }: Props) {
           <p className="text-2xl font-semibold tracking-tight">
             <span className="tabular-nums">{flags.length}</span>{" "}
             <span className="text-muted-foreground">
-              {flags.length === 1 ? "feature being tried out" : "features being tried out"}
-            </span>
+              {flags.length === 1 ? "feature," : "features,"}
+            </span>{" "}
+            <span className="tabular-nums">{onForEveryone}</span>{" "}
+            <span className="text-muted-foreground">on for everyone</span>
           </p>
         </div>
-        <p className="max-w-3xl text-sm text-muted-foreground">
-          A switch turns a feature on for everyone at once. Turning it off again leaves the feature
-          with the users it was turned on for by name. To do that for one user, open them under{" "}
-          <Link href="/backoffice/users" className="underline underline-offset-2">
-            Users
-          </Link>
-          .
-        </p>
       </header>
 
       <div className={cn(PAGE_SHELL_FLUSH_SCROLLER, EDGE_TO_EDGE, "flex flex-col pb-6")}>
         <div className="min-w-0">
-          <Table aria-label="Feature flags" className={cn("min-w-[44rem]", DATA_TABLE_CLASS)}>
+          <Table aria-label="Feature flags" className={DATA_TABLE_CLASS}>
             <TableHeader className={DATA_TABLE_HEADER_CLASS}>
               <TableRow>
                 <TableHead>Feature</TableHead>
-                <TableHead className="w-40">Status</TableHead>
-                <TableHead className="w-32 text-right" title="Users it was turned on for by name">
-                  Users by name
+                <TableHead
+                  className="w-32 text-right"
+                  title="Users it was turned on for from their own page"
+                >
+                  Picked users
                 </TableHead>
-                <TableHead className="w-32 text-right">Everyone</TableHead>
+                <TableHead className="w-28 text-right">Everyone</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -58,25 +56,10 @@ function Flags({ flags }: Props) {
                 return (
                   <TableRow key={flag.name}>
                     <TableCell className="whitespace-normal">
-                      <div className="flex min-w-0 flex-col gap-0.5 py-1">
+                      <div className="flex min-w-0 flex-col">
                         <span className="text-sm font-medium">{flag.label}</span>
                         <span className="text-xs text-muted-foreground">{flag.description}</span>
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      {flag.everyone ? (
-                        <Badge variant="secondary" className="font-normal">
-                          On for everyone
-                        </Badge>
-                      ) : flag.people > 0 ? (
-                        <Badge variant="outline" className="font-normal">
-                          On for some
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="font-normal text-muted-foreground">
-                          Off
-                        </Badge>
-                      )}
                     </TableCell>
                     <TableCell className="text-right text-sm text-muted-foreground tabular-nums">
                       {flag.people}
