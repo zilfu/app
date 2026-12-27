@@ -224,7 +224,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["REST API", "Every plan", "Advanced+", "zilfu"],
       ["Webhooks", "Every plan", "Via Advanced API", "zilfu"],
-      ["MCP server for AI agents", "Hosted, included", "None", "zilfu"],
+      ["MCP server for AI agents", "Hosted, included", "ChatGPT only, TikTok results", "zilfu"],
     ],
   },
 ];
@@ -476,7 +476,8 @@ const reasons = [
     label: "Developer tools",
     figure: "API and MCP included",
     body: "A documented REST API, webhooks and a hosted MCP server for AI agents on every plan.",
-    rival: "API access is reserved for the Advanced tier, and there's no MCP server.",
+    rival:
+      "API access is reserved for the Advanced tier, and its MCP server only reads TikTok results, in ChatGPT.",
     icon: Code,
   },
 ];
