@@ -60,7 +60,7 @@ interface Props {
 function Posts({ space, accounts, filters, counts, posts }: Props) {
   const [dialogOpen, setDialogOpen] = useCreatePostDialog();
   const [editPost, setEditPost] = useState<Post | null>(null);
-  const [viewPostId, setViewPostId] = useState<number | null>(null);
+  const [openedPost, setOpenedPost] = useState<Post | null>(null);
   const [pendingSlot, setPendingSlot] = useState<{ slot: Slot; date: Date } | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [view, setView] = usePostsView();
@@ -75,18 +75,15 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
   const changeView = useChangeView(view, setView);
   const { canCreate, canEdit, canPublish, canDelete } = usePermissions();
 
-  // Read the post from the list, so the dialog follows its changes.
+  // Read the post from the list, so the dialog follows its changes. The calendar loads its
+  // own posts, which the list may not have.
   const viewPost = useMemo<Post | null>(() => {
-    if (viewPostId === null || !posts) {
-      return null;
-    }
-
     return (
-      posts.data.find((p) => {
-        return p.id === viewPostId;
-      }) ?? null
+      posts?.data.find((p) => {
+        return p.id === openedPost?.id;
+      }) ?? openedPost
     );
-  }, [viewPostId, posts]);
+  }, [openedPost, posts]);
 
   // While loading, the view shows its own skeleton.
   const isEmpty = view !== "calendar" && posts?.data.length === 0;
@@ -111,7 +108,7 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
   const closeSingle = (open: boolean) => {
     if (!open) {
       setEditPost(null);
-      setViewPostId(null);
+      setOpenedPost(null);
     }
   };
 
@@ -129,7 +126,7 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
     void deletePost(post, {
       onSuccess: () => {
         setEditPost(null);
-        setViewPostId(null);
+        setOpenedPost(null);
         setRefreshKey((key) => {
           return key + 1;
         });
@@ -283,6 +280,7 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
               canCreate={canCreate}
               canEdit={canEdit}
               onEdit={setEditPost}
+              onView={setOpenedPost}
               onSlotClick={handleSlotClick}
               onPlusClick={handlePlusClick}
             />
@@ -317,7 +315,7 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
                     return setEditPost(post);
                   }}
                   onView={(post) => {
-                    return setViewPostId(post.id);
+                    return setOpenedPost(post);
                   }}
                   onDelete={deletePost}
                   onRetry={retryPost}
@@ -333,7 +331,7 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
                     return setEditPost(post);
                   }}
                   onView={(post) => {
-                    return setViewPostId(post.id);
+                    return setOpenedPost(post);
                   }}
                   onDelete={deletePost}
                   onRetry={retryPost}
@@ -361,7 +359,7 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
 
       <PostComposer
         intent="edit"
-        open={editPost !== null || viewPostId !== null}
+        open={editPost !== null || openedPost !== null}
         onOpenChange={closeSingle}
         space={space}
         post={editPost ?? viewPost}
