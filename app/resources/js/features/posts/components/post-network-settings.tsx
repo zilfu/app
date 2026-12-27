@@ -12,6 +12,43 @@ import type { Account } from "@/shared/types";
 import type { PostMetadata } from "../domain/post-composer";
 import { PostFormatField } from "./post-format-field";
 
+/** The title that LinkedIn shows on a PDF. */
+export function DocumentTitleField({
+  id,
+  value,
+  onChange,
+  fallback,
+  readOnly = false,
+  mark,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  /** The title that is used when this one is empty. */
+  fallback?: string | null;
+  readOnly?: boolean;
+  /** The id of the error about the title. */
+  mark?: string;
+}) {
+  return (
+    <Field data-invalid={mark !== undefined}>
+      <FieldLabel htmlFor={id}>Document title</FieldLabel>
+      <Input
+        id={id}
+        value={value}
+        onChange={(e) => {
+          return onChange(e.target.value);
+        }}
+        placeholder={fallback?.replace(/\.pdf$/i, "") || "Shown on the document on LinkedIn"}
+        maxLength={100}
+        readOnly={readOnly}
+        aria-invalid={mark !== undefined}
+        aria-describedby={mark}
+      />
+    </Field>
+  );
+}
+
 /** The settings of each platform, such as Pinterest's board or YouTube's title. */
 export function NetworkSettings({
   account,
@@ -27,13 +64,14 @@ export function NetworkSettings({
   titleMark,
   linkMark,
   cancelsComment,
+  sharedDocumentTitle,
 }: {
   account: Account;
   meta: PostMetadata;
   onPatch: (patch: Partial<PostMetadata>) => void;
   onUpdate: (fn: (prev: PostMetadata) => PostMetadata) => void;
   boards: { id: string; name: string }[];
-  media: { type: string }[];
+  media: { type: string; name?: string | null }[];
   readOnly?: boolean;
   disclosure: boolean;
   onDisclosureChange: (checked: boolean) => void;
@@ -43,6 +81,8 @@ export function NetworkSettings({
   linkMark?: string;
   /** Whether saving a Story cancels the follow-up comment that the post has. */
   cancelsComment?: boolean;
+  /** The document title of the accounts that don't have their own. */
+  sharedDocumentTitle?: string;
 }) {
   if (supportsStories(account.social)) {
     // The details of a post that can't be edited show its format.
@@ -74,6 +114,25 @@ export function NetworkSettings({
         />
       </Field>
     );
+  }
+
+  if (account.social === "linkedin") {
+    const document = media.find((m) => {
+      return m.type === "document";
+    });
+
+    return document ? (
+      <DocumentTitleField
+        id={`linkedin-document-title-${account.id}`}
+        value={meta.title}
+        onChange={(title) => {
+          return onPatch({ title });
+        }}
+        fallback={sharedDocumentTitle || document.name}
+        readOnly={readOnly}
+        mark={titleMark}
+      />
+    ) : null;
   }
 
   if (account.social === "pinterest") {

@@ -23,7 +23,7 @@ To set it up, go to [Connect an assistant](/docs/mcp-connecting). It takes about
 | Use the next free posting time   | "Schedule this in the next free slot."                   |
 | Add a first comment              | "Add the booking link as a comment five minutes later."  |
 | Read and answer comments         | "Which comments need a reply? Suggest an answer."        |
-| Attach images and videos         | "I have a photo to add." It replies with an upload link. |
+| Attach images, videos, and PDFs  | "I have a photo to add." It replies with an upload link. |
 | Read analytics                   | "What were our five best Threads posts last month?"      |
 
 See [Example prompts](/docs/mcp-prompts) for more.

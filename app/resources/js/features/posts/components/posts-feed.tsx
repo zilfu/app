@@ -15,7 +15,6 @@ import {
   ClockIcon,
   ExternalLinkIcon,
   EyeIcon,
-  FileTextIcon,
   Loader2Icon,
   PencilIcon,
   RotateCcwIcon,
@@ -23,6 +22,7 @@ import {
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { AccountAvatar } from "@/components/account-avatar";
+import { DocumentPreview } from "@/components/document-preview";
 import { VideoPreview } from "@/components/video-preview";
 import { useMediaImage } from "@/shared/hooks/use-media-image";
 import { isStory, livePermalink } from "@/shared/lib/stories";
@@ -105,11 +105,7 @@ function MediaTile({ media }: { media: Media }) {
     return <VideoPreview src={media.url} />;
   }
 
-  return (
-    <div className="flex size-full items-center justify-center">
-      <FileTextIcon className="size-6 text-muted-foreground" />
-    </div>
-  );
+  return <DocumentPreview name={media.name} />;
 }
 
 function MediaGrid({ media }: { media: Media[] }) {

@@ -376,3 +376,17 @@ it('refuses upload paths that traverse out of the user prefix and leaves the tar
     Storage::disk('s3')->assertExists('logos/victim.png');
     expect(\App\Models\Media::count())->toBe(0);
 });
+
+it('stores a PDF as a document, whatever type the client gives it', function () {
+    $user = User::factory()->create();
+    $sourcePath = "uploads/{$user->id}/deck.pdf";
+    Storage::disk('s3')->put($sourcePath, "%PDF-1.7\n%%EOF");
+
+    $media = attachMedia([
+        ['url' => Storage::disk('s3')->url($sourcePath), 'type' => 'image', 'name' => 'deck.pdf'],
+    ], $user, social: 'linkedin')->first();
+
+    expect($media->type)->toBe(MediaType::Document)
+        ->and($media->mime)->toBe('application/pdf')
+        ->and($media->name)->toBe('deck.pdf');
+});

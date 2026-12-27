@@ -47,7 +47,7 @@ import { ComposerRequestedChanges } from "./composer-review";
 import { ComposerSendButton } from "./composer-schedule-fields";
 import { ComposerIssues, ComposerSheet, ComposerSheetPlaceholder } from "./composer-sheet";
 import { MediaPickerDialog } from "./media-picker-dialog";
-import { NetworkSettings } from "./post-network-settings";
+import { DocumentTitleField, NetworkSettings } from "./post-network-settings";
 import { StoryContentField } from "./story-content-field";
 
 type ComposerCommon = {
@@ -106,6 +106,8 @@ export function PostComposer({
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
   const [content, setContent] = useState("");
   const [channel, setChannel] = useState<string>(ALL_CHANNELS);
+  /** The document title of every LinkedIn account that doesn't have its own. */
+  const [documentTitle, setDocumentTitle] = useState("");
 
   const account = post?.account ?? null;
 
@@ -178,6 +180,7 @@ export function PostComposer({
     // Clear the published post, even when the sheet doesn't close.
     if (creating) {
       setContent("");
+      setDocumentTitle("");
     }
 
     onSuccess?.();
@@ -319,6 +322,25 @@ export function PostComposer({
       : (selectedAccounts[0] ?? null)
     : null;
 
+  const pdf = media.media.find((m) => {
+    return m.type === "document";
+  });
+
+  /** Whether the open version is the one of several LinkedIn accounts, or of the only one. */
+  const sharesDocumentTitle =
+    creating &&
+    channelAccount === null &&
+    pdf !== undefined &&
+    selectedAccounts.length > 0 &&
+    selectedAccounts.every((selected) => {
+      return selected.social === "linkedin";
+    });
+
+  /** The only account, whose own title is shown and replaced by the shared one. */
+  const soleAccountId = selectedAccounts.length === 1 ? String(selectedAccounts[0].id) : null;
+
+  const soleTitle = soleAccountId ? perAccount.metaFor(soleAccountId).title : "";
+
   /** Whether the open version is only a Story, which has a file and no text. */
   const showsStory = channelAccount ? isStoryFor(channelAccount) : storyOnly;
 
@@ -426,6 +448,7 @@ export function PostComposer({
 
     setContent(creating ? "" : (post?.content ?? ""));
     setChannel(ALL_CHANNELS);
+    setDocumentTitle("");
     media.initialize(creating ? [] : (post?.media ?? []));
     comment.reset(creating ? null : (post?.scheduled_comments?.[0] ?? null));
 
@@ -469,11 +492,16 @@ export function PostComposer({
         !storyOnly && (canScheduleComment || comment.existing !== null) ? comment.draft() : null,
       items: selectedAccounts.map((selected) => {
         const id = String(selected.id);
+        const meta = perAccount.metaFor(id);
 
         return {
           account: selected,
           content: perAccount.overrides[id] ?? content,
-          metadata: metadataForAccount(selected, perAccount.metaFor(id), media.media),
+          metadata: metadataForAccount(
+            selected,
+            selected.social === "linkedin" ? { ...meta, title: meta.title || documentTitle } : meta,
+            media.media,
+          ),
         };
       }),
     };
@@ -675,7 +703,24 @@ export function PostComposer({
         />
       )}
 
-      {settingsAccount && ownsMetadata(settingsAccount) && (
+      {sharesDocumentTitle && (
+        <DocumentTitleField
+          id="linkedin-document-title"
+          value={soleTitle || documentTitle}
+          onChange={(title) => {
+            clearIssues();
+            setDocumentTitle(title);
+
+            if (soleAccountId && soleTitle) {
+              perAccount.patchMeta(soleAccountId, { title: "" });
+            }
+          }}
+          fallback={pdf.name}
+          mark={marks.any.title}
+        />
+      )}
+
+      {settingsAccount && ownsMetadata(settingsAccount) && !sharesDocumentTitle && (
         <NetworkSettings
           account={settingsAccount}
           meta={perAccount.metadata[String(settingsAccount.id)] ?? DEFAULT_METADATA}
@@ -695,6 +740,7 @@ export function PostComposer({
           topicTagMark={marks.byAccount[String(settingsAccount.id)]?.topicTag}
           titleMark={marks.byAccount[String(settingsAccount.id)]?.title}
           linkMark={marks.byAccount[String(settingsAccount.id)]?.link}
+          sharedDocumentTitle={documentTitle}
         />
       )}
 

@@ -129,7 +129,7 @@ class UpdatePostRules
             'media.size' => 'A YouTube post takes one video and nothing else.',
             'media.*.type.in' => $social === 'youtube'
                 ? 'YouTube publishes video only.'
-                : 'An attachment must be an image or a video.',
+                : 'An attachment must be an image, a video or a PDF.',
             'children.max' => 'A YouTube post cannot be a thread. Remove the extra parts, or take the YouTube account off this post.',
             'metadata.link.url' => 'The link must be a full URL, starting with https://.',
             'metadata.cover_image_url.url' => 'The cover image must be a full URL, starting with https://.',

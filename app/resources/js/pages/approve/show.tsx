@@ -5,6 +5,7 @@ import { Label } from "@zilfu/design/label";
 import { Textarea } from "@zilfu/design/textarea";
 import {
   CheckIcon,
+  FileTextIcon,
   LinkIcon,
   MessageCircleIcon,
   PlayIcon,
@@ -425,7 +426,8 @@ function Thumbnail({ post }: { post: Post }) {
     );
   }
 
-  const Icon = media?.type === "video" ? PlayIcon : TypeIcon;
+  const Icon =
+    media?.type === "video" ? PlayIcon : media?.type === "document" ? FileTextIcon : TypeIcon;
 
   return (
     <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">

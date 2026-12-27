@@ -122,7 +122,7 @@ export type Post = {
   scheduled_at: string | null;
   published_at: string | null;
   metadata: Record<string, unknown> | null;
-  type?: "text" | "image" | "video" | "carousel";
+  type?: "text" | MediaType | "carousel";
   analytics: Record<string, number> | null;
   /**
    * The metrics of the account's platform. Only present when the post's account is
@@ -176,6 +176,9 @@ export type ReviewRound = {
   requested_by?: { id: number; name: string | null } | null;
   decided_by?: { id: number; name: string | null } | null;
 };
+
+/** Mirrors App\Enums\MediaType. */
+export type MediaType = "image" | "video" | "document";
 
 export type Media = {
   id: number;

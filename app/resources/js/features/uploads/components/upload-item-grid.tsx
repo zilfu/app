@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { DocumentPreview } from "@/components/document-preview";
 import { VideoPreview } from "@/components/video-preview";
 import type { SessionItem } from "../types";
 
@@ -19,6 +20,8 @@ export function UploadItemGrid({ items, locked, onRemove }: Props) {
           >
             {item.type === "image" ? (
               <img src={item.url} alt="" className="aspect-square size-full object-cover" />
+            ) : item.type === "document" ? (
+              <DocumentPreview name={item.name} className="aspect-square" />
             ) : (
               <VideoPreview src={item.url} className="aspect-square" />
             )}

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\MediaType;
+use App\Exceptions\PostUnpublishableException;
 use App\Models\Account;
 use App\Models\Media;
 use App\Models\Post;
@@ -399,4 +400,81 @@ it('uploads each part of a video from the range LinkedIn asked for', function ()
 
     expect($downloads)->toHaveCount(1)
         ->and(file_exists($downloads[0]))->toBeFalse();
+});
+
+/**
+ * Fake the upload of a document that ends in the given status.
+ */
+function fakeLinkedInDocument(Media $media, string $status = 'AVAILABLE'): void
+{
+    Http::fake([
+        $media->url => Http::response('fake-pdf-bytes'),
+        'api.linkedin.com/rest/documents?action=initializeUpload' => Http::response([
+            'value' => [
+                'uploadUrl' => 'https://www.linkedin.com/dms-uploads/document/0',
+                'document' => 'urn:li:document:doc-1',
+            ],
+        ]),
+        'www.linkedin.com/dms-uploads/document/0' => Http::response('', 201),
+        'api.linkedin.com/rest/documents/urn%3Ali%3Adocument%3Adoc-1' => Http::response(['status' => $status]),
+        'api.linkedin.com/rest/posts' => Http::response('', 201, ['x-restli-id' => 'urn:li:share:document']),
+    ]);
+}
+
+it('publishes a PDF as a document post', function () {
+    $media = Media::factory()->document()->create(['name' => 'Five hiring tips.PDF']);
+    fakeLinkedInDocument($media);
+
+    $result = $this->driver->publish($this->account, [
+        'content' => 'Swipe through',
+        'media' => collect([$media]),
+    ]);
+
+    expect($result['id'])->toBe('urn:li:share:document');
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/rest/documents?action=initializeUpload')
+        && $request->data()['initializeUploadRequest']['owner'] === 'urn:li:person:person-abc'
+    );
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/dms-uploads/document/0')
+        && $request->method() === 'PUT'
+        && $request->hasHeader('Content-Type', 'application/pdf')
+        && $request->body() === 'fake-pdf-bytes'
+    );
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/rest/posts')
+        && $request->data()['commentary'] === 'Swipe through'
+        && $request->data()['content'] === ['media' => ['id' => 'urn:li:document:doc-1', 'title' => 'Five hiring tips']]
+    );
+});
+
+it('titles a document with the title of the post, and always gives it one', function (?string $name, array $metadata, string $title) {
+    $media = Media::factory()->document()->create(['name' => $name]);
+    fakeLinkedInDocument($media);
+
+    $this->driver->publish($this->account, [
+        'content' => 'Swipe through',
+        'media' => collect([$media]),
+        'metadata' => $metadata,
+    ]);
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/rest/posts')
+        && $request->data()['content']['media']['title'] === $title
+    );
+})->with([
+    'the title of the post' => ['final-v3.pdf', ['title' => 'Hiring in 2027'], 'Hiring in 2027'],
+    'a name that is not ascii' => ['Über uns.pdf', [], 'Über uns'],
+    'no name' => [null, [], 'Document'],
+]);
+
+it('says what to check when LinkedIn cannot process a PDF', function () {
+    $media = Media::factory()->document()->create();
+    fakeLinkedInDocument($media, 'PROCESSING_FAILED');
+
+    expect(fn () => $this->driver->publish($this->account, [
+        'content' => 'Swipe through',
+        'media' => collect([$media]),
+    ]))->toThrow(PostUnpublishableException::class, 'LinkedIn could not process this PDF.');
+
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), '/rest/posts'));
 });

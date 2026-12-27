@@ -42,7 +42,12 @@ const faq = [
   {
     question: "What kinds of LinkedIn posts can I schedule?",
     answer:
-      "Text posts, a single image, several images in one post, and video. Document posts (the PDF carousels) aren't supported yet.",
+      "Text posts, a single image, several images in one post, video, and document posts, which are the PDF carousels.",
+  },
+  {
+    question: "Can I schedule a LinkedIn PDF carousel?",
+    answer:
+      "Yes, on your profile and on company pages. Add one PDF of up to 100 MB and 300 pages, give it a title, and LinkedIn shows each page as a slide.",
   },
   {
     question: "How long can a LinkedIn video be?",
@@ -484,8 +489,8 @@ const details = [
   },
   {
     icon: Images,
-    title: "Images and video",
-    body: "Add one image, several in a single post, or a native video.",
+    title: "Images, video and PDF carousels",
+    body: "Add one image, several in a single post, a native video or a PDF.",
   },
   {
     icon: Share2,

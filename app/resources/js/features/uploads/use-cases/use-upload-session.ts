@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMediaUpload } from "@/shared/hooks/use-media-upload";
 import { $fetch } from "@/shared/lib/api";
+import { mediaTypeForMime } from "@/shared/lib/media-type";
 import type { SessionItem, UploadSession } from "../types";
 
 /** Upload files through an upload link, without a login. */
@@ -29,7 +30,7 @@ export function useUploadSession(session: UploadSession) {
       for (const m of uploaded) {
         const item: SessionItem = {
           url: m.url,
-          type: m.type === "video" ? "video" : "image",
+          type: mediaTypeForMime(m.mime),
           ...(m.name ? { name: m.name } : {}),
         };
 

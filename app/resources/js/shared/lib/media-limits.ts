@@ -1,10 +1,11 @@
 import { platformNetworkName } from "@/shared/platforms/registry";
 import type { Media } from "@/shared/types";
+import { mediaTypeForMime } from "./media-type";
 
 export type MediaLimits = {
   mimes: string[];
   /** The size above which a file is refused. */
-  upload: { image: number; video: number };
+  upload: { image: number; video: number; document: number };
   image: { max_bytes: number; max_pixels: number };
   video: { max_bytes: number; max_width: number; max_duration: number };
   /** The networks that accept less than that. Mirrors config('media.publish_video'). */
@@ -12,6 +13,8 @@ export type MediaLimits = {
     string,
     Partial<MediaLimits["video"]> & { max_carousel_duration?: number }
   >;
+  /** The networks that take PDFs. Mirrors config('media.publish_document'). */
+  documents: Record<string, { max_bytes: number }>;
   /** The networks that limit the shape of images. Mirrors config('media.publish_image'). */
   image_shapes?: Record<string, { min_aspect: number; max_aspect: number }>;
 };
@@ -90,8 +93,11 @@ function ratio(value: number): string {
   return value.toFixed(2).replace(/\.?0+$/, "");
 }
 
-function label(media: Media, isVideo: boolean): string {
-  return media.name || (isVideo ? "This video" : "This image");
+function label(media: Media): string {
+  return (
+    media.name ||
+    (media.type === "video" ? "This video" : media.type === "document" ? "This file" : "This image")
+  );
 }
 
 /**
@@ -116,7 +122,7 @@ function tooWide(media: Media, name: string, limits: { max_width: number }): str
 export function shapeIssue(media: Media, limits: MediaLimits, social: string): string | null {
   const bounds = limits.image_shapes?.[social];
 
-  if (!bounds || media.type === "video") {
+  if (!bounds || media.type !== "image") {
     return null;
   }
 
@@ -133,7 +139,7 @@ export function shapeIssue(media: Media, limits: MediaLimits, social: string): s
     return null;
   }
 
-  return `${label(media, false)} is ${width}×${height}px (${ratio(aspect)}:1), which ${platformNetworkName(social)} does not accept: it takes between ${ratio(bounds.min_aspect)}:1 and ${ratio(bounds.max_aspect)}:1. Crop it and upload it again.`;
+  return `${label(media)} is ${width}×${height}px (${ratio(aspect)}:1), which ${platformNetworkName(social)} does not accept: it takes between ${ratio(bounds.min_aspect)}:1 and ${ratio(bounds.max_aspect)}:1. Crop it and upload it again.`;
 }
 
 /**
@@ -148,10 +154,15 @@ export function mediaIssue(
   carouselLimited = false,
 ): string | null {
   const isVideo = media.type === "video";
-  const name = label(media, isVideo);
+  const name = label(media);
 
   if (media.mime && !limits.mimes.includes(media.mime)) {
-    return `${name} is a ${media.mime} file, which the platforms do not accept. Use JPEG, PNG, WebP or MP4.`;
+    return `${name} is a ${media.mime} file, which the platforms do not accept. Use JPEG, PNG, WebP, MP4 or PDF.`;
+  }
+
+  // documentIssue() handles the rest, because it depends on the networks.
+  if (media.type === "document") {
+    return null;
   }
 
   const bounds = isVideo ? limits.video : limits.image;
@@ -194,6 +205,51 @@ export function mediaIssue(
 }
 
 /**
+ * Get why a PDF can't be published, or null.
+ *
+ * It is a post of its own, and few networks take one. Mirrors
+ * MediaLimits::documentViolation().
+ */
+function documentIssue(
+  media: Media,
+  limits: MediaLimits,
+  socials: string[],
+  inCarousel: boolean,
+): string | null {
+  if (media.type !== "document") {
+    return null;
+  }
+
+  const name = label(media);
+
+  const refused = socials.some((social) => {
+    return !limits.documents[social];
+  });
+
+  if (refused) {
+    const networks = new Intl.ListFormat("en").format(
+      Object.keys(limits.documents).map(platformNetworkName),
+    );
+
+    return `${name} is a PDF, which only ${networks} can publish. Remove the file, or take the other networks off this post.`;
+  }
+
+  if (inCarousel) {
+    return `${name} is a PDF, which must be the only file in a post. Remove the other files.`;
+  }
+
+  const maximum = Math.min(
+    ...socials.map((social) => {
+      return limits.documents[social].max_bytes;
+    }),
+  );
+
+  return media.size != null && media.size > maximum
+    ? `${name} is ${megabytes(media.size)}; the maximum is ${megabytes(maximum)}. Compress it and upload it again.`
+    : null;
+}
+
+/**
  * Get why a file can't be uploaded, or null.
  *
  * The server refuses it as well, but only after a request.
@@ -204,10 +260,10 @@ export function uploadIssue(file: File, limits: MediaLimits | undefined): string
   }
 
   if (file.type && !limits.mimes.includes(file.type)) {
-    return `${file.name} is a ${file.type} file. Use JPEG, PNG, WebP or MP4.`;
+    return `${file.name} is a ${file.type} file. Use JPEG, PNG, WebP, MP4 or PDF.`;
   }
 
-  const ceiling = file.type.startsWith("video/") ? limits.upload.video : limits.upload.image;
+  const ceiling = limits.upload[mediaTypeForMime(file.type)];
 
   if (file.size <= ceiling) {
     return null;
@@ -233,7 +289,9 @@ export function mediaIssues(
       effective.video.max_duration < videoLimitsAcross(limits, targets).max_duration;
 
     for (const item of media) {
-      const issue = mediaIssue(item, effective, carouselLimited);
+      const issue =
+        mediaIssue(item, effective, carouselLimited) ??
+        documentIssue(item, limits, targets, media.length > 1);
 
       if (issue) {
         issues[item.url] = issue;

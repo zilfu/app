@@ -4,6 +4,7 @@ namespace App\Services\Media;
 
 use App\Enums\MediaType;
 use App\Models\Media;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -18,7 +19,7 @@ class MediaLimits
     /**
      * Get the limits as the client uses them.
      *
-     * @return array{mimes: list<string>, upload: array{image: int, video: int}, image: array{max_bytes: int, max_pixels: int}, video: array{max_bytes: int, max_width: int, max_duration: int}, video_overrides: array<string, array<string, int>>, image_shapes: array<string, array<string, float>>}
+     * @return array{mimes: list<string>, upload: array{image: int, video: int, document: int}, image: array{max_bytes: int, max_pixels: int}, video: array{max_bytes: int, max_width: int, max_duration: int}, video_overrides: array<string, array<string, int>>, documents: array<string, array{max_bytes: int}>, image_shapes: array<string, array<string, float>>}
      */
     public function toArray(): array
     {
@@ -27,6 +28,7 @@ class MediaLimits
             'upload' => [
                 'image' => $this->uploadCeiling('image/jpeg'),
                 'video' => $this->uploadCeiling('video/mp4'),
+                'document' => $this->uploadCeiling('application/pdf'),
             ],
             'image' => [
                 'max_bytes' => (int) config('media.limits.image.max_bytes'),
@@ -41,6 +43,10 @@ class MediaLimits
                 fn (array $spec) => array_map(intval(...), $spec),
                 (array) config('media.publish_video', []),
             ),
+            'documents' => array_map(
+                fn (array $spec) => array_map(intval(...), $spec),
+                (array) config('media.publish_document', []),
+            ),
             'image_shapes' => array_map(
                 fn (array $spec) => array_map(floatval(...), $spec),
                 (array) config('media.publish_image', []),
@@ -53,9 +59,7 @@ class MediaLimits
      */
     public function uploadCeiling(?string $mime): int
     {
-        $kind = is_string($mime) && str_starts_with($mime, 'video/') ? 'video' : 'image';
-
-        return (int) config("media.limits.upload.{$kind}");
+        return (int) config('media.limits.upload.'.MediaType::fromMime((string) $mime)->value);
     }
 
     /**
@@ -94,7 +98,11 @@ class MediaLimits
          * to check.
          */
         if (($media->mime ?? '') !== '' && ! in_array($media->mime, $mimes, true)) {
-            return "{$this->label($media)} is a {$media->mime} file, which the platforms do not accept. Use JPEG, PNG, WebP or MP4.";
+            return "{$this->label($media)} is a {$media->mime} file, which the platforms do not accept. Use JPEG, PNG, WebP, MP4 or PDF.";
+        }
+
+        if ($media->type === MediaType::Document) {
+            return $this->documentViolation($media, $social, $inCarousel);
         }
 
         $isVideo = $media->type === MediaType::Video;
@@ -145,7 +153,7 @@ class MediaLimits
      */
     public function shapeViolation(Media $media, ?string $social = null): ?string
     {
-        if ($social === null || $media->type === MediaType::Video) {
+        if ($social === null || $media->type !== MediaType::Image) {
             return null;
         }
 
@@ -202,6 +210,40 @@ class MediaLimits
         }
 
         return array_map(intval(...), $limits);
+    }
+
+    /**
+     * A document is a post of its own, and few networks take one.
+     */
+    private function documentViolation(Media $media, ?string $social, bool $inCarousel): ?string
+    {
+        /** @var array<string, array{max_bytes: int}> $networks */
+        $networks = (array) config('media.publish_document', []);
+
+        if ($social !== null && ! isset($networks[$social])) {
+            return sprintf(
+                '%s is a PDF, which only %s can publish. Remove the file, or take the other networks off this post.',
+                $this->label($media),
+                Arr::join(array_map($this->platformName(...), array_keys($networks)), ', ', ' and '),
+            );
+        }
+
+        if ($inCarousel) {
+            return "{$this->label($media)} is a PDF, which must be the only file in a post. Remove the other files.";
+        }
+
+        $maximum = $networks[$social]['max_bytes'] ?? null;
+
+        if ($maximum === null || $media->size === null || $media->size <= $maximum) {
+            return null;
+        }
+
+        return sprintf(
+            '%s is %s; the maximum is %s. Compress it and upload it again.',
+            $this->label($media),
+            $this->megabytes($media->size),
+            $this->megabytes($maximum),
+        );
     }
 
     /**
@@ -295,7 +337,11 @@ class MediaLimits
 
     private function label(Media $media): string
     {
-        return $media->name ?: ($media->type === MediaType::Video ? 'This video' : 'This image');
+        return $media->name ?: match ($media->type) {
+            MediaType::Video => 'This video',
+            MediaType::Document => 'This file',
+            default => 'This image',
+        };
     }
 
     private function megabytes(int $bytes): string

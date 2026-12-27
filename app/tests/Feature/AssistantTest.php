@@ -200,6 +200,19 @@ it('hands attached media to the model as urls and never as files to fetch', func
         && $prompt->attachments->isEmpty());
 });
 
+it('tells the model the name of an attached pdf', function () {
+    Assistant::fake(['Done']);
+
+    chat([userMessage('Post this', ['metadata' => ['media' => [
+        ['url' => 'https://test-bucket.r2.dev/a.pdf', 'type' => 'document', 'name' => "Five\nhiring tips.pdf"],
+    ]]])]);
+
+    Assistant::assertPrompted(fn ($prompt) => str_contains(
+        $prompt->prompt,
+        "Attached media:\n- document: https://test-bucket.r2.dev/a.pdf (name: Five hiring tips.pdf)",
+    ));
+});
+
 it('saves a draft without asking, as the signed-in user', function () {
     Assistant::fake([
         new ToolCall('call_1', 'create-posts-tool', postArguments(['is_draft' => true])),

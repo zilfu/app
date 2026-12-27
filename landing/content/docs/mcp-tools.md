@@ -89,8 +89,8 @@ If your role cannot publish, the posts come back with the status `PendingApprova
 Each item can also include:
 
 - `children`: follow-up posts in a thread, in order.
-- `main.media`: images or videos. Instagram, TikTok, and Pinterest require at least one.
-- `metadata`: settings for that network, such as `board_id` (required for Pinterest, from `list-boards-tool`), `privacy_level` for TikTok, `topic_tag` for Threads, or `post_type: "story"` for an Instagram or Facebook [Story](/docs/stories). The [network guides](/docs/networks) list them all.
+- `main.media`: images, videos, or one PDF. Instagram, TikTok, and Pinterest require at least one image or video. Only LinkedIn takes a [PDF](/docs/linkedin#post-a-pdf-carousel), with the type `document`.
+- `metadata`: settings for that network, such as `board_id` (required for Pinterest, from `list-boards-tool`), `privacy_level` for TikTok, `topic_tag` for Threads, `title` for a PDF on LinkedIn, or `post_type: "story"` for an Instagram or Facebook [Story](/docs/stories). The [network guides](/docs/networks) list them all.
 
 > TikTok posts without a `privacy_level` are visible only to you.
 
@@ -117,7 +117,7 @@ Add `comment` to the call to post a [first comment](/docs/first-comments) after 
 | `content`  | The text                                                         |
 | `at`       | The time it goes out                                             |
 | `is_draft` | `true` makes it a draft again. `false` schedules it for `at`     |
-| `media`    | Replaces all images and videos                                   |
+| `media`    | Replaces all files                                               |
 | `children` | Replaces all replies in the thread                               |
 | `metadata` | Replaces all network settings, so include the ones you want kept |
 

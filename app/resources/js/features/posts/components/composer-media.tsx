@@ -16,6 +16,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { Alert, AlertDescription, AlertTitle } from "@zilfu/design/alert";
 import { AlertTriangleIcon, GripHorizontalIcon, XIcon } from "lucide-react";
+import { DocumentPreview } from "@/components/document-preview";
 import { VideoPreview } from "@/components/video-preview";
 import { useMediaImage } from "@/shared/hooks/use-media-image";
 import { cn } from "@/shared/lib/utils";
@@ -172,6 +173,8 @@ function Thumbnail({
       >
         {media.type === "video" ? (
           <VideoPreview src={media.url} className={cn(issue && "opacity-25")} />
+        ) : media.type === "document" ? (
+          <DocumentPreview name={media.name} className={cn(issue && "opacity-25")} />
         ) : (
           <img
             src={img(media.url, { width: 200 })}

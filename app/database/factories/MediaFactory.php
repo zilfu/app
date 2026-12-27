@@ -38,6 +38,18 @@ class MediaFactory extends Factory
         ]);
     }
 
+    public function document(): static
+    {
+        return $this->state(fn () => [
+            'type' => MediaType::Document,
+            'path' => 'media/'.fake()->uuid().'.pdf',
+            'name' => 'deck.pdf',
+            'mime' => 'application/pdf',
+            'width' => 0,
+            'height' => 0,
+        ]);
+    }
+
     public function remote(): static
     {
         return $this->state(fn () => [

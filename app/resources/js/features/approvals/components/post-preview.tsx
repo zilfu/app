@@ -1,4 +1,5 @@
 import { Badge } from "@zilfu/design/badge";
+import { Button } from "@zilfu/design/button";
 import { FileTextIcon, MessageCircleIcon } from "lucide-react";
 import { AccountAvatar } from "@/components/account-avatar";
 import { useMediaImage } from "@/shared/hooks/use-media-image";
@@ -105,9 +106,16 @@ function MediaFile({ media, className }: { media: Media; className: string }) {
   }
 
   return (
-    <div className="flex h-40 items-center justify-center gap-2 text-sm text-muted-foreground">
-      <FileTextIcon className="size-5" />
-      {media.name}
+    <div className="flex h-40 flex-col items-center justify-center gap-3 px-4 text-sm text-muted-foreground">
+      <span className="flex max-w-full items-center gap-2">
+        <FileTextIcon className="size-5 shrink-0" />
+        <span className="truncate">{media.name || "PDF"}</span>
+      </span>
+      <Button variant="outline" size="sm" asChild>
+        <a href={media.url} target="_blank" rel="noopener noreferrer">
+          Open PDF
+        </a>
+      </Button>
     </div>
   );
 }

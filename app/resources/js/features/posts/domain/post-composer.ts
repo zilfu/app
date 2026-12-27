@@ -1,6 +1,6 @@
 import { CalendarIcon, ClockIcon, FileTextIcon, SendIcon } from "lucide-react";
 import { STORY_POST_TYPE, supportsStories } from "@/shared/lib/stories";
-import type { Account, ScheduledComment } from "@/shared/types";
+import type { Account, MediaType, ScheduledComment } from "@/shared/types";
 
 export const MODE_OPTIONS = [
   { value: "publish", label: "Publish Now", icon: SendIcon },
@@ -109,8 +109,15 @@ const METADATA_KEYS: Record<string, string[]> = {
     "branded_content",
     "brand_organic",
   ],
+  linkedin: ["title"],
   pinterest: ["board_id", "title", "link"],
   youtube: ["title", "privacy_status", "made_for_kids", "category_id"],
+};
+
+/** The platforms that only give one type of media a title. */
+const TITLED_MEDIA: Record<string, MediaType> = {
+  linkedin: "document",
+  tiktok: "image",
 };
 
 /** Get the settings that apply to the account's platform, without the empty ones. */
@@ -127,7 +134,9 @@ export function metadataForAccount(
         return allowedKeys.includes(k);
       })
       .filter(([k]) => {
-        return k !== "title" || account.social !== "tiktok" || media[0]?.type === "image";
+        const titled = TITLED_MEDIA[account.social];
+
+        return k !== "title" || !titled || media[0]?.type === titled;
       })
       .filter(([, v]) => {
         return v !== "" && v !== null && v !== undefined;

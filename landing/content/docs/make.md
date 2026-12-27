@@ -3,7 +3,7 @@ title: Make
 description: Create posts from a Make scenario with its HTTP module, from text, Google Drive files, or a Google Sheet.
 section: Automations
 order: 570
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
 In Make, you call Zilfu with the module **HTTP → Make a request**. It is included in every Make account.
@@ -88,10 +88,11 @@ Run the scenario once now. Make then knows the two addresses in the answer, `upl
 
 **Module 5.** Use the settings and fields from [Post text from any app](#post-text-from-any-app), and add the file:
 
-| Key                              | Value                           |
-| -------------------------------- | ------------------------------- |
-| `items[0][main][media][0][url]`  | `url` from module 3             |
-| `items[0][main][media][0][type]` | `image`, or `video` for a video |
+| Key                              | Value                                     |
+| -------------------------------- | ----------------------------------------- |
+| `items[0][main][media][0][url]`  | `url` from module 3                       |
+| `items[0][main][media][0][type]` | `image`, `video`, or `document` for a PDF |
+| `items[0][main][media][0][name]` | The name of the file, for a PDF           |
 
 Two networks need one more field:
 
@@ -116,10 +117,10 @@ Remove `is_draft` from the last module. Then:
 
 ## If something fails
 
-| What you see                                | What to do                                                                        |
-| ------------------------------------------- | --------------------------------------------------------------------------------- |
-| `401`                                       | The key is wrong, or `Bearer` and the space in front of it are missing            |
-| "The selected mime is invalid."             | Use JPEG, PNG, WebP, MP4, or MOV. Google Docs files and HEIC photos don't work    |
-| `403` in module 4                           | The type is not the one you sent in module 3, or more than 15 minutes have passed |
-| "The is draft field must be true or false." | Write `1`, not `true`                                                             |
-| Make says the file is too big               | The file is over the limit of your Make plan                                      |
+| What you see                                | What to do                                                                          |
+| ------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `401`                                       | The key is wrong, or `Bearer` and the space in front of it are missing              |
+| "The selected mime is invalid."             | Use JPEG, PNG, WebP, MP4, MOV, or PDF. Google Docs files and HEIC photos don't work |
+| `403` in module 4                           | The type is not the one you sent in module 3, or more than 15 minutes have passed   |
+| "The is draft field must be true or false." | Write `1`, not `true`                                                               |
+| Make says the file is too big               | The file is over the limit of your Make plan                                        |

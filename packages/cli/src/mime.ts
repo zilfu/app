@@ -4,7 +4,8 @@ export type UploadMime =
   | "image/png"
   | "image/webp"
   | "video/mp4"
-  | "video/quicktime";
+  | "video/quicktime"
+  | "application/pdf";
 
 /** The API refuses any other type. */
 const MIME_BY_EXTENSION: Record<string, UploadMime> = {
@@ -14,9 +15,10 @@ const MIME_BY_EXTENSION: Record<string, UploadMime> = {
   webp: "image/webp",
   mp4: "video/mp4",
   mov: "video/quicktime",
+  pdf: "application/pdf",
 };
 
-export type MediaType = "image" | "video";
+export type MediaType = "image" | "video" | "document";
 
 function extensionOf(value: string): string {
   const withoutQuery = value.split(/[?#]/)[0] ?? "";
@@ -40,7 +42,11 @@ export function mimeForPath(path: string): UploadMime {
 }
 
 export function mediaTypeForMime(mime: string): MediaType {
-  return mime.startsWith("video/") ? "video" : "image";
+  if (mime.startsWith("video/")) {
+    return "video";
+  }
+
+  return mime === "application/pdf" ? "document" : "image";
 }
 
 /** Get the type of a media URL from its extension. */
@@ -49,7 +55,7 @@ export function mediaTypeForUrl(url: string): MediaType {
 
   if (!mime) {
     throw new Error(
-      `Cannot tell whether this is an image or a video: ${url}\n` +
+      `Cannot tell whether this is an image, a video or a PDF: ${url}\n` +
         `Use a URL ending in ${Object.keys(MIME_BY_EXTENSION).join(", ")}, ` +
         "or upload the file with `zilfu media upload` first.",
     );

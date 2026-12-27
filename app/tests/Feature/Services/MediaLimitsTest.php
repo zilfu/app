@@ -98,11 +98,11 @@ it('rejects a video running longer than the limit', function () {
 
 it('rejects a file type the platforms do not take', function () {
     expect(app(MediaLimits::class)->violation(limitedMedia(['mime' => 'image/gif'])))->toBe(
-        'This image is a image/gif file, which the platforms do not accept. Use JPEG, PNG, WebP or MP4.',
+        'This image is a image/gif file, which the platforms do not accept. Use JPEG, PNG, WebP, MP4 or PDF.',
     );
 
-    expect(app(MediaLimits::class)->violation(limitedMedia(['mime' => 'application/pdf'])))
-        ->toContain('application/pdf');
+    expect(app(MediaLimits::class)->violation(limitedMedia(['mime' => 'application/zip'])))
+        ->toContain('application/zip');
 });
 
 it('ignores an asset whose type was never recorded', function () {
@@ -145,6 +145,7 @@ it('shares the configured limits with the client', function () {
         'upload' => [
             'image' => (int) config('media.limits.upload.image'),
             'video' => (int) config('media.limits.upload.video'),
+            'document' => (int) config('media.limits.upload.document'),
         ],
         'image' => [
             'max_bytes' => (int) config('media.limits.image.max_bytes'),
@@ -156,6 +157,7 @@ it('shares the configured limits with the client', function () {
             'max_duration' => (int) config('media.limits.video.max_duration'),
         ],
         'video_overrides' => config('media.publish_video'),
+        'documents' => ['linkedin' => ['max_bytes' => 100 * 1024 * 1024]],
         'image_shapes' => ['instagram' => ['min_aspect' => 0.8, 'max_aspect' => 1.91]],
     ]);
 });
@@ -290,4 +292,33 @@ it('leaves an unmeasured image alone', function () {
 it('shares the shape rules with the composer', function () {
     expect(app(MediaLimits::class)->toArray()['image_shapes'])
         ->toBe(['instagram' => ['min_aspect' => 0.8, 'max_aspect' => 1.91]]);
+});
+
+it('passes a lone PDF for LinkedIn, and while no network is known', function () {
+    $limits = app(MediaLimits::class);
+    $pdf = Media::factory()->document()->make();
+
+    expect($limits->violation($pdf, 'linkedin'))->toBeNull()
+        ->and($limits->violation($pdf))->toBeNull()
+        ->and($limits->shapeViolation($pdf, 'instagram'))->toBeNull();
+});
+
+it('refuses a PDF on the networks that take none', function (string $social) {
+    expect(app(MediaLimits::class)->violation(Media::factory()->document()->make(), $social))->toBe(
+        'deck.pdf is a PDF, which only LinkedIn can publish. Remove the file, or take the other networks off this post.',
+    );
+})->with(['instagram', 'instagram_story', 'facebook', 'threads', 'x', 'tiktok', 'pinterest', 'youtube']);
+
+it('refuses a PDF next to other files', function () {
+    expect(app(MediaLimits::class)->violation(Media::factory()->document()->make(), 'linkedin', inCarousel: true))->toBe(
+        'deck.pdf is a PDF, which must be the only file in a post. Remove the other files.',
+    );
+});
+
+it('refuses a PDF heavier than LinkedIn takes', function () {
+    $pdf = Media::factory()->document()->make(['size' => 101 * 1024 * 1024]);
+
+    expect(app(MediaLimits::class)->violation($pdf, 'linkedin'))->toBe(
+        'deck.pdf is 101MB; the maximum is 100MB. Compress it and upload it again.',
+    );
 });

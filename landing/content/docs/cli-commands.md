@@ -3,7 +3,7 @@ title: CLI commands
 description: Every Zilfu CLI command, with its options and an example.
 section: CLI
 order: 710
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
 Every value is passed as an option, such as `--space 1`. Run any command with `--help` to see its options.
@@ -129,6 +129,7 @@ If your [role](/docs/team#roles) cannot publish, the post goes to [approval](/do
 | Pinterest           | `--board-id` (required), `--title`, `--link`, `--cover-image-url`                                                          |
 | TikTok              | `--privacy-level` (required), `--allow-comments`, `--allow-duet`, `--allow-stitch`, `--branded-content`, `--brand-organic` |
 | Instagram, Facebook | `--post-type story` publishes a [Story](/docs/stories). Needs one `--media`, and no `--text`                               |
+| LinkedIn            | `--title`, shown on a PDF                                                                                                  |
 | Threads             | `--topic-tag`                                                                                                              |
 
 `--privacy-level` is one of `PUBLIC_TO_EVERYONE`, `MUTUAL_FOLLOW_FRIENDS`, `FOLLOWER_OF_CREATOR`, or `SELF_ONLY`, which means only you can see the post.
@@ -149,7 +150,7 @@ There is no confirmation and no undo. A post that is already live stays on the n
 zilfu media upload --file ./launch.mp4
 ```
 
-Prints a `url`. Pass it to `posts create --media`. Files can be `jpg`, `jpeg`, `png`, `webp`, `mp4`, or `mov`.
+Prints a `url`. Pass it to `posts create --media`. Files can be `jpg`, `jpeg`, `png`, `webp`, `mp4`, `mov`, or `pdf`. Only LinkedIn takes a PDF.
 
 Add `--space <id>` to also keep the file in that workspace's [media library](/docs/media).
 

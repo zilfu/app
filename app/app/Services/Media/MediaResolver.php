@@ -190,7 +190,7 @@ class MediaResolver
             throw ValidationException::withMessages(['media' => $violation]);
         }
 
-        $type = str_starts_with($mime, 'video/') ? MediaType::Video : MediaType::Image;
+        $type = MediaType::fromMime($mime);
         $probed = $this->measurer->probe(config('filesystems.media'), $sourcePath, $type);
 
         /**

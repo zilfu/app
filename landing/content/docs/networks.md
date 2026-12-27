@@ -3,7 +3,7 @@ title: Networks overview
 description: Compare what Zilfu can do on Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, X, and YouTube.
 section: Networks
 order: 300
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
 Every network has its own rules about what you can post. This page compares them. Select a network to see how to connect it, what it needs, and what its error messages mean.
@@ -34,7 +34,7 @@ Every network has its own rules about what you can post. This page compares them
 | YouTube   | No        | No             | One               | 5,000                      |
 | X         | Yes       | One or several | One               | 280                        |
 
-Instagram and Facebook also take [Stories](/docs/stories). File sizes are the same for most networks and listed in [Media](/docs/media).
+Instagram and Facebook also take [Stories](/docs/stories), and LinkedIn takes [PDF carousels](/docs/linkedin#post-a-pdf-carousel). File sizes are the same for most networks and listed in [Media](/docs/media).
 
 ## Which features work where?
 

@@ -1,6 +1,8 @@
+import type { MediaType } from "@/shared/types";
+
 export type SessionItem = {
   url: string;
-  type: "image" | "video";
+  type: MediaType;
   name?: string;
 };
 

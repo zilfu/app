@@ -1,5 +1,6 @@
 import { HeartIcon, MessageCircleIcon, Repeat2Icon, SendIcon } from "lucide-react";
 import { AccountAvatar } from "@/components/account-avatar";
+import { DocumentPreview } from "@/components/document-preview";
 import { PLATFORMS } from "@/shared/platforms/registry";
 import type { Account, Media } from "@/shared/types";
 
@@ -63,13 +64,17 @@ export function ComposerPreview({
                 <div
                   key={item.url}
                   className={
-                    shown.length === 1
-                      ? "relative aspect-[4/5] bg-muted"
-                      : "relative aspect-square bg-muted"
+                    shown.length > 1
+                      ? "relative aspect-square bg-muted"
+                      : item.type === "document"
+                        ? "relative aspect-video bg-muted"
+                        : "relative aspect-[4/5] bg-muted"
                   }
                 >
                   {item.type === "video" ? (
                     <video src={item.url} muted className="size-full object-cover" />
+                  ) : item.type === "document" ? (
+                    <DocumentPreview name={item.name} />
                   ) : (
                     <img src={item.url} alt="" className="size-full object-cover" />
                   )}

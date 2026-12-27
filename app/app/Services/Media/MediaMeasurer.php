@@ -20,9 +20,11 @@ class MediaMeasurer
     {
         $source = new RemoteBytes(Storage::disk($disk), $path);
 
-        return $type === MediaType::Video
-            ? $this->videoProbe->probe($source)
-            : $this->imageProbe->probe($source);
+        return match ($type) {
+            MediaType::Video => $this->videoProbe->probe($source),
+            MediaType::Image => $this->imageProbe->probe($source),
+            MediaType::Document => null,
+        };
     }
 
     /**

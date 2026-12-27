@@ -9,6 +9,7 @@ use App\Http\Requests\Assistant\SendAssistantMessageRequest;
 use App\Http\Resources\AccountResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Laravel\Ai\Messages\AssistantMessage;
@@ -143,7 +144,11 @@ class AssistantController extends Controller
         $media = $message['role'] === 'user' ? ($message['metadata']['media'] ?? []) : [];
 
         if ($media !== []) {
-            $lines = array_map(fn (array $item): string => "- {$item['type']}: {$item['url']}", $media);
+            $lines = array_map(function (array $item): string {
+                $name = Str::squish($item['name'] ?? '');
+
+                return "- {$item['type']}: {$item['url']}".($name !== '' ? " (name: {$name})" : '');
+            }, $media);
 
             $parts[] = ['type' => 'text', 'text' => "Attached media:\n".implode("\n", $lines)];
         }

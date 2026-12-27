@@ -2,6 +2,7 @@
 
 use App\Enums\Analytics\MetricStatus;
 use App\Enums\Analytics\MetricUnavailableReason;
+use App\Enums\MediaType;
 use App\Models\Account;
 use App\Models\Media;
 use App\Models\MetricSnapshot;
@@ -185,6 +186,12 @@ it('returns every declared key on a healthy account', function () {
         ->and(array_keys($report['audience']['latest']))
         ->toBe(['date', 'values'])
         ->and($report['audience']['change'])->toBe(['followers' => 0]);
+});
+
+it('gives a post with a PDF no thumbnail, because a PDF is not a picture', function () {
+    reportedPost($this->account, ['views' => 100])->media()->update(['type' => MediaType::Document]);
+
+    expect(fullPosts($this->space, $this->account)['data'][0]['thumbnail'])->toBeNull();
 });
 
 it('returns every declared key on a post row, including the ones the spec omitted', function () {

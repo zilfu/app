@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\MediaType;
 use App\Enums\Plan;
 use App\Enums\PostStatus;
 use App\Jobs\PublishPost;
@@ -308,6 +309,42 @@ it('attaches media to the post', function () {
 
     $post = Post::where('content', 'With media')->first();
     expect($post->media)->toHaveCount(1);
+});
+
+it('keeps the name of a new pdf, which LinkedIn shows as its title', function () {
+    Queue::fake();
+    Bus::fake();
+    Storage::fake('s3');
+
+    $space = Space::factory()->create();
+    $account = Account::factory()->for($space)->create(['social' => 'linkedin']);
+
+    $sourcePath = "uploads/{$space->user->id}/abc.pdf";
+    Storage::disk('s3')->put($sourcePath, "%PDF-1.4\n%%EOF\n");
+
+    SocialMediaServer::actingAs($space->user)
+        ->tool(CreatePostsTool::class, [
+            'space_id' => $space->id,
+            'at' => now()->addHour()->getTimestampMs(),
+            'items' => [[
+                'account_id' => $account->id,
+                'social' => 'linkedin',
+                'main' => [
+                    'content' => 'With a deck',
+                    'media' => [[
+                        'url' => Storage::disk('s3')->url($sourcePath),
+                        'type' => 'document',
+                        'name' => 'Five hiring tips.pdf',
+                    ]],
+                ],
+            ]],
+        ])
+        ->assertOk();
+
+    $media = Post::where('content', 'With a deck')->first()->media->sole();
+
+    expect($media->type)->toBe(MediaType::Document)
+        ->and($media->name)->toBe('Five hiring tips.pdf');
 });
 
 it('replicates media when sharing across multiple accounts in one cluster', function () {

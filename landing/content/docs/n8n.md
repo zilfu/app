@@ -3,7 +3,7 @@ title: n8n
 description: Import a ready-made n8n workflow that posts from a form, a Google Drive folder, or a Google Sheet.
 section: Automations
 order: 560
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
 There are three workflows to import. They work on n8n Cloud and on your own server, and only use nodes that come with n8n.
@@ -22,7 +22,7 @@ Then follow the steps for your workflow below.
 
 ## Post from a form
 
-You open a page, choose a photo or video, write the caption, and tick the networks.
+You open a page, choose a photo or video, write the caption, and tick the networks. You can also choose a PDF if you only tick LinkedIn.
 
 ```text
 https://zilfu.app/n8n/post-from-form.json
@@ -37,7 +37,7 @@ Anyone who has the form's address can use it. To protect it, open **New post for
 
 ## Post new files from Google Drive
 
-You put a photo or video in a folder, and n8n creates the posts.
+You put a photo or video in a folder, and n8n creates the posts. A PDF works too, if LinkedIn is the only network under **Caption and networks**.
 
 ```text
 https://zilfu.app/n8n/post-from-google-drive.json
@@ -85,7 +85,7 @@ In the Google Drive workflow, open **Caption and networks** and change **When** 
 | ------------------------------- | -------------------------------------------------------------------------------- |
 | `401`                           | The key is wrong or was replaced. Copy it again, without spaces                  |
 | "Select at least one account."  | You have no active account on the networks you chose. Connect one in Zilfu       |
-| "The selected mime is invalid." | Use JPEG, PNG, WebP, MP4, or MOV. Convert iPhone photos in HEIC first            |
+| "The selected mime is invalid." | Use JPEG, PNG, WebP, MP4, MOV, or PDF. Convert iPhone photos in HEIC first       |
 | `403` when a file is uploaded   | The upload address only works for 15 minutes. Run the workflow again             |
 | It posts to the wrong workspace | The workflows use your first workspace. The guide below shows how to change that |
 

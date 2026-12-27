@@ -23,9 +23,11 @@ These prompts work in any assistant that is [connected to Zilfu](/docs/mcp-conne
 
 > Turn these notes into a Threads thread with five replies. Save it as a draft.
 
-## Add an image or video
+## Add an image, video, or PDF
 
 > I want to post a photo to our Instagram account. Give me the upload link.
+
+> I have a PDF for a LinkedIn carousel. Give me the upload link, and use "Five hiring tips" as its title.
 
 The assistant replies with a link. Open it, add your files, then say you are done. The link works for one hour.
 

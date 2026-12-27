@@ -7,7 +7,7 @@ related:
   - best-time-to-post-on-linkedin
 category: Guide
 published_at: 2026-12-24
-updated_at: 2026-12-24
+updated_at: 2026-12-27
 read_minutes: 7
 author:
   name: Maria
@@ -135,11 +135,11 @@ You need your own approval if you are building a product for others. If you want
 
 [Zilfu](/channels/linkedin), which we make, connects your profile and your company pages with one sign-in. You need to be an admin of the page. After that you can:
 
-- write and schedule posts with text, images or a video, for the page, your profile or both
+- write and schedule posts with text, images, a video or a [PDF carousel](/docs/linkedin#post-a-pdf-carousel), for the page, your profile or both
 - ask someone to [approve a post](/features/approvals) before it goes out
 - post from n8n, Make or your own code with [our API](/docs/api-quickstart), using a key and not a LinkedIn app
 
-It costs from $19 a month for 10 accounts, with a 7-day trial that needs no card. Documents, polls and mentions of people are not possible.
+It costs from $19 a month for 10 accounts, with a 7-day trial that needs no card. Polls and mentions of people are not possible.
 
 If you host Zilfu on your own server, you use your own LinkedIn app, and you need the approval described above.
 

@@ -13,6 +13,7 @@ import { Skeleton } from "@zilfu/design/skeleton";
 import {
   AlertTriangleIcon,
   CheckIcon,
+  FileTextIcon,
   ImageIcon,
   Loader2Icon,
   PlayIcon,
@@ -28,11 +29,9 @@ import { useMediaLimits } from "@/shared/hooks/use-media-issues";
 import { presignAndUpload } from "@/shared/hooks/use-media-upload";
 import { $fetch } from "@/shared/lib/api";
 import { uploadIssue } from "@/shared/lib/media-limits";
+import { ACCEPT, ACCEPTED_MIMES, mediaTypeForMime } from "@/shared/lib/media-type";
 import { cn } from "@/shared/lib/utils";
 import type { Media } from "@/shared/types";
-
-const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime";
-const ACCEPT_TYPES = ACCEPT.split(",");
 
 /** Get the message of a failed upload. Without one from the server, suggest trying again. */
 function uploadErrorMessage(error: unknown): string {
@@ -113,6 +112,10 @@ const MediaTile = memo(function MediaTile({
       >
         {item.type === "video" ? (
           <VideoPreview src={item.url} showBadge={false} />
+        ) : item.type === "document" ? (
+          <span className="flex size-full items-center justify-center text-muted-foreground">
+            <FileTextIcon className="size-7" />
+          </span>
         ) : (
           <img
             src={img(item.url, { width: 400 })}
@@ -337,7 +340,7 @@ export function MediaPickerDialog({
             body: {
               url: sign.url,
               mime,
-              type: mime.startsWith("video/") ? "video" : "image",
+              type: mediaTypeForMime(mime),
               name: file.name,
             },
           }).then((r) => {
@@ -381,7 +384,7 @@ export function MediaPickerDialog({
 
     uploadFiles(
       Array.from(e.dataTransfer.files).filter((f) => {
-        return ACCEPT_TYPES.includes(f.type);
+        return ACCEPTED_MIMES.includes(f.type);
       }),
     );
   };
@@ -426,7 +429,7 @@ export function MediaPickerDialog({
                 </EmptyMedia>
                 <EmptyTitle>No media yet</EmptyTitle>
                 <EmptyDescription>
-                  Upload an image or video below to start building your workspace library.
+                  Upload an image, video or PDF below to start building your workspace library.
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -505,7 +508,7 @@ export function MediaPickerDialog({
             <span className="text-sm font-medium">
               {uploading ? "Uploading…" : "Drag & drop or click to upload"}
             </span>
-            <span className="text-xs">JPEG, PNG, WebP, MP4, or MOV</span>
+            <span className="text-xs">JPEG, PNG, WebP, MP4, or MOV. PDF for LinkedIn</span>
           </button>
           {error && (
             <Alert variant="destructive" className="mt-3">

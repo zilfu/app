@@ -47,6 +47,7 @@ return [
         'upload' => [
             'image' => (int) env('MEDIA_UPLOAD_IMAGE_MAX_BYTES', 100 * 1024 * 1024),
             'video' => (int) env('MEDIA_UPLOAD_VIDEO_MAX_BYTES', 2 * 1024 * 1024 * 1024),
+            'document' => 100 * 1024 * 1024,
         ],
 
         'mimes' => [
@@ -55,6 +56,7 @@ return [
             'image/webp',
             'video/mp4',
             'video/quicktime',
+            'application/pdf',
         ],
 
         'image' => [
@@ -133,6 +135,26 @@ return [
         // Stories have their own limits, named by App\Support\Story.
         'instagram_story' => ['max_bytes' => 100 * 1024 * 1024, 'max_duration' => 60],
         'facebook_story' => ['max_duration' => 60],
+
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Per-network Document Limits
+    |--------------------------------------------------------------------------
+    |
+    | The networks that take PDFs. The others refuse them.
+    |
+    | LinkedIn also stops at 300 pages, which only LinkedIn checks. Verified in
+    | December 2026.
+    |
+    | https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/documents-api
+    |
+    */
+
+    'publish_document' => [
+
+        'linkedin' => ['max_bytes' => 100 * 1024 * 1024],
 
     ],
 

@@ -5,6 +5,7 @@ namespace App\Services\Publishing\Drivers;
 use App\Contracts\PublishDriver;
 use App\Enums\MediaType;
 use App\Enums\ReplyKind;
+use App\Exceptions\PostUnpublishableException;
 use App\Models\Account;
 use App\Models\Media;
 use App\Services\LinkPreview\LinkCardResolver;
@@ -14,6 +15,7 @@ use App\Support\PollStatus;
 use App\Support\ReplyTarget;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
@@ -22,6 +24,8 @@ class LinkedInPublishDriver implements PublishDriver
     use DownloadsVideos;
 
     private const DOWNLOAD_TIMEOUT = 120;
+
+    private const DOCUMENT_UPLOAD_TIMEOUT = 180;
 
     public function __construct(
         private readonly LinkCardResolver $cards,
@@ -96,6 +100,15 @@ class LinkedInPublishDriver implements PublishDriver
                 'media' => [
                     'id' => $imageUrn,
                     'altText' => $firstItem->alt ?? '',
+                ],
+            ]);
+        }
+
+        if ($firstItem->type === MediaType::Document) {
+            return $this->createPost($token, $author, $content, [
+                'media' => [
+                    'id' => $this->uploadDocument($token, $author, $firstItem),
+                    'title' => $this->documentTitle($firstItem, $payload['metadata']['title'] ?? null),
                 ],
             ]);
         }
@@ -247,7 +260,12 @@ class LinkedInPublishDriver implements PublishDriver
             fn (string $file): string => $this->uploadVideoFile($token, $owner, $file),
         );
 
-        $this->waitUntilVideoReady($token, $videoUrn);
+        $this->waitUntilReady(
+            $token,
+            'videos',
+            $videoUrn,
+            fn (string $status): RuntimeException => new RuntimeException("LinkedIn video {$videoUrn} failed: {$status}"),
+        );
 
         return $videoUrn;
     }
@@ -302,10 +320,65 @@ class LinkedInPublishDriver implements PublishDriver
         return $videoUrn;
     }
 
-    private function waitUntilVideoReady(string $token, string $videoUrn): void
+    /**
+     * Upload a PDF, which LinkedIn turns into a carousel of its pages.
+     */
+    private function uploadDocument(string $token, string $owner, Media $item): string
+    {
+        $documentUrn = $this->withDownloadedFile(
+            $item->url,
+            self::DOWNLOAD_TIMEOUT,
+            fn (string $file): string => $this->uploadDocumentFile($token, $owner, $file),
+        );
+
+        $this->waitUntilReady(
+            $token,
+            'documents',
+            $documentUrn,
+            // The same file would fail again, so don't retry it.
+            fn (): PostUnpublishableException => new PostUnpublishableException('LinkedIn could not process this PDF. Check that it opens without a password and has no more than 300 pages, then upload it again.'),
+        );
+
+        return $documentUrn;
+    }
+
+    private function uploadDocumentFile(string $token, string $owner, string $file): string
+    {
+        $init = $this->http($token)
+            ->post('https://api.linkedin.com/rest/documents?action=initializeUpload', [
+                'initializeUploadRequest' => [
+                    'owner' => $owner,
+                ],
+            ])
+            ->throw()
+            ->json();
+
+        Http::withToken($token)
+            ->timeout(self::DOCUMENT_UPLOAD_TIMEOUT)
+            ->withBody($this->openDownloadedFile($file), 'application/pdf')
+            ->put($init['value']['uploadUrl'])
+            ->throw();
+
+        return $init['value']['document'];
+    }
+
+    /**
+     * Get the title that LinkedIn shows on the document, which it has no
+     * default for.
+     */
+    private function documentTitle(Media $item, ?string $title): string
+    {
+        return $title ?: Str::limit(preg_replace('/\.pdf$/i', '', (string) $item->name), 100, '') ?: 'Document';
+    }
+
+    /**
+     * @param  'videos'|'documents'  $resource
+     * @param  callable(string): RuntimeException  $failure  Gets the exception of a failure from its status.
+     */
+    private function waitUntilReady(string $token, string $resource, string $urn, callable $failure): void
     {
         PollStatus::request(fn () => $this->http($token)
-            ->get('https://api.linkedin.com/rest/videos/'.urlencode($videoUrn))
+            ->get("https://api.linkedin.com/rest/{$resource}/".urlencode($urn))
             ->throw()
             ->json())
             ->onResolve(fn (array $r) => match ($r['status'] ?? null) {
@@ -313,13 +386,11 @@ class LinkedInPublishDriver implements PublishDriver
                 'PROCESSING_FAILED' => 'failed',
                 default => null,
             })
-            ->onFail(fn (array $r) => throw new RuntimeException(
-                "LinkedIn video {$videoUrn} failed: ".($r['status'] ?? 'unknown')
-            ))
+            ->onFail(fn (array $r) => throw $failure($r['status'] ?? 'unknown'))
             ->every(5)
             ->attempts(54)
             ->timeout(fn () => throw new RuntimeException(
-                "LinkedIn video {$videoUrn} timed out waiting for AVAILABLE status"
+                "LinkedIn timed out processing {$urn}"
             ))
             ->start();
     }

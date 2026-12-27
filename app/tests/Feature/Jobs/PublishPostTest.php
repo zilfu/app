@@ -2,6 +2,7 @@
 
 use App\Enums\PostStatus;
 use App\Exceptions\OAuthRefreshException;
+use App\Exceptions\PostUnpublishableException;
 use App\Jobs\PublishPost;
 use App\Models\Account;
 use App\Models\Media;
@@ -900,4 +901,43 @@ it('still publishes through an account that is disconnected but active', functio
     PublishPost::dispatchSync($post);
 
     expect($post->fresh()->status)->toBe(PostStatus::Published);
+});
+
+it('fails a reply at once when LinkedIn cannot process its PDF', function () {
+    Sleep::fake();
+
+    $account = Account::factory()->linkedin()->create();
+    $post = Post::factory()->create(['account_id' => $account->id]);
+    $child = Post::factory()->create([
+        'account_id' => $account->id,
+        'parent_id' => $post->id,
+        'content' => 'The deck',
+    ]);
+    $media = Media::factory()->document()->create(['post_id' => $child->id]);
+
+    Http::fake([
+        $media->url => Http::response('fake-pdf-bytes'),
+        'api.linkedin.com/rest/documents?action=initializeUpload' => Http::response([
+            'value' => [
+                'uploadUrl' => 'https://www.linkedin.com/dms-uploads/document/0',
+                'document' => 'urn:li:document:doc-1',
+            ],
+        ]),
+        'www.linkedin.com/dms-uploads/document/0' => Http::response('', 201),
+        'api.linkedin.com/rest/documents/*' => Http::response(['status' => 'PROCESSING_FAILED']),
+        'api.linkedin.com/rest/posts' => Http::response('', 201, ['x-restli-id' => 'urn:li:share:parent']),
+    ]);
+
+    $job = (new PublishPost($post))->withFakeQueueInteractions();
+    $job->handle(app(PublishManager::class));
+
+    $job->assertFailedWith(PostUnpublishableException::class);
+    $job->assertNotReleased();
+
+    // Without the fake queue, Laravel calls this when a job fails.
+    $job->failed($job->job->failedWith);
+
+    expect($post->fresh()->status)->toBe(PostStatus::Published)
+        ->and($child->fresh()->status)->toBe(PostStatus::Error)
+        ->and($child->fresh()->metadata['error'])->toContain('LinkedIn could not process this PDF.');
 });

@@ -49,6 +49,7 @@ it('uses a sensible extension per mime', function () {
         'image/webp' => '.webp',
         'video/mp4' => '.mp4',
         'video/quicktime' => '.mov',
+        'application/pdf' => '.pdf',
     ];
 
     foreach ($cases as $mime => $extension) {
