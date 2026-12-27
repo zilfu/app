@@ -33,6 +33,7 @@ const image = openGraphImage("/vs/later");
 // Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
 const plans = [
   { name: "Pro", limit: 10, price: 19 },
+  { name: "Growth", limit: 30, price: 39 },
   { name: "Business", limit: 100, price: 79 },
   { name: "Scale", limit: 300, price: 179 },
 ];
@@ -41,7 +42,7 @@ const faq = [
   {
     question: "How much does a second Instagram account cost on Later vs Zilfu?",
     answer:
-      "On Later, a second Instagram account needs a second social set. Starter ($25/mo) includes one set and can't buy add-ons, so you're forced up to Growth at $50/mo: a +$25/mo jump for one account. On Growth or Scale, extra sets cost roughly $11–15/mo each. On Zilfu, a second Instagram account costs nothing extra; it just counts toward your plan's pool (10 on Pro, 100 on Business, 300 on Scale).",
+      "On Later, a second Instagram account needs a second social set. Starter ($25/mo) includes one set and can't buy add-ons, so you're forced up to Growth at $50/mo: a +$25/mo jump for one account. On Growth or Scale, extra sets cost roughly $11–15/mo each. On Zilfu, a second Instagram account costs nothing extra; it just counts toward your plan's pool (10 on Pro, 30 on Growth, 100 on Business, 300 on Scale).",
   },
   {
     question: "What is a Later social set and why does it matter for agencies?",

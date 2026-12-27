@@ -163,12 +163,12 @@ Our guide to [scheduling posts with Claude Code](/blog/how-to-schedule-social-me
 
 ## Where Zilfu fits, and where it does not
 
-The [Zilfu CLI](/docs/cli-commands) has 16 commands. They create, list and delete posts, upload files, manage posting times and read the analytics. It is included in every [plan](/pricing): $19 for 10 accounts, $79 for 100 and $179 for 300.
+The [Zilfu CLI](/docs/cli-commands) has 16 commands. They create, list and delete posts, upload files, manage posting times and read the analytics. It is included in every [plan](/pricing): $19 for 10 accounts, $39 for 30, $79 for 100 and $179 for 300.
 
 **Choose something else if:**
 
 - **You want a free plan.** Zilfu has a 7-day trial, without a card. Buffer has a free plan.
-- **You have 11 to 50 accounts and price comes first.** Zilfu goes from $19 to $79 at the 11th account. Upload-Post costs $24 to $50 at these sizes, and Postiz costs $49 for up to 30 accounts.
+- **You have 11 to 50 accounts and price comes first.** Zilfu goes from $19 to $39 at the 11th account, and to $79 at the 31st. Upload-Post costs $24 to $50 at these sizes.
 - **You want to edit posts from the terminal.** Look at Buffer or Zernio.
 - **You need more networks.** Zilfu publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn and Pinterest. Its CLI has no option to make a YouTube video public, so you do that on YouTube.
 

@@ -7,7 +7,7 @@ related:
   - social-media-automation-tools
 category: Comparison
 published_at: 2026-08-01
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 read_minutes: 9
 author:
   name: Maria
@@ -154,7 +154,7 @@ You pay for each connected account, and there are no plans to choose from. The f
 
 ### Zilfu: for teams that post to their own accounts
 
-Zilfu costs $19 a month for 10 accounts, $79 for 100 and $179 for 300. Every plan has unlimited posts, team members and approvals, and includes the [API, webhooks and MCP server](/features/api). It is not for products where customers connect their own accounts. We explain why [below](#where-zilfu-fits-and-where-it-does-not).
+Zilfu costs $19 a month for 10 accounts, $39 for 30, $79 for 100 and $179 for 300. Every plan has unlimited posts, team members and approvals, and includes the [API, webhooks and MCP server](/features/api). It is not for products where customers connect their own accounts. We explain why [below](#where-zilfu-fits-and-where-it-does-not).
 
 ### Postiz: open source, hosted or not
 

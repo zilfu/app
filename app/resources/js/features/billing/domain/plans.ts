@@ -6,6 +6,7 @@ export const POPULAR_PLAN: PlanKey = "pro";
 export const PLAN_TAGLINES: Record<PlanKey, string> = {
   free: "For solo creators just starting to build an audience.",
   pro: "For creators running a few brands.",
+  growth: "For small teams with a few clients.",
   business: "For agencies managing many clients.",
   scale: "For larger agencies and operators.",
 };
@@ -13,6 +14,7 @@ export const PLAN_TAGLINES: Record<PlanKey, string> = {
 export const PLAN_SUPPORT: Record<PlanKey, string> = {
   free: "Community support",
   pro: "Priority support",
+  growth: "Priority support",
   business: "Priority support",
   scale: "Priority support",
 };

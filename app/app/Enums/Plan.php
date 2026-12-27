@@ -7,6 +7,7 @@ enum Plan: string
     /** Retired. Only accounts that had no subscription back then still hold it. */
     case Free = 'free';
     case Pro = 'pro';
+    case Growth = 'growth';
     case Business = 'business';
     case Scale = 'scale';
 
@@ -22,6 +23,7 @@ enum Plan: string
             self::None => 0,
             self::Free => 2,
             self::Pro => 10,
+            self::Growth => 30,
             self::Business => 100,
             self::Scale => 300,
         };
@@ -32,6 +34,7 @@ enum Plan: string
         return match ($this) {
             self::None, self::Free => 0,
             self::Pro => 1900,
+            self::Growth => 3900,
             self::Business => 7900,
             self::Scale => 17900,
         };
@@ -63,6 +66,7 @@ enum Plan: string
             self::None => 'No plan',
             self::Free => 'Free',
             self::Pro => 'Pro',
+            self::Growth => 'Growth',
             self::Business => 'Business',
             self::Scale => 'Scale',
         };

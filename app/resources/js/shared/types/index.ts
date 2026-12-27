@@ -202,7 +202,7 @@ export type Slot = {
   time: string;
 };
 
-export type PlanKey = "free" | "pro" | "business" | "scale";
+export type PlanKey = "free" | "pro" | "growth" | "business" | "scale";
 
 export type CurrentPlanKey = PlanKey | "none";
 

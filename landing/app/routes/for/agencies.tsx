@@ -84,7 +84,7 @@ const faq = [
   {
     question: "How much does Zilfu cost for an agency?",
     answer:
-      "Flat tiers: Pro is $19/month for up to 10 connected accounts, Business is $79/month for up to 100, and Scale is $179/month for up to 300. All three include approvals, unlimited workspaces and teammates, analytics, and the API.",
+      "Flat tiers: Pro is $19/month for up to 10 connected accounts, Growth is $39/month for up to 30, Business is $79/month for up to 100, and Scale is $179/month for up to 300. All of them include approvals, unlimited workspaces and teammates, analytics, and the API.",
   },
   {
     question: "Do you offer white-label client reports?",
@@ -276,6 +276,7 @@ const pains = [
 // Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
 const plans = [
   { name: "Pro", limit: 10, price: 19 },
+  { name: "Growth", limit: 30, price: 39 },
   { name: "Business", limit: 100, price: 79 },
   { name: "Scale", limit: 300, price: 179 },
 ];
@@ -326,7 +327,7 @@ function Slider({
   );
 }
 
-// Three segments of the same size, because Pro would barely be visible next to Scale.
+// Segments of the same size, because Pro would barely be visible next to Scale.
 function TierMeter({ accounts }: { accounts: number }) {
   return (
     <div>
@@ -349,7 +350,7 @@ function TierMeter({ accounts }: { accounts: number }) {
               </div>
               <p
                 className={cn(
-                  "mt-2 flex gap-1.5 text-xs tabular-nums",
+                  "mt-2 flex flex-col text-xs tabular-nums sm:flex-row sm:gap-1.5",
                   active ? "font-medium text-foreground" : "text-muted-foreground",
                 )}
               >
@@ -614,8 +615,8 @@ export default function Page() {
             workspace that holds every account they own, including multiple accounts on the same
             network, at no extra charge. Every plan includes client approvals and unlimited team
             members, starting at $19/month, with no per-seat or per-social-set fees. Plans scale by
-            connected accounts (10, 100 or 300), with unlimited posting on every tier. Clients can
-            connect their own accounts through a link, without sharing a password.
+            connected accounts (10, 30, 100 or 300), with unlimited posting on every tier. Clients
+            can connect their own accounts through a link, without sharing a password.
           </p>
         </section>
 

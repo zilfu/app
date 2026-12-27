@@ -3,7 +3,7 @@ title: Plans and billing
 description: What each Zilfu plan includes, how the free trial works, and what happens when a plan ends.
 section: Get started
 order: 120
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
 Plans differ in one thing: how many social accounts you can connect. Everything else is included in all of them.
@@ -11,6 +11,7 @@ Plans differ in one thing: how many social accounts you can connect. Everything 
 | Plan         | Price per month | Social accounts |
 | ------------ | --------------- | --------------- |
 | **Pro**      | $19             | 10              |
+| **Growth**   | $39             | 30              |
 | **Business** | $79             | 100             |
 | **Scale**    | $179            | 300             |
 

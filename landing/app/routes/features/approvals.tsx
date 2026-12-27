@@ -26,7 +26,7 @@ const faq = [
   {
     question: "Which plans include approvals?",
     answer:
-      "Every plan. Pro, Business and Scale all include the full approval workflow and unlimited reviewers, starting at $19/month.",
+      "Every plan. Pro, Growth, Business and Scale all include the full approval workflow and unlimited reviewers, starting at $19/month.",
   },
   {
     question: "Can clients approve posts without an account?",

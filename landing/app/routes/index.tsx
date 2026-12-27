@@ -46,6 +46,7 @@ const image = openGraphImage("/");
 
 const plans = [
   { name: "Pro", price: 19 },
+  { name: "Growth", price: 39 },
   { name: "Business", price: 79 },
   { name: "Scale", price: 179 },
 ];
@@ -74,7 +75,7 @@ const faq = [
   {
     question: "How much does Zilfu cost?",
     answer:
-      "Plans start at $19/month. Every plan includes unlimited posts, teammates and workspaces. Choose Pro for 10 accounts, Business for 100 or Scale for 300.",
+      "Plans start at $19/month. Every plan includes unlimited posts, teammates and workspaces. Choose Pro for 10 accounts, Growth for 30, Business for 100 or Scale for 300.",
   },
   {
     question: "Is Zilfu open source?",

@@ -7,7 +7,7 @@ related:
   - best-metricool-alternatives
 category: Comparison
 published_at: 2026-06-21
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 read_minutes: 8
 author:
   name: Maria
@@ -130,7 +130,7 @@ As you can see, Later is not expensive for this team. It fits two brands with on
 
 ### Zilfu: for several accounts and teams that approve posts
 
-Zilfu counts accounts, not sets. It costs $19 a month for 10 accounts, $79 for 100 and $179 for 300, in any mix. Ten Instagram accounts cost the same as ten different networks.
+Zilfu counts accounts, not sets. It costs $19 a month for 10 accounts, $39 for 30, $79 for 100 and $179 for 300, in any mix. Ten Instagram accounts cost the same as ten different networks.
 
 Every plan has unlimited posts and people, and [approvals](/features/approvals) are included, so a client can say yes to a post without a paid seat. There is an [inbox for comments](/features/inbox) from Instagram, Facebook and Threads. You can also post from your own code or an [AI assistant](/agents). It is open source, so you can run it on your own server.
 

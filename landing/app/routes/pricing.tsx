@@ -256,7 +256,7 @@ export default function PricingPage({ loaderData: pricing }: Route.ComponentProp
 
         <section
           aria-label="Pricing plans"
-          className="mx-auto mt-16 grid max-w-5xl gap-4 sm:mt-20 md:grid-cols-3"
+          className="mx-auto mt-16 grid max-w-5xl gap-4 sm:mt-20 sm:grid-cols-2 xl:max-w-none xl:grid-cols-4"
         >
           {pricing.plans.map((plan) => {
             const featured = plan.key === "business";
@@ -284,7 +284,7 @@ export default function PricingPage({ loaderData: pricing }: Route.ComponentProp
                 key={plan.key}
                 aria-labelledby={`plan-${plan.key}`}
                 className={cn(
-                  "flex flex-col rounded-2xl border p-7 sm:p-8",
+                  "flex flex-col rounded-2xl border p-7 xl:p-6",
                   featured && "border-primary/60 bg-muted/20",
                 )}
               >
@@ -366,7 +366,7 @@ export default function PricingPage({ loaderData: pricing }: Route.ComponentProp
             id="compare-hint"
             className="mx-auto mt-14 mb-3 max-w-5xl text-xs text-muted-foreground sm:hidden"
           >
-            Scroll sideways to compare all three plans.
+            Scroll sideways to compare all the plans.
           </p>
           <div
             className="mx-auto max-w-5xl overflow-x-auto rounded-2xl border sm:mt-14"
@@ -375,7 +375,7 @@ export default function PricingPage({ loaderData: pricing }: Route.ComponentProp
             aria-describedby="compare-hint"
             tabIndex={0}
           >
-            <table className="w-full min-w-160 border-collapse text-sm">
+            <table className="w-full min-w-3xl border-collapse text-sm">
               <caption className="sr-only">
                 Zilfu features compared across{" "}
                 {pricing.plans
@@ -387,7 +387,7 @@ export default function PricingPage({ loaderData: pricing }: Route.ComponentProp
               </caption>
               <thead>
                 <tr className="border-b">
-                  <th scope="col" className="w-2/5 p-5 text-left font-medium">
+                  <th scope="col" className="w-1/3 p-5 text-left font-medium">
                     Features
                   </th>
                   {pricing.plans.map((plan) => {
@@ -415,7 +415,7 @@ export default function PricingPage({ loaderData: pricing }: Route.ComponentProp
                     <tr className="border-y bg-muted/15">
                       <th
                         scope="rowgroup"
-                        colSpan={4}
+                        colSpan={pricing.plans.length + 1}
                         className="px-5 py-3 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase"
                       >
                         {group.title}

@@ -34,6 +34,7 @@ const image = openGraphImage("/vs/buffer");
 // Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
 const plans = [
   { name: "Pro", limit: 10, price: 19 },
+  { name: "Growth", limit: 30, price: 39 },
   { name: "Business", limit: 100, price: 79 },
   { name: "Scale", limit: 300, price: 179 },
 ];
@@ -42,7 +43,7 @@ const faq = [
   {
     question: "How much does Buffer cost per channel in 2026?",
     answer:
-      "Buffer bills per connected channel. As of October 2026, Essentials is $5 per channel per month and Team is $10 per channel per month at Buffer's annual rates, so ten channels on Team come to $100 a month. Channels above ten cost less, $4 a month from the 11th if you pay monthly. Zilfu is flat: $19/month for 10 accounts, $79 for 100, $179 for 300.",
+      "Buffer bills per connected channel. As of October 2026, Essentials is $5 per channel per month and Team is $10 per channel per month at Buffer's annual rates, so ten channels on Team come to $100 a month. Channels above ten cost less, $4 a month from the 11th if you pay monthly. Zilfu is flat: $19/month for 10 accounts, $39 for 30, $79 for 100, $179 for 300.",
   },
   {
     question: "Does Buffer charge for extra team members?",

@@ -7,7 +7,7 @@ related:
   - open-source-social-media-scheduler
 category: Comparison
 published_at: 2026-06-21
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 read_minutes: 8
 author:
   name: Maria
@@ -85,7 +85,7 @@ Here is what that adds up to:
 | 3        | $18                         | $36                         | $19                         |
 | 5        | $30                         | $60                         | $19                         |
 | 10       | $60                         | $120                        | $19                         |
-| 25       | $120                        | $180                        | $79                         |
+| 25       | $120                        | $180                        | $39                         |
 | 50       | $195                        | $255                        | $79                         |
 
 For one person with one to three accounts, Buffer is the cheaper choice. The difference starts at four accounts, or as soon as someone else joins.
@@ -126,7 +126,7 @@ These are prices for paying month by month. Most of these tools cost less if you
 
 ### Zilfu: for teams, approvals and posting from code
 
-Zilfu costs $19 a month for 10 accounts, $79 for 100 and $179 for 300. Every plan has unlimited posts and people, and [approvals](/features/approvals) are included, so a client can say yes to a post without a paid seat. There is an [inbox for comments](/features/inbox) from Instagram, Facebook and Threads.
+Zilfu costs $19 a month for 10 accounts, $39 for 30, $79 for 100 and $179 for 300. Every plan has unlimited posts and people, and [approvals](/features/approvals) are included, so a client can say yes to a post without a paid seat. There is an [inbox for comments](/features/inbox) from Instagram, Facebook and Threads.
 
 Every plan also has the [API, webhooks](/features/api) and a way to post from an [AI assistant](/agents). Zilfu is open source, so you can run it on your own server for free.
 

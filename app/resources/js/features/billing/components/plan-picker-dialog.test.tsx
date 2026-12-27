@@ -11,7 +11,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { capture } from "@/analytics";
 import { PlanPickerProvider, usePlanPicker } from "@/shared/hooks/use-plan-picker";
 import { $fetch } from "@/shared/lib/api";
-import { resetInertia, setPageProps } from "@/test/inertia";
+import { resetInertia, setPageProps, setPageUrl } from "@/test/inertia";
 import type { PlanInfo } from "../types";
 import { PlanPickerDialog } from "./plan-picker-dialog";
 
@@ -66,6 +66,7 @@ const plan = (key: PlanInfo["key"], label: string, cents: number, accounts: numb
 
 const plans = [
   plan("pro", "Pro", 1900, 10),
+  plan("growth", "Growth", 3900, 30),
   plan("business", "Business", 7900, 100),
   plan("scale", "Scale", 17900, 300),
 ];
@@ -168,6 +169,15 @@ it("opens for a trialist on request, preselected, and closes again", async () =>
 
   await user.keyboard("{Escape}");
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("opens on the plan that a link asks for", () => {
+  setPageUrl("/dashboard?upgrade=growth");
+  setPageProps({ plan_picker: picker({ required: false }) });
+  renderPicker();
+
+  expect(screen.getByRole("radio", { name: "Growth" })).toBeChecked();
+  expect(screen.getByText("30 social accounts")).toBeInTheDocument();
 });
 
 it("opens a checkout session for the chosen plan, with the browser timezone", async () => {

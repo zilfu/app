@@ -21,7 +21,7 @@ const inert: PlanPickerState = {
 
 const PlanPickerContext = createContext<PlanPickerState>(inert);
 
-const PLAN_KEYS: ReadonlySet<string> = new Set(["pro", "business", "scale"]);
+const PLAN_KEYS: ReadonlySet<string> = new Set(["pro", "growth", "business", "scale"]);
 
 function planFromUrl(url: string): PlanKey | null {
   const requested = new URL(url, "http://local").searchParams.get("upgrade");

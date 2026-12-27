@@ -7,6 +7,7 @@ uses(Tests\TestCase::class);
 beforeEach(function () {
     config([
         'stripe.prices.pro' => 'price_pro_test',
+        'stripe.prices.growth' => 'price_growth_test',
         'stripe.prices.business' => 'price_business_test',
         'stripe.prices.scale' => 'price_scale_test',
     ]);
@@ -15,6 +16,7 @@ beforeEach(function () {
 it('exposes the correct account limit per plan', function () {
     expect(Plan::Free->accountLimit())->toBe(2);
     expect(Plan::Pro->accountLimit())->toBe(10);
+    expect(Plan::Growth->accountLimit())->toBe(30);
     expect(Plan::Business->accountLimit())->toBe(100);
     expect(Plan::Scale->accountLimit())->toBe(300);
 });
@@ -22,6 +24,7 @@ it('exposes the correct account limit per plan', function () {
 it('exposes the correct monthly price per plan', function () {
     expect(Plan::Free->monthlyPriceCents())->toBe(0);
     expect(Plan::Pro->monthlyPriceCents())->toBe(1900);
+    expect(Plan::Growth->monthlyPriceCents())->toBe(3900);
     expect(Plan::Business->monthlyPriceCents())->toBe(7900);
     expect(Plan::Scale->monthlyPriceCents())->toBe(17900);
 });
@@ -29,12 +32,14 @@ it('exposes the correct monthly price per plan', function () {
 it('caps the Free plan at 15 posts per month and leaves paid plans unlimited', function () {
     expect(Plan::Free->monthlyPostLimit())->toBe(15);
     expect(Plan::Pro->monthlyPostLimit())->toBeNull();
+    expect(Plan::Growth->monthlyPostLimit())->toBeNull();
     expect(Plan::Business->monthlyPostLimit())->toBeNull();
     expect(Plan::Scale->monthlyPostLimit())->toBeNull();
 });
 
 it('resolves price IDs from config for paid plans', function () {
     expect(Plan::Pro->priceId())->toBe('price_pro_test');
+    expect(Plan::Growth->priceId())->toBe('price_growth_test');
     expect(Plan::Business->priceId())->toBe('price_business_test');
     expect(Plan::Scale->priceId())->toBe('price_scale_test');
     expect(Plan::Free->priceId())->toBeNull();
@@ -42,6 +47,7 @@ it('resolves price IDs from config for paid plans', function () {
 
 it('reverse-lookups a plan from a Stripe price ID', function () {
     expect(Plan::fromStripePrice('price_pro_test'))->toBe(Plan::Pro);
+    expect(Plan::fromStripePrice('price_growth_test'))->toBe(Plan::Growth);
     expect(Plan::fromStripePrice('price_business_test'))->toBe(Plan::Business);
     expect(Plan::fromStripePrice('price_scale_test'))->toBe(Plan::Scale);
 });
@@ -55,6 +61,7 @@ it('falls back to Free for unknown or missing price IDs', function () {
 it('flags paid plans correctly', function () {
     expect(Plan::Free->isPaid())->toBeFalse();
     expect(Plan::Pro->isPaid())->toBeTrue();
+    expect(Plan::Growth->isPaid())->toBeTrue();
     expect(Plan::Business->isPaid())->toBeTrue();
     expect(Plan::Scale->isPaid())->toBeTrue();
 });
@@ -62,15 +69,16 @@ it('flags paid plans correctly', function () {
 it('offers a trial only on Pro', function () {
     expect(Plan::Free->offersTrial())->toBeFalse()
         ->and(Plan::Pro->offersTrial())->toBeTrue()
+        ->and(Plan::Growth->offersTrial())->toBeFalse()
         ->and(Plan::Business->offersTrial())->toBeFalse()
         ->and(Plan::Scale->offersTrial())->toBeFalse();
 });
 
-it('returns the full catalog with all four tiers', function () {
+it('returns the full catalog with every plan', function () {
     $catalog = Plan::catalog();
 
-    expect($catalog)->toHaveCount(4);
-    expect(array_column($catalog, 'key'))->toBe(['free', 'pro', 'business', 'scale']);
+    expect($catalog)->toHaveCount(5);
+    expect(array_column($catalog, 'key'))->toBe(['free', 'pro', 'growth', 'business', 'scale']);
     expect($catalog[1])->toBe([
         'key' => 'pro',
         'label' => 'Pro',
@@ -84,6 +92,7 @@ it('returns the full catalog with all four tiers', function () {
     expect(array_column($catalog, 'trial_available', 'key'))->toBe([
         'free' => false,
         'pro' => true,
+        'growth' => false,
         'business' => false,
         'scale' => false,
     ]);

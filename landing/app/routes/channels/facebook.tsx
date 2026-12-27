@@ -57,7 +57,7 @@ const faq = [
   {
     question: "How many Facebook Pages can I connect?",
     answer:
-      "Pro includes 10 social accounts, Business 100 and Scale 300, across every workspace you own. Each Page counts as one account, and you choose which Pages each post goes to.",
+      "Pro includes 10 social accounts, Growth 30, Business 100 and Scale 300, across every workspace you own. Each Page counts as one account, and you choose which Pages each post goes to.",
   },
   {
     question: "How long can a Facebook video be?",

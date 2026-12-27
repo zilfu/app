@@ -29,6 +29,7 @@ const image = openGraphImage("/vs/loomly");
 // Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
 const plans = [
   { name: "Pro", limit: 10, price: 19 },
+  { name: "Growth", limit: 30, price: 39 },
   { name: "Business", limit: 100, price: 79 },
   { name: "Scale", limit: 300, price: 179 },
 ];
@@ -62,7 +63,7 @@ const faq = [
   {
     question: "Is Zilfu's pricing predictable?",
     answer:
-      "Yes: flat tiers ($19, $79, $179) with unlimited users, approvals and posts. Loomly users report a steep jump between the Starter and Beyond tiers and occasional price increases.",
+      "Yes: flat tiers ($19, $39, $79, $179) with unlimited users, approvals and posts. Loomly users report a steep jump between the Starter and Beyond tiers and occasional price increases.",
   },
 ];
 
@@ -186,7 +187,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["Pricing model", "Flat tiers", "Bundled users + accounts", "zilfu"],
       ["Entry price", "$19 / month, 10 accounts", "~$49 / month, 12 accounts", "zilfu"],
-      ["11–12 accounts, up to 3 users", "$79 / month", "~$49 / month", "loomly"],
+      ["11–12 accounts, up to 3 users", "$39 / month", "~$49 / month", "zilfu"],
       ["Team members", "Unlimited", "3, then ~$249 Beyond", "zilfu"],
       ["Client reviewers", "Unlimited, free", "Use your paid seats", "zilfu"],
     ],

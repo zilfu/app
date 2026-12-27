@@ -7,7 +7,7 @@ related:
   - how-to-post-to-multiple-social-media-accounts-at-once
 category: Comparison
 published_at: 2026-06-21
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 read_minutes: 15
 author:
   name: Maria
@@ -151,7 +151,7 @@ Here are the answers for Metricool, for Zilfu, and for nine tools that recur acr
 
 ## Where Zilfu fits, and where Metricool still wins
 
-Zilfu counts **accounts**, flat and network-agnostic, so the brand multiplier simply does not exist: a second Instagram is one ordinary slot, like the first. The plan ladder is 2 slots on single-user Free, 10 on Pro at $19 a month, 100 on Business at $79 and 300 on Scale at $179. Free has a 15-post monthly cap; every paid plan adds unlimited posts, members, and collaborative approvals. [Recurring weekly slots](/features/scheduling) and the [REST API, webhooks and MCP server](/features/api) ship on all three plans. That flat shape suits solo coaches and consultants running a handful of accounts as readily as it suits agencies.
+Zilfu counts **accounts**, flat and network-agnostic, so the brand multiplier simply does not exist: a second Instagram is one ordinary slot, like the first. The plan ladder is 10 slots on Pro at $19 a month, 30 on Growth at $39, 100 on Business at $79 and 300 on Scale at $179. Every plan has unlimited posts, members, and collaborative approvals. [Recurring weekly slots](/features/scheduling) and the [REST API, webhooks and MCP server](/features/api) ship on all four plans. That flat shape suits solo coaches and consultants running a handful of accounts as readily as it suits agencies.
 
 Against the four questions, that is the whole difference: same answer to question one, no multiplier on question two, no gate on questions three or four. If your brand count is inflated by same-network accounts, the arithmetic is straightforward on the [Zilfu and Metricool comparison](/vs/metricool).
 

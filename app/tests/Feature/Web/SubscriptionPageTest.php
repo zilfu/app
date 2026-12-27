@@ -7,6 +7,7 @@ use App\Models\User;
 beforeEach(function () {
     config([
         'stripe.prices.pro' => 'price_pro_test',
+        'stripe.prices.growth' => 'price_growth_test',
         'stripe.prices.business' => 'price_business_test',
         'stripe.prices.scale' => 'price_scale_test',
         // Pinned, because STRIPE_TRIAL_DAYS may be set in the local .env file.
@@ -33,7 +34,7 @@ it('renders the subscription page for an unsubscribed user', function () {
             ->where('subscription.trial_ends_at', null)
             ->where('subscription.has_payment_method', false)
             ->where('subscription.past_due', false)
-            ->has('subscription.plans', 4)
+            ->has('subscription.plans', 5)
         );
 });
 

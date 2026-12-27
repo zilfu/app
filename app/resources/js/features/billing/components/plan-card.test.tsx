@@ -61,9 +61,10 @@ it("subscribes directly on every paid plan, with no checkout trial", () => {
   };
 
   renderPlan(pro);
+  renderPlan({ ...pro, key: "growth", label: "Growth", trial_available: false });
   renderPlan({ ...pro, key: "business", label: "Business", trial_available: false });
   renderPlan({ ...pro, key: "scale", label: "Scale", trial_available: false });
 
-  expect(screen.getAllByRole("button", { name: "Subscribe" })).toHaveLength(3);
+  expect(screen.getAllByRole("button", { name: "Subscribe" })).toHaveLength(4);
   expect(screen.queryByRole("button", { name: /trial/i })).not.toBeInTheDocument();
 });

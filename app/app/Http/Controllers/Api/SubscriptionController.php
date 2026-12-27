@@ -76,7 +76,7 @@ class SubscriptionController extends Controller
     public function checkout(Request $request, SubscriptionCheckout $checkouts): JsonResponse
     {
         $validated = $request->validate([
-            'plan' => ['required', Rule::in(['pro', 'business', 'scale'])],
+            'plan' => ['required', Rule::in(['pro', 'growth', 'business', 'scale'])],
         ]);
 
         /**
@@ -97,7 +97,7 @@ class SubscriptionController extends Controller
     public function swap(Request $request, PlanSwapper $swapper, AccountQuota $quota, PostQuota $postQuota): JsonResponse
     {
         $validated = $request->validate([
-            'plan' => ['required', Rule::in(['pro', 'business', 'scale'])],
+            'plan' => ['required', Rule::in(['pro', 'growth', 'business', 'scale'])],
         ]);
 
         try {

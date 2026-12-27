@@ -33,6 +33,7 @@ const image = openGraphImage("/vs/hootsuite");
 // Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
 const plans = [
   { name: "Pro", limit: 10, price: 19 },
+  { name: "Growth", limit: 30, price: 39 },
   { name: "Business", limit: 100, price: 79 },
   { name: "Scale", limit: 300, price: 179 },
 ];
@@ -46,7 +47,7 @@ const faq = [
   {
     question: "How much does Hootsuite cost per user?",
     answer:
-      "As of December 2026, Hootsuite Standard is $99 per user per month, Professional $199 and Advanced $399, all billed annually: roughly $1,188, $2,388 and $4,788 per person per year. Essentials is $69 per month for a single user with five accounts, and Enterprise is custom-priced. Zilfu's plans are flat regardless of team size: $19/mo for 10 accounts, $79/mo for 100, $179/mo for 300.",
+      "As of December 2026, Hootsuite Standard is $99 per user per month, Professional $199 and Advanced $399, all billed annually: roughly $1,188, $2,388 and $4,788 per person per year. Essentials is $69 per month for a single user with five accounts, and Enterprise is custom-priced. Zilfu's plans are flat regardless of team size: $19/mo for 10 accounts, $39/mo for 30, $79/mo for 100, $179/mo for 300.",
   },
   {
     question: "Does Hootsuite charge for extra team members?",
@@ -66,7 +67,7 @@ const faq = [
   {
     question: "Can I manage multiple Facebook Pages or Instagram accounts in one plan?",
     answer:
-      "Both tools allow it. The difference is the meter: on Hootsuite Standard each Page or profile counts against a 10-account cap per $99 user, so one multi-page client can nearly exhaust it. On Zilfu each account counts against your plan's pool (10 on Pro, 100 on Business, 300 on Scale) at one flat price.",
+      "Both tools allow it. The difference is the meter: on Hootsuite Standard each Page or profile counts against a 10-account cap per $99 user, so one multi-page client can nearly exhaust it. On Zilfu each account counts against your plan's pool (10 on Pro, 30 on Growth, 100 on Business, 300 on Scale) at one flat price.",
   },
   {
     question: "Does Hootsuite have an API?",

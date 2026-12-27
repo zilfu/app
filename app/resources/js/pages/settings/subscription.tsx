@@ -122,7 +122,7 @@ function Subscription({ subscription }: Props) {
       {/* Hidden after a cancellation, because the server refuses to change the plan until
           it is resumed. */}
       {!subscription.is_gifted && !subscription.on_grace_period && (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {subscription.plans
             .filter((plan) => {
               return plan.key !== "free";

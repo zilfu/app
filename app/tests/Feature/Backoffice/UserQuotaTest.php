@@ -112,7 +112,7 @@ test('users listing counts the pools for the whole page without an N+1', functio
 });
 
 test('plan filters match the displayed plan', function (string $filter) {
-    config(['stripe.prices.pro' => 'price_pro', 'stripe.prices.business' => 'price_business', 'stripe.prices.scale' => 'price_scale']);
+    config(['stripe.prices.pro' => 'price_pro', 'stripe.prices.growth' => 'price_growth', 'stripe.prices.business' => 'price_business', 'stripe.prices.scale' => 'price_scale']);
     $admin = User::factory()->admin()->create(['legacy_free_plan_at' => null, 'email' => 'admin@other.test']);
     $expected = [];
 
@@ -121,6 +121,7 @@ test('plan filters match the displayed plan', function (string $filter) {
         ['gifted', null, 'active', null, null, true],
         ['gifted', 'price_pro', 'active', null, null, true],
         ['pro', 'price_pro', 'active', null, null, false],
+        ['growth', 'price_growth', 'active', null, null, false],
         ['business', 'price_business', 'trialing', now()->addDays(7), null, false],
         ['scale', 'price_scale', 'canceled', null, now()->addDays(7), false],
         ['free', 'price_pro', 'canceled', null, now()->subDay(), false],
@@ -156,10 +157,10 @@ test('plan filters match the displayed plan', function (string $filter) {
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('filters.plan', $filter)
-            ->has('plans', 6)
+            ->has('plans', 7)
             ->where('users.data', fn ($rows) => collect($rows)->pluck('id')->sort()->values()->all() === collect($expected)->sort()->values()->all())
         );
-})->with(['free', 'none', 'pro', 'business', 'scale', 'gifted']);
+})->with(['free', 'none', 'pro', 'growth', 'business', 'scale', 'gifted']);
 
 test('plan filtering uses the latest default subscription', function () {
     config(['stripe.prices.pro' => 'price_pro', 'stripe.prices.business' => 'price_business']);

@@ -15,6 +15,7 @@ beforeEach(function () {
     Mail::fake();
     config([
         'stripe.prices.pro' => 'price_pro_test',
+        'stripe.prices.growth' => 'price_growth_test',
         'stripe.prices.business' => 'price_business_test',
         'stripe.prices.scale' => 'price_scale_test',
     ]);
@@ -359,6 +360,7 @@ it('allows invitations on every paid plan', function (Plan $plan) {
         ->assertCreated();
 })->with([
     'Pro' => Plan::Pro,
+    'Growth' => Plan::Growth,
     'Business' => Plan::Business,
     'Scale' => Plan::Scale,
 ]);
