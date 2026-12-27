@@ -55,7 +55,7 @@ const faq = [
   {
     question: "Does Metricool have an API and MCP server?",
     answer:
-      "Yes. Metricool has a real API (with Zapier and Make integrations) and an official MCP server, but both need an API token that's only issued on Advanced or Custom plans, so automation effectively starts at $53/mo. Zilfu ships its REST API, personal access tokens, webhooks and hosted MCP server on every plan.",
+      "Yes. Metricool's official MCP server works on every plan, including Free. Its API (with Zapier and Make integrations) is only on Advanced or Custom plans, so API access effectively starts at $53/mo. Zilfu ships its REST API, personal access tokens, webhooks and hosted MCP server on every plan.",
   },
   {
     question: "Is Metricool's free plan enough?",
@@ -70,7 +70,7 @@ const faq = [
   {
     question: "What does Metricool have that Zilfu doesn't?",
     answer:
-      "Honestly: a lot of analytics. Web analytics, competitor benchmarking up to 100 profiles, Looker Studio connections and unlimited history, plus an inbox that also covers DMs and Google reviews, ad reporting for Meta, Google and TikTok Ads, and more networks: YouTube, Google Business Profile, Bluesky and Twitch. If you're analytics-first, Metricool earns its price. If you're a scheduling-and-approvals agency, you're paying for depth you may not use, while the brand model and add-ons charge you for what you do.",
+      "Honestly: a lot of analytics. Web analytics, competitor benchmarking up to 100 profiles, Looker Studio connections and unlimited history, plus an inbox that also covers DMs and Google reviews, ad reporting for Meta, Google and TikTok Ads, and more networks: Google Business Profile, Bluesky and Twitch. If you're analytics-first, Metricool earns its price. If you're a scheduling-and-approvals agency, you're paying for depth you may not use, while the brand model and add-ons charge you for what you do.",
   },
   {
     question: "How do I switch from Metricool to Zilfu?",
@@ -247,7 +247,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["REST API", "Every plan", "Advanced+", "zilfu"],
       ["Webhooks", "Every plan", "None", "zilfu"],
-      ["MCP server for AI agents", "Hosted, every plan", "Needs Advanced token", "zilfu"],
+      ["MCP server for AI agents", "Hosted, every plan", "Hosted, every plan", null],
     ],
   },
 ];

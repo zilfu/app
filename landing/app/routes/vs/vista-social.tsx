@@ -223,7 +223,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     rows: [
       ["REST API", "Self-serve, every plan", "Provisioned by a rep", "zilfu"],
       ["Webhooks", "Signed, every plan", "None", "zilfu"],
-      ["MCP server for AI agents", "Hosted, every plan", "Advanced+", "zilfu"],
+      ["MCP server for AI agents", "Hosted, every plan", "Hosted, every plan", null],
       ["Link in bio", "Included", "Custom domain from $149", "zilfu"],
     ],
   },

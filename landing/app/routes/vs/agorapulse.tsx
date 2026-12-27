@@ -222,7 +222,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     title: "Automation & API",
     rows: [
       ["REST API", "Every plan", "Higher tiers", "zilfu"],
-      ["MCP server for AI agents", "Hosted, included", "None", "zilfu"],
+      ["MCP server for AI agents", "Hosted, included", "Drafts only, in beta", "zilfu"],
     ],
   },
 ];
