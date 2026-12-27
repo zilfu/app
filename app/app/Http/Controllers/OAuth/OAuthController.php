@@ -357,11 +357,7 @@ class OAuthController extends Controller
             'display_name' => $profile['display_name'] ?? $profile['username'],
             'handler' => $profile['username'],
             'avatar' => $avatar,
-            'session' => json_encode(array_filter([
-                'access_token' => $tokens['access_token'],
-                'expires_at' => now()->addSeconds($tokens['expires_in'])->toIso8601String(),
-                'refresh_token' => $tokens['refresh_token'] ?? null,
-            ])),
+            'session' => $manager->encodeSession($tokens),
             'is_active' => true,
             'disconnected_at' => null,
             'client_connected_at' => $context->isGuest() ? now() : null,
