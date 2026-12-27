@@ -20,6 +20,7 @@ import {
   FaThreads,
   FaTiktok,
   FaXTwitter,
+  FaYoutube,
 } from "react-icons/fa6";
 import { SiClaude, SiCursor, SiGithubactions, SiZedindustries } from "react-icons/si";
 import { Link } from "react-router";
@@ -67,7 +68,7 @@ const faq = [
   {
     question: "Which social networks can an agent publish to?",
     answer:
-      "All seven Zilfu supports: Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X, including multi-account posting, media uploads, and multi-part threads where the network supports them.",
+      "All eight Zilfu supports: Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Threads and X, including multi-account posting, media uploads, and multi-part threads where the network supports them. A YouTube video sent from the CLI stays private until you change that on YouTube. Over MCP or the API, the agent can also make it public or unlisted.",
   },
   {
     question: "Can it read analytics back?",
@@ -886,7 +887,7 @@ const surfaces = [
   {
     icon: Sparkles,
     title: "Hosted MCP server",
-    body: "For agents that speak MCP rather than shell. Fifteen tools over the same ground as the CLI, hosted by us.",
+    body: "For agents that speak MCP rather than shell. Twenty-two tools that cover the same ground as the CLI, plus editing and retrying posts.",
     entry: "app.zilfu.app/mcp/social-media",
     to: "/features/ai-assistant",
   },
@@ -909,6 +910,7 @@ const surfaces = [
 const networks = [
   { name: "Instagram", path: "/channels/instagram", icon: FaInstagram },
   { name: "TikTok", path: "/channels/tiktok", icon: FaTiktok },
+  { name: "YouTube", path: "/docs/youtube", icon: FaYoutube },
   { name: "LinkedIn", path: "/channels/linkedin", icon: FaLinkedinIn },
   { name: "Facebook", path: "/channels/facebook", icon: FaFacebookF },
   { name: "Pinterest", path: "/channels/pinterest", icon: FaPinterestP },
@@ -946,7 +948,7 @@ export default function Page() {
             <span className="text-muted-foreground">your AI agent can run.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            One install, and your agent can plan, schedule and measure a whole month across seven
+            One install, and your agent can plan, schedule and measure a whole month across eight
             networks. Nothing goes live until you say so.
           </p>
           <div className="mt-8">
