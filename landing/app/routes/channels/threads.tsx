@@ -46,6 +46,10 @@ const faq = [
       "Text posts up to 500 characters, a photo, a video, or a carousel of several photos and videos. Each one publishes on its own at the time you pick.",
   },
   {
+    question: "How long can a Threads video be?",
+    answer: "Up to 5 minutes and 1 GB, the longest that Threads accepts.",
+  },
+  {
     question: "Can I add a topic tag?",
     answer:
       "Yes. Add one topic tag to any post and it goes out with it, so the post shows up for people following that topic.",
