@@ -9,6 +9,7 @@ import { createRoot } from "react-dom/client";
 import { ConfirmationProvider } from "@/components/confirmation-provider";
 import { ErrorFallback } from "@/components/error-fallback";
 import { initializeAppearance, useAppearance } from "@/shared/hooks/use-appearance";
+import { keepComposerState } from "@/shared/hooks/use-create-post-dialog";
 import { installDomGuards } from "@/shared/lib/dom-guards";
 import { syncSentryIdentity } from "@/shared/lib/sentry-identity";
 import { capture } from "./analytics";
@@ -115,6 +116,8 @@ router.on("navigate", (event) => {
   captureFlashedEvents(event.detail.page.props);
   telemetry.pageview(window.location.href);
 });
+
+keepComposerState();
 
 createInertiaApp({
   title: (title) => {

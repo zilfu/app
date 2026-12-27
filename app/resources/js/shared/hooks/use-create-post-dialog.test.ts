@@ -3,7 +3,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { resetInertia, router, setPageProps, setPageUrl } from "@/test/inertia";
-import { useCreatePostDialog } from "./use-create-post-dialog";
+import { keepComposerState, useCreatePostDialog } from "./use-create-post-dialog";
 
 const replace = vi.hoisted(() => {
   return vi.fn();
@@ -18,6 +18,7 @@ vi.mock("@inertiajs/react", async () => {
 afterEach(() => {
   resetInertia();
   replace.mockClear();
+  window.history.replaceState(null, "", "/");
 });
 
 function setup(url: string, canCreate = true) {
@@ -89,4 +90,43 @@ it("does not open the composer without permission, even through a direct link", 
   });
   expect(replace).not.toHaveBeenCalled();
   expect(router.visit).not.toHaveBeenCalled();
+});
+
+/** The URL the page gets when a response for `responseUrl` arrives at `currentUrl`. */
+function urlAfterResponse(currentUrl: string, responseUrl: string) {
+  window.history.replaceState(null, "", currentUrl);
+  keepComposerState();
+
+  const [event, listener] = vi.mocked(router.on).mock.lastCall as unknown as [
+    string,
+    (event: { detail: { page: { url: string } } }) => void,
+  ];
+
+  const page = { url: responseUrl };
+
+  expect(event).toBe("beforeUpdate");
+  listener({ detail: { page } });
+
+  return page.url;
+}
+
+it("stays closed when posts requested before it closed arrive", () => {
+  expect(urlAfterResponse("/posts?tab=sent", "/posts?compose=1&tab=sent")).toBe("/posts?tab=sent");
+});
+
+it("stays open when posts requested before it opened arrive", () => {
+  expect(urlAfterResponse("/posts?tab=sent&compose=1", "/posts?tab=sent")).toBe(
+    "/posts?tab=sent&compose=1",
+  );
+});
+
+it("leaves the URL of a response alone when the composer hasn't changed", () => {
+  const url = "/posts?account_ids[0]=12&compose=1";
+
+  expect(urlAfterResponse("/posts?compose=1&account_ids[0]=12", url)).toBe(url);
+});
+
+it("still opens when coming from another page, and never on another page", () => {
+  expect(urlAfterResponse("/analytics", "/posts?compose=1")).toBe("/posts?compose=1");
+  expect(urlAfterResponse("/posts?compose=1", "/approvals")).toBe("/approvals");
 });
