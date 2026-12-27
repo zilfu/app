@@ -86,10 +86,10 @@ describe("a Hootsuite export", () => {
   });
 
   it("joins the records of one post, and skips the published ones", () => {
-    const { ready, problems, past } = read(file);
+    const { ready, problems, skipped } = read(file);
 
     expect(problems).toEqual([]);
-    expect(past).toBe(1);
+    expect(skipped).toEqual([{ line: 5, text: "Long gone", message: "Already published." }]);
     expect(ready).toHaveLength(2);
     expect(ready[0].accounts).toEqual([instagram, facebook]);
     expect(ready[0].payload).toMatchObject({
@@ -109,6 +109,38 @@ describe("a Hootsuite export", () => {
 
   it("keeps a post without its approval as a draft", () => {
     expect(read(file).ready[1].payload.is_draft).toBe(true);
+  });
+});
+
+describe("the other columns of a Hootsuite export", () => {
+  // Its help center lists the author, media type, approval history and comments, and its API
+  // names the networks like this.
+  const file = [
+    "Date,Author,Social Network,Scheduled Time,Media Type,Content,Media Links,Approval History,Internal Comments,Post URL",
+    '2027-01-01 08:00,Sara,INSTAGRAMBUSINESS,2027-02-01 09:00,Image,New beans,https://hs.example.com/a,Approved by Tom,"Sara, 2027-01-01: is this a comment?",https://example.com/p/1',
+    "2027-01-01 08:00,Sara,FACEBOOKPAGE,2027-02-01 09:00,Image,New beans,https://hs.example.com/a,Approved by Tom,,https://example.com/p/2",
+    "2027-01-01 08:00,Sara,FACEBOOKGROUP,2027-02-01 09:00,,For the group,,,,",
+  ].join("\n");
+
+  it("uses the planned time and leaves the team's notes out", () => {
+    const { roles, ready, unmatched } = read(file);
+
+    expect(roles).toEqual({
+      Date: "skip",
+      Author: "skip",
+      "Social Network": "network",
+      "Scheduled Time": "date",
+      "Media Type": "skip",
+      Content: "text",
+      "Media Links": "media",
+      "Approval History": "skip",
+      "Internal Comments": "skip",
+      "Post URL": "skip",
+    });
+    expect(ready).toHaveLength(1);
+    expect(ready[0].at).toBe(Date.UTC(2027, 1, 1, 9));
+    expect(ready[0].accounts).toEqual([instagram, facebook]);
+    expect(unmatched).toBe(1);
   });
 });
 

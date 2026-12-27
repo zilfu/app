@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { Account, Space } from "@/shared/types";
@@ -101,7 +101,9 @@ it("leaves out the rows that the server refuses, and shows why", async () => {
 
   await userEvent.click(await screen.findByRole("button", { name: "Import 1 post" }));
 
-  expect(screen.getByText("1 row needs a fix")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("tab", { name: /To fix/ }));
+
+  expect(screen.getByRole("tab", { name: /To fix ?1/ })).toBeInTheDocument();
   expect(screen.getByText("The text is too long.")).toBeInTheDocument();
   expect(
     sent().rows.map((row) => {
@@ -110,13 +112,16 @@ it("leaves out the rows that the server refuses, and shows why", async () => {
   ).toEqual([2]);
 });
 
-it("only counts the posts that are in Zilfu already", async () => {
+it("leaves out the posts that are in Zilfu already, without asking for a fix", async () => {
   problems = [{ line: 2, message: "This post is already in Zilfu.", duplicate: true }];
   await openFile(TWO_POSTS);
 
   expect(await screen.findByRole("button", { name: "Import 1 post" })).toBeInTheDocument();
-  expect(screen.getByText(/1 post is already in Zilfu/)).toBeInTheDocument();
-  expect(screen.queryByText(/needs a fix/)).not.toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: /To fix ?0/ })).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("tab", { name: /Left out ?1/ }));
+
+  expect(screen.getByText("This post is already in Zilfu.")).toBeInTheDocument();
 });
 
 it("saves everything as drafts when asked", async () => {
@@ -161,9 +166,8 @@ it("asks which number is the day when a file can be read both ways", async () =>
 
 it("asks for the text when no column was recognized", async () => {
   await openFile(TWO_POSTS);
-  const row = screen.getByRole("row", { name: /Content/ });
-
-  await userEvent.click(within(row).getByRole("combobox", { name: "Use Content as" }));
+  await userEvent.click(screen.getByRole("button", { name: /Columns/ }));
+  await userEvent.click(await screen.findByRole("combobox", { name: "Use Content as" }));
   await userEvent.click(await screen.findByRole("option", { name: "Don't import" }));
 
   expect(await screen.findByText(/Choose the column that holds the text/)).toBeInTheDocument();

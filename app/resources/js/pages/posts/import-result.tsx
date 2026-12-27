@@ -1,12 +1,15 @@
 import { Link, usePoll } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@zilfu/design/empty";
+import { CircleCheckIcon, Loader2Icon } from "lucide-react";
 import { useEffect } from "react";
-import { PageShell, PageShellBody } from "@/components/page-shell";
-import { useUndoCsvImport } from "@/features/posts";
+import { EDGE_TO_EDGE } from "@/components/data-table";
+import { PAGE_SHELL_FLUSH_SCROLLER, PageShell } from "@/components/page-shell";
+import { CsvImportHeader, CsvNotesTable, useUndoCsvImport } from "@/features/posts";
 import type { CsvImportNote, CsvImportSummary } from "@/features/posts";
 import { AppLayout } from "@/layouts/app-layout";
 import { usePermissions } from "@/shared/hooks/use-permissions";
+import { cn } from "@/shared/lib/utils";
 import type { Space } from "@/shared/types";
 
 interface Props {
@@ -15,118 +18,113 @@ interface Props {
   notes: CsvImportNote[];
 }
 
-function headline({ finished, total, imported }: CsvImportSummary): string {
-  if (!finished) {
-    return `Importing ${total === 1 ? "1 post" : `${total} posts`}…`;
+/** What the rows below have in common. */
+function notesTitle({ failed }: CsvImportSummary): string {
+  if (failed === 0) {
+    return "Saved as drafts, because their time passed";
   }
 
-  return imported === 1 ? "1 post imported" : `${imported} posts imported`;
+  return failed === 1 ? "1 post was not imported" : `${failed} posts were not imported`;
 }
 
 function ImportResult({ space, import: summary, notes }: Props) {
   const { canDelete } = usePermissions();
   const { undo } = useUndoCsvImport(space.id);
-  const done = summary.imported + summary.failed;
+  const { finished, total, imported, failed } = summary;
+  const done = imported + failed;
 
-  const { stop } = usePoll(2_000, { only: ["import", "notes"] }, { autoStart: !summary.finished });
+  const { stop } = usePoll(2_000, { only: ["import", "notes"] }, { autoStart: !finished });
 
   useEffect(() => {
-    if (summary.finished) {
+    if (finished) {
       stop();
     }
-  }, [summary.finished, stop]);
+  }, [finished, stop]);
 
   return (
-    <PageShell title="Import posts" description={summary.file_name ?? undefined}>
-      <PageShellBody className="max-w-3xl">
-        <Card>
-          <CardHeader>
-            <CardTitle aria-live="polite">{headline(summary)}</CardTitle>
-            <CardDescription>
-              {summary.finished
-                ? summary.imported > 0
-                  ? "Posts with a date are in your calendar. The others are in your drafts."
-                  : "The reasons are below."
-                : "Zilfu copies the images and videos of every post, so this can take a while. You can close this page."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            {!summary.finished && (
-              <div className="flex items-center gap-3">
-                <div
-                  role="progressbar"
-                  aria-label="Posts done"
-                  aria-valuemin={0}
-                  aria-valuemax={summary.total}
-                  aria-valuenow={done}
-                  className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
-                >
-                  <div
-                    className="h-full rounded-full bg-primary transition-[width]"
-                    style={{ width: `${(done / Math.max(1, summary.total)) * 100}%` }}
-                  />
-                </div>
-                <span className="text-sm text-muted-foreground tabular-nums">
-                  {done} of {summary.total}
-                </span>
-              </div>
-            )}
-            <div className="flex flex-wrap gap-2">
-              <Button asChild>
-                <Link href="/posts">Open the calendar</Link>
-              </Button>
-              {canDelete && (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    void undo(summary.id);
-                  }}
-                >
-                  Undo import
-                </Button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+    <PageShell variant="card">
+      <CsvImportHeader
+        title={
+          <span aria-live="polite">
+            <span className="tabular-nums">{(finished ? imported : done).toLocaleString()}</span>{" "}
+            <span className="text-muted-foreground">
+              {finished
+                ? imported === 1
+                  ? "post imported"
+                  : "posts imported"
+                : `of ${total.toLocaleString()} done`}
+            </span>
+          </span>
+        }
+      >
+        <p className="truncate text-sm text-muted-foreground">{summary.file_name ?? "CSV file"}</p>
+        <div className="flex shrink-0 items-center gap-2 sm:ml-auto">
+          {canDelete && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                void undo(summary.id);
+              }}
+            >
+              Undo import
+            </Button>
+          )}
+          <Button asChild>
+            <Link href="/posts">Open the calendar</Link>
+          </Button>
+        </div>
+        {!finished && (
+          <div
+            role="progressbar"
+            aria-label="Posts done"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={done}
+            className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-[width]"
+              style={{ width: `${(done / Math.max(1, total)) * 100}%` }}
+            />
+          </div>
+        )}
+      </CsvImportHeader>
 
-        {notes.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                {summary.failed === 0
-                  ? "Saved as drafts"
-                  : summary.failed === 1
-                    ? "1 post was not imported"
-                    : `${summary.failed} posts were not imported`}
-              </CardTitle>
-              <CardDescription>
-                {summary.failed === 0
+      <div className={cn(PAGE_SHELL_FLUSH_SCROLLER, EDGE_TO_EDGE, "flex flex-col pb-6")}>
+        {notes.length > 0 ? (
+          <section className="flex flex-col gap-3 pt-2">
+            <div className="flex flex-col gap-0.5 px-6">
+              <h2 className="text-base font-semibold">{notesTitle(summary)}</h2>
+              <p className="text-sm text-muted-foreground">
+                {failed === 0
                   ? "Give them a new time to publish them."
                   : "Fix this in your file and import it again. The posts that are already in Zilfu are left out."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ul className="flex flex-col divide-y">
-                {notes.map((note) => {
-                  return (
-                    <li key={note.id} className="flex gap-3 py-2.5 first:pt-0 last:pb-0">
-                      <span className="w-14 shrink-0 text-muted-foreground tabular-nums">
-                        Row {note.line}
-                      </span>
-                      <div className="min-w-0">
-                        <p>{note.message}</p>
-                        {note.content && (
-                          <p className="truncate text-muted-foreground">{note.content}</p>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </CardContent>
-          </Card>
+              </p>
+            </div>
+            <CsvNotesTable
+              notes={notes.map(({ line, content, message }) => {
+                return { line, text: content, message };
+              })}
+            />
+          </section>
+        ) : (
+          <Empty className="mt-2 border bg-muted/50">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                {finished ? <CircleCheckIcon /> : <Loader2Icon className="animate-spin" />}
+              </EmptyMedia>
+              <EmptyTitle>
+                {finished ? "Everything is in Zilfu" : "Importing your posts"}
+              </EmptyTitle>
+              <EmptyDescription>
+                {finished
+                  ? "Posts with a date are in your calendar. The others are in your drafts."
+                  : "Zilfu copies their images and videos, so this can take a while. You can close this page."}
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )}
-      </PageShellBody>
+      </div>
     </PageShell>
   );
 }

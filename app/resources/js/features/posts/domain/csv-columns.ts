@@ -99,16 +99,18 @@ const DATE_NAME =
 const MEDIA_NAME =
   /^(?:media|image|picture|photo|video|attachment)s?(?: (?:link|url|file)s?| and videos)?(?: \d+)?$/;
 
+// Tools often add the kind of account, such as Hootsuite's INSTAGRAMBUSINESS and
+// LINKEDINCOMPANY. Nobody can post to a Facebook group from Zilfu.
 const NETWORK_WORDS: [RegExp, PlatformId][] = [
-  [/\b(?:instagram|ig)\b/, "instagram"],
-  [/\b(?:facebook|fb)\b/, "facebook"],
-  [/\b(?:twitter|x)\b/, "x"],
-  [/\blinked ?in\b/, "linkedin"],
-  [/\btik ?tok\b/, "tiktok"],
-  [/\b(?:youtube|yt)\b/, "youtube"],
-  [/\bpinterest\b/, "pinterest"],
+  [/\b(?:instagram|ig\b)/, "instagram"],
+  [/\b(?:facebook(?! ?group)|fb\b)/, "facebook"],
+  [/\b(?:twitter|x\b)/, "x"],
+  [/\blinked ?in/, "linkedin"],
+  [/\btik ?tok/, "tiktok"],
+  [/\b(?:youtube|yt\b)/, "youtube"],
+  [/\bpinterest/, "pinterest"],
   [/\bthreads\b/, "threads"],
-  [/\b(?:bluesky|bsky)\b/, "bluesky"],
+  [/\b(?:bluesky|bsky\b)/, "bluesky"],
 ];
 
 /** Get the words of a text in lower case, without punctuation. */
@@ -256,16 +258,24 @@ function fillFromValues(columns: Column[], valuesOf: (index: number) => string[]
   return next;
 }
 
-/** Keep the first column of each single role. */
+/**
+ * Keep the first column of each single role.
+ *
+ * An export can have several dates, such as when a post was written. The planned one counts.
+ */
 function withoutRepeats(columns: Column[]): Column[] {
   const taken = new Set<ColumnRole>();
+
+  const planned = columns.find((column) => {
+    return column.role === "date" && /^schedul/i.test(column.name);
+  });
 
   return columns.map((column) => {
     if (column.role === "skip" || column.role === "media") {
       return column;
     }
 
-    if (taken.has(column.role)) {
+    if (taken.has(column.role) || (column.role === "date" && planned && column !== planned)) {
       return { ...column, role: "skip" };
     }
 

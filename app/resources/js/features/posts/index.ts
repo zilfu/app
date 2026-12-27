@@ -1,6 +1,7 @@
-export { CsvDropzone } from "./components/csv-dropzone";
-export { CsvImportForm } from "./components/csv-import-form";
-export { CsvImportStatus } from "./components/csv-import-status";
+export { CsvImportHeader } from "./components/csv-import-header";
+export { CsvImportReview } from "./components/csv-import-review";
+export { CsvNotesTable } from "./components/csv-import-tables";
+export { CsvImportUpload } from "./components/csv-import-upload";
 export { PostComposer } from "./components/post-composer";
 export { PostsCalendar } from "./components/posts-calendar";
 export { PostsEmpty } from "./components/posts-empty";

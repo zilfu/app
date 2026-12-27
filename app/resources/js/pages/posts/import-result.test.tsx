@@ -66,7 +66,7 @@ it("shows the rows that were not imported once it is finished", () => {
     { id: 1, line: 5, failed: true, content: "Hello", message: "Its link has stopped working." },
   ]);
 
-  expect(screen.getByText("3 posts imported")).toBeInTheDocument();
+  expect(screen.getByText("posts imported").parentElement).toHaveTextContent("3 posts imported");
   expect(screen.getByText("1 post was not imported")).toBeInTheDocument();
   expect(screen.getByText("Its link has stopped working.")).toBeInTheDocument();
   expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();

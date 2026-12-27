@@ -14,17 +14,18 @@ You need a [role](/docs/team#roles) that can create posts.
 
 - [Connect the accounts](/docs/accounts) you post to.
 - Export your calendar from the other tool as **CSV**.
+  - In Hootsuite, open the calendar, select **Export**, then **CSV**, and choose dates that cover all planned posts. Drafts without a time are not in the file.
 - Import the file soon. The media links in an export often stop working after some days. In a Hootsuite export, they work for 7 days.
 
 ## Import a file
 
 1. Open [Posts](/posts) and select **Import**.
 2. Drop your file on the page, or select it.
-3. **Columns**: check what each column is used for. Zilfu recognizes most of them.
+3. **Accounts**: choose where the posts go. Zilfu selects an account only when it is sure.
 4. **Dates**: choose the timezone your old tool used. If a date can be read in two ways, such as 03/02/2027, choose if the day or the month comes first.
-5. **Accounts**: choose where the posts go. Zilfu selects an account only when it is sure.
-6. Check the list of posts, and compare the first ones with your old calendar.
-7. Choose **Schedule the posts** or **Save everything as drafts**, then start the import.
+5. **Columns**: Zilfu recognizes most of them. Open this part to change what a column is used for.
+6. Compare the first posts in the list with your old calendar. **To fix** shows the rows with a mistake, and **Left out** the ones Zilfu skips.
+7. Choose **Schedule the posts** or **Save everything as drafts**, then select **Import** at the top.
 
 You can close the page while Zilfu copies the files. The posts that go out first are imported first.
 
@@ -51,7 +52,9 @@ These rows are left out:
 
 - Posts that are already published, or whose time has passed.
 - Posts that are already in Zilfu, so you can import the same file again.
-- Posts that a network would refuse, such as a text that is too long for X. The page shows the reason for each row.
+- Posts that a network would refuse, such as a text that is too long for Threads.
+
+The page shows the reason for each row.
 
 YouTube videos are imported as **Private**. Pinterest posts need a board, which you choose on the page.
 

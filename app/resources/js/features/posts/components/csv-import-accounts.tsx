@@ -1,6 +1,5 @@
 import { Link } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@zilfu/design/card";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -8,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@zilfu/design/dropdown-menu";
 import { Select } from "@zilfu/design/select";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronsUpDownIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { platformNetworkName } from "@/shared/platforms/registry";
 import type { Account } from "@/shared/types";
@@ -31,11 +30,11 @@ function AccountPicker({
     return selected.includes(String(account.id));
   });
 
-  // Nothing fits a network that isn't connected, but the user may still want another one.
   const sameNetwork = accounts.filter((account) => {
     return account.social === source.network;
   });
 
+  // Nothing fits a network that isn't connected, but the user may still want another one.
   const options = sameNetwork.length > 0 ? sameNetwork : accounts;
 
   return (
@@ -45,7 +44,7 @@ function AccountPicker({
           variant="outline"
           aria-label={`Accounts for ${source.label}`}
           className={cn(
-            "h-9 w-full justify-start gap-2 font-normal",
+            "w-full justify-start gap-2 font-normal",
             chosen.length === 0 && "text-muted-foreground",
           )}
         >
@@ -59,10 +58,13 @@ function AccountPicker({
                 ? chosen[0].display_name
                 : `${chosen.length} accounts`}
           </span>
-          <ChevronDownIcon className="ml-auto size-3.5 shrink-0 opacity-50" />
+          <ChevronsUpDownIcon className="ml-auto size-3.5 shrink-0 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-80 w-64">
+      <DropdownMenuContent
+        align="end"
+        className="max-h-80 w-(--radix-dropdown-menu-trigger-width) min-w-64"
+      >
         {options.map((account) => {
           const id = String(account.id);
 
@@ -101,7 +103,7 @@ function AccountPicker({
 }
 
 /** Connects the accounts of the file to the ones in Zilfu. */
-export function CsvAccountsCard({
+export function CsvImportAccounts({
   sources,
   accounts,
   matches,
@@ -136,61 +138,45 @@ export function CsvAccountsCard({
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Accounts</CardTitle>
-        <CardDescription>
-          Choose where the posts go. Rows without an account are left out.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {accounts.length === 0 && (
-          <p className="text-sm">
-            No accounts are connected yet.{" "}
-            <Link href="/settings/accounts" className="text-primary hover:underline">
-              Connect one first
-            </Link>
-            .
-          </p>
-        )}
-        <ul className="flex flex-col divide-y">
-          {sources.map((source) => {
-            return (
-              <li
-                key={source.key}
-                className="grid items-center gap-2 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-2 sm:gap-6"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{source.label}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {source.count === 1 ? "1 row" : `${source.count} rows`} in your file
-                  </p>
-                </div>
-                <AccountPicker
-                  source={source}
-                  accounts={accounts}
-                  selected={matches[source.key] ?? []}
-                  onChange={(ids) => {
-                    return onChange(source.key, ids);
-                  }}
-                />
-              </li>
-            );
-          })}
-        </ul>
-        {unmatched > 0 && (
-          <p className="text-sm text-amber-700 dark:text-amber-400">
-            {unmatched === 1 ? "1 row has" : `${unmatched} rows have`} no account yet.
-          </p>
-        )}
+    <div className="flex flex-col gap-4">
+      {accounts.length === 0 && (
+        <p className="text-sm">
+          No accounts are connected yet.{" "}
+          <Link href="/settings/accounts" className="text-primary hover:underline">
+            Connect one first
+          </Link>
+          .
+        </p>
+      )}
+      <ul className="flex flex-col gap-4">
+        {sources.map((source) => {
+          return (
+            <li key={source.key} className="flex flex-col gap-1.5">
+              <div className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="truncate font-medium">{source.label}</span>
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                  {source.count === 1 ? "1 row" : `${source.count} rows`}
+                </span>
+              </div>
+              <AccountPicker
+                source={source}
+                accounts={accounts}
+                selected={matches[source.key] ?? []}
+                onChange={(ids) => {
+                  return onChange(source.key, ids);
+                }}
+              />
+            </li>
+          );
+        })}
         {pinterest.map((account) => {
           const id = String(account.id);
 
           return (
-            <div key={id} className="grid items-center gap-2 border-t pt-4 sm:grid-cols-2 sm:gap-6">
-              <p className="font-medium">Pinterest board for {account.display_name}</p>
+            <li key={id} className="flex flex-col gap-1.5 text-sm">
+              <span className="font-medium">Board for {account.display_name}</span>
               {boards[id]?.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground">
                   No boards found. Create a board on Pinterest first.
                 </p>
               ) : (
@@ -208,16 +194,20 @@ export function CsvAccountsCard({
                   className="w-full"
                 />
               )}
-            </div>
+            </li>
           );
         })}
-        {hasYouTube && (
-          <p className="text-sm text-muted-foreground">
-            YouTube videos are imported as Private. Change a post before it goes out to make its
-            video public.
-          </p>
-        )}
-      </CardContent>
-    </Card>
+      </ul>
+      {unmatched > 0 && (
+        <p className="text-sm text-amber-700 dark:text-amber-400">
+          {unmatched === 1 ? "1 row has" : `${unmatched} rows have`} no account yet.
+        </p>
+      )}
+      {hasYouTube && (
+        <p className="text-sm text-muted-foreground">
+          YouTube videos are imported as Private. You can change that in each post.
+        </p>
+      )}
+    </div>
   );
 }

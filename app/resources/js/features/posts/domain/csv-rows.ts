@@ -36,13 +36,14 @@ export type ReadyRow = {
   payload: RowPayload;
 };
 
-export type RowProblem = { line: number; text: string; message: string };
+export type RowNote = { line: number; text: string; message: string };
 
 export type BuiltRows = {
   ready: ReadyRow[];
-  problems: RowProblem[];
-  /** The records that are left out because their time has passed. */
-  past: number;
+  /** The records that the user can fix. */
+  problems: RowNote[];
+  /** The records that are left out on purpose, such as published posts. */
+  skipped: RowNote[];
   /** The records that no account was chosen for. */
   unmatched: number;
 };
@@ -179,8 +180,8 @@ function toReadyRow(entry: Entry, { accounts, boards, asDrafts }: BuildOptions):
 export function buildRows(options: BuildOptions): BuiltRows {
   const { table, columns, order, zone, matches, now } = options;
   const entries = new Map<string, Entry>();
-  const problems: RowProblem[] = [];
-  let past = 0;
+  const problems: RowNote[] = [];
+  const skipped: RowNote[] = [];
   let unmatched = 0;
 
   const mediaColumns = columns.filter((column) => {
@@ -202,10 +203,14 @@ export function buildRows(options: BuildOptions): BuiltRows {
       problems.push({ line, text: cell(text), message });
     };
 
+    const skip = (message: string) => {
+      skipped.push({ line, text: cell(text), message });
+    };
+
     const state = readStatus(cell(status));
 
     if (state === "published") {
-      past++;
+      skip("Already published.");
 
       return;
     }
@@ -227,7 +232,7 @@ export function buildRows(options: BuildOptions): BuiltRows {
       }
 
       if (parsed.ms <= now) {
-        past++;
+        skip("Its time has passed.");
 
         return;
       }
@@ -241,6 +246,7 @@ export function buildRows(options: BuildOptions): BuiltRows {
 
     if (accountIds.length === 0) {
       unmatched++;
+      skip("No account is chosen for it.");
 
       return;
     }
@@ -293,5 +299,5 @@ export function buildRows(options: BuildOptions): BuiltRows {
         : (a.at ?? Infinity) - (b.at ?? Infinity);
     });
 
-  return { ready, problems, past, unmatched };
+  return { ready, problems, skipped, unmatched };
 }
