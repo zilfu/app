@@ -1,3 +1,9 @@
+## [1.44.0](https://github.com/zilfu/app/compare/v1.43.0...v1.44.0) (2026-12-27)
+
+### Features
+
+* **app:** turn a social platform on for chosen users ([#165](https://github.com/zilfu/app/issues/165)) ([5e5b002](https://github.com/zilfu/app/commit/5e5b002f84b61352b27ff0d29275a665cf8bcb85))
+
 ## [1.43.0](https://github.com/zilfu/app/compare/v1.42.0...v1.43.0) (2026-12-27)
 
 ### Features
