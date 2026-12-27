@@ -1,3 +1,38 @@
+## [1.41.0](https://github.com/zilfu/app/compare/v1.40.0...v1.41.0) (2026-12-27)
+
+### Features
+
+* **app:** group the backoffice pages in the sidebar ([#144](https://github.com/zilfu/app/issues/144)) ([25c3883](https://github.com/zilfu/app/commit/25c3883f3e1100ef184f7e9d3a972ed38b6380f0))
+* **app:** let ai assistants read and answer comments ([#138](https://github.com/zilfu/app/issues/138)) ([3b1783e](https://github.com/zilfu/app/commit/3b1783e9f3a4cd6aa5c0ac1ddab638a8cdc13c82))
+* **app:** make the backoffice feature flags page shorter ([#145](https://github.com/zilfu/app/issues/145)) ([5a3b989](https://github.com/zilfu/app/commit/5a3b9899327158267b798759afd8ecdfacb015c8))
+* **app:** open published posts from the calendar ([#141](https://github.com/zilfu/app/issues/141)) ([d9b1064](https://github.com/zilfu/app/commit/d9b1064a3ea7eeb0d729c080e314fad8c43dec4d))
+* **app:** redesign the backoffice webhooks page ([#149](https://github.com/zilfu/app/issues/149)) ([9f0f32e](https://github.com/zilfu/app/commit/9f0f32e087f80e3c7ea1cf0d4020630880d11cfe))
+* **app:** schedule pdf carousels on linkedin ([#146](https://github.com/zilfu/app/issues/146)) ([8c3424a](https://github.com/zilfu/app/commit/8c3424a47911e42ca6f4c191a56d5315dedb06ec))
+* **app:** turn social platforms on and off in the backoffice ([#148](https://github.com/zilfu/app/issues/148)) ([0068a67](https://github.com/zilfu/app/commit/0068a6718deed027a8e8a5d73cfda9c2db0a021b))
+* **landing:** compare approval tools where clients need no account ([#153](https://github.com/zilfu/app/issues/153)) ([2d1348f](https://github.com/zilfu/app/commit/2d1348f18217d0bfe6e6cbb765bd0d867d229539))
+* **landing:** compare scheduler prices by number of accounts ([#132](https://github.com/zilfu/app/issues/132)) ([1f328c4](https://github.com/zilfu/app/commit/1f328c4b2eac199f416aedbf05cff0169786effb))
+* **landing:** compare social media command line tools by price and limits ([#143](https://github.com/zilfu/app/issues/143)) ([a53bbc6](https://github.com/zilfu/app/commit/a53bbc6ed37e8aadeae3e91e3908396ba2041301))
+* **landing:** compare social media mcp servers by price and limits ([#137](https://github.com/zilfu/app/issues/137)) ([c150a20](https://github.com/zilfu/app/commit/c150a2069046e3797ccb66e1771c62d71ec34e0f))
+* **landing:** explain how to connect an assistant to instagram ([#133](https://github.com/zilfu/app/issues/133)) ([049e0c6](https://github.com/zilfu/app/commit/049e0c6e42b21787d2065044386e6250a19738ff))
+* **landing:** explain how to post to linkedin from an ai assistant ([#136](https://github.com/zilfu/app/issues/136)) ([238e7ea](https://github.com/zilfu/app/commit/238e7eabd493e42bbbe0b02cde2a31e8343cf1e1))
+
+### Bug Fixes
+
+* **app:** keep the composer closed after scheduling a post ([#142](https://github.com/zilfu/app/issues/142)) ([be3c50e](https://github.com/zilfu/app/commit/be3c50e5a4a35b94510e4fba536c71b00c00d3e0))
+* **app:** lead new users to connect an account on phones ([#152](https://github.com/zilfu/app/issues/152)) ([d8aee7a](https://github.com/zilfu/app/commit/d8aee7aea75a63ea2e0e940700455bb7a459d7e8))
+* **app:** show only a workspace's own messages in its inbox conversations ([#139](https://github.com/zilfu/app/issues/139)) ([546083f](https://github.com/zilfu/app/commit/546083f8d17b12adf2dbdbbdc0eb66b2be6036d9))
+* **app:** suggest each time only once when you schedule a post on a sunday ([#147](https://github.com/zilfu/app/issues/147)) ([708216d](https://github.com/zilfu/app/commit/708216de88be4e483394dda5f0d67cd683db4218))
+* **landing:** add youtube and all 22 mcp tools to the agents page ([#134](https://github.com/zilfu/app/issues/134)) ([949e5d9](https://github.com/zilfu/app/commit/949e5d990ac87d5d41591bdfdefc2e17c645a8f9))
+* **landing:** date the new articles the day they were written ([#150](https://github.com/zilfu/app/issues/150)) ([29400c5](https://github.com/zilfu/app/commit/29400c5b96fd2088bc092565fd92afd11151d12c))
+
+### Refactors
+
+* **app:** move the backoffice routes to their own file ([#151](https://github.com/zilfu/app/issues/151)) ([ebcab8c](https://github.com/zilfu/app/commit/ebcab8c4ee5168f08d75f76d1656de4a2b5e7676))
+
+### Dependencies
+
+* **deps:** update packages and close 21 security advisories ([#140](https://github.com/zilfu/app/issues/140)) ([a800c11](https://github.com/zilfu/app/commit/a800c113a671d5af9d339d5fa9b6d7418ce51dd9))
+
 ## [1.40.0](https://github.com/zilfu/app/compare/v1.39.0...v1.40.0) (2026-12-27)
 
 ### Features

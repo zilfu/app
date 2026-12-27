@@ -656,7 +656,7 @@ export type SessionResource = {
  * SignMediaRequest
  */
 export type SignMediaRequest = {
-    mime: 'image/jpeg' | 'image/png' | 'image/webp' | 'video/mp4' | 'video/quicktime';
+    mime: 'image/jpeg' | 'image/png' | 'image/webp' | 'video/mp4' | 'video/quicktime' | 'application/pdf';
     /**
      * The size of the file about to be uploaded. Optional, and taken on
      * trust — the object is measured again once it lands. Sending it
@@ -755,7 +755,8 @@ export type StorePostRequest = {
             content: string;
             media?: Array<{
                 url: string;
-                type: 'image' | 'video';
+                type: 'image' | 'video' | 'document';
+                name?: string | null;
             }> | null;
         }> | null;
         metadata?: {
@@ -782,7 +783,8 @@ export type StorePostRequest = {
             content?: string | null;
             media?: Array<{
                 url: string;
-                type: 'image' | 'video';
+                type: 'image' | 'video' | 'document';
+                name?: string | null;
             }> | null;
         };
     }>;
@@ -909,13 +911,15 @@ export type UpdatePostRequest = {
     };
     media?: Array<{
         url: string;
-        type: 'image' | 'video';
+        type: 'image' | 'video' | 'document';
+        name?: string | null;
     }> | null;
     children?: Array<{
         content: string;
         media?: Array<{
             url: string;
-            type: 'image' | 'video';
+            type: 'image' | 'video' | 'document';
+            name?: string | null;
         }> | null;
     }> | null;
 };
