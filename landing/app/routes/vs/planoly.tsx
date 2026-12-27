@@ -57,7 +57,7 @@ const faq = [
   {
     question: "Can clients approve posts on Zilfu?",
     answer:
-      "Yes, on every plan, with unlimited reviewers. Planoly's help pages describe comments and a read-only link you can share with a client, but no step that holds a post until someone approves it.",
+      "Yes, on every plan, from a link and without an account. Planoly's help pages describe comments and a read-only link you can share with a client, but no step that holds a post until someone approves it.",
   },
   {
     question: "Which networks does each support?",
@@ -194,7 +194,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     title: "Approvals & team",
     rows: [
       ["Approval workflow", "Every plan", "None listed", "zilfu"],
-      ["Client reviewers", "Unlimited, free", "Read-only link", "zilfu"],
+      ["Client reviewers", "Approve from a link", "Read-only link", "zilfu"],
       ["Team members", "Unlimited", "1 to 6 included", "zilfu"],
     ],
   },
