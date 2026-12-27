@@ -83,7 +83,10 @@ class InboxCommentResource extends JsonResource
      */
     private function conversationTurns(): Collection
     {
-        $comments = $this->threadComments;
+        // The same social account can be connected in several spaces, and its
+        // threads have the same id in each. Only this account's comments, and the
+        // replies written to them, belong here.
+        $comments = $this->threadComments->where('account_id', $this->account_id);
         $ownedRemoteIds = $comments->where('is_owned_by_me', true)->pluck('remote_comment_id')->all();
 
         $platform = $comments->map(fn (InboxComment $comment) => [

@@ -280,6 +280,41 @@ it('groups a back-and-forth into a single inbox row carrying the whole thread', 
         );
 });
 
+it('shows only its own messages when the same account is connected in another space', function () {
+    $space = inboxSpace();
+    $account = Account::factory()->for($space)->threads()->create();
+    $comment = InboxComment::factory()->for($account)->create([
+        'content' => 'Do you ship to Italy?',
+        'remote_created_at' => now()->subHour(),
+    ]);
+
+    $otherSpace = inboxSpace();
+    $sameAccount = Account::factory()->for($otherSpace)->threads()->create(['sid' => $account->sid]);
+    $sameComment = InboxComment::factory()->for($sameAccount)->create([
+        'content' => 'Do you ship to Italy?',
+        'remote_comment_id' => $comment->remote_comment_id,
+        'thread_root_remote_id' => $comment->thread_root_remote_id,
+        'remote_created_at' => $comment->remote_created_at,
+    ]);
+    CommentReply::factory()->create([
+        'inbox_comment_id' => $sameComment->id,
+        'account_id' => $sameAccount->id,
+        'content' => 'Written in the other space',
+    ]);
+
+    $this->actingAs($space->user)
+        ->withCookie('space_id', (string) $space->id)
+        ->get("/inbox/{$comment->id}")
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('selected.thread', 0)
+            ->loadDeferredProps(fn ($deferred) => $deferred
+                ->where('comments.data.0.last_message.content', 'Do you ship to Italy?')
+                ->where('comments.data.0.last_message.is_owned', false)
+            )
+        );
+});
+
 it('lists the first inbound reply when a conversation opens with our own comment', function () {
     $space = inboxSpace();
     $account = Account::factory()->for($space)->threads()->create();
