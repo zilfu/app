@@ -42,6 +42,11 @@ const faq = [
       "Anyone who can edit posts. Replies post publicly from the connected account, under the right comment, as if you'd opened the app yourself.",
   },
   {
+    question: "Can an AI assistant answer comments for me?",
+    answer:
+      "Yes. Connect Claude, ChatGPT or another assistant, and it can list the comments that need a reply, suggest answers and send them. You need permission to publish. Ask it to show you each reply first, because it goes out right away.",
+  },
+  {
     question: "What happens if a reply fails to publish?",
     answer:
       "It's marked as not published with the reason and a Retry button, and whoever wrote it gets an email, so a failure never goes unnoticed.",

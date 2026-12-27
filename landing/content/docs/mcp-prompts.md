@@ -3,7 +3,7 @@ title: Example prompts
 description: Prompts to copy into Claude, Cursor, or another connected assistant to plan, schedule, and review social posts.
 section: AI agents
 order: 520
-updated_at: 2026-12-04
+updated_at: 2026-12-27
 ---
 
 These prompts work in any assistant that is [connected to Zilfu](/docs/mcp-connecting). Replace the names and times with your own.
@@ -36,6 +36,14 @@ The assistant replies with a link. Open it, add your files, then say you are don
 > Did any posts fail this week? Tell me why and what to fix.
 
 > Which posts are waiting for approval?
+
+## Answer comments
+
+> Which comments in Acme need a reply? Start with the ones that ask a question.
+
+> Write a short answer to each of them. Show me all of them, and send only the ones I approve.
+
+This works for Instagram, Facebook, and Threads. A reply is public at once, so read it before you say OK.
 
 ## Review results
 

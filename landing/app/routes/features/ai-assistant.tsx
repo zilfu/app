@@ -31,7 +31,7 @@ const faq = [
   {
     question: "What can the assistant do?",
     answer:
-      "Create posts as drafts, scheduled or published straight away, to several accounts at once; hand you a link to upload media; set up or remove posting slots; look up posts and their status; and read account analytics to see what's working.",
+      "Create posts as drafts, scheduled or published straight away, to several accounts at once; hand you a link to upload media; set up or remove posting slots; look up posts and their status; answer comments from Instagram, Facebook and Threads; and read account analytics to see what's working.",
   },
   {
     question: "How do I connect it?",

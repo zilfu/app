@@ -212,7 +212,7 @@ To remove an assistant, open **Settings → AI agents** in Zilfu, select it, and
 
 ## Where Zilfu fits, and where it does not
 
-The [MCP server](/features/ai-assistant) has 22 tools and is included in every plan, from $19 a month for 10 accounts. Your profile and each page count as one account each. The same connection also works for Facebook, Instagram, Threads, TikTok, YouTube and Pinterest. For Instagram, see our [Instagram MCP guide](/blog/instagram-mcp).
+The [MCP server](/features/ai-assistant) has 25 tools and is included in every plan, from $19 a month for 10 accounts. Your profile and each page count as one account each. The same connection also works for Facebook, Instagram, Threads, TikTok, YouTube and Pinterest. For Instagram, see our [Instagram MCP guide](/blog/instagram-mcp).
 
 If a client owns the page, you don't need their password. Send them a [client link](/docs/accounts#ask-a-client-to-connect-their-account), and they connect the page themselves.
 

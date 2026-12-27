@@ -7,7 +7,7 @@ related:
   - social-media-approval-tool
 category: Guide
 published_at: 2026-12-22
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 read_minutes: 8
 author:
   name: Maria
@@ -234,7 +234,7 @@ The [CLI and the MCP server](/agents) are included in every Zilfu plan, from $19
 It is not a good fit in these cases:
 
 - **You need Bluesky or Reddit.** You can connect Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest and X.
-- **You want the agent to answer comments.** It can post a first comment, but replies happen in the app.
+- **You want the agent to answer comments on every network.** Through MCP, it can reply on Instagram, Facebook and Threads. The CLI can't answer comments.
 - **You want the AI to be included.** Zilfu does not come with a model. You use your own Claude Code plan.
 
 If you would rather write the code yourself, our [comparison of social media APIs](/blog/social-media-scheduling-api) is a good place to start.
