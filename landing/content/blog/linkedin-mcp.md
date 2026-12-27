@@ -6,7 +6,7 @@ related:
   - linkedin-api-403-company-page
   - best-time-to-post-on-linkedin
 category: Guide
-published_at: 2027-01-08
+published_at: 2026-12-27
 read_minutes: 8
 author:
   name: Maria

@@ -6,7 +6,7 @@ related:
   - linkedin-mcp
   - social-media-scheduler-pricing
 category: Comparison
-published_at: 2027-01-12
+published_at: 2026-12-27
 read_minutes: 8
 author:
   name: Maria
