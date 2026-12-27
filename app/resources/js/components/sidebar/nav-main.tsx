@@ -1,5 +1,12 @@
 import { Link, usePage } from "@inertiajs/react";
-import { NavAction, NavBadge, NavItem as NavRow, NavList, NavListItem } from "@zilfu/design/nav";
+import {
+  NavAction,
+  NavBadge,
+  NavItem as NavRow,
+  NavLabel,
+  NavList,
+  NavListItem,
+} from "@zilfu/design/nav";
 import type { LucideIcon } from "lucide-react";
 
 export interface NavItem {
@@ -22,6 +29,8 @@ export interface NavItem {
 }
 
 export interface NavGroup {
+  /** The heading above the items. It must be unique in the menu. */
+  label?: string;
   items: NavItem[];
 }
 
@@ -49,62 +58,77 @@ export function NavMain({ groups }: Props) {
   const { url } = usePage();
   const path = url.split("?")[0];
 
-  const items = groups.flatMap((group) => {
-    return group.items;
-  });
-
   return (
-    <NavList className="px-2">
-      {items.map((item) => {
-        const count = item.count ?? 0;
+    <>
+      {groups.map((group, index) => {
+        if (group.items.length === 0) {
+          return null;
+        }
 
-        // The badge is hidden from screen readers, so the name carries the number.
-        const suffix = count > 0 ? `${count} ${item.countNoun}` : undefined;
-        const label = suffix ? `${item.title} — ${suffix}` : item.title;
-
-        const contents = (
-          <>
-            <item.icon />
-            <span>{item.title}</span>
-            {count > 0 && <NavBadge>{count > 99 ? "99+" : count}</NavBadge>}
-          </>
-        );
+        const labelId = group.label ? `nav-group-${group.label.toLowerCase()}` : undefined;
 
         return (
-          <NavListItem key={`${item.title}-${item.url}`}>
-            <NavRow asChild active={isItemActive(item, path)}>
-              {item.external ? (
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={suffix ? label : undefined}
-                >
-                  {contents}
-                </a>
-              ) : (
-                <Link href={item.url} aria-label={suffix ? label : undefined} data-tour={item.tour}>
-                  {contents}
-                </Link>
-              )}
-            </NavRow>
-            {item.action && (
-              <NavAction
-                asChild
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-              >
-                <Link
-                  href={item.action.url}
-                  aria-label={item.action.label}
-                  title={item.action.label}
-                >
-                  <item.action.icon />
-                </Link>
-              </NavAction>
-            )}
-          </NavListItem>
+          <div key={group.label ?? index} className="px-2">
+            {group.label && <NavLabel id={labelId}>{group.label}</NavLabel>}
+            <NavList aria-labelledby={labelId}>
+              {group.items.map((item) => {
+                const count = item.count ?? 0;
+
+                // The badge is hidden from screen readers, so the name carries the number.
+                const suffix = count > 0 ? `${count} ${item.countNoun}` : undefined;
+                const label = suffix ? `${item.title} — ${suffix}` : item.title;
+
+                const contents = (
+                  <>
+                    <item.icon />
+                    <span>{item.title}</span>
+                    {count > 0 && <NavBadge>{count > 99 ? "99+" : count}</NavBadge>}
+                  </>
+                );
+
+                return (
+                  <NavListItem key={`${item.title}-${item.url}`}>
+                    <NavRow asChild active={isItemActive(item, path)}>
+                      {item.external ? (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={suffix ? label : undefined}
+                        >
+                          {contents}
+                        </a>
+                      ) : (
+                        <Link
+                          href={item.url}
+                          aria-label={suffix ? label : undefined}
+                          data-tour={item.tour}
+                        >
+                          {contents}
+                        </Link>
+                      )}
+                    </NavRow>
+                    {item.action && (
+                      <NavAction
+                        asChild
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <Link
+                          href={item.action.url}
+                          aria-label={item.action.label}
+                          title={item.action.label}
+                        >
+                          <item.action.icon />
+                        </Link>
+                      </NavAction>
+                    )}
+                  </NavListItem>
+                );
+              })}
+            </NavList>
+          </div>
         );
       })}
-    </NavList>
+    </>
   );
 }

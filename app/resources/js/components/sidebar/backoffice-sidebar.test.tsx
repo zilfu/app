@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { SidebarProvider } from "@zilfu/design/sidebar";
 import { TooltipProvider } from "@zilfu/design/tooltip";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -26,6 +26,25 @@ afterEach(() => {
   return resetInertia();
 });
 
+function renderSidebar() {
+  return render(
+    <TooltipProvider>
+      <SidebarProvider>
+        <BackofficeSidebar />
+      </SidebarProvider>
+    </TooltipProvider>,
+  );
+}
+
+/** Get the pages listed under a label. */
+function pages(group: string) {
+  return within(screen.getByRole("list", { name: group }))
+    .getAllByRole("link")
+    .map((link) => {
+      return link.textContent;
+    });
+}
+
 it("keeps account details out of the backoffice sidebar", () => {
   setPageProps({
     auth: {
@@ -40,13 +59,7 @@ it("keeps account details out of the backoffice sidebar", () => {
     },
   });
 
-  render(
-    <TooltipProvider>
-      <SidebarProvider>
-        <BackofficeSidebar />
-      </SidebarProvider>
-    </TooltipProvider>,
-  );
+  renderSidebar();
 
   expect(screen.queryByText("Admin User")).not.toBeInTheDocument();
   expect(screen.queryByText("admin@example.com")).not.toBeInTheDocument();
@@ -54,4 +67,11 @@ it("keeps account details out of the backoffice sidebar", () => {
   expect(screen.getByText("Backoffice")).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Backoffice" })).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Back to app" })).toHaveAttribute("href", "/dashboard");
+});
+
+it("groups the pages by what they are for", () => {
+  renderSidebar();
+
+  expect(pages("Customers")).toEqual(["Users", "Posts"]);
+  expect(pages("System")).toEqual(["Webhooks", "Feature flags"]);
 });
