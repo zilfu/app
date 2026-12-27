@@ -1,3 +1,14 @@
+## [1.42.0](https://github.com/zilfu/app/compare/v1.41.0...v1.42.0) (2026-12-27)
+
+### Features
+
+* **app:** add the growth plan, $39 a month for 30 accounts ([#157](https://github.com/zilfu/app/issues/157)) ([936f88d](https://github.com/zilfu/app/commit/936f88d02e39c31caa5a8b6ade547c7640105595))
+
+### Bug Fixes
+
+* **landing:** correct youtube and mcp claims on the comparison pages ([#154](https://github.com/zilfu/app/issues/154)) ([da635f1](https://github.com/zilfu/app/commit/da635f1b2cd624ede7ce7ab5d70d39d32ed8bedd))
+* **landing:** list youtube on the homepage and correct three competitors' api claims ([#155](https://github.com/zilfu/app/issues/155)) ([efc3f74](https://github.com/zilfu/app/commit/efc3f741475e2f8f8f22de7a9a44550410128140))
+
 ## [1.41.0](https://github.com/zilfu/app/compare/v1.40.0...v1.41.0) (2026-12-27)
 
 ### Features
