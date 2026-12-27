@@ -3,7 +3,7 @@ title: AI agents overview
 description: What an AI assistant such as Claude or Cursor can do in your Zilfu account, and how to choose between MCP, the CLI, and the API.
 section: AI agents
 order: 500
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
 You can connect an AI assistant to Zilfu and ask it to draft posts, schedule them, and report on how they did. The connection uses the Model Context Protocol (MCP), an open standard that lets assistants use outside tools. It is included in every plan.
@@ -22,6 +22,7 @@ To set it up, go to [Connect an assistant](/docs/mcp-connecting). It takes about
 | Manage posting times             | "Add a posting time at 17:30 every weekday."             |
 | Use the next free posting time   | "Schedule this in the next free slot."                   |
 | Add a first comment              | "Add the booking link as a comment five minutes later."  |
+| Read and answer comments         | "Which comments need a reply? Suggest an answer."        |
 | Attach images and videos         | "I have a photo to add." It replies with an upload link. |
 | Read analytics                   | "What were our five best Threads posts last month?"      |
 
@@ -33,15 +34,18 @@ These actions are not available through MCP yet:
 
 - **Edit a post after it is published.** Change it on the network itself.
 - **Connect a social account.** You sign in to the network yourself, in the browser.
-- **Approve posts or answer comments.** Both happen in the app.
+- **Approve posts.** Someone on your team does this in the app.
+- **Answer comments outside Instagram, Facebook, and Threads, or read private messages.** The [inbox](/docs/inbox) does not collect them.
 
 ## What an assistant is allowed to do
 
 An assistant acts as you. It has your role in every workspace you can open, and there is no read-only access.
 
-If your role cannot publish, the assistant's posts go to [approval](/docs/approvals), the same as posts you write yourself. To keep a person in control, invite a separate team member with the **Creator** role and connect the assistant with that person's account. You can [limit that person to some workspaces](/docs/team#limit-someone-to-some-workspaces), and the assistant is limited too. Nothing it writes goes live until someone approves it.
+If your role cannot publish, the assistant's posts go to [approval](/docs/approvals), the same as posts you write yourself. To keep a person in control, invite a separate team member with the **Creator** role and connect the assistant with that person's account. You can [limit that person to some workspaces](/docs/team#limit-someone-to-some-workspaces), and the assistant is limited too. Nothing it writes goes live until someone approves it. It can read comments, but it cannot answer them.
 
 > Without a draft or a time, a new post publishes immediately. Until you trust a setup, ask for drafts.
+
+> A reply to a comment is public at once, and Zilfu cannot take it back. Ask the assistant to show you each reply first.
 
 ## Choose MCP, the CLI, the API, or an automation tool
 

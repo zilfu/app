@@ -69,4 +69,4 @@ Invite the client to your team with the **Approver** role. Under **Workspaces**,
 
 ## Keep an AI assistant in check
 
-An [AI assistant](/docs/mcp-overview#what-an-assistant-is-allowed-to-do) has the role of the person who connected it. Connect it as a Creator, and everything it writes waits for approval.
+An [AI assistant](/docs/mcp-overview#what-an-assistant-is-allowed-to-do) has the role of the person who connected it. Connect it as a Creator, and everything it writes waits for approval. It can read comments, but not answer them.

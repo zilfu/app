@@ -30,7 +30,7 @@ faq:
   - q: Does it work with a personal Instagram account?
     a: "No. Meta only lets apps post to <strong>Business</strong> and <strong>Creator</strong> accounts. Switching is free, in the Instagram app under Settings, Account type and tools."
   - q: Can Claude answer Instagram comments and messages?
-    a: "Not with Zilfu. Its assistant can add a first comment to your own post, but you answer comments in the app, and there are no private messages. Some open source servers have tools for both."
+    a: "Comments, yes. With <strong>Zilfu</strong>, Claude can list the comments that need a reply, suggest an answer, and send it when you say so. It can't read private messages. Some open source servers can."
   - q: Can an AI assistant post without asking me?
     a: "It can, if you let it. Ask for drafts, or connect the assistant with a team member who cannot publish. In Zilfu, everything that person's assistant writes then waits for approval."
 ---
@@ -158,6 +158,12 @@ You open the link, add your files, and tell the assistant when you are done. The
 
 > Did any Instagram posts fail this week? Tell me why and what to change.
 
+**Answer comments:**
+
+> Which Instagram comments need a reply? Write an answer for each, and wait for my OK.
+
+A reply is public at once, and Zilfu can't take it back, so read each one first.
+
 **Read the results:**
 
 > Compare our Instagram account this month with last month. Keep it to five lines.
@@ -176,7 +182,7 @@ Others come from Zilfu. The assistant can't:
 
 - edit a post after it is published
 - connect a new Instagram account, because you sign in yourself
-- approve a post, or answer comments and private messages
+- approve a post, or read private messages
 
 ## How do you stop it from posting by mistake?
 
@@ -192,12 +198,12 @@ To remove an assistant, open **Settings → AI agents** in Zilfu, select it, and
 
 ## Where Zilfu fits, and where it does not
 
-The [MCP server](/features/ai-assistant) has 22 tools and is included in every plan, from $19 a month for 10 accounts. The same connection also works for Facebook, Threads, TikTok, YouTube, LinkedIn and Pinterest, so you can ask for one post in several versions.
+The [MCP server](/features/ai-assistant) has 25 tools and is included in every plan, from $19 a month for 10 accounts. The same connection also works for Facebook, Threads, TikTok, YouTube, LinkedIn and Pinterest, so you can ask for one post in several versions.
 
 **Choose something else if:**
 
 - **You want a free plan.** Zilfu has a 7-day trial, without a card. Buffer and Metricool have free plans.
-- **You want the assistant to answer comments or messages.** Look at an open source server.
+- **You want the assistant to answer private messages.** Look at an open source server.
 - **You want the AI to be included.** Zilfu does not come with a model. You use your own Claude or ChatGPT.
 
 ## Sources

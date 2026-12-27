@@ -31,7 +31,7 @@ it('labels every tool with a title and what it can do', function () {
         ->values()
         ->all();
 
-    expect($tools)->toHaveCount(22);
+    expect($tools)->toHaveCount(25);
 
     foreach ($tools as $name => $tool) {
         expect($tool['title'])->not->toEndWith('Tool', $name)
@@ -48,6 +48,7 @@ it('labels every tool with a title and what it can do', function () {
     ])->and($where('openWorldHint'))->toBe([
         'create-posts-tool',
         'list-boards-tool',
+        'reply-to-comment-tool',
         'retry-post-tool',
         'set-post-comment-tool',
         'update-post-tool',
@@ -57,6 +58,7 @@ it('labels every tool with a title and what it can do', function () {
         'delete-post-comment-tool',
         'delete-post-tool',
         'delete-slot-tool',
+        'reply-to-comment-tool',
         'request-upload-tool',
         'retry-post-tool',
         'set-post-comment-tool',

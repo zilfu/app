@@ -28,7 +28,7 @@ faq:
   - q: Does Sprout Social have an MCP server?
     a: "Yes, but it is not for posting. Sprout Social only supports it in ChatGPT, not in Claude. It reads the results of TikTok posts, and it can't create any."
   - q: Can an AI assistant answer comments through MCP?
-    a: "With some tools. <strong>Posterly</strong>, <strong>Planable</strong>, <strong>Vista Social</strong> and <strong>Agorapulse</strong> can, and <strong>Blotato</strong> can on Instagram and Facebook. Zilfu, Buffer, Metricool, Postiz and Hootsuite can't."
+    a: "With some tools. <strong>Posterly</strong>, <strong>Planable</strong>, <strong>Vista Social</strong> and <strong>Agorapulse</strong> can. <strong>Blotato</strong> can on Instagram and Facebook, and <strong>Zilfu</strong> on Instagram, Facebook and Threads. Buffer, Metricool, Postiz and Hootsuite can't."
   - q: Can an AI assistant post without my approval?
     a: "Yes, on most of these tools. Hootsuite and Agorapulse only let it write drafts. In Zilfu, you can connect the assistant with a team member who cannot publish, so every post waits for approval."
   - q: Do I need a paid Claude or ChatGPT plan?
@@ -44,7 +44,7 @@ They don't all do the same job. Ten of them can publish or schedule a post. The 
 > - **Free:** Buffer for 3 channels, or Metricool for 20 posts a month.
 > - **10 accounts:** Zilfu and Posterly cost $19 a month. Metricool costs $25 for two brands.
 > - **100 accounts:** Posterly costs $78 and Zilfu $79. Postiz costs $99.
-> - **Answering comments:** Posterly, Planable, Vista Social, Agorapulse and Blotato. Zilfu can't do this.
+> - **Answering comments:** Posterly, Planable, Vista Social, Agorapulse, Blotato and Zilfu. Blotato and Zilfu only cover some networks.
 > - **Drafts only:** Hootsuite and Agorapulse. This is the safest choice if nobody should publish from a chat.
 
 > **Good to know:** we make Zilfu, one of the tools on this page. We list what it can't do, and when another tool is the better choice.
@@ -59,20 +59,20 @@ You connect it once. Then you write "draft three posts about our spring sale, fo
 
 These are prices for one person who pays month by month, in US dollars and without tax. They include what each tool charges for MCP. The tools are in order of their price for 10 accounts.
 
-| Tool               | 10 accounts | 100 accounts | Can it publish? | Can it answer comments?    |
-| ------------------ | ----------- | ------------ | --------------- | -------------------------- |
-| **Zilfu**          | $19         | $79          | Yes             | No                         |
-| **Posterly** \*    | $19         | $78          | Yes             | Yes                        |
-| **Metricool** \*\* | $25         | $107         | Yes, scheduled  | No                         |
-| **Postiz**         | $39         | $99          | Yes             | No                         |
-| **SocialPilot**    | $42         | $390         | Yes             | No                         |
-| **Blotato**        | $54         | $197         | Yes             | On Instagram and Facebook  |
-| **Planable**       | $59         | $590         | Yes, scheduled  | Yes, with the inbox add-on |
-| **Buffer**         | $60         | $245         | Yes             | No                         |
-| **Publer** \*\*\*  | $63         | $630         | Yes, scheduled  | Not listed                 |
-| **Vista Social**   | $99         | Not listed   | Yes             | Yes                        |
-| **Agorapulse**     | $99         | Custom       | No, drafts only | Yes                        |
-| **Hootsuite**      | $149        | $299         | No, drafts only | No                         |
+| Tool               | 10 accounts | 100 accounts | Can it publish? | Can it answer comments?            |
+| ------------------ | ----------- | ------------ | --------------- | ---------------------------------- |
+| **Zilfu**          | $19         | $79          | Yes             | On Instagram, Facebook and Threads |
+| **Posterly** \*    | $19         | $78          | Yes             | Yes                                |
+| **Metricool** \*\* | $25         | $107         | Yes, scheduled  | No                                 |
+| **Postiz**         | $39         | $99          | Yes             | No                                 |
+| **SocialPilot**    | $42         | $390         | Yes             | No                                 |
+| **Blotato**        | $54         | $197         | Yes             | On Instagram and Facebook          |
+| **Planable**       | $59         | $590         | Yes, scheduled  | Yes, with the inbox add-on         |
+| **Buffer**         | $60         | $245         | Yes             | No                                 |
+| **Publer** \*\*\*  | $63         | $630         | Yes, scheduled  | Not listed                         |
+| **Vista Social**   | $99         | Not listed   | Yes             | Yes                                |
+| **Agorapulse**     | $99         | Custom       | No, drafts only | Yes                                |
+| **Hootsuite**      | $149        | $299         | No, drafts only | No                                 |
 
 \* Posterly sells MCP as an add-on. We added $4 to its $15 plan for 10 accounts, and $29 to its $49 plan for 100.
 
@@ -88,7 +88,7 @@ For more sizes, and without MCP, see [what schedulers cost for 10 to 300 account
 
 - **You want it free:** Buffer, for 3 channels with 10 scheduled posts each. Metricool's free plan also works, but without LinkedIn.
 - **You have many accounts and a team:** Zilfu. Every plan has unlimited people, and MCP costs nothing extra.
-- **You want the assistant to answer comments too:** Posterly is the cheapest one that does.
+- **You want the assistant to answer comments too:** Zilfu and Posterly are the cheapest, from $19 a month. Zilfu covers Instagram, Facebook and Threads.
 - **Nobody should publish from a chat:** Hootsuite or Agorapulse, because the assistant can only write drafts.
 - **Your clients approve every post:** Planable, if you have a few clients. It charges for each workspace, so 10 clients cost $390 a month, with 4 pages and 60 posts a month each. For more clients, look at Zilfu or Posterly.
 - **You want to run it on your own server:** Zilfu or Postiz. Both are open source.
@@ -98,7 +98,7 @@ For more sizes, and without MCP, see [what schedulers cost for 10 to 300 account
 
 The price is not the only difference. These are the limits that we would want to know before we pay:
 
-- **Zilfu:** publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn and Pinterest, but not to Bluesky or Google Business Profile. The assistant can't approve posts.
+- **Zilfu:** publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn and Pinterest, but not to Bluesky or Google Business Profile. The assistant can't approve posts or read private messages.
 - **Posterly:** the smaller plans allow fewer people. Its reports for the assistant need the Pro plan or higher.
 - **Metricool:** the assistant can't read comments or messages. Free accounts keep 30 days of numbers.
 - **Planable:** a limit on posts, 60 or 150 a month in each workspace. No LinkedIn polls or LinkedIn PDF files through the assistant.
@@ -140,13 +140,13 @@ For other assistants, such as ChatGPT, Cursor and Gemini CLI, see [Connect an as
 
 ## Where Zilfu fits, and where it does not
 
-The [Zilfu MCP server](/features/ai-assistant) has 22 tools. The assistant can draft, schedule, publish, move and delete posts, manage posting times, add a first comment, and read the analytics. It is included in every [plan](/pricing): $19 for 10 accounts, $79 for 100 and $179 for 300.
+The [Zilfu MCP server](/features/ai-assistant) has 25 tools. The assistant can draft, schedule, publish, move and delete posts, manage posting times, add a first comment, answer comments on Instagram, Facebook and Threads, and read the analytics. It is included in every [plan](/pricing): $19 for 10 accounts, $79 for 100 and $179 for 300.
 
 **Choose something else if:**
 
 - **You want a free plan.** Zilfu has a 7-day trial, without a card. Buffer and Metricool have free plans.
 - **You have 11 to 50 accounts and price comes first.** Zilfu goes from $19 to $79 at the 11th account. Posterly, Metricool and Postiz cost less at most of these sizes.
-- **You want the assistant to answer comments or messages.** In Zilfu, you answer comments in the app.
+- **You want the assistant to answer private messages, or comments on every network.** Zilfu only covers public comments on Instagram, Facebook and Threads.
 - **You need more networks.** Posterly has 18 and Blotato has 13.
 
 ## Sources

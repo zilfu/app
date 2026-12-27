@@ -3,7 +3,7 @@ title: Inbox
 description: Read and answer comments from Instagram, Facebook, and Threads in one place.
 section: Using Zilfu
 order: 260
-updated_at: 2026-12-04
+updated_at: 2026-12-27
 ---
 
 The [Inbox](/inbox) collects the public comments on your Instagram, Facebook, and Threads posts. Other networks are not supported, and neither are private messages.
@@ -41,6 +41,12 @@ Select **Ignore** for a conversation that needs no answer. It comes back when so
 - **The post is older than 30 days.** The hourly check does not cover it.
 - **The comment was deleted** on the network. Zilfu removes it too.
 
+## Answer comments with an AI assistant
+
+A [connected assistant](/docs/mcp-overview) can list your comments, suggest replies, and send them. For example: "Show me the comments that need a reply, and write an answer for each. Wait for my OK."
+
+Your role must be able to publish. A Creator's assistant can read comments, but the reply has to be sent from the inbox.
+
 ## Get comments in your own tools
 
-Subscribe to the `comment.received` [webhook](/docs/webhooks). The API and AI assistants cannot read or answer comments yet.
+Subscribe to the `comment.received` [webhook](/docs/webhooks). The API cannot read or answer comments yet.
