@@ -200,7 +200,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     title: "Approvals & clients",
     rows: [
       ["Posts wait for approval", "Every plan", "No, comments only", "zilfu"],
-      ["Reviewing without a login", "Not yet", "Public preview link", "postiz"],
+      ["Reviewing without a login", "Approve from a link", "Comment from a link", "zilfu"],
       ["Link for clients to connect accounts", "Included", "Included", null],
     ],
   },

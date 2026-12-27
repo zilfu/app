@@ -32,10 +32,10 @@ installDomGuards();
 // Reports errors only, with nothing personal but the account id, so it needs no consent.
 const { sentryDsn, clientPage } = telemetryConfig();
 
-/** Remove the tokens that connect links and password resets carry in their URL. */
+/** Remove the tokens that connect links, approval links and password resets carry in their URL. */
 function redactTokens(url: string): string {
   return url
-    .replace(/\/(connect|oauth\/import)\/[^/?#]+/g, "/$1/[token]")
+    .replace(/\/(connect|approve|oauth\/import)\/[^/?#]+/g, "/$1/[token]")
     .replace(/\/reset-password\/[^#]+/g, "/reset-password/[token]");
 }
 
@@ -67,7 +67,7 @@ if (sentryDsn) {
 
 const appName = import.meta.env.VITE_APP_NAME || "Laravel";
 
-// A client's connect page has no support chat, because its URL must stay private.
+// A client's page has no support chat, because its URL must stay private.
 if (!clientPage) {
   void bootSupportChat();
 }

@@ -73,6 +73,7 @@ class PostReviewService
                 'requested_by_user_id' => $requester->id,
                 'requested_at' => now(),
                 'decided_by_user_id' => null,
+                'decided_by_name' => null,
                 'decision' => null,
                 'decided_at' => null,
                 'publish_now' => $publishNow,
@@ -117,7 +118,7 @@ class PostReviewService
     /**
      * Approve a review by scheduling the post, or publishing it immediately.
      */
-    public function approve(PostReview $review, User $decider): PostReview
+    public function approve(PostReview $review, User|GuestReviewer $decider): PostReview
     {
         $review = DB::transaction(function () use ($review, $decider) {
             $review = $this->lockPending($review);
@@ -130,7 +131,7 @@ class PostReviewService
             ]);
 
             $review->fill([
-                'decided_by_user_id' => $decider->id,
+                ...$this->deciderColumns($decider),
                 'decision' => PostReview::DECISION_APPROVED,
                 'decided_at' => now(),
             ])->save();
@@ -156,7 +157,7 @@ class PostReviewService
      */
     public function requestChanges(
         PostReview $review,
-        User $decider,
+        User|GuestReviewer $decider,
         ?string $comment,
     ): PostReview {
         $review = DB::transaction(function () use ($review, $decider, $comment) {
@@ -168,14 +169,15 @@ class PostReviewService
             ]);
 
             $review->fill([
-                'decided_by_user_id' => $decider->id,
+                ...$this->deciderColumns($decider),
                 'decision' => PostReview::DECISION_CHANGES_REQUESTED,
                 'decided_at' => now(),
             ])->save();
 
             if ($comment !== null && trim($comment) !== '') {
                 $review->comments()->create([
-                    'user_id' => $decider->id,
+                    'user_id' => $decider instanceof User ? $decider->id : null,
+                    'author_name' => $decider instanceof GuestReviewer ? $decider->name : null,
                     'body' => $comment,
                 ]);
             }
@@ -228,12 +230,24 @@ class PostReviewService
         });
     }
 
+    /**
+     * @return array{decided_by_user_id: int|null, decided_by_name: string|null}
+     */
+    private function deciderColumns(User|GuestReviewer $decider): array
+    {
+        return [
+            'decided_by_user_id' => $decider instanceof User ? $decider->id : null,
+            'decided_by_name' => $decider instanceof GuestReviewer ? $decider->name : null,
+        ];
+    }
+
     private function archiveRound(PostReview $review): void
     {
         $review->rounds()->create([
             'requested_by_user_id' => $review->requested_by_user_id,
             'requested_at' => $review->requested_at,
             'decided_by_user_id' => $review->decided_by_user_id,
+            'decided_by_name' => $review->decided_by_name,
             'decision' => $review->decision,
             'decided_at' => $review->decided_at,
             'publish_now' => $review->publish_now,

@@ -139,7 +139,8 @@ export type Post = {
 };
 
 export type ReviewCommentAuthor = {
-  type: "member";
+  /** A client decides through an approval link, without an account. */
+  type: "member" | "client";
   name: string | null;
 };
 

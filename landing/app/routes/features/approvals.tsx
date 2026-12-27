@@ -32,7 +32,7 @@ const faq = [
   {
     question: "Can clients approve posts without editing access?",
     answer:
-      "Yes. Invite a client with only the approve permission. They can review, approve, request changes and comment, but can't write, publish, connect accounts or change settings.",
+      "Yes, in two ways. Send them an approval link, and they approve posts or request changes without an account. Or invite them with only the approve permission: they can also comment, but can't write, publish, connect accounts or change settings.",
   },
   {
     question: "Do reviewers cost extra?",

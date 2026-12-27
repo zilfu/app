@@ -207,6 +207,17 @@ class AppServiceProvider extends ServiceProvider
         });
 
         /**
+         * Higher than for connecting, because each decision loads the page
+         * again.
+         */
+        RateLimiter::for('approve', function (Request $request) {
+            return [
+                Limit::perMinute(60)->by('approve|link|'.hash('sha256', (string) $request->route('token'))),
+                Limit::perMinute(120)->by('approve|ip|'.$request->ip()),
+            ];
+        });
+
+        /**
          * The link is the only credential, so the limit is per link, with one
          * per IP on top. Each file takes two requests.
          */

@@ -24,7 +24,7 @@ class NewReviewComment extends Mailable implements ShouldQueue
     {
         $author = $this->comment->author?->name
             ?? $this->comment->author?->email
-            ?? $this->comment->reviewClient?->label
+            ?? $this->comment->author_name
             ?? 'Someone';
 
         return new Content(

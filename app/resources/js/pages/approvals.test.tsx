@@ -100,6 +100,7 @@ it("renders a selected approval using the production resource shape", () => {
       accounts={{ data: [account] }}
       filters={{ tab: "waiting", account_ids: [] }}
       counts={{ waiting: 4, changes_requested: 1, approved: 2 }}
+      approval_link={null}
       reviews={reviews}
       selected={selected}
     />,

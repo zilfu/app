@@ -7,7 +7,7 @@ related:
   - best-metricool-alternatives
 category: Guide
 published_at: 2026-08-08
-updated_at: 2026-10-19
+updated_at: 2026-12-26
 read_minutes: 10
 author:
   name: Maria
@@ -31,7 +31,7 @@ faq:
   - q: Does Zilfu support multi-stage approvals?
     a: "No, though the distinction matters. Zilfu is single-stage, not single-reviewer: the space owner and every member holding the approve permission can be the one to decide, but the review records one decision and there is no chain, quorum or second stage. That covers a client signing off or a lead checking a junior's work. If your process genuinely needs team lead, then client, then legal in sequence, Hootsuite, Planable Enterprise and Agorapulse Custom are built for it and Zilfu is not."
   - q: Can a client approve posts without paying for a seat?
-    a: "In Zilfu, yes on paid plans. A reviewer is a workspace member holding the approve permission without the publish one. Pro, Business, and Scale include unlimited members, so adding the person who signs off changes nothing on the paid bill."
+    a: "In Zilfu, yes on paid plans. You can send them an approval link, which needs no account, or invite them as a workspace member holding the approve permission without the publish one. Pro, Business, and Scale include both, and unlimited members, so adding the person who signs off changes nothing on the paid bill."
   - q: What happens to a post while it waits for approval?
     a: "It sits in a pending state, not a draft, so it stays visible in the queue with its intended time attached. In Zilfu the monthly post quota is charged when the post is submitted, not when it is approved, deliberately: charging at both ends would bill the same post twice, and refusing at approval time is what used to publish a multi-account post to some accounts and not the rest."
   - q: Can reviewers leave private comments?
@@ -85,7 +85,7 @@ Hootsuite puts it two steps up. **"Review and approve content with your team"** 
 
 The per-seat list and the gated list are the same two names. Hootsuite and Agorapulse both bill the reviewer as a seat _and_ put approval above their entry plan, and those two facts multiply rather than add. Agorapulse prices it in public: reaching **"Simple approval workflows"** means moving from Standard at $79 to Professional at $119 per user per month, a 51% rise on every seat you already had, before the reviewer becomes one more seat at the higher rate. A five-person team goes from $395 to $595 a month to unlock the feature, then pays $119 for the client who logs in twice.
 
-Gain does not gate it by plan. Gain states **"Send content to unlimited reviewers for approval"** and **"Create unlimited approval workflows"** on every plan, spending its metering on clients instead, and it goes further than anyone here on the reviewer's own experience: **"one-click approvals, no login required for clients"** ([Gain](https://gainapp.com/)). A Zilfu reviewer has to be a workspace member, so Zilfu's workflow starts on Pro and remains included on every paid plan without a per-seat charge.
+Gain does not gate it by plan. Gain states **"Send content to unlimited reviewers for approval"** and **"Create unlimited approval workflows"** on every plan, spending its metering on clients instead, and it goes further than anyone here on the reviewer's own experience: **"one-click approvals, no login required for clients"** ([Gain](https://gainapp.com/)). Zilfu works both ways: a reviewer is a workspace member, or a client who opens an approval link without an account. Either is included on every paid plan without a per-seat charge.
 
 There is a pattern here. The teams that most need approval are [agencies](/for/agencies) with clients and regulated brands with sign-off requirements, and those are exactly the buyers pushed upward by three of these five, two for approval itself and one for the version that blocks. The feature is gated where the need is highest. That is a pricing decision, not an engineering one.
 
@@ -119,7 +119,7 @@ One table, five tools, the three columns beyond the name.
 | Gain          | clients and team members | yes                            | not specified           |
 | Zilfu         | connected accounts       | yes                            | no, single-stage        |
 
-Two rows deserve a second look. **Gain** is the only one of the five whose own pages claim a client can approve without an account at all, which is the friction that usually kills client sign-off and the reason it reads more like dedicated client approval software than a scheduler with a review step, though it publishes no stage count so the last column stays open. **Zilfu** is the only outright "no" there, and that is a scope choice, not a roadmap gap.
+Two rows deserve a second look. **Gain** says on its own pages that a client can approve without an account at all, which removes the friction that usually kills client sign-off. Zilfu's approval link does the same. Gain publishes no stage count, so the last column stays open. **Zilfu** is the only outright "no" in that column, and that is a scope choice, not a roadmap gap.
 
 ## Which social media approval software should you pick?
 
@@ -134,7 +134,7 @@ For the wider pricing picture on one of these vendors, our [Hootsuite alternativ
 
 ## Where Zilfu fits, and where it does not
 
-Zilfu treats approval as a permission on a workspace member. A reviewer is a [team member](/features/team) who can approve and cannot publish. [Pro, Business, and Scale](/pricing) include unlimited members, so adding a client reviewer never changes the paid price. [Approvals](/features/approvals) are present on every paid plan, and the same routing applies to posts created through the API or an AI agent rather than only ones typed into the dashboard.
+Zilfu treats approval as a permission on a workspace member. A reviewer is a [team member](/features/team) who can approve and cannot publish, or a client with an [approval link](/docs/approvals#with-a-link), who needs no account. [Pro, Business, and Scale](/pricing) include unlimited members, so adding a client reviewer never changes the paid price. [Approvals](/features/approvals) are present on every paid plan, and the same routing applies to posts created through the API or an AI agent rather than only ones typed into the dashboard.
 
 Three honest limits. It is **single-stage**, as described above, so a legal-after-client chain is out of scope. Single-stage is not single-reviewer: the owner and every member holding the approve permission can decide, but only one decision is recorded. Pro includes 10 connected accounts; larger agencies can choose Business for 100 or Scale for 300. And approval is a permission rather than an enforced policy: it routes people who lack publish rights, so it assists a process rather than locking one down.
 

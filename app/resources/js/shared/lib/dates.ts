@@ -79,3 +79,23 @@ export function relativeTime(iso: string | null): string {
 
   return formatDate(iso);
 }
+
+/** Format a day in full, such as "Tuesday, June 13". */
+export function formatDay(iso: string): string {
+  return DateTime.fromISO(iso).toLocaleString({ weekday: "long", month: "long", day: "numeric" });
+}
+
+/** Format a time, such as "12:00 PM". */
+export function formatTime(iso: string): string {
+  return DateTime.fromISO(iso).toLocaleString(DateTime.TIME_SIMPLE);
+}
+
+/** Get what a calendar page shows, such as "Jun" and "13". */
+export function formatDateParts(iso: string): { month: string; day: string } {
+  const date = DateTime.fromISO(iso);
+
+  return {
+    month: date.toLocaleString({ month: "short" }),
+    day: date.toLocaleString({ day: "numeric" }),
+  };
+}

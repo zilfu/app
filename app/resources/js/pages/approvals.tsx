@@ -14,12 +14,13 @@ import { MultiSelectFilter, type MultiSelectOption } from "@/components/multi-se
 import { PAGE_SHELL_FLUSH_SCROLLER, PageShell } from "@/components/page-shell";
 import {
   ApprovalDetail,
+  ApprovalLinkButton,
   ApprovalList,
   ApprovalStatusTabs,
   approvalUrl,
   useApprovalNavigation,
 } from "@/features/approvals";
-import type { ApprovalFilters, ApprovalTab } from "@/features/approvals";
+import type { ApprovalFilters, ApprovalLinkState, ApprovalTab } from "@/features/approvals";
 import { PostComposer } from "@/features/posts";
 import { AppLayout } from "@/layouts/app-layout";
 import { usePermissions } from "@/shared/hooks/use-permissions";
@@ -39,11 +40,13 @@ interface Props {
   accounts: { data: Account[] };
   filters: ApprovalFilters;
   counts: Record<ApprovalTab, number>;
+  /** Null for someone who can't manage it. */
+  approval_link: ApprovalLinkState | null;
   reviews: Paginated<PostReview>;
   selected: PostReview | null;
 }
 
-function Approvals({ space, accounts, filters, counts, reviews, selected }: Props) {
+function Approvals({ space, accounts, filters, counts, approval_link, reviews, selected }: Props) {
   const [editPost, setEditPost] = useState<Post | null>(null);
   const [reloading, setReloading] = useState(false);
   const { user } = useSession();
@@ -175,6 +178,7 @@ function Approvals({ space, accounts, filters, counts, reviews, selected }: Prop
               allLabel="All accounts"
               noun="accounts"
             />
+            {approval_link && <ApprovalLinkButton spaceId={space.id} state={approval_link} />}
             <Button variant="ghost" size="icon" aria-label="Refresh approvals" onClick={refresh}>
               <RefreshCwIcon className={cn("size-3.5", reloading && "animate-spin")} />
             </Button>

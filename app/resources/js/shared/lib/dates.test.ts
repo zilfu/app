@@ -3,9 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   formatCalendarDateTime,
   formatDate,
+  formatDateParts,
   formatDateTime,
+  formatDay,
   formatShortDate,
   formatShortDateTime,
+  formatTime,
   relativeTime,
 } from "./dates";
 
@@ -146,4 +149,12 @@ describe("relativeTime", () => {
   it("falls back to a locale date beyond a week", () => {
     expect(relativeTime("2026-06-13T12:00:00Z")).toBe(formatDate("2026-06-13T12:00:00Z"));
   });
+});
+
+it("splits a moment into its day and its time", () => {
+  const iso = "2027-06-15T12:00:00";
+
+  expect(formatDay(iso)).toBe("Tuesday, June 15");
+  expect(formatTime(iso)).toBe("12:00 PM");
+  expect(formatDateParts(iso)).toEqual({ month: "Jun", day: "15" });
 });

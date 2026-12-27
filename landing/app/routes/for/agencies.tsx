@@ -69,7 +69,7 @@ const faq = [
   {
     question: "Can clients approve posts before they publish?",
     answer:
-      "Yes. Send a post for sign-off and it holds its schedule in a Pending state without publishing. An approver, a teammate or an invited client, approves it or requests changes with a note. Approvals are included on every plan, starting at $19/month.",
+      "Yes. Send a post for sign-off and it holds its schedule in a Pending state without publishing. An approver, a teammate or an invited client, approves it or requests changes with a note. A client can also do it from a link, without an account. Approvals are included on every plan, starting at $19/month.",
   },
   {
     question: "Will a client reviewer see my other clients?",

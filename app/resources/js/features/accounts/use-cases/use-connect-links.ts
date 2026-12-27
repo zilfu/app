@@ -7,23 +7,6 @@ function refresh() {
   router.reload({ only: ["settings_panel"] });
 }
 
-/** Copy to the clipboard. Returns whether the browser allowed it. */
-export async function copyLink(url: string): Promise<boolean> {
-  // Missing on plain http.
-  if (!navigator.clipboard?.writeText) {
-    return false;
-  }
-
-  return navigator.clipboard.writeText(url).then(
-    () => {
-      return true;
-    },
-    () => {
-      return false;
-    },
-  );
-}
-
 /** Create and revoke a space's connect link. */
 export function useConnectLinks(spaceId: number) {
   const [pending, setPending] = useState(false);

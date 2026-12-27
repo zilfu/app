@@ -25,7 +25,7 @@ class ReviewRoundResource extends JsonResource
             ]),
             'decided_by' => $this->whenLoaded('decider', fn () => [
                 'id' => $this->decider?->id,
-                'name' => $this->decider?->name ?: $this->decider?->email,
+                'name' => $this->decided_by_name ?? ($this->decider?->name ?: $this->decider?->email),
             ]),
         ];
     }

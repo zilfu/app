@@ -186,7 +186,7 @@ export const featureGroups = [
       {
         label: "Client review access",
         description:
-          "Invite a client with Approve posts only: they review and sign off, and cannot publish or edit.",
+          "Send a client a link to approve posts without an account, or invite them with Approve posts only: they review and sign off, and cannot publish or edit.",
         kind: "included",
       },
       {
