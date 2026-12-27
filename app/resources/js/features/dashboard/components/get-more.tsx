@@ -1,6 +1,6 @@
 import { Link, usePage } from "@inertiajs/react";
 import { useSidebar } from "@zilfu/design/sidebar";
-import { BookOpenIcon, CompassIcon, LinkIcon, PlusIcon, StarIcon } from "lucide-react";
+import { CompassIcon, LinkIcon, PlusIcon, StarIcon } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { AssistantLogo } from "@/components/assistant-logo";
@@ -9,6 +9,7 @@ import { usePermissions } from "@/shared/hooks/use-permissions";
 import { useProductTour } from "@/shared/hooks/use-product-tour";
 import { FEEDBACK_URL } from "@/shared/lib/feedback";
 import { cn } from "@/shared/lib/utils";
+import { useConnectableSocials } from "@/shared/platforms/use-connectable-socials";
 import { useRateApp } from "../use-cases/use-rate-app";
 
 const ASSISTANTS = ["Claude", "ChatGPT", "Cursor"];
@@ -45,31 +46,39 @@ function LinkCard({ href, ...content }: { href: string } & Parameters<typeof Con
   );
 }
 
-/** Explains the app, with the tour or, on phones, with the guide. */
-function LearnCard() {
-  const { isMobile } = useSidebar();
-  const { start } = useProductTour();
+/** Opens the page to connect an account, which is the first thing to do. */
+function ConnectCard() {
+  const socials = useConnectableSocials().slice(0, 3);
 
-  if (isMobile) {
-    return (
-      <a
-        href="https://zilfu.app/docs/getting-started"
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cn(CARD, PRESSABLE)}
-      >
-        <Content
-          visual={
-            <span className={DISC}>
-              <BookOpenIcon className="size-3.5" />
-            </span>
-          }
-          title="Read the quick guide"
-          hint="See how it fits together"
-        />
-      </a>
-    );
-  }
+  return (
+    <LinkCard
+      href="/settings/accounts"
+      visual={
+        socials.length === 0 ? (
+          <span className={DISC}>
+            <PlusIcon className="size-3.5" />
+          </span>
+        ) : (
+          <span className="flex -space-x-1.5">
+            {socials.map((social) => {
+              return (
+                <span key={social.id} className={DISC}>
+                  <social.icon className={cn("size-3.5", social.color)} />
+                </span>
+              );
+            })}
+          </span>
+        )
+      }
+      title="Connect an account"
+      hint="Takes under a minute"
+    />
+  );
+}
+
+/** Starts the tour. */
+function TourCard() {
+  const { start } = useProductTour();
 
   return (
     <button type="button" onClick={start} className={cn(CARD, PRESSABLE)}>
@@ -165,7 +174,8 @@ export function GetMore({
   reviewUrl: string | null;
 }) {
   const { auth, quota, self_hosted } = usePage().props;
-  const { canEdit, canManageTeam } = usePermissions();
+  const { canEdit, canManageAccounts, canManageTeam } = usePermissions();
+  const { isMobile } = useSidebar();
   const initials = useInitials(auth.user?.name ?? "");
 
   // The legacy Free plan has no team, and a self-hosted server has no plans.
@@ -174,8 +184,11 @@ export function GetMore({
   return (
     <section
       aria-label="Get more out of Zilfu"
-      className="grid grid-cols-2 gap-2.5 md:gap-3 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none"
+      // On phones, a card without a neighbor takes the whole row.
+      className="grid grid-cols-2 gap-2.5 md:gap-3 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none max-md:[&>:last-child:nth-child(odd)]:col-span-2"
     >
+      {/* Wider screens show the sidebar, which has a button for it. */}
+      {isMobile && isNew && canManageAccounts && <ConnectCard />}
       <LinkCard
         href="/settings/ai-agents"
         visual={
@@ -223,7 +236,12 @@ export function GetMore({
         />
       )}
       {/* A self-hosted server has nowhere to send the rating. */}
-      {isNew || self_hosted ? <LearnCard /> : <RatingCard rating={rating} reviewUrl={reviewUrl} />}
+      {!isNew && !self_hosted ? (
+        <RatingCard rating={rating} reviewUrl={reviewUrl} />
+      ) : (
+        // The tour doesn't run on phones.
+        !isMobile && <TourCard />
+      )}
     </section>
   );
 }

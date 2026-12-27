@@ -148,6 +148,42 @@ it("welcomes a new person and lets them connect a network from the empty chart",
   expect(screen.queryByRole("link", { name: "Instagram" })).not.toBeInTheDocument();
 });
 
+/** The cards on a phone. The sidebar decides what a phone is. */
+function phoneCards(...args: Parameters<typeof renderDashboard>) {
+  vi.stubGlobal("innerWidth", 375);
+  renderDashboard(...args);
+
+  return within(screen.getByRole("region", { name: "Get more out of Zilfu" }));
+}
+
+it("starts with connecting an account on a phone, where every card stays in the app", () => {
+  const cards = phoneCards();
+  const links = cards.getAllByRole("link");
+
+  expect(links).toHaveLength(4);
+  expect(links[0]).toHaveTextContent("Connect an account");
+  expect(links[0]).toHaveAttribute("href", "/settings/accounts");
+
+  for (const link of links) {
+    expect(link).not.toHaveAttribute("target");
+    expect(link.getAttribute("href")).toMatch(/^\//);
+  }
+
+  expect(cards.queryByRole("button")).not.toBeInTheDocument();
+});
+
+it("drops the connect card on a phone once there is an account", () => {
+  const cards = phoneCards(connected);
+
+  expect(cards.queryByRole("link", { name: /Connect an account/ })).not.toBeInTheDocument();
+});
+
+it("leaves the connect card out for someone who cannot connect", () => {
+  const cards = phoneCards({}, { permissions: ["create_posts"] });
+
+  expect(cards.queryByRole("link", { name: /Connect an account/ })).not.toBeInTheDocument();
+});
+
 it("does not offer connecting to someone who cannot", () => {
   renderDashboard({}, { permissions: ["create_posts"] });
 
