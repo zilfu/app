@@ -1,6 +1,6 @@
 ---
-title: "Social Media Approval Tools: 13 Where Clients Need No Account"
-excerpt: "We compared 13 social media approval tools that let a client approve posts without an account. They cost $15 to $199 a month for two clients, with prices for 10 and 20 clients too."
+title: "Social Media Approval Tools: 14 Where Clients Need No Account"
+excerpt: "We compared 14 social media approval tools that let a client approve posts without an account. One is free, and the others cost $15 to $199 a month for two clients."
 related:
   - social-media-scheduler-pricing
   - best-hootsuite-alternatives
@@ -19,13 +19,13 @@ funnel:
   - landing.for.agencies
 faq:
   - q: Which social media tools let clients approve posts without an account?
-    a: "We found 13 with a published price: <strong>Posterly, Zilfu, PostEverywhere, Pallyy, Rella, OneUp, Metricool, SocialPilot, Cloud Campaign, Gain, HeyOrca, Vista Social and Agorapulse</strong>. The client opens a link, and approves or asks for changes there."
+    a: "We found 14 with a published price: <strong>BrightBean Studio, Posterly, Zilfu, PostEverywhere, Pallyy, Rella, OneUp, Metricool, SocialPilot, Cloud Campaign, Gain, HeyOrca, Vista Social and Agorapulse</strong>. The client opens a link, and approves or asks for changes there."
   - q: What is the cheapest social media approval tool?
-    a: "For two clients with 10 accounts, <strong>Posterly</strong> costs $15 a month and <strong>Zilfu</strong> $19. For 10 clients with 50 accounts, Posterly costs $49, <strong>Rella</strong> $59 for one person, <strong>Metricool</strong> $67 and Zilfu $79."
+    a: "<strong>BrightBean Studio</strong> is free. Of the paid tools, for two clients with 10 accounts, <strong>Posterly</strong> costs $15 a month and <strong>Zilfu</strong> $19. For 10 clients with 50 accounts, Posterly costs $49, <strong>Rella</strong> $59 for one person, <strong>Metricool</strong> $67 and Zilfu $79."
   - q: Which approval tools have unlimited approvers?
     a: "<strong>Zilfu</strong>, <strong>Metricool</strong>, <strong>Gain</strong> and <strong>Cloud Campaign</strong> say that they don't limit reviewers. Posterly says that clients never need a seat. On <strong>Rella</strong>, anyone with the link can approve."
   - q: Is there a free social media approval tool?
-    a: "We found no free hosted plan that clearly includes client approval without an account. <strong>Zilfu</strong> is open source, so you can run it on your own server with no license fee. The approval link works there too."
+    a: "Yes. <strong>BrightBean Studio</strong> has a free hosted plan with approvals and a client portal, for any number of accounts and people. <strong>Zilfu</strong> has no free hosted plan, but both are open source, so you can also run them on your own server with no license fee."
   - q: Can a client approve posts in Planable without an account?
     a: "Only one post at a time, from an email. That link works for 14 days. For everything else, the client creates a free account. A public link lets people see posts and comment."
   - q: Can a client approve posts in Buffer or Hootsuite without an account?
@@ -36,16 +36,17 @@ faq:
     a: "No. One person decides, and that decision counts. If a post must pass a manager, then the client, then a lawyer, look at <strong>Vista Social</strong> or Planable's Enterprise plan."
 ---
 
-At least 13 social media tools let a client approve posts without an account. For two clients with five accounts each, they cost from $15 to $199 a month. Posterly is the cheapest and Zilfu is next at $19.
+At least 14 social media tools let a client approve posts without an account. BrightBean Studio is free. For two clients with five accounts each, the others cost from $15 to $199 a month, starting with Posterly at $15 and Zilfu at $19.
 
-The price for more clients changes the order. Some tools charge for each client, so 10 clients can cost from $49 to $449 a month.
+The price for more clients changes the order. Some tools charge for each client, so on the paid tools, 10 clients can cost from $49 to $449 a month.
 
 > **Key takeaways**
 >
+> - **Free:** BrightBean Studio, for any number of clients.
 > - **2 clients:** Posterly costs $15 a month, Zilfu $19 and PostEverywhere $29.
 > - **10 clients:** Posterly costs $49, Rella $59 for one person, Metricool $67 and Zilfu $79.
 > - **20 clients:** Posterly costs $49, Rella $59 for one person and Zilfu $79.
-> - **Open source:** Zilfu. You can run it on your own server, approval link included.
+> - **Open source:** Zilfu and BrightBean Studio. You can run both on your own server.
 > - **Several approvals in a row:** Vista Social, from $199.
 > - Planable, Loomly and Kontentino ask the client to create an account.
 
@@ -63,6 +64,7 @@ These are prices for one person who writes the posts and pays month by month, in
 
 | Tool                  | 2 clients, 10 accounts | 10 clients, 50 accounts | 20 clients, 100 accounts | Plan you need |
 | --------------------- | ---------------------- | ----------------------- | ------------------------ | ------------- |
+| **BrightBean Studio** | $0                     | $0                      | $0                       | Free          |
 | **Posterly**          | $15                    | $49                     | $49                      | Pro           |
 | **Rella**             | $59                    | $59                     | $59                      | Premium       |
 | **Metricool**         | $67                    | $67                     | $107                     | Advanced      |
@@ -83,7 +85,7 @@ These are prices for one person who writes the posts and pays month by month, in
 
 \*\*\* Agorapulse includes 10 accounts and five shared calendars for each person.
 
-![Monthly cost of client approval for 10 clients with 50 accounts: Posterly 49 dollars, Rella 59, Metricool 67, Zilfu 79, Pallyy 99, OneUp 180, Gain 199, SocialPilot 200, Cloud Campaign 344, HeyOrca about 354 and Vista Social 449](/images/articles/approval-cost-ten-clients.svg)
+![Monthly cost of client approval for 10 clients with 50 accounts: BrightBean Studio is free, Posterly 49 dollars, Rella 59, Metricool 67, Zilfu 79, Pallyy 99, OneUp 180, Gain 199, SocialPilot 200, Cloud Campaign 344, HeyOrca about 354 and Vista Social 449](/images/articles/approval-cost-ten-clients.svg)
 
 ContentStudio, Sked Social, Statusbrew and GoHighLevel also have approval without an account. We did not compare their prices.
 
@@ -91,19 +93,20 @@ For prices without approvals, see [what schedulers cost for 10 to 300 accounts](
 
 ## Which tools have unlimited approvers?
 
-Zilfu, Metricool, Gain and Cloud Campaign say that they don't limit reviewers. On all 13 tools, a client who uses the link takes no paid seat.
+Zilfu, Metricool, Gain and Cloud Campaign say that they don't limit reviewers. On all 14 tools, a client who uses the link takes no paid seat.
 
 The number of colleagues who write posts matters more for the price:
 
-- **No limit on your team:** Zilfu, Metricool and Cloud Campaign.
+- **No limit on your team:** BrightBean Studio, Zilfu, Metricool and Cloud Campaign.
 - **A set number:** Posterly has 3 people on Pro and 10 on Agency. SocialPilot has 6 on Premium. Gain has 3 on Starter.
 - **You pay for each person:** Rella and Agorapulse. Three people on Rella cost $177 a month, so it is only cheap if you work alone.
 
 ## Which one should you choose?
 
-- **You want the lowest price:** Posterly. It also checks the client's email address.
+- **You want to pay nothing:** BrightBean Studio.
+- **You want a low price and a check of the client's email address:** Posterly.
 - **Several people write posts for your clients:** Zilfu or Metricool. Both let you add your whole team.
-- **You want open source:** Zilfu. It is the only open source tool of the 13, so you can run it on your own server.
+- **You want open source:** Zilfu or BrightBean Studio. You can run both on your own server.
 - **You work alone with many clients:** Rella, at $59 for any number of accounts.
 - **A post needs several approvals in a row:** Vista Social.
 - **Every reviewer must say yes:** Metricool. You choose if one approval is enough, or if all must approve.
@@ -113,21 +116,22 @@ The number of colleagues who write posts matters more for the price:
 
 This is where the tools differ most. A link that anyone can open is the easiest for your client. It is also the easiest to forward to the wrong person.
 
-| Tool               | What the client does                          | Does it check who they are?      |
-| ------------------ | --------------------------------------------- | -------------------------------- |
-| **Zilfu**          | Opens one link for all posts                  | No, they type a name             |
-| **OneUp**          | Opens a shared calendar                       | No, anyone with the link         |
-| **HeyOrca**        | Opens a link                                  | No, they pick a name from a list |
-| **Rella**          | Opens a public link                           | No, they type a name and email   |
-| **Vista Social**   | Opens a shared calendar                       | You can add a password           |
-| **Pallyy**         | Opens a shared calendar                       | Not stated                       |
-| **Cloud Campaign** | Opens a link                                  | Not stated                       |
-| **Metricool**      | Opens a link from an email                    | The link goes to their email     |
-| **SocialPilot**    | Opens a link from an email                    | The link goes to their email     |
-| **Gain**           | Opens a link from an email, good for 24 hours | The link goes to their email     |
-| **Agorapulse**     | Asks for a sign-in link by email              | Yes, by email                    |
-| **Posterly**       | Types their email, then a code                | Yes, by email                    |
-| **PostEverywhere** | Opens a link, then types a code               | Yes, by email                    |
+| Tool                  | What the client does                          | Does it check who they are?      |
+| --------------------- | --------------------------------------------- | -------------------------------- |
+| **BrightBean Studio** | Opens a link, good for 30 days                | Not stated                       |
+| **Zilfu**             | Opens one link for all posts                  | No, they type a name             |
+| **OneUp**             | Opens a shared calendar                       | No, anyone with the link         |
+| **HeyOrca**           | Opens a link                                  | No, they pick a name from a list |
+| **Rella**             | Opens a public link                           | No, they type a name and email   |
+| **Vista Social**      | Opens a shared calendar                       | You can add a password           |
+| **Pallyy**            | Opens a shared calendar                       | Not stated                       |
+| **Cloud Campaign**    | Opens a link                                  | Not stated                       |
+| **Metricool**         | Opens a link from an email                    | The link goes to their email     |
+| **SocialPilot**       | Opens a link from an email                    | The link goes to their email     |
+| **Gain**              | Opens a link from an email, good for 24 hours | The link goes to their email     |
+| **Agorapulse**        | Asks for a sign-in link by email              | Yes, by email                    |
+| **Posterly**          | Types their email, then a code                | Yes, by email                    |
+| **PostEverywhere**    | Opens a link, then types a code               | Yes, by email                    |
 
 Ask one more question before you choose: can you turn the link off? In Zilfu, you can replace it or turn it off at any time. HeyOrca says that its shared links can't be turned off for now.
 
@@ -175,6 +179,7 @@ You can try [approvals in Zilfu](/features/approvals) for 7 days without a card.
 We checked these pages on 26 and 27 December 2026. We did not test the other tools ourselves. Prices are in US dollars, without tax, for monthly billing.
 
 - **Zilfu.** [Approvals](/docs/approvals), [team and roles](/docs/team) and [pricing](/pricing).
+- **BrightBean Studio.** [Plans](https://brightbean.xyz/pricing/) and [GitHub](https://github.com/brightbeanxyz/brightbean-studio), which we read in a copy from October 2026.
 - **Posterly.** [Client approvals](https://poster.ly/features/client-approvals) and [pricing](https://www.poster.ly/pricing).
 - **Rella.** [Sharing and approvals](https://support.getrella.com/articles/3799117250) and [plans explained](https://getrella.com/blog-post/rella-pricing-explained-which-plan-is-right-for-your-social-media-team).
 - **Metricool.** [Approval system](https://metricool.com/social-media-approval-tool/) and [pricing](https://metricool.com/pricing/).
