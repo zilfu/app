@@ -763,6 +763,10 @@ export default function Page() {
             <Link to="/blog/open-source-social-media-scheduler" className={link}>
               six open source schedulers
             </Link>{" "}
+            and{" "}
+            <Link to="/blog/best-postiz-alternatives" className={link}>
+              nine Postiz alternatives
+            </Link>{" "}
             next to each other.
           </p>
         </section>
