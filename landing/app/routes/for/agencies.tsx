@@ -44,7 +44,7 @@ import { openGraphImage, siteOrigin } from "~/lib/meta";
 const pageTitle = "Social Media Management for Agencies — One Workspace per Client | Zilfu";
 
 const description =
-  "Zilfu is the social media scheduler built for agencies: one workspace per client, unlimited members and reviewers, client approvals, and flat pricing from $19/mo.";
+  "Zilfu is the social media scheduler built for agencies: one workspace per client, unlimited members, client approvals from a link, and flat pricing from $19/mo.";
 
 const url = `${siteOrigin}/for/agencies`;
 
@@ -516,12 +516,12 @@ const signOff = [
   {
     icon: Send,
     title: "Send for sign-off",
-    body: "It holds its schedule in Pending and won't publish.",
+    body: "It waits on the client's link and won't publish.",
   },
   {
     icon: MessageSquareText,
     title: "Client decides",
-    body: "Approve, or request changes with a note.",
+    body: "Approve, or ask for changes. No account needed.",
   },
   {
     icon: CalendarClock,

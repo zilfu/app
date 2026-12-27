@@ -2,12 +2,11 @@ import { Button } from "@zilfu/design/button";
 import { cn } from "@zilfu/design/utils";
 import {
   ArrowRight,
-  CalendarClock,
   Check,
   CircleCheck,
+  Link as LinkIcon,
   MousePointer2,
   Plus,
-  RotateCcw,
 } from "lucide-react";
 import { FaInstagram } from "react-icons/fa6";
 import { FinalCta } from "~/components/final-cta";
@@ -17,7 +16,7 @@ import { openGraphImage, siteOrigin } from "~/lib/meta";
 const pageTitle = "Social Media Approval Workflow for Clients and Teams | Zilfu";
 
 const description =
-  "Send posts for sign-off, let clients approve or comment right on the post, and publish at the planned time once approved. Unlimited free reviewers on every plan.";
+  "Send clients one link to approve posts or ask for changes, with no account. Approved posts go out at the planned time. Unlimited free reviewers on every plan.";
 
 const url = `${siteOrigin}/features/approvals`;
 
@@ -30,9 +29,14 @@ const faq = [
       "Every plan. Pro, Business and Scale all include the full approval workflow and unlimited reviewers, starting at $19/month.",
   },
   {
-    question: "Can clients approve posts without editing access?",
+    question: "Can clients approve posts without an account?",
     answer:
-      "Yes, in two ways. Send them an approval link, and they approve posts or request changes without an account. Or invite them with only the approve permission: they can also comment, but can't write, publish, connect accounts or change settings.",
+      "Yes. Send them an approval link: they type their name, see the posts that are waiting and approve them or ask for changes. If you'd rather give them a login, invite them as an Approver. They can also comment, but can't write, publish, connect accounts or change settings.",
+  },
+  {
+    question: "What does a client see with the link?",
+    answer:
+      "Only the posts of one workspace that are waiting for approval. They never see your team's comments, your other clients or anything that is already out. You can replace the link or turn it off at any time.",
   },
   {
     question: "Do reviewers cost extra?",
@@ -113,133 +117,119 @@ function unsplash(id: string, width: number) {
   return `https://images.unsplash.com/photo-${id}?w=${width}&q=70&auto=format&fit=crop`;
 }
 
-const photo = "1764072396689-953cc059db86";
+const posts = [
+  {
+    photo: "1764072396689-953cc059db86",
+    text: "Handmade in Athens, fired in one kiln",
+    when: "Instagram, Thu 9:00",
+    open: true,
+  },
+  {
+    photo: "1771523351104-03d9c2cc347c",
+    text: "Mixing the glazes for spring",
+    when: "Facebook, Fri 12:00",
+  },
+  {
+    photo: "1721328004336-c19ee38adcd1",
+    text: "Nine small bowls, one kiln",
+    when: "Threads, Sat 10:00",
+  },
+];
 
-const people = {
-  maya: { name: "Maya", role: "Author", face: "1494790108377-be9c29b29330" },
-  daniel: { name: "Daniel", role: "Client", face: "1507003211169-0a1dd7228f2d" },
-};
-
-function Face({ person, className }: { person: keyof typeof people; className?: string }) {
+function Decision() {
   return (
-    <img
-      src={unsplash(people[person].face, 96)}
-      alt=""
-      loading="lazy"
-      className={cn(
-        "size-8 shrink-0 rounded-full bg-muted object-cover ring-2 ring-background",
-        className,
-      )}
-    />
+    <>
+      <span className="flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium md:order-last">
+        Ask for changes
+      </span>
+      <span className="relative flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground">
+        <Check className="size-3.5" />
+        Approve
+        <MousePointer2 className="absolute right-3 -bottom-3 size-5 fill-foreground text-background drop-shadow-lg" />
+      </span>
+    </>
   );
 }
-
-function Bubble({
-  person,
-  mine = false,
-  className,
-  children,
-}: {
-  person: keyof typeof people;
-  mine?: boolean;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={cn("flex w-64 items-end gap-2.5", mine && "flex-row-reverse", className)}>
-      <Face person={person} />
-      <div
-        className={cn(
-          "rounded-2xl px-3.5 py-2.5 shadow-xl shadow-black/40",
-          mine
-            ? "rounded-br-sm border border-primary/30 bg-[color-mix(in_oklab,var(--color-primary)_14%,var(--color-background))]"
-            : "rounded-bl-sm border bg-background",
-        )}
-      >
-        <p className="text-[11px] text-muted-foreground">
-          <span className="font-medium text-foreground">{people[person].name}</span>{" "}
-          {people[person].role}
-        </p>
-        <p className="mt-0.5 text-xs leading-5">{children}</p>
-      </div>
-    </div>
-  );
-}
-
-const chip =
-  "flex w-fit items-center gap-2 rounded-full border bg-background/90 py-1.5 pr-3.5 pl-1.5 text-xs text-muted-foreground shadow-lg shadow-black/30 backdrop-blur";
 
 function AppPreview() {
   return (
     <div className="rounded-3xl border bg-muted/20 p-2 sm:p-3" aria-hidden>
-      <div className="grid items-center justify-items-center gap-10 overflow-hidden rounded-2xl border bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[18px_18px] px-4 py-10 text-left sm:py-14 lg:grid-cols-[1fr_auto_1fr] lg:gap-8 lg:px-8">
-        <div className="hidden flex-col items-end gap-5 justify-self-end lg:flex">
-          <Bubble person="maya" mine className="-rotate-2">
-            Spring launch post for Thursday morning. Good to go?
-          </Bubble>
-          <span className={chip}>
-            <Face person="maya" className="size-6 ring-0" />
-            Sent for review · Mon 16:02
+      <div className="overflow-hidden rounded-2xl border bg-background text-left">
+        <div className="flex justify-center border-b px-4 py-2.5">
+          <span className="flex min-w-0 items-center gap-2 rounded-full bg-muted/60 px-4 py-1.5 text-xs text-muted-foreground">
+            <LinkIcon className="size-3.5 shrink-0" />
+            <span className="truncate">app.zilfu.app/approve/k7Qm2xRt9b</span>
           </span>
         </div>
+        <div className="md:grid md:grid-cols-[13rem_minmax(0,1fr)_14rem] lg:grid-cols-[16rem_minmax(0,1fr)_17rem]">
+          <div className="hidden p-4 md:block">
+            <p className="text-[11px] text-muted-foreground">Lumen Studio</p>
+            <p className="text-sm font-medium">Kiln & Co</p>
+            <p className="mt-6 text-[11px] text-muted-foreground">3 posts to approve</p>
+            <ul className="mt-2 -ml-2 space-y-1">
+              {posts.map((post) => {
+                return (
+                  <li
+                    key={post.text}
+                    className={cn(
+                      "flex items-center gap-2.5 rounded-lg p-2",
+                      post.open && "bg-muted",
+                    )}
+                  >
+                    <img
+                      src={unsplash(post.photo, 96)}
+                      alt=""
+                      loading="lazy"
+                      className="size-9 shrink-0 rounded-md bg-muted object-cover"
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate text-xs font-medium">{post.text}</span>
+                      <span className="block truncate text-[11px] text-muted-foreground">
+                        {post.when}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
-        <div className="w-full max-w-sm">
-          <div className="rounded-2xl border bg-background p-4 shadow-2xl shadow-black/50">
-            <div className="flex items-center gap-2.5">
-              <span className="grid size-8 place-items-center rounded-full bg-foreground text-xs font-semibold text-background">
-                L
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-medium">lumenstudio</p>
-                <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                  <FaInstagram className="size-3" />
-                  Instagram
-                </p>
+          <div className="bg-muted/30 px-4 py-6 sm:py-10 md:border-x">
+            <div className="mx-auto w-full max-w-sm overflow-hidden rounded-xl border bg-background">
+              <div className="flex items-center gap-2.5 p-4">
+                <span className="grid size-8 place-items-center rounded-full bg-[#ff5a36] text-xs font-semibold text-white">
+                  K
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium">kilnandco</p>
+                  <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                    <FaInstagram className="size-3" />
+                    Instagram
+                  </p>
+                </div>
               </div>
-              <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px]">
-                <span className="size-1.5 rounded-full bg-amber-400" />
-                Waiting for approval
-              </span>
+              <p className="px-4 pb-4 text-[13px] leading-5">
+                <span className="font-medium">Handmade in Athens</span>, fired in one kiln. The
+                spring line is here: twelve pieces, no two the same 🌱
+              </p>
+              <img
+                src={unsplash(posts[0].photo, 760)}
+                alt=""
+                loading="lazy"
+                className="aspect-4/3 w-full bg-muted object-cover"
+              />
             </div>
-            <img
-              src={unsplash(photo, 760)}
-              alt=""
-              loading="lazy"
-              className="mt-3.5 aspect-4/3 w-full rounded-xl bg-muted object-cover"
-            />
-            <p className="mt-3.5 pb-4 text-[13px] leading-5">
-              <span className="font-medium">Handmade in Athens</span>, fired in one kiln. The spring
-              line is here: twelve pieces, no two the same 🌱
-            </p>
           </div>
 
-          <div className="relative mx-auto -mt-5 flex w-fit items-center gap-1.5 rounded-full border bg-background p-1.5 shadow-2xl shadow-black/60">
-            <Face person="daniel" className="size-7 ring-0" />
-            <span className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-muted-foreground">
-              <RotateCcw className="size-3.5" />
-              Request changes
-            </span>
-            <span className="relative flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground shadow-[0_0_28px_-6px] shadow-primary/60">
-              <Check className="size-3.5" />
-              Approve
-              <MousePointer2 className="absolute -right-2 -bottom-4 size-5 fill-foreground text-background drop-shadow-lg" />
-            </span>
+          <div className="border-t p-4 sm:p-5 md:border-t-0">
+            <p className="text-sm font-medium">Thursday, 9:00</p>
+            <p className="text-[11px] text-muted-foreground">on Instagram</p>
+            <p className="mt-6 text-xs font-medium">Your name</p>
+            <p className="mt-2 rounded-lg border px-3 py-2 text-xs">Daniel</p>
+            <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-1">
+              <Decision />
+            </div>
           </div>
-        </div>
-
-        <div className="hidden flex-col items-start gap-5 justify-self-start lg:flex">
-          <Bubble person="daniel" className="rotate-1">
-            Love it. Can the first line say “handmade in Athens”?
-          </Bubble>
-          <Bubble person="maya" mine className="ml-10 -rotate-1">
-            Done, caption updated 👍
-          </Bubble>
-          <span className={chip}>
-            <span className="grid size-6 place-items-center rounded-full bg-primary/15 text-primary">
-              <CalendarClock className="size-3.5" />
-            </span>
-            Goes out Thu 9:00 once approved
-          </span>
         </div>
       </div>
     </div>
@@ -255,12 +245,12 @@ const chores: { when: string; now: React.ReactNode; before: string }[] = [
   {
     when: "The client",
     before: "Sharing your password so the client can check.",
-    now: "Invite them to review. They approve, comment or send it back. Nothing else.",
+    now: "Send one link. They approve or ask for changes, with no account.",
   },
   {
     when: "Feedback",
     before: "Digging for notes across three email threads.",
-    now: "Comments live on the post.",
+    now: "Notes live on the post.",
   },
   {
     when: "Changes",
@@ -275,7 +265,7 @@ const chores: { when: string; now: React.ReactNode; before: string }[] = [
   {
     when: "Status",
     before: "Writing “any update?” emails.",
-    now: "Everyone's emailed when it moves.",
+    now: "Your team is emailed when it moves.",
   },
   {
     when: "Seats",
@@ -353,8 +343,8 @@ export default function Page() {
             Get the yes. <span className="text-muted-foreground">Skip the email chain.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Send posts for sign-off, let clients approve or comment right on the post, and approved
-            posts go out at the time you planned. Reviewers are free on every plan.
+            Send your client one link. They approve posts or ask for changes, with no account, and
+            approved posts go out at the time you planned.
           </p>
           <div className="mt-10">
             <Ctas />
@@ -378,7 +368,7 @@ export default function Page() {
 
         <section className="pb-24 sm:pb-32">
           <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
-            Before you <span className="text-muted-foreground">invite a client.</span>
+            Before you <span className="text-muted-foreground">send the link.</span>
           </h2>
           <div className="mx-auto mt-14 max-w-4xl border-t">
             {faq.map((item, index) => {

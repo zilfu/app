@@ -155,7 +155,7 @@ export const llmsSections = {
       path: "/features/link-in-bio",
       label: "Link in bio",
       blurb:
-        "A Linktree alternative built into Zilfu’s scheduler: a mobile-friendly link-in-bio page at zilfu.app/u/your-slug with links, image and video embeds, social icons that sync from connected accounts, five customizable themes, and a live preview — included with your plan, no separate subscription, with a separate page per workspace for creators, businesses, and agencies.",
+        "A Linktree alternative built into Zilfu’s scheduler: a mobile-friendly link-in-bio page at app.zilfu.app/u/your-name with links, images, video and music embeds, social icons for the accounts you have connected, five customizable themes, and an editor that shows the page as you change it — included with your plan, no separate subscription, with a separate page per workspace for creators, businesses, and agencies.",
     },
     {
       path: "/features/first-comment",
@@ -179,7 +179,7 @@ export const llmsSections = {
       path: "/features/approvals",
       label: "Approvals",
       blurb:
-        "Content approval workflows on every paid plan: posts enter a Pending state that holds the schedule until an approver signs off or requests changes, reviewers do not add a seat charge, and per-post comments keep internal notes separate from client-visible ones.",
+        "Content approval workflows on every paid plan: posts enter a Pending state that holds the schedule until an approver signs off or requests changes, clients can approve from one link without a Zilfu account, reviewers do not add a seat charge, and per-post comments keep internal notes separate from client-visible ones.",
     },
     {
       path: "/features/scheduling",
@@ -222,12 +222,12 @@ export const llmsSections = {
     {
       path: "/channels/facebook",
       label: "Facebook",
-      blurb: "Publish and schedule Facebook posts.",
+      blurb: "Publish and schedule posts, Reels and Stories on Facebook Pages.",
     },
     {
       path: "/channels/instagram",
       label: "Instagram",
-      blurb: "Publish and schedule Instagram posts.",
+      blurb: "Publish and schedule Instagram posts, carousels, Reels and Stories.",
     },
     { path: "/channels/threads", label: "Threads", blurb: "Publish and schedule Threads posts." },
     { path: "/channels/tiktok", label: "TikTok", blurb: "Publish and schedule TikTok posts." },

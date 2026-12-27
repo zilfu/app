@@ -3,7 +3,7 @@ title: API recipes
 description: Copy-and-paste API requests for common jobs, such as posting with media, using the queue, and reading analytics.
 section: Developers
 order: 610
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
 Each recipe is a complete request. They assume your key is in `ZILFU_TOKEN`, your workspace id is `42`, and your account id is `310`. See the [API quickstart](/docs/api-quickstart) to find your own values.
@@ -197,7 +197,7 @@ curl -X PUT "$API/spaces/42/posts/8821" -H "$AUTH" -H "$JSON" \
   -d '{ "at": 1796896800000, "is_draft": false, "content": "New text." }'
 ```
 
-You can only change your own posts, and only while they are drafts, scheduled, or failed.
+You can change your own posts while they are drafts, scheduled, or failed. Owners and managers can change everyone's.
 
 ## Read analytics
 
