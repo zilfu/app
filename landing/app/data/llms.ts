@@ -195,9 +195,9 @@ export const llmsSections = {
     },
     {
       path: "/features/team",
-      label: "Team & permissions",
+      label: "Team & roles",
       blurb:
-        "Every paid plan includes unlimited team members and workspaces, granular per-person permissions (create, edit, publish, approve, delete, manage accounts, manage team), and approve-only access for clients.",
+        "Every paid plan includes unlimited team members and workspaces, a role per person (Creator, Publisher, Approver or Manager), access to every workspace or only the ones you choose, and approve-only access for clients.",
     },
     {
       path: "/features/multiple-accounts",

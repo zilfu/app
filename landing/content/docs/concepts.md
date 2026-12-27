@@ -3,7 +3,7 @@ title: Core concepts
 description: What organizations, workspaces, accounts, posts, and posting times are in Zilfu, and how they fit together.
 section: Get started
 order: 110
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
 Everything in Zilfu fits into this picture:
@@ -22,7 +22,7 @@ Organization        your company: team, timezone, plan
 
 Your company or team. It holds the team members, the timezone, the logo, and the name your clients see. Each person owns one organization and can be a member of others.
 
-Team members belong to the organization, so they can open **every** workspace in it. See [Team and roles](/docs/team).
+Team members belong to the organization. Each one can open every workspace in it, or [only the ones you choose](/docs/team#limit-someone-to-some-workspaces).
 
 ## Workspace
 

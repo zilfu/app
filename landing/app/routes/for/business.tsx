@@ -58,7 +58,7 @@ const faq = [
   {
     question: "Can the owner see the schedule without editing it?",
     answer:
-      "Yes. Invite them with Approve posts ticked and nothing else: they see the schedule and analytics and sign off on what is queued, while billing stays hidden. They cannot create, edit, publish or delete a post.",
+      "Yes. Invite them as an Approver: they see the schedule and analytics and sign off on what is queued, while billing stays hidden. They cannot create, edit, publish or delete a post.",
   },
   {
     question: "Can leadership approve posts before they go live?",
@@ -384,13 +384,17 @@ const roles = [
     icon: UserRound,
     who: "You",
     headline: "Run the whole thing.",
-    items: ["Every account and workspace", "Weekly time slots", "Invite and permission the team"],
+    items: [
+      "Every account and workspace",
+      "Weekly time slots",
+      "Invite the team and set their roles",
+    ],
   },
   {
     icon: Users,
     who: "A colleague or store manager",
     headline: "Help, without your password.",
-    items: ["Create, edit and publish posts", "Only what you tick", "Remove them any time"],
+    items: ["Create, edit and publish posts", "Only the stores you choose", "Remove them any time"],
   },
   {
     icon: Eye,
@@ -530,8 +534,7 @@ export default function Page() {
             })}
           </ul>
           <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-pretty text-muted-foreground">
-            Permissions are ticked per person: create, edit, publish, approve, delete, manage
-            accounts, manage the team. More on{" "}
+            Everyone has a role, and opens all your workspaces or only some. More on{" "}
             <Link to="/features/team" className={link}>
               team & roles
             </Link>

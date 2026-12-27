@@ -25,7 +25,7 @@ Plan, publish and analyze posts across every platform, from the browser, the ter
 - **Unified inbox.** Comments from every account in one place, reply without leaving Zilfu.
 - **Approvals.** Teams and clients review posts before they go out, with comments and review rounds.
 - **Link in bio.** A themeable bio page per workspace, linked to your accounts.
-- **Teams and workspaces.** Organizations, spaces and per-member permissions.
+- **Teams and workspaces.** A role for each person, in every workspace or only the ones you choose.
 - **Built for automation.** REST API, TypeScript SDK, CLI, outbound webhooks and an MCP server for Claude, Cursor and other agents.
 
 **Platforms:** Instagram · Threads · Facebook · TikTok · YouTube · LinkedIn · Pinterest · X

@@ -178,9 +178,9 @@ export const featureGroups = [
         kind: "team_member_limit",
       },
       {
-        label: "Granular permissions",
+        label: "Roles and workspace access",
         description:
-          "Tick create, edit, publish, approve and delete posts, manage accounts and manage team per member. Give each member every workspace in your organization, or only the ones you choose.",
+          "Make each member a Creator, Publisher, Approver or Manager. Give them every workspace in your organization, or only the ones you choose.",
         kind: "included",
       },
       {

@@ -74,7 +74,7 @@ const faq = [
   {
     question: "Will a client reviewer see my other clients?",
     answer:
-      "No, if you limit them to their own workspace when you invite them. Tick only Approve posts and they can't create, edit, publish or delete anything, and billing stays hidden.",
+      "No, if you limit them to their own workspace when you invite them. As an Approver they can't create, edit, publish or delete anything, and billing stays hidden.",
   },
   {
     question: "My client has multiple accounts on the same network. Is that extra?",
@@ -534,12 +534,12 @@ const sides = [
   {
     icon: Users,
     who: "Your team",
-    headline: "Everything they need, ticked per person.",
+    headline: "A role for each person.",
     items: [
-      "Create, edit, publish and delete posts",
-      "Connect accounts and set weekly time slots",
-      "Manage the team, if you let them",
-      "One invite covers every workspace",
+      "Creators write, and someone approves",
+      "Publishers post on their own",
+      "Managers fix anyone's posts and run the accounts and the team",
+      "One invite covers every workspace, or only some",
     ],
   },
   {
@@ -547,7 +547,7 @@ const sides = [
     who: "Your client",
     headline: "Sign-off, and nothing they can break.",
     items: [
-      "Tick Approve posts and nothing else",
+      "Only their own workspace",
       "No create, edit, publish or delete",
       "Billing stays hidden",
       "Reports open without a login",
@@ -750,8 +750,7 @@ export default function Page() {
             })}
           </div>
           <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-pretty text-muted-foreground">
-            Limit a client to their own workspace and they never see the others. How permissions
-            work:{" "}
+            Limit a client to their own workspace and they never see the others. How roles work:{" "}
             <Link to="/features/team" className={link}>
               team & roles
             </Link>

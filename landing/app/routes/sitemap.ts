@@ -13,9 +13,9 @@ type Page = [url: string, lastmod: string, priority: number, changefreq: EnumCha
 // when they are wrong, so change the date with the page. The others are added below.
 const pages: Page[] = [
   ["/", "2026-12-26", 1.0, weekly],
-  ["/pricing", "2026-12-26", 0.9, weekly],
-  ["/for/agencies", "2026-12-26", 0.9, weekly],
-  ["/for/business", "2026-12-26", 0.9, weekly],
+  ["/pricing", "2026-12-27", 0.9, weekly],
+  ["/for/agencies", "2026-12-27", 0.9, weekly],
+  ["/for/business", "2026-12-27", 0.9, weekly],
   ["/agents", "2026-12-26", 0.7, weekly],
   ["/vs", "2026-12-24", 0.8, weekly],
   ["/vs/buffer", "2026-12-26", 0.8, weekly],
@@ -42,7 +42,7 @@ const pages: Page[] = [
   ["/features/approvals", "2026-08-12", 0.8, weekly],
   ["/features/scheduling", "2026-12-26", 0.8, weekly],
   ["/features/analytics", "2026-08-12", 0.8, weekly],
-  ["/features/team", "2026-08-12", 0.8, weekly],
+  ["/features/team", "2026-12-27", 0.8, weekly],
   ["/features/multiple-accounts", "2026-08-12", 0.8, weekly],
   ["/features/api", "2026-12-26", 0.8, weekly],
   ["/features/ai-assistant", "2026-12-26", 0.8, weekly],

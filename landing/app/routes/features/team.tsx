@@ -3,21 +3,20 @@ import { cn } from "@zilfu/design/utils";
 import {
   ArrowRight,
   Check,
-  ChevronDown,
-  Lock,
-  Mail,
+  ChevronsUpDown,
   MousePointer2,
   Plus,
+  UserPlus,
   Users,
 } from "lucide-react";
 import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
 import { openGraphImage, siteOrigin } from "~/lib/meta";
 
-const pageTitle = "Team Collaboration with Unlimited Members and Permissions | Zilfu";
+const pageTitle = "Team Collaboration with Unlimited Members and Roles | Zilfu";
 
 const description =
-  "Invite teammates, clients and freelancers with exactly the access they need. Unlimited members and workspaces on every plan, never per seat. From $19/month.";
+  "Give teammates, clients and freelancers a role, and only the workspaces they need. Unlimited members and workspaces on every plan, never per seat. From $19/month.";
 
 const url = `${siteOrigin}/features/team`;
 
@@ -32,26 +31,32 @@ const faq = [
   {
     question: "Can I give a client sign-off without edit access?",
     answer:
-      "Yes. Tick Approve posts and nothing else. They can review and approve what's queued but can't create, edit, publish or delete, and billing stays hidden. Limit them to their own workspace and they never see your other clients.",
+      "Yes. Make them an Approver. They can review, comment on and approve posts but can't create, edit, publish or delete them, and billing stays hidden. Limit them to their own workspace and they never see your other clients.",
   },
   {
-    question: "Are roles fixed?",
+    question: "Which roles are there?",
     answer:
-      "No. Permissions are set per person: create, edit, publish, approve and delete posts, manage accounts and manage the team. Tick exactly what each member needs.",
+      "Four, besides the owner. Creators write posts that someone else approves. Publishers post on their own. Approvers only review. Managers do all of it, and run the accounts and the team. You can change a role at any time.",
   },
   {
     question: "Which workspaces does a member get?",
     answer:
-      "You decide. One invitation can cover every workspace you own, including any you create later, or only the ones you choose.",
+      "You decide. One invitation can cover every workspace you own, including any you create later, or only the ones you choose. Someone with only some workspaces doesn't see the others, or who works in them.",
+  },
+  {
+    question: "Can I edit a post that a teammate wrote?",
+    answer:
+      "Yes, if you are the owner or a manager. You can edit, move or retry anyone's post until it's published. Creators and publishers can only change their own.",
   },
   {
     question: "Can someone other than the owner manage the team?",
     answer:
-      "Yes. Give a member the manage-team permission and they can invite, remove and re-permission others. Only the owner can change a workspace's settings or delete it.",
+      "Yes. A manager who can open every workspace can invite people, change their roles and remove them. Only the owner can pay or delete a workspace.",
   },
   {
     question: "Is team collaboration included in every plan?",
-    answer: "Yes. Unlimited members, workspaces and permissions are on every plan, from $19/month.",
+    answer:
+      "Yes. Unlimited members and workspaces, with every role, are on every plan, from $19/month.",
   },
 ];
 
@@ -102,211 +107,201 @@ function unsplash(id: string, width: number) {
   return `https://images.unsplash.com/photo-${id}?w=${width}&q=70&auto=format&fit=crop`;
 }
 
-const permissions = ["Create", "Edit", "Publish", "Approve", "Delete", "Accounts", "Team"];
-
-// In the order of the permission columns.
-const members: {
-  name: string;
-  email: string;
-  face: string;
-  tag: string;
-  ticks: boolean[];
-  owner?: boolean;
-  client?: boolean;
-}[] = [
+const members = [
   {
     name: "Maya Lund",
     email: "maya@lumenstudio.co",
     face: "1494790108377-be9c29b29330",
-    tag: "Owner",
-    ticks: [true, true, true, true, true, true, true],
-    owner: true,
+    role: "Owner",
+    access: "All workspaces",
   },
   {
     name: "Alex Moreau",
     email: "alex@lumenstudio.co",
     face: "1500648767791-00dcc994a43e",
-    tag: "Manager",
-    ticks: [true, true, true, true, true, true, true],
-  },
-  {
-    name: "Jules Park",
-    email: "jules@lumenstudio.co",
-    face: "1534528741775-53994a69daeb",
-    tag: "Content",
-    ticks: [true, true, true, false, false, false, false],
+    role: "Manager",
+    access: "All workspaces",
   },
   {
     name: "Daniel Ortiz",
     email: "daniel@kilnandco.com",
     face: "1507003211169-0a1dd7228f2d",
-    tag: "Client",
-    ticks: [false, false, false, true, false, false, false],
-    client: true,
+    role: "Approver",
+    access: "Kiln & Co",
+    open: true,
+  },
+  {
+    name: "Jules Park",
+    email: "jules@lumenstudio.co",
+    face: "1534528741775-53994a69daeb",
+    role: "Publisher",
+    access: "All workspaces",
   },
   {
     name: "Priya Shah",
     email: "priya@freelance.design",
     face: "1517841905240-472988babdf9",
-    tag: "Freelancer",
-    ticks: [true, true, false, false, false, false, false],
+    role: "Creator",
+    access: "Atlas Coffee, Northwind",
   },
   {
     name: "Leo Brandt",
     email: "leo@lumenstudio.co",
     face: "1506794778202-cad84cf45f1d",
-    tag: "View only",
-    ticks: [false, false, false, false, false, false, false],
+    role: "Creator",
+    access: "All workspaces",
   },
+];
+
+const roles = [
+  { name: "Creator", can: "Writes posts. Someone approves them." },
+  { name: "Publisher", can: "Writes and publishes without approval." },
+  { name: "Approver", can: "Reviews posts, and nothing else.", picked: true },
+  { name: "Manager", can: "Runs posts, accounts and the team." },
 ];
 
 const workspaces = [
   { name: "Lumen Studio", color: "bg-[#c9a27e]" },
-  { name: "Kiln & Co", color: "bg-[#ff5a36]" },
+  { name: "Kiln & Co", color: "bg-[#ff5a36]", picked: true },
   { name: "Atlas Coffee", color: "bg-[#3b6ea5]" },
   { name: "Northwind", color: "bg-[#2d8a4f]" },
 ];
 
-function Tick({ on, locked }: { on: boolean; locked?: boolean }) {
+function MemberPanel({ member }: { member: (typeof members)[number] }) {
   return (
-    <span
-      className={cn(
-        "mx-auto grid size-5 place-items-center rounded-md border",
-        on ? "border-primary bg-primary text-primary-foreground" : "bg-background",
-        locked && "border-muted-foreground/30 bg-muted text-muted-foreground",
-      )}
-    >
-      {on && <Check className="size-3" />}
-    </span>
+    <div className="p-4 sm:p-5">
+      <div className="flex items-center gap-3">
+        <img
+          src={unsplash(member.face, 120)}
+          alt=""
+          loading="lazy"
+          className="size-11 shrink-0 rounded-full object-cover"
+        />
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium">{member.name}</span>
+          <span className="block truncate text-[11px] text-muted-foreground">{member.email}</span>
+        </span>
+      </div>
+
+      <p className="mt-5 text-xs font-medium">Role</p>
+      <ul className="mt-2 overflow-hidden rounded-xl border">
+        {roles.map((role) => {
+          return (
+            <li
+              key={role.name}
+              className={cn(
+                "flex gap-2.5 border-b px-3 py-2.5 last:border-b-0",
+                role.picked && "bg-primary/10",
+              )}
+            >
+              <span
+                className={cn(
+                  "mt-0.5 grid size-3.5 shrink-0 place-items-center rounded-full border",
+                  role.picked && "border-primary bg-primary",
+                )}
+              >
+                {role.picked && <span className="size-1.5 rounded-full bg-white" />}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-medium">{role.name}</span>
+                <span className="block text-[11px] leading-4 text-muted-foreground">
+                  {role.can}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+
+      <p className="mt-5 text-xs font-medium">Workspaces</p>
+      <span className="mt-2 flex items-center justify-between rounded-lg border px-3 py-2 text-xs">
+        {member.access}
+        <ChevronsUpDown className="size-3 text-muted-foreground" />
+      </span>
+      <ul className="relative mt-1.5 rounded-lg border bg-background p-1 shadow-xl shadow-black/40">
+        {workspaces.map((workspace) => {
+          return (
+            <li
+              key={workspace.name}
+              className={cn(
+                "flex items-center gap-2 rounded-md px-2 py-1.5 text-xs",
+                workspace.picked ? "bg-muted" : "text-muted-foreground",
+              )}
+            >
+              <span
+                className={cn(
+                  "grid size-4 place-items-center rounded text-[9px] font-semibold text-white",
+                  workspace.color,
+                )}
+              >
+                {workspace.name[0]}
+              </span>
+              {workspace.name}
+              {workspace.picked && <Check className="ml-auto size-3.5 text-primary" />}
+            </li>
+          );
+        })}
+        <MousePointer2 className="absolute top-14 right-10 size-5 fill-foreground text-background drop-shadow-lg" />
+      </ul>
+    </div>
   );
 }
 
 function AppPreview() {
+  const open = members.find((member) => {
+    return member.open;
+  });
+
   return (
     <div className="rounded-3xl border bg-muted/20 p-2 sm:p-3" aria-hidden>
-      <div className="max-h-[32rem] overflow-hidden rounded-2xl border bg-background mask-b-from-65% p-4 text-left sm:max-h-[35rem] sm:p-5">
-        <div className="grid gap-2.5 md:grid-cols-5">
-          <div className="flex items-center gap-2 rounded-xl border bg-muted/20 p-2 pl-3 md:col-span-3">
-            <Mail className="size-3.5 shrink-0 text-muted-foreground" />
-            <span className="truncate text-xs">
-              sam@kilnandco.com
-              <span className="ml-px inline-block h-3.5 w-px translate-y-0.5 animate-pulse bg-primary motion-reduce:animate-none" />
-            </span>
-            <span className="ml-auto hidden shrink-0 items-center gap-1 rounded-lg border bg-background px-2.5 py-1.5 text-xs sm:flex">
-              Approve only
-              <ChevronDown className="size-3 text-muted-foreground" />
-            </span>
-            <span className="relative shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground max-sm:ml-auto">
-              Send invite
-              <MousePointer2 className="absolute -right-2 -bottom-4 size-5 fill-foreground text-background drop-shadow-lg" />
-            </span>
-          </div>
-          <div className="flex items-center gap-3 rounded-xl border bg-muted/20 px-3 py-2 md:col-span-2">
-            <span className="flex -space-x-2">
-              {members.map((member) => {
-                return (
-                  <img
-                    key={member.name}
-                    src={unsplash(member.face, 64)}
-                    alt=""
-                    loading="lazy"
-                    className="size-6 rounded-full object-cover ring-2 ring-background"
-                  />
-                );
-              })}
-            </span>
-            <span className="ml-auto text-right text-[11px] leading-4 text-muted-foreground">
-              Cost per seat
-              <span className="block text-sm font-semibold text-primary tabular-nums">$0</span>
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 rounded-xl border bg-muted/20 px-3 py-2.5 text-[11px] text-muted-foreground">
-          One invite covers every workspace:
-          {workspaces.map((workspace) => {
-            return (
-              <span
-                key={workspace.name}
-                className="flex items-center gap-1.5 rounded-full border bg-background py-0.5 pr-2.5 pl-0.5 text-foreground"
-              >
-                <span
-                  className={cn(
-                    "grid size-4 place-items-center rounded-full text-[9px] font-semibold text-white",
-                    workspace.color,
-                  )}
-                >
-                  {workspace.name[0]}
-                </span>
-                {workspace.name}
+      <div className="max-h-[32rem] overflow-hidden rounded-2xl border bg-background mask-b-from-75% text-left sm:max-h-[36rem] md:grid md:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="bg-muted/20 p-4 sm:p-6">
+          <div className="flex items-center gap-3">
+            <span className="min-w-0">
+              <span className="block text-sm font-medium">Team</span>
+              <span className="block truncate text-[11px] text-muted-foreground">
+                Everyone who works in Lumen Studio.
               </span>
-            );
-          })}
-        </div>
-
-        <div className="mt-2.5 overflow-hidden rounded-xl border bg-muted/20">
-          <div className="grid grid-cols-[minmax(0,1fr)_repeat(7,2.5rem)] gap-x-1 px-3 pt-2.5 text-[10px] font-medium text-muted-foreground sm:grid-cols-[minmax(0,1fr)_repeat(7,3.75rem)]">
-            <span />
-            <span className="col-span-5 border-b border-primary/40 pb-1 text-center">Posts</span>
-            <span className="col-span-2 border-b border-primary/40 pb-1 text-center">
-              Workspace
+            </span>
+            <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">
+              <UserPlus className="size-3.5" />
+              Invite
             </span>
           </div>
-          <div className="grid grid-cols-[minmax(0,1fr)_repeat(7,2.5rem)] items-center gap-x-1 border-b px-3 py-2 text-[10px] text-muted-foreground sm:grid-cols-[minmax(0,1fr)_repeat(7,3.75rem)]">
-            <span>Member</span>
-            {permissions.map((permission) => {
-              return (
-                <span key={permission} className="truncate text-center">
-                  {permission}
-                </span>
-              );
-            })}
-          </div>
-          <ul>
+          <ul className="mt-4 overflow-hidden rounded-xl border bg-background">
             {members.map((member) => {
               return (
                 <li
                   key={member.name}
                   className={cn(
-                    "grid grid-cols-[minmax(0,1fr)_repeat(7,2.5rem)] items-center gap-x-1 border-b px-3 py-2.5 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_repeat(7,3.75rem)]",
-                    member.client && "bg-primary/10",
+                    "flex items-center gap-3 border-b px-3 py-3 last:border-b-0 sm:px-4",
+                    member.open && "bg-primary/10",
                   )}
                 >
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    <img
-                      src={unsplash(member.face, 96)}
-                      alt=""
-                      loading="lazy"
-                      className="size-8 shrink-0 rounded-full object-cover"
-                    />
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-1.5 text-xs font-medium">
-                        <span className="truncate">{member.name}</span>
-                        <span
-                          className={cn(
-                            "hidden shrink-0 rounded-full px-1.5 py-px text-[10px] font-normal sm:inline",
-                            member.client
-                              ? "bg-primary text-primary-foreground"
-                              : "bg-muted text-muted-foreground",
-                          )}
-                        >
-                          {member.tag}
-                        </span>
-                        {member.owner && <Lock className="size-3 text-muted-foreground" />}
-                      </span>
-                      <span className="block truncate text-[11px] text-muted-foreground">
-                        {member.email}
-                      </span>
+                  <img
+                    src={unsplash(member.face, 96)}
+                    alt=""
+                    loading="lazy"
+                    className="size-9 shrink-0 rounded-full object-cover"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xs font-medium">{member.name}</span>
+                    <span className="block truncate text-[11px] text-muted-foreground">
+                      {member.email}
                     </span>
                   </span>
-                  {member.ticks.map((on, index) => {
-                    return <Tick key={index} on={on} locked={member.owner} />;
-                  })}
+                  <span className="max-w-[45%] shrink-0 text-right">
+                    <span className="block text-xs">{member.role}</span>
+                    <span className="block truncate text-[11px] text-muted-foreground">
+                      {member.access}
+                    </span>
+                  </span>
                 </li>
               );
             })}
           </ul>
         </div>
+        <div className="hidden border-l md:block">{open && <MemberPanel member={open} />}</div>
       </div>
     </div>
   );
@@ -321,12 +316,12 @@ const chores: { when: string; now: React.ReactNode; before: string }[] = [
   {
     when: "Client sign-off",
     before: "Giving a client full access just so they can approve.",
-    now: "Tick Approve posts and nothing else. They sign off, they can't post.",
+    now: "Make them an Approver. They sign off, they can't post.",
   },
   {
     when: "Roles",
-    before: "Squeezing people into fixed roles.",
-    now: "Tick exactly what each person can do.",
+    before: "Wondering who is allowed to publish.",
+    now: "Four clear roles. One per person.",
   },
   {
     when: "Brands",
@@ -341,7 +336,7 @@ const chores: { when: string; now: React.ReactNode; before: string }[] = [
   {
     when: "Admin",
     before: "Waiting on the owner to add people.",
-    now: "Let a teammate manage the team.",
+    now: "Managers can invite and remove people too.",
   },
   {
     when: "Timezones",
@@ -413,14 +408,14 @@ export default function Page() {
         <section className="pt-16 text-center sm:pt-24">
           <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
             <Users className="size-4" aria-hidden />
-            Team & permissions
+            Team & roles
           </p>
           <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
             Bring the whole team.{" "}
             <span className="text-muted-foreground">Pay for none of them.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Invite teammates, clients and freelancers, and tick exactly what each one can do.
+            Give teammates, clients and freelancers a role, and only the workspaces they need.
             Unlimited members and workspaces on every plan, never per seat.
           </p>
           <div className="mt-10">
