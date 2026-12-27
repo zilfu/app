@@ -21,9 +21,7 @@ class MediaSigner
      */
     public function sign(User $user, string $mime): array
     {
-        $extension = $this->extensionFor($mime);
-        $key = sprintf('uploads/%d/%s.%s', $user->id, Str::ulid(), $extension);
-
+        $key = $this->newKey($user, $mime);
         $expiresAt = now()->addMinutes(self::MINUTES);
 
         return [
@@ -34,6 +32,14 @@ class MediaSigner
             'path' => $key,
             'expires_at' => $expiresAt->toIso8601String(),
         ];
+    }
+
+    /**
+     * Get an unused path in the user's upload folder.
+     */
+    public function newKey(User $user, string $mime): string
+    {
+        return sprintf('uploads/%d/%s.%s', $user->id, Str::ulid(), $this->extensionFor($mime));
     }
 
     private function bucketUrl(string $key, string $mime, CarbonInterface $expiresAt): string

@@ -13,6 +13,7 @@ const SOURCE: Record<string, string> = {
   cli: "CLI",
   mcp: "MCP",
   import: "Imported",
+  csv: "CSV file",
 };
 
 function Row({ label, children }: { label: string; children: ReactNode }) {

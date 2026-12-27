@@ -89,6 +89,7 @@ export function AppSidebar({ className, ...props }: React.ComponentProps<typeof 
               title: "Posts",
               url: postsUrl,
               icon: FileTextIcon,
+              alsoActiveUnder: ["/posts/import"],
               action: postsAction,
               tour: "nav-posts",
             },

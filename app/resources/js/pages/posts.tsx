@@ -1,8 +1,16 @@
-import { Deferred } from "@inertiajs/react";
+import { Deferred, Link } from "@inertiajs/react";
 import { Button } from "@zilfu/design/button";
 import { Tabs, TabsList, TabsTrigger } from "@zilfu/design/tabs";
 import { addMonths, format, subMonths } from "date-fns";
-import { CalendarDays, ChevronLeft, ChevronRight, LayoutList, Plus, TableIcon } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  LayoutList,
+  Plus,
+  TableIcon,
+  UploadIcon,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { EDGE_TO_EDGE } from "@/components/data-table";
 import { MultiSelectFilter, type MultiSelectOption } from "@/components/multi-select-filter";
@@ -242,6 +250,14 @@ function Posts({ space, accounts, filters, counts, posts }: Props) {
                 </TabsTrigger>
               </TabsList>
             </Tabs>
+            {canCreate && (
+              <Button variant="outline" asChild>
+                <Link href="/posts/import">
+                  <UploadIcon className="size-3.5" />
+                  Import
+                </Link>
+              </Button>
+            )}
             {canCreate && (
               <Button
                 onClick={() => {
