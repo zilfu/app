@@ -688,7 +688,7 @@ function BioVisual() {
       </div>
       <span className={cn(chip, "absolute -top-4 -right-20 flex rotate-6 items-center gap-1.5")}>
         <LinkIcon className="size-3.5 text-primary" />
-        zilfu.link/lumenstudio
+        app.zilfu.app/u/lumenstudio
       </span>
     </div>
   );

@@ -2,25 +2,19 @@ import { Button } from "@zilfu/design/button";
 import { cn } from "@zilfu/design/utils";
 import {
   ArrowRight,
-  Eye,
-  EyeOff,
+  Check,
+  Contact,
+  Droplet,
+  Globe,
   GripVertical,
-  Image as ImageIcon,
   Link as LinkIcon,
-  Music,
+  MousePointer2,
+  Palette,
   Play,
   Plus,
-  Share2,
   Type,
 } from "lucide-react";
-import {
-  FaInstagram,
-  FaPinterestP,
-  FaSpotify,
-  FaThreads,
-  FaTiktok,
-  FaYoutube,
-} from "react-icons/fa6";
+import { FaInstagram, FaPinterestP, FaSpotify, FaThreads, FaTiktok } from "react-icons/fa6";
 import { FinalCta } from "~/components/final-cta";
 import { appUrl } from "~/data/docs";
 import { openGraphImage, siteOrigin } from "~/lib/meta";
@@ -28,7 +22,7 @@ import { openGraphImage, siteOrigin } from "~/lib/meta";
 const pageTitle = "Link in Bio Page Built Into Your Social Media Scheduler | Zilfu";
 
 const description =
-  "Turn the one link in your bio into a branded page with links, images, video and music embeds, and social icons that sync themselves. Included on every plan.";
+  "Turn the one link in your bio into a branded page with links, images, video and music embeds, and icons for the accounts you have connected. Included on every plan.";
 
 const url = `${siteOrigin}/features/link-in-bio`;
 
@@ -43,27 +37,32 @@ const faq = [
   {
     question: "What URL will my page have?",
     answer:
-      "Each workspace gets its own page at zilfu.app/u/your-name. You pick the name when you set it up and copy the full link in one click.",
+      "Each workspace gets its own page at app.zilfu.app/u/your-name. You pick the name when you create the page, and copy the address in one click.",
   },
   {
     question: "How is it different from Linktree?",
     answer:
-      "Linktree is a separate app with a separate bill. Zilfu's bio page is built into the scheduler you already post from, your connected accounts turn into social icons on their own, and every workspace gets its own page.",
+      "Linktree is a separate app with a separate bill. Zilfu's bio page is built into the scheduler you already post from, your connected accounts become its social icons, and every workspace gets its own page.",
   },
   {
     question: "What can I put on the page?",
     answer:
-      "Link buttons, headers, text, images with alt text, YouTube, Vimeo, Spotify and SoundCloud embeds that play on the page, and a row of social icons. Drag blocks into any order and hide any block without deleting it.",
+      "Link buttons, headers, text, images with alt text, YouTube, Vimeo, Spotify and SoundCloud embeds that play on the page, and a row of social icons. Drag them into any order, and switch any of them off without deleting it.",
   },
   {
     question: "Can I match it to my brand?",
     answer:
-      "Yes. Start from one of five themes (Minimal, Bold, Neon, Soft or Classic), then set your background, text and button colours, choose sharp, rounded or pill buttons, and pick from eight fonts. A live phone preview shows every change.",
+      "Yes. Pick one of five themes (Minimal, Bold, Neon, Soft or Classic), each shown on your own page, or select Surprise me for a made-up one. Then set your background, text and button colours, choose sharp, rounded or pill buttons, and pick from eight fonts.",
   },
   {
     question: "Do my social icons appear automatically?",
     answer:
-      "Yes. Accounts connected to your workspace show up as icons with no setup. Add the rest by hand, like YouTube, Twitch, Discord, GitHub, a website or an email address, and drag them into order.",
+      "Yes. When you create the page, the accounts connected to your workspace are already there, and a switch turns each one on or off. Add the rest by hand, like Twitch, Discord, GitHub, a website or an email address, and drag them into order.",
+  },
+  {
+    question: "Do I have to save my changes?",
+    answer:
+      "No. They save on their own, and the page beside the editor shows them as you type. A new page stays private until you select Publish.",
   },
   {
     question: "Can I run pages for several clients or brands?",
@@ -129,85 +128,113 @@ const photos = {
   studio: "1721328004336-c19ee38adcd1",
 };
 
-const swatches = [
-  { name: "Minimal", color: "bg-white" },
-  { name: "Bold", color: "bg-[#ff5a36]" },
-  { name: "Soft", color: "bg-[#f3ece3]", picked: true },
-  { name: "Neon", color: "bg-[#b6ff3b]" },
-  { name: "Classic", color: "bg-[#3b6ea5]" },
+const sections = [
+  {
+    label: "Page",
+    items: [
+      { icon: LinkIcon, name: "Links", open: true },
+      { icon: Contact, name: "Profile" },
+    ],
+  },
+  {
+    label: "Look",
+    items: [
+      { icon: Palette, name: "Theme" },
+      { icon: Droplet, name: "Colours" },
+      { icon: Type, name: "Font" },
+    ],
+  },
+  { label: "Share", items: [{ icon: Globe, name: "Address" }] },
 ];
 
-const links = [
-  { title: "Shop the spring line", url: "lumenstudio.co/spring" },
-  { title: "Book a pottery class", url: "lumenstudio.co/classes" },
-  { title: "Join the newsletter", url: "lumenstudio.co/news" },
+const links = ["Shop the spring line", "Book a pottery class", "Join the newsletter"];
+
+const blocks = [
+  {
+    icon: LinkIcon,
+    tone: "bg-orange-500/20 text-orange-300",
+    title: links[0],
+    detail: "lumenstudio.co/spring",
+  },
+  {
+    icon: LinkIcon,
+    tone: "bg-violet-500/20 text-violet-300",
+    title: links[1],
+    detail: "lumenstudio.co/classes",
+    held: true,
+  },
+  {
+    icon: LinkIcon,
+    tone: "bg-sky-500/20 text-sky-300",
+    title: links[2],
+    detail: "lumenstudio.co/news",
+  },
+  {
+    icon: FaSpotify,
+    tone: "bg-rose-500/20 text-rose-300",
+    title: "Studio playlist, vol. 4",
+    detail: "Embed",
+  },
+  { photo: photos.shelf, title: "The studio shelf", detail: "Image" },
+  {
+    icon: LinkIcon,
+    tone: "bg-emerald-500/20 text-emerald-300",
+    title: "Holiday gift guide",
+    detail: "lumenstudio.co/gifts",
+    off: true,
+  },
 ];
 
-const blockTypes = [
-  { icon: LinkIcon, name: "Link" },
-  { icon: Type, name: "Text" },
-  { icon: ImageIcon, name: "Image" },
-  { icon: FaYoutube, name: "Video", hovered: true },
-  { icon: FaSpotify, name: "Music" },
-];
-
-function Field({ children, focused = false }: { children: React.ReactNode; focused?: boolean }) {
+function BlockRow({ icon: Icon, tone, photo, title, detail, held, off }: (typeof blocks)[number]) {
   return (
-    <div
+    <li
       className={cn(
-        "relative truncate rounded-lg border bg-background px-3 py-2 text-xs",
-        focused && "border-primary ring-2 ring-primary/20",
+        "relative flex items-center gap-2.5 border-b px-3 py-2.5 last:border-b-0",
+        held && "z-10 -rotate-1 rounded-xl border bg-background shadow-2xl shadow-black/50",
       )}
     >
-      {children}
-    </div>
-  );
-}
-
-function BlockCard({
-  icon: Icon,
-  label,
-  hidden = false,
-  active = false,
-  children,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  hidden?: boolean;
-  active?: boolean;
-  children: React.ReactNode;
-}) {
-  const Visibility = hidden ? EyeOff : Eye;
-
-  return (
-    <div
-      className={cn(
-        "flex gap-2.5 rounded-xl border bg-muted/20 p-3",
-        active && "border-primary/40 bg-primary/5",
-        hidden && "opacity-50",
+      <GripVertical className="size-3.5 shrink-0 text-muted-foreground" />
+      {photo ? (
+        <img
+          src={unsplash(photo, 96)}
+          alt=""
+          loading="lazy"
+          className="size-9 shrink-0 rounded-lg object-cover"
+        />
+      ) : (
+        <span
+          className={cn(
+            "grid size-9 shrink-0 place-items-center rounded-lg",
+            tone,
+            off && "opacity-50",
+          )}
+        >
+          {Icon && <Icon className="size-3.5" />}
+        </span>
       )}
-    >
-      <GripVertical className="mt-1 size-3.5 shrink-0 text-muted-foreground" />
-      <div className="grid min-w-0 flex-1 gap-2">
-        <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          <Icon className="size-3" />
-          {label}
-          <Visibility className="ml-auto size-3.5" />
-        </p>
-        {children}
-      </div>
-    </div>
+      <span className={cn("min-w-0 flex-1", off && "opacity-50")}>
+        <span className="block truncate text-xs font-medium">{title}</span>
+        <span className="block truncate text-[11px] text-muted-foreground">{detail}</span>
+      </span>
+      <span
+        className={cn(
+          "flex h-4 w-7 shrink-0 items-center rounded-full p-0.5",
+          off ? "bg-muted" : "justify-end bg-primary",
+        )}
+      >
+        <span className="size-3 rounded-full bg-white" />
+      </span>
+      {held && (
+        <MousePointer2 className="absolute -bottom-2 left-3 size-5 fill-foreground text-background drop-shadow-lg" />
+      )}
+    </li>
   );
 }
 
 // In its own colors, to set it apart from the editor.
 function Preview() {
   return (
-    <div className="relative h-full rounded-xl bg-[#f3ece3] px-6 pt-10 pb-6 text-center text-[#2b2620]">
-      <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-[#2b2620]/8 px-2 py-0.5 text-[10px] font-medium text-[#2b2620]/70">
-        <span className="size-1.5 animate-pulse rounded-full bg-[#3fae5a] motion-reduce:animate-none" />
-        Live preview
-      </span>
+    <div className="h-full bg-[#f3ece3] px-5 pt-8 pb-6 text-center text-[#2b2620]">
       <img
         src={unsplash(photos.avatar, 160)}
         alt=""
@@ -223,21 +250,13 @@ function Preview() {
         <FaThreads className="size-4" />
       </div>
       <ul className="mt-6 grid gap-2.5">
-        {links.map((link, index) => {
+        {links.map((link) => {
           return (
             <li
-              key={link.title}
-              className={cn(
-                "relative rounded-full bg-[#2b2620] px-4 py-3 text-xs font-medium text-[#f3ece3]",
-                index === 0 && "ring-2 ring-primary ring-offset-3 ring-offset-[#f3ece3]",
-              )}
+              key={link}
+              className="rounded-full bg-[#2b2620] px-4 py-3 text-xs font-medium text-[#f3ece3]"
             >
-              {link.title}
-              {index === 0 && (
-                <span className="absolute -top-2.5 right-4 rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
-                  Editing
-                </span>
-              )}
+              {link}
             </li>
           );
         })}
@@ -273,124 +292,62 @@ function Preview() {
 function AppPreview() {
   return (
     <div className="rounded-3xl border bg-muted/20 p-2 sm:p-3" aria-hidden>
-      <div className="max-h-[34rem] overflow-hidden rounded-2xl border bg-background mask-b-from-75% p-4 text-left sm:max-h-[38rem] sm:p-5">
-        <div className="flex items-center gap-3">
-          <span className="flex min-w-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs">
-            <LinkIcon className="size-3.5 shrink-0 text-primary" />
-            <span className="truncate font-medium">zilfu.app/u/lumenstudio</span>
-          </span>
-          <div className="ml-auto flex items-center gap-1.5">
-            <span className="mr-1 hidden text-[11px] text-muted-foreground sm:inline">Theme</span>
-            {swatches.map((swatch) => {
-              return (
-                <span
-                  key={swatch.name}
-                  className={cn(
-                    "size-5 rounded-full",
-                    swatch.color,
-                    swatch.picked && "ring-2 ring-primary ring-offset-2 ring-offset-background",
-                  )}
-                />
-              );
-            })}
+      <div className="max-h-[34rem] overflow-hidden rounded-2xl border bg-background mask-b-from-75% text-left sm:max-h-[36rem] md:grid md:grid-cols-[9.5rem_minmax(0,1fr)_17rem]">
+        <div className="hidden flex-col gap-5 border-r p-3 pt-5 md:flex">
+          {sections.map((section) => {
+            return (
+              <div key={section.label}>
+                <p className="px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                  {section.label}
+                </p>
+                <ul className="mt-1.5 grid gap-0.5">
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+
+                    return (
+                      <li
+                        key={item.name}
+                        className={cn(
+                          "flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground",
+                          "open" in item && "bg-muted font-medium text-foreground",
+                        )}
+                      >
+                        <Icon className="size-3.5" />
+                        {item.name}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="bg-muted/20 p-4 pt-5 sm:p-5">
+          <div className="flex items-center gap-3">
+            <p className="text-sm font-medium">Links</p>
+            <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <Check className="size-3" />
+              Saved
+            </span>
+            <span className="ml-auto flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">
+              <Plus className="size-3.5" />
+              Add
+            </span>
           </div>
-          <span className="hidden shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground sm:inline">
-            Save
+          <ul className="mt-4 rounded-xl border bg-background">
+            {blocks.map((block) => {
+              return <BlockRow key={block.title} {...block} />;
+            })}
+          </ul>
+          <span className="mt-4 flex w-fit max-w-full items-center gap-2 rounded-lg border bg-background px-3 py-1.5 text-xs">
+            <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" />
+            <span className="truncate">app.zilfu.app/u/lumenstudio</span>
           </span>
         </div>
 
-        <div className="mt-4 grid gap-2.5 md:grid-cols-5">
-          <div className="grid content-start gap-2.5 md:col-span-3">
-            <div className="flex items-center gap-3 rounded-xl border bg-muted/20 p-3">
-              <img
-                src={unsplash(photos.avatar, 120)}
-                alt=""
-                loading="lazy"
-                className="size-12 shrink-0 rounded-full object-cover"
-              />
-              <div className="grid min-w-0 flex-1 gap-2">
-                <Field>Lumen Studio</Field>
-                <Field>
-                  <span className="text-muted-foreground">Handmade ceramics from Athens</span>
-                </Field>
-              </div>
-            </div>
-
-            <BlockCard icon={Share2} label="Social icons">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                {[FaInstagram, FaTiktok, FaPinterestP, FaThreads].map((Icon, index) => {
-                  return (
-                    <span
-                      key={index}
-                      className="grid size-7 place-items-center rounded-full border bg-background"
-                    >
-                      <Icon className="size-3" />
-                    </span>
-                  );
-                })}
-                <span className="ml-1 text-[11px]">Synced from your accounts</span>
-              </div>
-            </BlockCard>
-
-            <BlockCard icon={LinkIcon} label="Link" active>
-              <Field focused>
-                Shop the spring line
-                <span className="ml-px inline-block h-3.5 w-px translate-y-0.5 animate-pulse bg-primary motion-reduce:animate-none" />
-              </Field>
-              <Field>
-                <span className="text-muted-foreground">lumenstudio.co/spring</span>
-              </Field>
-            </BlockCard>
-
-            <BlockCard icon={LinkIcon} label="Link">
-              <p className="flex items-baseline justify-between gap-3 text-xs">
-                <span className="truncate font-medium">Book a pottery class</span>
-                <span className="truncate text-[11px] text-muted-foreground">
-                  lumenstudio.co/classes
-                </span>
-              </p>
-            </BlockCard>
-
-            <BlockCard icon={Music} label="Music">
-              <p className="flex items-center gap-2 truncate text-xs text-muted-foreground">
-                <FaSpotify className="size-3.5 shrink-0 text-[#1db954]" />
-                open.spotify.com/playlist/studio-vol-4
-              </p>
-            </BlockCard>
-
-            <BlockCard icon={LinkIcon} label="Link · hidden until December" hidden>
-              <p className="truncate text-xs font-medium">Holiday gift guide</p>
-            </BlockCard>
-
-            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-dashed p-2.5">
-              <span className="flex items-center gap-1.5 px-1.5 text-xs text-muted-foreground">
-                <Plus className="size-3.5" />
-                Add
-              </span>
-              {blockTypes.map((type) => {
-                const Icon = type.icon;
-
-                return (
-                  <span
-                    key={type.name}
-                    className={cn(
-                      "flex items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-[11px] text-muted-foreground",
-                      "hovered" in type &&
-                        type.hovered &&
-                        "border-primary/50 bg-primary/10 text-foreground",
-                    )}
-                  >
-                    <Icon className="size-3" />
-                    {type.name}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="max-md:hidden md:col-span-2">
-            <Preview />
-          </div>
+        <div className="hidden border-l md:block">
+          <Preview />
         </div>
       </div>
     </div>
@@ -406,7 +363,7 @@ const chores: { when: string; now: React.ReactNode; before: string }[] = [
   {
     when: "Social icons",
     before: "Adding every profile link by hand, again.",
-    now: "Connected accounts show up as icons on their own.",
+    now: "Your connected accounts are already there.",
   },
   {
     when: "Your brand",
@@ -421,7 +378,7 @@ const chores: { when: string; now: React.ReactNode; before: string }[] = [
   {
     when: "Seasonal links",
     before: "Deleting links you'll need again in May.",
-    now: "Hide a block, bring it back later.",
+    now: "Switch a link off, and back on later.",
   },
   {
     when: "Clients",
@@ -430,8 +387,8 @@ const chores: { when: string; now: React.ReactNode; before: string }[] = [
   },
   {
     when: "Editing",
-    before: "Guessing how it looks on a phone.",
-    now: "A live phone preview while you edit.",
+    before: "Saving, opening the page, going back to fix it.",
+    now: "Your page is beside the editor, and changes save on their own.",
   },
 ];
 
