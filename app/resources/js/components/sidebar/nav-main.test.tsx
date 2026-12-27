@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import {
   BuildingIcon,
   FileTextIcon,
@@ -126,6 +126,25 @@ it("lists every group's items as one menu", () => {
       return link.textContent;
     }),
   ).toEqual(["Posts", "Webhooks"]);
+});
+
+it("names a group's list after its label", () => {
+  renderNav([
+    { label: "Customers", items: [{ title: "Posts", url: "/posts", icon: FileTextIcon }] },
+    { label: "System", items: [{ title: "Webhooks", url: "/webhooks", icon: WebhookIcon }] },
+  ]);
+
+  const customers = screen.getByRole("list", { name: "Customers" });
+
+  expect(within(customers).getByRole("link", { name: "Posts" })).toBeInTheDocument();
+  expect(within(customers).queryByRole("link", { name: "Webhooks" })).not.toBeInTheDocument();
+  expect(screen.getByRole("list", { name: "System" })).toBeInTheDocument();
+});
+
+it("leaves out the label of a group with no items", () => {
+  renderNav([{ label: "System", items: [] }]);
+
+  expect(screen.queryByText("System")).not.toBeInTheDocument();
 });
 
 it("keeps a matchPrefix row active on the pages nested under it", () => {
