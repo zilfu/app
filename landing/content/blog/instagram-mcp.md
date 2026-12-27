@@ -6,7 +6,7 @@ related:
   - automate-instagram-posting
   - instagram-api-access
 category: Guide
-published_at: 2027-01-06
+published_at: 2026-12-27
 read_minutes: 8
 author:
   name: Maria

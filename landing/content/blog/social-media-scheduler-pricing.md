@@ -6,7 +6,7 @@ related:
   - best-metricool-alternatives
   - best-hootsuite-alternatives
 category: Comparison
-published_at: 2027-01-04
+published_at: 2026-12-27
 read_minutes: 7
 author:
   name: Maria
