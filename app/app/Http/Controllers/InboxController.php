@@ -2,23 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CommentReplyStatus;
 use App\Enums\InboxCommentStatus;
 use App\Http\Requests\Inbox\StoreInboxReplyRequest;
 use App\Http\Resources\AccountResource;
 use App\Http\Resources\CommentReplyResource;
 use App\Http\Resources\InboxCommentResource;
-use App\Jobs\PublishCommentReply;
 use App\Models\CommentReply;
 use App\Models\InboxComment;
 use App\Models\Space;
 use App\Services\Comments\CommentManager;
-use App\Services\Publishing\PublishManager;
+use App\Services\Comments\CommentReplier;
 use App\Traits\RespondsToInertia;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -157,28 +154,12 @@ class InboxController extends Controller
     /**
      * Queue a reply to an inbound comment.
      */
-    public function reply(StoreInboxReplyRequest $request, Space $space, InboxComment $inboxComment, PublishManager $manager): CommentReplyResource|RedirectResponse
+    public function reply(StoreInboxReplyRequest $request, Space $space, InboxComment $inboxComment, CommentReplier $replier): CommentReplyResource|RedirectResponse
     {
         Gate::authorize('editPosts', $space);
         $this->assertCommentInSpace($space, $inboxComment);
 
-        abort_if($inboxComment->removed_at !== null, 422, 'This comment was removed and can no longer be replied to.');
-
-        if (! $manager->supportsReply($inboxComment->account->social)) {
-            abort(422, "Replying isn't supported on {$inboxComment->account->social} yet.");
-        }
-
-        $reply = $inboxComment->replies()->create([
-            'status' => \App\Enums\CommentReplyStatus::Draft,
-            'account_id' => $inboxComment->account_id,
-            'user_id' => $request->user()->id,
-            'content' => $request->validated()['content'],
-            // Reply to their latest comment, so the platform threads it
-            // correctly.
-            'reply_to_remote_id' => $this->latestInboundRemoteId($inboxComment),
-        ]);
-
-        PublishCommentReply::dispatch($reply);
+        $reply = $replier->send($inboxComment, $request->user(), $request->validated()['content']);
 
         return $this->inertiaOr($request, fn () => redirect()->back(), fn () => new CommentReplyResource($reply));
     }
@@ -186,43 +167,12 @@ class InboxController extends Controller
     /**
      * Send a failed reply again.
      */
-    public function retry(Request $request, Space $space, CommentReply $reply, PublishManager $manager): CommentReplyResource|RedirectResponse
+    public function retry(Request $request, Space $space, CommentReply $reply, CommentReplier $replier): CommentReplyResource|RedirectResponse
     {
         Gate::authorize('editPosts', $space);
         $this->assertReplyInSpace($space, $reply);
 
-        abort_unless($reply->status === CommentReplyStatus::Error, 422, "This reply isn't in a failed state.");
-
-        $inbox = $reply->inboxComment;
-
-        // Fail now with a clear message, instead of in the job.
-        abort_if($inbox === null, 422, 'The comment this reply targets no longer exists.');
-        abort_if($inbox->removed_at !== null, 422, 'This comment was removed and can no longer be replied to.');
-
-        if (! $manager->supportsReply($reply->account->social)) {
-            abort(422, "Replying isn't supported on {$reply->account->social} yet.");
-        }
-
-        // Of several simultaneous retries only one can update the row, so only
-        // one job is queued.
-        $flipped = CommentReply::query()
-            ->whereKey($reply->getKey())
-            ->where('status', CommentReplyStatus::Error)
-            ->update(['status' => CommentReplyStatus::Draft]);
-
-        abort_if($flipped === 0, 422, "This reply isn't in a failed state.");
-
-        // Clear the old error and reply to the latest comment, because the
-        // previous one may have been removed.
-        $reply->update([
-            'status' => CommentReplyStatus::Draft,
-            'reply_to_remote_id' => $this->latestInboundRemoteId($inbox),
-            'metadata' => Arr::except($reply->metadata ?? [], ['error', 'failed_at']),
-        ]);
-
-        // Dispatched last, so the job doesn't start before the reply is saved.
-        // The user is watching, so a second failure needs no email.
-        PublishCommentReply::dispatch($reply, notifyOnFailure: false);
+        $replier->retry($reply);
 
         return $this->inertiaOr($request, fn () => redirect()->back(), fn () => new CommentReplyResource($reply));
     }
@@ -268,24 +218,6 @@ class InboxController extends Controller
             ->update(['status' => $status]);
 
         return $this->inertiaOr($request, fn () => redirect()->back(), fn () => response()->noContent());
-    }
-
-    /**
-     * Get the remote id of the latest inbound comment that still exists, or of
-     * the selected one.
-     */
-    private function latestInboundRemoteId(InboxComment $inboxComment): string
-    {
-        $latest = InboxComment::query()
-            ->where('account_id', $inboxComment->account_id)
-            ->where('thread_root_remote_id', $inboxComment->thread_root_remote_id)
-            ->where('is_owned_by_me', false)
-            ->whereNull('removed_at')
-            ->orderByDesc('remote_created_at')
-            ->orderByDesc('id')
-            ->first();
-
-        return ($latest ?? $inboxComment)->remote_comment_id;
     }
 
     private function assertCommentInSpace(Space $space, InboxComment $inboxComment): void
