@@ -1,6 +1,38 @@
 import { router, usePage } from "@inertiajs/react";
 import { usePermissions } from "./use-permissions";
 
+/**
+ * Keep the composer open or closed when a response arrives late.
+ *
+ * Inertia moves the page to the URL of every response. Posts load in the background, so
+ * their URL can be from before the composer closed, which would open it again.
+ */
+export function keepComposerState() {
+  return router.on("beforeUpdate", ({ detail: { page } }) => {
+    const current = new URL(window.location.href);
+    const next = new URL(page.url, current.origin);
+
+    // From another page, the URL decides whether the composer opens.
+    if (current.pathname !== "/posts" || next.pathname !== "/posts") {
+      return;
+    }
+
+    const open = current.searchParams.get("compose") === "1";
+
+    if (open === (next.searchParams.get("compose") === "1")) {
+      return;
+    }
+
+    if (open) {
+      next.searchParams.set("compose", "1");
+    } else {
+      next.searchParams.delete("compose");
+    }
+
+    page.url = `${next.pathname}${next.search}${next.hash}`;
+  });
+}
+
 /** Opens the composer from the sidebar, on any page. */
 export function useCreatePostDialog() {
   const { url } = usePage();
