@@ -214,7 +214,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest", "Yes", "Yes", null],
       ["X", "Every plan", "Self-hosted only", "zilfu"],
-      ["YouTube", "Self-hosted only", "Yes", "mixpost"],
+      ["YouTube", "Yes", "Yes", null],
       ["Bluesky, Mastodon, Google Business", "Not yet", "Yes", "mixpost"],
       ["Instagram Stories", "Yes", "Yes", null],
     ],

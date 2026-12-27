@@ -57,7 +57,7 @@ const faq = [
   {
     question: "Does Planable have an API?",
     answer:
-      "Planable has no public developer API, only a Zapier integration. Zilfu includes a full REST API with tokens, signed webhooks and a hosted MCP server on every plan.",
+      "Yes, on Pro and Enterprise, but not on Basic. It has no webhooks yet, so your code has to keep checking for changes. Planable's MCP server works on every plan. Zilfu includes a full REST API with tokens, signed webhooks and a hosted MCP server on every plan.",
   },
   {
     question: "What does Planable do that Zilfu does not?",
@@ -221,9 +221,9 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
   {
     title: "Automation & API",
     rows: [
-      ["REST API", "Every plan", "None, Zapier only", "zilfu"],
+      ["REST API", "Every plan", "Pro & Enterprise", "zilfu"],
       ["Webhooks", "Signed, every plan", "None", "zilfu"],
-      ["MCP server for AI agents", "Hosted, included", "None", "zilfu"],
+      ["MCP server for AI agents", "Hosted, included", "Hosted, every plan", null],
     ],
   },
 ];
