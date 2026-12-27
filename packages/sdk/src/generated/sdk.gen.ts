@@ -493,7 +493,7 @@ export class Members extends HeyApiClient {
     }
     
     /**
-     * Update a member's role across the organization
+     * Update a member's role, and the spaces it covers
      */
     public update<ThrowOnError extends boolean = false>(options: Options<PatchOrganizationsByOrganizationMembersByUserData, ThrowOnError>) {
         return (options.client ?? this.client).patch<PatchOrganizationsByOrganizationMembersByUserResponses, PatchOrganizationsByOrganizationMembersByUserErrors, ThrowOnError>({

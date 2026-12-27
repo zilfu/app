@@ -477,6 +477,10 @@ export type OrganizationInvitationResource = {
     email: string;
     role: string;
     permissions: string | Array<string>;
+    /**
+     * The spaces this invitation gives access to, or null for every space.
+     */
+    space_ids: Array<unknown> | null;
     expires_at: string;
     accepted_at: string | null;
     created_at: string | null;
@@ -492,6 +496,10 @@ export type OrganizationMemberResource = {
     email: string;
     role?: string;
     permissions?: string | Array<string>;
+    /**
+     * The spaces this member can reach, or null for every space.
+     */
+    space_ids?: string;
     joined_at?: string;
     is_suspended?: boolean;
 };
@@ -513,7 +521,7 @@ export type PostResource = {
     scheduled_at: string | null;
     published_at: string | null;
     metadata: Array<unknown> | null;
-    type?: string | 'carousel' | 'text';
+    type?: string;
     cluster_id: string;
     parent_id: number | null;
     user_id: number;
@@ -544,10 +552,13 @@ export type PostReviewResource = {
         id: string;
         name: string;
     };
-    decided_by: {
+    decided_by: null | {
+        type: 'client';
+        name: string | null;
+    } | {
         type: 'member';
         name: string;
-    } | null;
+    };
     comments?: Array<ReviewCommentResource>;
     rounds?: Array<ReviewRoundResource>;
     post?: Array<unknown> | null;
@@ -574,8 +585,8 @@ export type ReviewCommentResource = {
     id: number;
     body: string;
     author: {
-        type: 'member';
-        name: string | 'Unknown';
+        type: 'client' | 'member';
+        name: string | null | 'Unknown';
     };
     created_at: string | null;
 };
@@ -596,7 +607,7 @@ export type ReviewRoundResource = {
     };
     decided_by?: {
         id: string;
-        name: string;
+        name: string | null;
     };
 };
 
@@ -707,6 +718,11 @@ export type StoreBioPageRequest = {
 export type StoreOrganizationInvitationRequest = {
     email: string;
     role: 'creator' | 'publisher' | 'approver' | 'manager';
+    /**
+     * The spaces to give access to. Null means every space, including
+     * ones added later.
+     */
+    space_ids?: Array<number> | null;
 };
 
 /**
@@ -850,7 +866,15 @@ export type UpdateBioPageRequest = {
  * UpdateOrganizationMemberRequest
  */
 export type UpdateOrganizationMemberRequest = {
-    role: 'creator' | 'publisher' | 'approver' | 'manager';
+    /**
+     * Leave it out to change only the spaces.
+     */
+    role?: 'creator' | 'publisher' | 'approver' | 'manager';
+    /**
+     * The spaces to give access to. Null means every space, including
+     * ones added later.
+     */
+    space_ids?: Array<number> | null;
 };
 
 /**
@@ -2866,7 +2890,7 @@ export type DeleteOrganizationsByOrganizationMembersByUserResponses = {
 export type DeleteOrganizationsByOrganizationMembersByUserResponse = DeleteOrganizationsByOrganizationMembersByUserResponses[keyof DeleteOrganizationsByOrganizationMembersByUserResponses];
 
 export type PatchOrganizationsByOrganizationMembersByUserData = {
-    body: UpdateOrganizationMemberRequest;
+    body?: UpdateOrganizationMemberRequest;
     path: {
         /**
          * The organization ID

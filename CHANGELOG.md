@@ -1,3 +1,20 @@
+## [1.40.0](https://github.com/zilfu/app/compare/v1.39.0...v1.40.0) (2026-12-27)
+
+### Features
+
+* **app:** let clients approve posts from a link, without an account ([#123](https://github.com/zilfu/app/issues/123)) ([bba4061](https://github.com/zilfu/app/commit/bba406182045a2803b4fcbba3703b7ae190fa060))
+* **app:** let owners and managers edit posts their team wrote ([#122](https://github.com/zilfu/app/issues/122)) ([1470c79](https://github.com/zilfu/app/commit/1470c7966d2f158be87bfa162cce9943493df449))
+* **app:** limit a teammate to chosen workspaces ([#121](https://github.com/zilfu/app/issues/121)) ([c633703](https://github.com/zilfu/app/commit/c6337032308eb109a52de34e15c03d61f9f2d937))
+
+### Bug Fixes
+
+* **app:** line up the link in bio menu's headings with its items ([#131](https://github.com/zilfu/app/issues/131)) ([6876877](https://github.com/zilfu/app/commit/6876877f093afba99fb7657b120237bb0413646c))
+* **landing:** describe team roles and workspace access as they are now ([#126](https://github.com/zilfu/app/issues/126)) ([73ac594](https://github.com/zilfu/app/commit/73ac59469e26b7fa162c9d22ae886dc36e640302))
+* **landing:** say how long a video can be on each network ([#129](https://github.com/zilfu/app/issues/129)) ([2579f2c](https://github.com/zilfu/app/commit/2579f2ca4b8c70b279d10ad9245155b79d08658f))
+* **landing:** say that zilfu schedules instagram and facebook stories ([#128](https://github.com/zilfu/app/issues/128)) ([6562f61](https://github.com/zilfu/app/commit/6562f61261d73fc384baba4bc1568de159d66187))
+* **landing:** show how clients approve posts from a link ([#127](https://github.com/zilfu/app/issues/127)) ([18252fb](https://github.com/zilfu/app/commit/18252fbf21e8af4c81ceb42ca5118a4c639866ce))
+* **landing:** show the new link in bio editor and the right page address ([#125](https://github.com/zilfu/app/issues/125)) ([68cb8e5](https://github.com/zilfu/app/commit/68cb8e57ad88646c555f5e5d24a580cc8b4dbb37))
+
 ## [1.39.0](https://github.com/zilfu/app/compare/v1.38.0...v1.39.0) (2026-12-26)
 
 ### Features
