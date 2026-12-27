@@ -14,6 +14,7 @@ use App\Http\Controllers\Auth\SignoutController;
 use App\Http\Controllers\Auth\SignupController;
 use App\Http\Controllers\Backoffice\FlagController as BackofficeFlagController;
 use App\Http\Controllers\Backoffice\OrganizationController as BackofficeOrganizationController;
+use App\Http\Controllers\Backoffice\PlatformController as BackofficePlatformController;
 use App\Http\Controllers\Backoffice\PostController as BackofficePostController;
 use App\Http\Controllers\Backoffice\SpaceController as BackofficeSpaceController;
 use App\Http\Controllers\Backoffice\UserController as BackofficeUserController;
@@ -565,6 +566,8 @@ Route::middleware(['auth', 'admin'])->prefix('backoffice')->group(function () {
     Route::get('/webhooks', [BackofficeWebhookHealthController::class, 'index'])->name('backoffice.webhooks');
     Route::get('/flags', [BackofficeFlagController::class, 'index'])->name('backoffice.flags');
     Route::post('/flags/{flag}', [BackofficeFlagController::class, 'update'])->name('backoffice.flags.update');
+    Route::get('/platforms', [BackofficePlatformController::class, 'index'])->name('backoffice.platforms');
+    Route::post('/platforms/{platform}', [BackofficePlatformController::class, 'update'])->name('backoffice.platforms.update');
     Route::post('/users/{user}/flags/{flag}', [BackofficeFlagController::class, 'updateForUser'])->whereNumber('user')->name('backoffice.users.flags.update');
 });
 

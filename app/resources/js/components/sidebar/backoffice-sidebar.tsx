@@ -11,6 +11,7 @@ import {
   ArrowLeftIcon,
   FileTextIcon,
   FlagIcon,
+  Share2Icon,
   ShieldIcon,
   UsersIcon,
   WebhookIcon,
@@ -43,6 +44,7 @@ const groups: NavGroup[] = [
     items: [
       { title: "Webhooks", url: "/backoffice/webhooks", icon: WebhookIcon },
       { title: "Feature flags", url: "/backoffice/flags", icon: FlagIcon },
+      { title: "Social platforms", url: "/backoffice/platforms", icon: Share2Icon },
     ],
   },
 ];

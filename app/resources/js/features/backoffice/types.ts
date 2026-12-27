@@ -365,3 +365,12 @@ export interface BackofficeUserFlag {
   /** The user's own flag. */
   enabled: boolean;
 }
+
+/** A social platform, which shows in the app when it is on and has its env variables. */
+export interface BackofficePlatform {
+  id: string;
+  /** Whether its switch is on, even when `missing_env` keeps it hidden. */
+  enabled: boolean;
+  /** The names of the env variables the server still needs. */
+  missing_env: string[];
+}

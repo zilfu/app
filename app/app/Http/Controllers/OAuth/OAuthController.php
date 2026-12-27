@@ -56,8 +56,8 @@ class OAuthController extends Controller
         }
 
         /**
-         * A platform without OAuth keys is off for connects and reconnects
-         * alike: there is no app for the provider to authorize against.
+         * A platform without OAuth keys, or switched off in the backoffice, is
+         * off for connects and reconnects alike.
          */
         if (! $manager->isEnabled($social)) {
             $this->recordConnectFailure($social, 'redirect', 'not_enabled');

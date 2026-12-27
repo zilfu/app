@@ -53,6 +53,8 @@ class OAuthManager
         'youtube' => YouTubeDriver::class,
     ];
 
+    public function __construct(private readonly PlatformSwitches $switches) {}
+
     public function driver(string $social): OAuthDriver
     {
         if (! isset($this->drivers[$social])) {
@@ -73,10 +75,7 @@ class OAuthManager
     }
 
     /**
-     * Get the socials this server has an OAuth app configured for.
-     *
-     * Having the keys is what turns a platform on, for connecting and for
-     * analytics.
+     * Get the socials that are on, for connecting and for analytics.
      *
      * @return string[]
      */
@@ -86,20 +85,28 @@ class OAuthManager
     }
 
     /**
-     * Determine if a social has a driver, client id, client secret and redirect
-     * URI. An empty value counts as missing.
+     * Determine if a social has a driver and its OAuth keys, and is switched on
+     * in the backoffice.
      */
     public function isEnabled(string $social): bool
     {
-        if (! isset($this->drivers[$social])) {
-            return false;
-        }
+        return isset($this->drivers[$social])
+            && $this->missingEnv($social) === []
+            && $this->switches->isOn($social);
+    }
 
-        $idKey = self::CLIENT_ID_KEYS[$social] ?? 'client_id';
+    /**
+     * Get the env variables a social still needs. An empty value counts as
+     * missing.
+     *
+     * @return list<string>
+     */
+    public function missingEnv(string $social): array
+    {
+        $keys = [self::CLIENT_ID_KEYS[$social] ?? 'client_id', 'client_secret', 'redirect_uri'];
+        $missing = array_filter($keys, fn (string $key): bool => blank(config("services.{$social}.{$key}")));
 
-        return filled(config("services.{$social}.{$idKey}"))
-            && filled(config("services.{$social}.client_secret"))
-            && filled(config("services.{$social}.redirect_uri"));
+        return array_values(array_map(fn (string $key): string => strtoupper("{$social}_{$key}"), $missing));
     }
 
     /**

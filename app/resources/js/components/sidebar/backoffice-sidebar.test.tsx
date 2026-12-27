@@ -73,5 +73,5 @@ it("groups the pages by what they are for", () => {
   renderSidebar();
 
   expect(pages("Customers")).toEqual(["Users", "Posts"]);
-  expect(pages("System")).toEqual(["Webhooks", "Feature flags"]);
+  expect(pages("System")).toEqual(["Webhooks", "Feature flags", "Social platforms"]);
 });
