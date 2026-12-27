@@ -33,7 +33,7 @@ export const llmsSections = {
       path: "/agents",
       label: "Social media CLI for AI agents",
       blurb:
-        "Zilfu's command line for AI agents: sixteen commands to schedule, publish, and measure posts across Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads, and X. Install it with npm, add --json to any command for machine-readable output, and drive it from a shell, a cron job, or CI. A hosted MCP server, a REST API, and webhooks are available on every plan. Inviting an agent with restricted permissions and routing its work into approvals requires a paid plan.",
+        "Zilfu's command line for AI agents: sixteen commands to schedule, publish, and measure posts across Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Threads, and X. Install it with npm, add --json to any command for machine-readable output, and drive it from a shell, a cron job, or CI. A hosted MCP server, a REST API, and webhooks are available on every plan. Inviting an agent with restricted permissions and routing its work into approvals requires a paid plan.",
     },
     {
       path: "/vs",

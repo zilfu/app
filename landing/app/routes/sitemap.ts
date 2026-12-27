@@ -16,7 +16,7 @@ const pages: Page[] = [
   ["/pricing", "2026-12-27", 0.9, weekly],
   ["/for/agencies", "2026-12-27", 0.9, weekly],
   ["/for/business", "2026-12-27", 0.9, weekly],
-  ["/agents", "2026-12-26", 0.7, weekly],
+  ["/agents", "2026-12-27", 0.7, weekly],
   ["/vs", "2026-12-24", 0.8, weekly],
   ["/vs/buffer", "2026-12-26", 0.8, weekly],
   ["/vs/hootsuite", "2026-12-26", 0.8, weekly],
