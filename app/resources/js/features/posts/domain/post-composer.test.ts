@@ -48,6 +48,15 @@ describe("metadataForAccount", () => {
 
     expect(pinterest).toEqual({ title: "Winter menu" });
   });
+
+  it("sends a business profile its button and the link behind it", () => {
+    const sent = metadataForAccount(
+      account(1, "google_business"),
+      meta({ call_to_action: "BOOK", link: "https://example.com/book", title: "stays here" }),
+    );
+
+    expect(sent).toEqual({ call_to_action: "BOOK", link: "https://example.com/book" });
+  });
 });
 
 describe("stories", () => {
@@ -72,12 +81,19 @@ describe("stories", () => {
 describe("ownsMetadata", () => {
   it("separates the platforms with a settings surface from those without", () => {
     expect(
-      ["threads", "tiktok", "pinterest", "youtube", "instagram", "facebook", "linkedin"].map(
-        (s) => {
-          return ownsMetadata(account(1, s));
-        },
-      ),
-    ).toEqual([true, true, true, true, true, true, true]);
+      [
+        "threads",
+        "tiktok",
+        "pinterest",
+        "youtube",
+        "instagram",
+        "facebook",
+        "linkedin",
+        "google_business",
+      ].map((s) => {
+        return ownsMetadata(account(1, s));
+      }),
+    ).toEqual([true, true, true, true, true, true, true, true]);
 
     expect(ownsMetadata(account(1, "x"))).toBe(false);
   });
@@ -93,6 +109,11 @@ describe("metadataFromPost", () => {
       made_for_kids: true,
       category_id: "",
     });
+  });
+
+  it("brings back the button of a business profile post", () => {
+    expect(metadataFromPost({ call_to_action: "CALL" }).call_to_action).toBe("CALL");
+    expect(metadataFromPost(null).call_to_action).toBe("");
   });
 });
 

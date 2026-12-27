@@ -1,5 +1,6 @@
 import {
   FaFacebook,
+  FaGoogle,
   FaInstagram,
   FaLinkedin,
   FaPinterest,
@@ -18,6 +19,7 @@ export type PlatformId =
   | "linkedin"
   | "tiktok"
   | "youtube"
+  | "google_business"
   | "pinterest"
   | "x";
 
@@ -79,6 +81,13 @@ export const PLATFORMS: Platform[] = [
     icon: FaYoutube,
     color: "text-[#FF0000]",
     chartColor: "#FF0000",
+  },
+  {
+    id: "google_business",
+    name: "Google Business Profile",
+    icon: FaGoogle,
+    color: "text-[#4285F4]",
+    chartColor: "#4285F4",
   },
   {
     id: "pinterest",

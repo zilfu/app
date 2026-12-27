@@ -49,6 +49,17 @@ export function DocumentTitleField({
   );
 }
 
+/** The buttons of a Google Business Profile post. Mirrors PostFieldRules::CALLS_TO_ACTION. */
+const CALL_TO_ACTION_OPTIONS = [
+  { value: "none", label: "No button" },
+  { value: "LEARN_MORE", label: "Learn more" },
+  { value: "BOOK", label: "Book" },
+  { value: "ORDER", label: "Order online" },
+  { value: "SHOP", label: "Buy" },
+  { value: "SIGN_UP", label: "Sign up" },
+  { value: "CALL", label: "Call now" },
+];
+
 /** The settings of each platform, such as Pinterest's board or YouTube's title. */
 export function NetworkSettings({
   account,
@@ -514,6 +525,66 @@ export function NetworkSettings({
             <AlertDescription>
               YouTube takes one video and nothing else. Remove the other attachments, or remove this
               account from the post.
+            </AlertDescription>
+          </Alert>
+        )}
+      </>
+    );
+  }
+
+  if (account.social === "google_business") {
+    const hasVideo = media.some((m) => {
+      return m.type === "video";
+    });
+
+    return (
+      <>
+        <Field>
+          <FieldLabel>Button</FieldLabel>
+          <Select
+            value={meta.call_to_action || "none"}
+            onValueChange={(v) => {
+              // Without a button that opens it, Google has no place for the link.
+              return onPatch(
+                v === "none" || v === "CALL"
+                  ? { call_to_action: v === "none" ? "" : v, link: "" }
+                  : { call_to_action: v },
+              );
+            }}
+            disabled={readOnly}
+            aria-label="Button"
+            className="w-full"
+            options={CALL_TO_ACTION_OPTIONS}
+          />
+          {meta.call_to_action === "CALL" && (
+            <p className="text-xs text-muted-foreground">
+              Calls the phone number on your Business Profile.
+            </p>
+          )}
+        </Field>
+        {meta.call_to_action !== "" && meta.call_to_action !== "CALL" && (
+          <Field data-invalid={linkMark !== undefined}>
+            <FieldLabel htmlFor={`google-business-link-${account.id}`}>Button link</FieldLabel>
+            <Input
+              id={`google-business-link-${account.id}`}
+              value={meta.link}
+              onChange={(e) => {
+                return onPatch({ link: e.target.value });
+              }}
+              placeholder="https://example.com"
+              readOnly={readOnly}
+              aria-invalid={linkMark !== undefined}
+              aria-describedby={linkMark}
+            />
+          </Field>
+        )}
+        {!readOnly && (hasVideo || media.length > 1) && (
+          <Alert>
+            <InfoIcon />
+            <AlertDescription>
+              {hasVideo
+                ? "Google Business Profile does not take videos. Use an image, or remove this account from the post."
+                : "Google Business Profile takes one image. Remove the others, or remove this account from the post."}
             </AlertDescription>
           </Alert>
         )}

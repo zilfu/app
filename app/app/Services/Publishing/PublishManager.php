@@ -4,6 +4,7 @@ namespace App\Services\Publishing;
 
 use App\Contracts\PublishDriver;
 use App\Services\Publishing\Drivers\FacebookPublishDriver;
+use App\Services\Publishing\Drivers\GoogleBusinessPublishDriver;
 use App\Services\Publishing\Drivers\InstagramPublishDriver;
 use App\Services\Publishing\Drivers\LinkedInPublishDriver;
 use App\Services\Publishing\Drivers\PinterestPublishDriver;
@@ -24,6 +25,7 @@ class PublishManager
         'linkedin' => LinkedInPublishDriver::class,
         'x' => XPublishDriver::class,
         'youtube' => YouTubePublishDriver::class,
+        'google_business' => GoogleBusinessPublishDriver::class,
     ];
 
     public function driver(string $social): PublishDriver

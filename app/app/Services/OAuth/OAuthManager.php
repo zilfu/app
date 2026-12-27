@@ -7,6 +7,7 @@ use App\Contracts\OAuthDriver;
 use App\Exceptions\OAuthRefreshException;
 use App\Models\Account;
 use App\Services\OAuth\Drivers\FacebookDriver;
+use App\Services\OAuth\Drivers\GoogleBusinessDriver;
 use App\Services\OAuth\Drivers\InstagramDriver;
 use App\Services\OAuth\Drivers\LinkedInDriver;
 use App\Services\OAuth\Drivers\PinterestDriver;
@@ -51,6 +52,7 @@ class OAuthManager
         'linkedin' => LinkedInDriver::class,
         'x' => XDriver::class,
         'youtube' => YouTubeDriver::class,
+        'google_business' => GoogleBusinessDriver::class,
     ];
 
     public function __construct(private readonly PlatformSwitches $switches) {}
@@ -158,6 +160,7 @@ class OAuthManager
 
             $account->update([
                 'session' => json_encode(array_filter([
+                    ...$session,
                     'access_token' => $tokens['access_token'],
                     'expires_at' => now()->addSeconds($tokens['expires_in'])->toIso8601String(),
                     'refresh_token' => $tokens['refresh_token'] ?? $session['refresh_token'] ?? null,

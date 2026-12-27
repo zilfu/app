@@ -4,8 +4,10 @@ namespace App\Http\Requests\Posts;
 
 use App\Enums\MediaType;
 use App\Enums\PostStatus;
+use App\Models\Media;
 use App\Models\Post;
 use App\Models\User;
+use App\Rules\GoogleBusinessPostShape;
 use App\Rules\PlatformContentLength;
 use App\Rules\StoryShape;
 use App\Rules\TikTokPhotoTitle;
@@ -150,6 +152,7 @@ class UpdatePostRules
         return function (Validator $validator) use ($post, $input): void {
             if ($post !== null) {
                 self::checkStory($validator, $post, $input);
+                self::checkGoogleBusiness($validator, $post, $input);
             }
 
             if ($post?->account?->social !== 'tiktok' || ! array_key_exists('media', $input)) {
@@ -230,6 +233,30 @@ class UpdatePostRules
 
             foreach ($stored->errors()->get('content') as $message) {
                 $validator->errors()->add('content', $message);
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    private static function checkGoogleBusiness(Validator $validator, Post $post, array $input): void
+    {
+        if ($post->account->social !== 'google_business') {
+            return;
+        }
+
+        $problems = GoogleBusinessPostShape::problems(
+            self::metadata($post, $input),
+            array_key_exists('media', $input)
+                ? array_column((array) $input['media'], 'type')
+                : $post->media->map(fn (Media $media): string => $media->type->value)->all(),
+            array_key_exists('children', $input) ? ! empty($input['children']) : $post->children->isNotEmpty(),
+        );
+
+        foreach ($problems as $field => $problem) {
+            if (! $validator->errors()->has($field)) {
+                $validator->errors()->add($field, $problem);
             }
         }
     }

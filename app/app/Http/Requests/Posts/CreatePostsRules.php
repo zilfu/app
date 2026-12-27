@@ -4,6 +4,7 @@ namespace App\Http\Requests\Posts;
 
 use App\Rules\AccountInSpace;
 use App\Rules\CommentContentLength;
+use App\Rules\GoogleBusinessPostShape;
 use App\Rules\MatchesAccountSocial;
 use App\Rules\PlatformContentLength;
 use App\Rules\PostText;
@@ -32,7 +33,7 @@ class CreatePostsRules
                 // One entry per account to post to.
                 'items' => ['required', 'array', 'min:1'],
                 'items.*.account_id' => ['required', 'integer', 'exists:accounts,id', new AccountInSpace],
-                'items.*.social' => ['required', 'string', new SupportedSocial, new MatchesAccountSocial, new YouTubePostShape, new StoryShape],
+                'items.*.social' => ['required', 'string', new SupportedSocial, new MatchesAccountSocial, new YouTubePostShape, new StoryShape, new GoogleBusinessPostShape],
                 // The caption. Required, except on YouTube, where it is the optional video description, and for a Story, which shows no text.
                 'items.*.main.content' => [new PostText, 'nullable', 'string', new PlatformContentLength],
                 // A follow-up comment, added after the post goes live.

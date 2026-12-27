@@ -18,8 +18,18 @@ describe("bio SOCIAL_PLATFORMS", () => {
 
     expect(ids).not.toContain("twitter");
     for (const platform of PLATFORMS) {
-      expect(ids).toContain(platform.id);
+      if (platform.id !== "google_business") {
+        expect(ids).toContain(platform.id);
+      }
     }
+  });
+
+  it("offers no icon for a business profile, which has no page to follow", () => {
+    const ids = SOCIAL_PLATFORMS.map((p) => {
+      return p.id;
+    });
+
+    expect(ids).not.toContain("google_business");
   });
 
   it("still resolves the legacy twitter id stored in existing bio blocks", () => {

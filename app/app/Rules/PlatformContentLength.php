@@ -20,6 +20,7 @@ class PlatformContentLength implements DataAwareRule, ValidationRule
         'facebook' => 63206,
         'pinterest' => 500,
         'youtube' => 5000,
+        'google_business' => 1500,
     ];
 
     /** @var array<string, mixed> */
@@ -78,7 +79,9 @@ class PlatformContentLength implements DataAwareRule, ValidationRule
         $length = $social === 'x' ? XCharacterCounter::count($value) : mb_strlen($value);
 
         if ($length > $limit) {
-            $fail("Content for {$social} cannot exceed {$limit} characters.");
+            $name = $social === 'google_business' ? 'Google Business Profile' : $social;
+
+            $fail("Content for {$name} cannot exceed {$limit} characters.");
         }
     }
 

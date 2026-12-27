@@ -365,7 +365,11 @@ export function PostComposer({
         ? "Needs a board"
         : selected.social === "youtube" && meta.title.trim() === ""
           ? "Needs a video title"
-          : null;
+          : selected.social === "google_business" &&
+              !["", "CALL"].includes(meta.call_to_action) &&
+              meta.link.trim() === ""
+            ? "Needs a link for its button"
+            : null;
 
     if (refused) {
       return {

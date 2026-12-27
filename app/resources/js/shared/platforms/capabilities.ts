@@ -68,6 +68,7 @@ export const CHARACTER_LIMITS: Partial<Record<PlatformId, number>> = {
   facebook: 63206,
   pinterest: 500,
   youtube: 5000,
+  google_business: 1500,
 };
 
 export function characterLimitForSocial(

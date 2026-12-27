@@ -98,7 +98,7 @@ class UpdatePostTool extends Tool
                 ->required()
                 ->description('The ID of the post to change.'),
             'content' => $schema->string()
-                ->description('New post content. A Story does not show it. Per-platform length limit: x 280, threads/pinterest 500, instagram/tiktok 2200, linkedin 3000, youtube 5000, facebook 63206.'),
+                ->description('New post content. A Story does not show it. Per-platform length limit: x 280, threads/pinterest 500, instagram/tiktok 2200, linkedin 3000, google_business 1500, youtube 5000, facebook 63206.'),
             'at' => $schema->integer()
                 ->description('New publish time as a millisecond timestamp. On its own it moves a scheduled post. Send it with is_draft=false to schedule a draft.'),
             'is_draft' => $schema->boolean()

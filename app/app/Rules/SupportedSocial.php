@@ -22,6 +22,7 @@ class SupportedSocial implements ValidationRule
         'facebook',
         'pinterest',
         'youtube',
+        'google_business',
     ];
 
     public function validate(string $attribute, mixed $value, Closure $fail): void

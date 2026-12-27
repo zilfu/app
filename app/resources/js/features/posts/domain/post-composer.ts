@@ -75,6 +75,8 @@ export type PostMetadata = {
   privacy_status: string;
   made_for_kids: boolean;
   category_id: string;
+  /** The button on a Google Business Profile post, or empty for none. */
+  call_to_action: string;
 };
 
 export const DEFAULT_METADATA: PostMetadata = {
@@ -93,6 +95,7 @@ export const DEFAULT_METADATA: PostMetadata = {
   privacy_status: "private",
   made_for_kids: false,
   category_id: "",
+  call_to_action: "",
 };
 
 /** The settings of each platform. A missing platform has none. */
@@ -112,6 +115,7 @@ const METADATA_KEYS: Record<string, string[]> = {
   linkedin: ["title"],
   pinterest: ["board_id", "title", "link"],
   youtube: ["title", "privacy_status", "made_for_kids", "category_id"],
+  google_business: ["call_to_action", "link"],
 };
 
 /** The platforms that only give one type of media a title. */
@@ -178,6 +182,7 @@ export function metadataFromPost(raw: Record<string, unknown> | null | undefined
     privacy_status: (m.privacy_status as string) || DEFAULT_METADATA.privacy_status,
     made_for_kids: !!(m.made_for_kids ?? false),
     category_id: (m.category_id as string) ?? "",
+    call_to_action: (m.call_to_action as string) ?? "",
   };
 }
 

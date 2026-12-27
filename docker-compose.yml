@@ -50,6 +50,7 @@ x-app: &app
     # A network stays off until its keys are set, so these can always be filled in.
     GOOGLE_REDIRECT_URI: ${APP_URL}/auth/google/callback
     FACEBOOK_REDIRECT_URI: ${APP_URL}/oauth/callback
+    GOOGLE_BUSINESS_REDIRECT_URI: ${APP_URL}/oauth/callback
     INSTAGRAM_REDIRECT_URI: ${APP_URL}/oauth/callback
     LINKEDIN_REDIRECT_URI: ${APP_URL}/oauth/callback
     PINTEREST_REDIRECT_URI: ${APP_URL}/oauth/callback
