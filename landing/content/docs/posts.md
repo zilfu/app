@@ -3,7 +3,7 @@ title: Writing posts
 description: Write one post for several networks, change the text for each, and find, edit, or delete posts later.
 section: Using Zilfu
 order: 210
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 ---
 
 Select **New post** in the sidebar, or press `C` anywhere in the app.
@@ -58,6 +58,8 @@ The [Posts](/posts) page has three views: **Calendar**, **Feed**, and **Table**.
 | **Published** | Posts that are live                  |
 
 Posts waiting for approval are on the [Approvals](/docs/approvals) page. They also appear in the calendar.
+
+To see a published post again, select it in the calendar, or select **View** in Feed or Table. You see its text and media, and a link to the live post when Zilfu has one.
 
 ## Edit a post
 

@@ -54,7 +54,7 @@ function post(overrides: Partial<Post> = {}): Post {
 
 function renderCalendar(
   posts: Post[],
-  { month = MONTH, onEdit = vi.fn(), onPlusClick = vi.fn() } = {},
+  { month = MONTH, onEdit = vi.fn(), onView = vi.fn(), onPlusClick = vi.fn() } = {},
 ) {
   request.mockImplementation((url: string) => {
     if (url.includes("/slots")) {
@@ -79,12 +79,13 @@ function renderCalendar(
       canCreate
       canEdit
       onEdit={onEdit}
+      onView={onView}
       onSlotClick={vi.fn()}
       onPlusClick={onPlusClick}
     />,
   );
 
-  return { onEdit, onPlusClick };
+  return { onEdit, onView, onPlusClick };
 }
 
 describe("PostsCalendar", () => {
@@ -106,6 +107,22 @@ describe("PostsCalendar", () => {
 
     await userEvent.click(card);
     expect(onEdit).toHaveBeenCalled();
+  });
+
+  it("opens a published post to read it, not to edit it", async () => {
+    const published = post({
+      status: "1",
+      content: "Already live",
+      scheduled_at: PAST_DAY,
+      published_at: PAST_DAY,
+    });
+
+    const { onEdit, onView } = renderCalendar([published], { month: PAST_MONTH });
+
+    await userEvent.click(await screen.findByRole("button", { name: /Already live/ }));
+
+    expect(onView).toHaveBeenCalledWith(published);
+    expect(onEdit).not.toHaveBeenCalled();
   });
 
   it("shows every post of a month that spans several pages", async () => {

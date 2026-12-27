@@ -42,7 +42,7 @@ import { cn } from "@/shared/lib/utils";
 import { platformNetworkName } from "@/shared/platforms/registry";
 import { useSocials } from "@/shared/platforms/use-socials";
 import type { Paginated, Post, Slot, Space } from "@/shared/types";
-import { EDITABLE_STATUSES, statusLabel } from "../domain/post-status";
+import { EDITABLE_STATUSES, VIEWABLE_STATUSES, statusLabel } from "../domain/post-status";
 
 function jsToDbDow(d: number): number {
   return d === 0 ? 7 : d;
@@ -225,18 +225,21 @@ function CalendarPostCard({
   inPast,
   moving,
   onEdit,
+  onView,
 }: {
   post: Post;
   canEdit: boolean;
   inPast: boolean;
   moving: boolean;
   onEdit: (post: Post) => void;
+  onView: (post: Post) => void;
 }) {
   const status = String(post.status);
   const label = statusLabel[status] ?? status;
   const styleKey = label.toLowerCase();
   const editable = isPostEditable(post, canEdit);
   const draggable = isPostDraggable(post, { canEdit, inPast, moving });
+  const open = editable ? onEdit : VIEWABLE_STATUSES.has(status) ? onView : undefined;
 
   const { attributes, isDragging, listeners, setNodeRef } = useDraggable({
     id: `calendar-post:${post.id}`,
@@ -252,16 +255,15 @@ function CalendarPostCard({
       ref={setNodeRef}
       type="button"
       onClick={
-        editable
-          ? () => {
-              return onEdit(post);
-            }
-          : undefined
+        open &&
+        (() => {
+          return open(post);
+        })
       }
       className={cn(
         "flex w-full flex-col items-stretch gap-1 rounded-sm border-l-3 bg-card px-1.5 py-1 text-left text-xs ring-1 ring-border/60",
         STATUS_STYLE[styleKey] ?? STATUS_STYLE.draft,
-        editable && "hover:brightness-95 cursor-pointer",
+        open && "hover:brightness-95 cursor-pointer",
         draggable && "cursor-grab touch-none active:cursor-grabbing",
         (isDragging || moving) && "opacity-40",
       )}
@@ -313,6 +315,7 @@ function DayCell({
   canEdit,
   movingPostIds,
   onEdit,
+  onView,
   onSlotClick,
   onPlusClick,
 }: {
@@ -324,6 +327,7 @@ function DayCell({
   canEdit: boolean;
   movingPostIds: Set<number>;
   onEdit: (post: Post) => void;
+  onView: (post: Post) => void;
   onSlotClick: (slot: Slot, date: Date) => void;
   onPlusClick: (date: Date) => void;
 }) {
@@ -418,6 +422,7 @@ function DayCell({
               inPast={isPastDay}
               moving={movingPostIds.has(post.id)}
               onEdit={onEdit}
+              onView={onView}
             />
           );
         })}
@@ -518,6 +523,7 @@ function PostsCalendar({
   canCreate,
   canEdit,
   onEdit,
+  onView,
   onSlotClick,
   onPlusClick,
 }: {
@@ -528,6 +534,7 @@ function PostsCalendar({
   canCreate: boolean;
   canEdit: boolean;
   onEdit: (post: Post) => void;
+  onView: (post: Post) => void;
   onSlotClick: (slot: Slot, date: Date) => void;
   onPlusClick: (date: Date) => void;
 }) {
@@ -777,6 +784,7 @@ function PostsCalendar({
                   canEdit={canEdit}
                   movingPostIds={movingPostIds}
                   onEdit={onEdit}
+                  onView={onView}
                   onSlotClick={onSlotClick}
                   onPlusClick={onPlusClick}
                 />
