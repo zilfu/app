@@ -91,7 +91,7 @@ class CollectionStatus
             return CollectionState::Disconnected;
         }
 
-        if (! in_array($account->social, $this->manager->supported(), true)) {
+        if (! $this->manager->collects($account)) {
             return CollectionState::Paused;
         }
 

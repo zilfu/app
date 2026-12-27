@@ -29,6 +29,7 @@ Route::middleware(['auth', 'admin'])->prefix('backoffice')->group(function () {
     Route::get('/platforms', [PlatformController::class, 'index'])->name('backoffice.platforms');
     Route::post('/platforms/{platform}', [PlatformController::class, 'update'])->name('backoffice.platforms.update');
     Route::post('/users/{user}/flags/{flag}', [FlagController::class, 'updateForUser'])->whereNumber('user')->name('backoffice.users.flags.update');
+    Route::post('/users/{user}/platforms/{platform}', [PlatformController::class, 'updateForUser'])->whereNumber('user')->name('backoffice.users.platforms.update');
 });
 
 Route::middleware('auth')->post('/backoffice/impersonate/stop', [UserController::class, 'stopImpersonate'])->name('backoffice.impersonate.stop');

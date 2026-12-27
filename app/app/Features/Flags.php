@@ -64,7 +64,7 @@ class Flags
      * Pennant can't count, so this reads its table and only works with the
      * database store.
      *
-     * @param  class-string  $flag
+     * @param  string  $flag  a flag's class or its stored name
      */
     public static function peopleCount(string $flag): int
     {

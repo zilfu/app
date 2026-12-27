@@ -48,7 +48,7 @@ class ImportRecentPosts implements ShouldQueue
     {
         // A platform without OAuth keys is skipped, including the jobs that
         // were already queued.
-        if (! $oauth->isEnabled($this->account->social)) {
+        if (! $oauth->isEnabledFor($this->account)) {
             return;
         }
 

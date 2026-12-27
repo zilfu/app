@@ -13,6 +13,8 @@ use App\Models\OrganizationMember;
 use App\Models\Post;
 use App\Models\User;
 use App\Services\BackofficeProfile;
+use App\Services\OAuth\OAuthManager;
+use App\Services\OAuth\PlatformSwitches;
 use App\Services\PostQuota;
 use App\Services\TeamMembershipManager;
 use Illuminate\Database\Eloquent\Builder;
@@ -107,7 +109,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function show(User $user, BackofficeProfile $profile): Response
+    public function show(User $user, BackofficeProfile $profile, OAuthManager $manager, PlatformSwitches $switches): Response
     {
         $posts = Post::query()->where('posts.user_id', $user->id);
         $spaceIds = $user->spaces()->pluck('id')->all();
@@ -136,6 +138,7 @@ class UserController extends Controller
             ],
             'billing' => $profile->billing($user),
             'flags' => Flags::forUser($user),
+            'platforms' => $switches->forUser($user, $manager->supported()),
             'stats' => [
                 ...$profile->postStats($posts),
                 'spaces' => count($spaceIds),

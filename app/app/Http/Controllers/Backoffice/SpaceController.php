@@ -52,8 +52,8 @@ class SpaceController extends Controller
     {
         $accounts = $space->accounts()
             ->whereNull('disconnected_at')
-            ->whereIn('social', $manager->supported())
-            ->get();
+            ->get()
+            ->filter($manager->collects(...));
 
         $accounts->each(fn (Account $account) => FetchPostAnalytics::dispatch($account));
 

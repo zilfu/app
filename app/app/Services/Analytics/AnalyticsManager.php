@@ -90,15 +90,21 @@ class AnalyticsManager
     }
 
     /**
-     * Get the socials that have a driver and are enabled.
+     * Get every social with a driver, whether or not it is enabled.
      *
      * @return array<int, string>
      */
     public function supported(): array
     {
-        return array_values(array_filter(
-            array_keys($this->drivers),
-            $this->oauth->isEnabled(...),
-        ));
+        return array_keys($this->drivers);
+    }
+
+    /**
+     * Determine if an account's analytics are collected: its social has a
+     * driver and is on for the account's owner.
+     */
+    public function collects(Account $account): bool
+    {
+        return $this->hasDriver($account->social) && $this->oauth->isEnabledFor($account);
     }
 }

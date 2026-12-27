@@ -230,8 +230,10 @@ it('gives every metric a label and a plain-english definition', function (string
 it('keeps a catalogue for a social whose collection is switched off', function () {
     disableSocial('x');
 
-    expect(app(AnalyticsManager::class)->supported())->not->toContain('x')
-        ->and(app(AnalyticsManager::class)->hasDriver('x'))->toBeTrue();
+    $manager = app(AnalyticsManager::class);
+
+    expect($manager->collects(Account::factory()->x()->create()))->toBeFalse()
+        ->and($manager->hasDriver('x'))->toBeTrue();
 
     $set = catalogSetFor('x');
 

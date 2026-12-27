@@ -88,7 +88,7 @@ class ConnectLinkController extends Controller
             'organization_name' => $link->space->organization?->name ?? $link->space->name,
             'inviter_name' => $link->creator->name,
             'expires_at' => $link->expires_at->toIso8601String(),
-            'socials' => $manager->enabled(),
+            'socials' => $manager->enabled($link->space->user),
             'connected' => $connected,
         ]);
     }
@@ -141,7 +141,7 @@ class ConnectLinkController extends Controller
             return redirect()->route('connect.show', $token);
         }
 
-        if (! $manager->isEnabled($social)) {
+        if (! $manager->isEnabled($social, $link->space->user)) {
             $this->recordFailure($social, 'not_enabled');
 
             return redirect()->route('connect.show', $token)

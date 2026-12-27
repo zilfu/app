@@ -18,6 +18,10 @@ function StatusBadge({ platform }: { platform: BackofficePlatform }) {
     return <Badge variant="warning">Missing env</Badge>;
   }
 
+  if (!platform.enabled && platform.people > 0) {
+    return <Badge variant="secondary">Picked users</Badge>;
+  }
+
   return platform.enabled ? (
     <Badge variant="success">Available</Badge>
   ) : (
@@ -48,13 +52,19 @@ function Platforms({ platforms }: Props) {
 
       <div className={cn(PAGE_SHELL_FLUSH_SCROLLER, EDGE_TO_EDGE, "flex flex-col pb-6")}>
         <div className="min-w-0">
-          <Table aria-label="Social platforms" className={cn("min-w-[44rem]", DATA_TABLE_CLASS)}>
+          <Table aria-label="Social platforms" className={cn("min-w-[52rem]", DATA_TABLE_CLASS)}>
             <TableHeader className={DATA_TABLE_HEADER_CLASS}>
               <TableRow>
                 <TableHead className="w-48">Platform</TableHead>
                 <TableHead className="w-36">Status</TableHead>
                 <TableHead>Missing env</TableHead>
-                <TableHead className="w-28 text-right">Enabled</TableHead>
+                <TableHead
+                  className="w-32 text-right"
+                  title="Users it was turned on for from their own page"
+                >
+                  Picked users
+                </TableHead>
+                <TableHead className="w-28 text-right">Everyone</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -86,13 +96,16 @@ function Platforms({ platforms }: Props) {
                     <TableCell className="font-mono text-xs whitespace-normal text-muted-foreground">
                       {platform.missing_env.length > 0 ? platform.missing_env.join(", ") : "—"}
                     </TableCell>
+                    <TableCell className="text-right text-sm text-muted-foreground tabular-nums">
+                      {platform.people}
+                    </TableCell>
                     <TableCell className="text-right">
                       <Switch
                         checked={platform.enabled}
                         onCheckedChange={(checked) => {
                           return setPlatform(platform.id, checked);
                         }}
-                        aria-label={`${name} enabled`}
+                        aria-label={`${name} for everyone`}
                       />
                     </TableCell>
                   </TableRow>
