@@ -39,7 +39,7 @@ export function BioLayout({
 
                 return (
                   <div key={group.label}>
-                    <NavLabel id={labelId} className="sr-only @min-[51rem]:not-sr-only">
+                    <NavLabel id={labelId} className="@max-[51rem]:sr-only">
                       {group.label}
                     </NavLabel>
                     <NavList aria-labelledby={labelId} className="flex-row @min-[51rem]:flex-col">
