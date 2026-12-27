@@ -48,7 +48,8 @@ function defaultSuggestions(): Date[] {
   monday.setHours(9, 0, 0, 0);
   inAnHour.setMinutes(Math.ceil(inAnHour.getMinutes() / 15) * 15, 0, 0);
 
-  return [inAnHour, tomorrow, monday];
+  // On a Sunday, next Monday is tomorrow.
+  return isTomorrow(monday) ? [inAnHour, tomorrow] : [inAnHour, tomorrow, monday];
 }
 
 /**
