@@ -29,7 +29,7 @@ faq:
   - q: Which schedulers don't charge for each user?
     a: "<strong>Zilfu</strong>, <strong>Sendible</strong> and <strong>Postiz</strong> have no limit on people, apart from Postiz's smallest plan. Metricool includes a team from its Advanced plan. Hootsuite charges the full price for every person."
   - q: Is there a free social media scheduler for many accounts?
-    a: "Not as a hosted service, among the tools we checked. Buffer's free plan stops at 3 channels. If you can run a server, <strong>Zilfu</strong> and <strong>Postiz</strong> are open source, and you can host them yourself with no license fee."
+    a: "Not among the 13 tools we compared here. <strong>BrightBean Studio</strong>, which is not in our table, has a free hosted plan without an account limit. Buffer's free plan stops at 3 channels. If you can run a server, <strong>Zilfu</strong> and <strong>Postiz</strong> are open source, and you can host them yourself with no license fee."
 ---
 
 For 100 social accounts, a scheduler costs between $49 and $390 a month. For 10 accounts, it costs between $15 and $149. We checked 13 tools and worked out the monthly bill at five sizes, so you can find yours in one table.

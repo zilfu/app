@@ -118,7 +118,9 @@ Every [plan](/pricing) includes unlimited people and posts, an inbox for comment
 
 BrightBean Studio is the only tool here with a free hosted version for any number of accounts. A post can need a yes from your team, from the client, or from both. Clients approve from a link that works for 30 days. It also has an inbox for comments and private messages.
 
-**Choose something else if** you want to know how the hosted version is paid for. Its page says that it will stay free, but we found no paid plan behind it. When we last read its GitHub page, it had no numbered releases either.
+The company earns money with a paid plan that writes content for you, from $119 a month for each workspace. You don't need it to plan and publish your own posts.
+
+**Choose something else if** you want to host it yourself and prefer numbered releases. When we last read its GitHub page, it had none.
 
 ### TryPost: when you have many accounts
 
@@ -171,7 +173,7 @@ We checked these pages on 27 December 2026. We did not test the other tools ours
 
 - **Postiz.** [Pricing](https://postiz.com/pricing), [approvals](https://docs.postiz.com/general/approvals), [webhooks](https://docs.postiz.com/general/automations/webhooks), [system requirements](https://docs.postiz.com/self-host/installation/system-requirements) and [the API](https://docs.postiz.com/public-api/posts/list).
 - **Zilfu.** [Pricing](/pricing), [approvals](/docs/approvals) and [self-hosting guide](/docs/self-hosting).
-- **BrightBean Studio.** [Hosted version](https://brightbean.xyz/studio) and [GitHub](https://github.com/brightbeanxyz/brightbean-studio).
+- **BrightBean Studio.** [Hosted version](https://brightbean.xyz/studio), [plans](https://brightbean.xyz/pricing/) and [GitHub](https://github.com/brightbeanxyz/brightbean-studio).
 - **TryPost.** [Pricing](https://trypost.it/en/pricing), [approvals](https://docs.trypost.it/knowledge-base/publish/approvals.md) and [GitHub](https://github.com/trypostit/trypost).
 - **OpenPost.** [Pricing](https://openpo.st/pricing) and [GitHub](https://github.com/rodrgds/openpost).
 - **Mixpost.** [Mixpost Cloud](https://mixpost.app/pricing), [licenses for your own server](https://mixpost.app/self-hosted) and [the Lite package](https://packagist.org/packages/inovector/mixpost).

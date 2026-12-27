@@ -7,7 +7,7 @@ related:
   - social-media-automation-tools
 category: Comparison
 published_at: 2026-12-22
-updated_at: 2026-12-26
+updated_at: 2026-12-27
 read_minutes: 8
 author:
   name: Maria
@@ -57,7 +57,7 @@ The software is the easy part. Before you can post from your own server, you nee
 | **Postiz**            | Many networks, large community | More than 30   | No, only comments       | Not listed         | From $29 a month |
 | **TryPost**           | Posts written by AI agents     | 13             | Yes                     | Not listed         | Yes              |
 | **BrightBean Studio** | Agencies that answer messages  | 11, but not X  | Yes, also for clients   | Yes                | Free             |
-| **OpenPost**          | A small server                 | 16             | Not listed              | Yes                | Waiting list     |
+| **OpenPost**          | A small server                 | 16             | Not listed              | Yes                | From $29 a month |
 | **Mixpost**           | People who prefer to pay once  | 5 free, 12 Pro | Pro only                | Pro only           | From $29 a month |
 
 "Not listed" means that we didn't find it in the project's own pages. It may still exist.
@@ -124,7 +124,9 @@ BrightBean Studio has the most complete approvals here. A post can need a yes fr
 
 By default, OpenPost runs in one container and keeps its data in SQLite, so there is no separate database to look after. It covers 16 networks and is strong on open ones, such as Mastodon, Pixelfed, PeerTube and Lemmy. It also has an inbox, analytics, an API and simple image and video editors.
 
-**Choose something else if** you may want to move to a hosted version later. New customers have to join a waiting list.
+There is also a hosted version, from $29 a month for 10 accounts.
+
+**Choose something else if** someone has to approve posts first, or if you post a lot from the hosted version. We found no approval step, and every hosted plan stops at 500 scheduled posts a month.
 
 ### Mixpost: for people who prefer to pay once
 
@@ -146,7 +148,7 @@ This is a short summary and not legal advice.
 
 Host it yourself if you know Docker, if you mostly use Instagram, Facebook, Threads, YouTube or X, and if you want to keep your data on your own server.
 
-Choose a hosted version if you need TikTok or LinkedIn this week, or if nobody on your team wants to look after a server. [Zilfu](/pricing) starts at $19 a month for 10 accounts, with unlimited posts and people, and you can try it for 7 days without a card. Postiz, TryPost, BrightBean Studio and Mixpost have hosted versions too.
+Choose a hosted version if you need TikTok or LinkedIn this week, or if nobody on your team wants to look after a server. [Zilfu](/pricing) starts at $19 a month for 10 accounts, with unlimited posts and people, and you can try it for 7 days without a card. The other five have hosted versions too.
 
 ## How do you choose?
 
@@ -158,13 +160,13 @@ Choose a hosted version if you need TikTok or LinkedIn this week, or if nobody o
 
 ## Sources
 
-We checked these pages on 22 December 2026. For TryPost, BrightBean Studio and OpenPost we used copies of their GitHub pages from October 2026, so they may have added features since.
+We checked these pages on 22 December 2026, and the hosted versions of BrightBean Studio and OpenPost on 27 December. For TryPost, BrightBean Studio and OpenPost we used copies of their GitHub pages from October 2026, so they may have added features since.
 
 - **Zilfu.** [Self-hosting guide](/docs/self-hosting) and [GitHub](https://github.com/zilfu/app).
 - **Postiz.** [GitHub](https://github.com/gitroomhq/postiz-app), [system requirements](https://docs.postiz.com/installation/system-requirements), [documentation](https://docs.postiz.com/llms-full.txt) and [pricing](https://postiz.com/pricing). Stars from [OpenAlternative](https://openalternative.co/categories/business-software/marketing-customer-engagement/social-media-management).
 - **TryPost.** [GitHub](https://github.com/trypostit/trypost) and [guide to self-hosting](https://trypost.it/en/blog/self-host-social-media-scheduler).
-- **BrightBean Studio.** [GitHub](https://github.com/brightbeanxyz/brightbean-studio).
-- **OpenPost.** [GitHub](https://github.com/rodrgds/openpost).
+- **BrightBean Studio.** [GitHub](https://github.com/brightbeanxyz/brightbean-studio) and [plans](https://brightbean.xyz/pricing/).
+- **OpenPost.** [GitHub](https://github.com/rodrgds/openpost) and [pricing](https://openpo.st/pricing).
 - **Mixpost.** [Self-hosted licenses](https://mixpost.app/self-hosted), [pricing](https://mixpost.app/pricing) and [the Lite package](https://packagist.org/packages/inovector/mixpost).
 - **X.** [API pricing](https://docs.x.com/x-api/getting-started/pricing).
 - **YouTube.** [API revision history](https://developers.google.com/youtube/data/revision_history), entry of 2 November 2026, checked on 24 December 2026.
