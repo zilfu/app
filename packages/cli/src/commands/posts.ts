@@ -49,12 +49,13 @@ const COMMENT_LIMITS: Record<string, number> = {
   instagram: 2200,
   facebook: 8000,
   linkedin: 1250,
+  bluesky: 300,
 };
 
 const COMMENT_FALLBACK_LIMIT = 500;
 
 /** The platforms where a comment can follow the post. */
-const REPLY_CAPABLE = new Set(["threads", "instagram", "facebook", "linkedin"]);
+const REPLY_CAPABLE = new Set(["threads", "instagram", "facebook", "linkedin", "bluesky"]);
 
 /** The platforms that refuse a post without media. */
 const MEDIA_REQUIRED = new Set(["instagram", "tiktok", "pinterest"]);
@@ -768,7 +769,7 @@ const create = defineCommand({
     comment: {
       type: "string",
       description:
-        "First comment to post after publishing (threads, instagram, facebook and linkedin only). Requires --comment-delay",
+        "First comment to post after publishing (threads, instagram, facebook, linkedin and bluesky only). Requires --comment-delay",
     },
     "comment-delay": {
       type: "string",

@@ -15,6 +15,7 @@ it('builds the profile url from the username on handle-based platforms', functio
     ['pinterest', 'acmekitchen', 'https://www.pinterest.com/acmekitchen/'],
     ['youtube', 'acmekitchen', 'https://www.youtube.com/@acmekitchen'],
     ['x', 'acmekitchen', 'https://x.com/acmekitchen'],
+    ['bluesky', 'acmekitchen.bsky.social', 'https://bsky.app/profile/acmekitchen.bsky.social'],
 ]);
 
 it('addresses a youtube channel by id only when the handler is the channel id', function () {

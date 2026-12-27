@@ -457,7 +457,7 @@ it('shares exactly the socials whose keys are set as connect_socials', function 
         ->withCookie('space_id', (string) $space->id)
         ->get('/posts')
         ->assertInertia(fn ($page) => $page
-            ->where('connect_socials', ['threads', 'tiktok', 'facebook', 'instagram', 'pinterest', 'linkedin', 'x']));
+            ->where('connect_socials', ['threads', 'tiktok', 'facebook', 'instagram', 'pinterest', 'linkedin', 'x', 'bluesky']));
 });
 
 it('reconnects an existing X account when X authorizes the same profile', function () {

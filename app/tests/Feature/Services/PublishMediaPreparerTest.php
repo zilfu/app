@@ -463,3 +463,24 @@ it('does not reuse a derivative made before a height cap was added', function ()
     expect($new->path)->not->toBe($old->path)
         ->and($new->height)->toBe(1080);
 });
+
+it('leaves the hidden details of a photo out of what bluesky gets', function () {
+    $media = storedImage();
+    $exif = "Exif\0\0MM\0*\0\0\0\x08\0\0\0\0\0\0GPS-POSITION";
+    $photo = Storage::disk('s3')->get($media->path);
+    $photo = substr($photo, 0, 2)."\xFF\xE1".pack('n', strlen($exif) + 2).$exif.substr($photo, 2);
+    Storage::disk('s3')->put($media->path, $photo);
+
+    $published = app(PublishMediaPreparer::class)->prepare(collect([$media]), 'bluesky')->first();
+
+    expect($photo)->toContain('GPS-POSITION')
+        ->and($published->path)->not->toBe($media->path)
+        ->and(Storage::disk('s3')->get($published->path))->not->toContain('GPS-POSITION')
+        ->and($published->only('width', 'height'))->toBe(['width' => 1200, 'height' => 900]);
+});
+
+it('sends a png to bluesky as it is, so it stays see-through', function () {
+    $media = storedPng();
+
+    expect(app(PublishMediaPreparer::class)->prepare(collect([$media]), 'bluesky')->first()->path)->toBe($media->path);
+});

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { characterLimitForSocial } from "./capabilities";
 import {
   accountSupportsScheduledComment,
+  characterCountForSocial,
+  characterLimitForSocial,
   commentLimitAcrossSocials,
   commentLimitForSocial,
   replyCapableSocialsSentence,
@@ -88,7 +89,9 @@ describe("commentLimitAcrossSocials", () => {
 
 describe("replyCapableSocialsSentence", () => {
   it("names every network that takes a comment", () => {
-    expect(replyCapableSocialsSentence()).toBe("Threads, Instagram, Facebook, and LinkedIn");
+    expect(replyCapableSocialsSentence()).toBe(
+      "Threads, Instagram, Facebook, LinkedIn, and Bluesky",
+    );
   });
 });
 
@@ -97,4 +100,9 @@ it("uses the photo caption limit only for TikTok photos", () => {
   expect(characterLimitForSocial("tiktok", [{ type: "video" }])).toBe(2200);
   expect(characterLimitForSocial("tiktok")).toBe(2200);
   expect(characterLimitForSocial("instagram", [{ type: "image" }])).toBe(2200);
+});
+
+it("counts an emoji as one character on Bluesky only", () => {
+  expect(characterCountForSocial("👨‍👩‍👧", "bluesky")).toBe(1);
+  expect(characterCountForSocial("👨‍👩‍👧", "threads")).toBe(8);
 });

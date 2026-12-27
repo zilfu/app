@@ -10,7 +10,7 @@ function validateSocial(mixed $value): \Illuminate\Validation\Validator
 
 it('passes for each known platform', function (string $social) {
     expect(validateSocial($social)->errors()->has('social'))->toBeFalse();
-})->with(['threads', 'x', 'instagram', 'linkedin', 'tiktok', 'facebook', 'pinterest', 'youtube']);
+})->with(['threads', 'x', 'instagram', 'linkedin', 'tiktok', 'facebook', 'pinterest', 'youtube', 'bluesky']);
 
 it('fails for unknown platforms', function () {
     expect(validateSocial('mastodon')->errors()->first('social'))

@@ -1,4 +1,5 @@
 import type { Account, AccountCapability } from "@/shared/types";
+import { graphemeCount } from "./grapheme-count";
 import { platformNetworkName, type PlatformId } from "./registry";
 import { xCharacterCount } from "./x-character-count";
 
@@ -8,6 +9,7 @@ export const REPLY_CAPABLE_SOCIALS = [
   "instagram",
   "facebook",
   "linkedin",
+  "bluesky",
 ] as const satisfies readonly PlatformId[];
 
 export function supportsScheduledComment(social: string): boolean {
@@ -68,6 +70,7 @@ export const CHARACTER_LIMITS: Partial<Record<PlatformId, number>> = {
   facebook: 63206,
   pinterest: 500,
   youtube: 5000,
+  bluesky: 300,
 };
 
 export function characterLimitForSocial(
@@ -82,7 +85,11 @@ export function characterLimitForSocial(
 }
 
 export function characterCountForSocial(value: string, social?: string): number {
-  return social === "x" ? xCharacterCount(value) : value.length;
+  if (social === "x") {
+    return xCharacterCount(value);
+  }
+
+  return social === "bluesky" ? graphemeCount(value) : value.length;
 }
 
 /** The most characters of a comment. Mirrors App\Rules\CommentContentLength::LIMITS. */
@@ -91,6 +98,7 @@ export const COMMENT_LIMITS: Partial<Record<PlatformId, number>> = {
   instagram: 2200,
   facebook: 8000,
   linkedin: 1250,
+  bluesky: 300,
 };
 
 /** The lowest limit. */

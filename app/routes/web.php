@@ -16,6 +16,7 @@ use App\Http\Controllers\Bio\BioPageController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\OAuth\AccountImportController;
+use App\Http\Controllers\OAuth\BlueskyClientMetadataController;
 use App\Http\Controllers\OAuth\ConnectLinkController;
 use App\Http\Controllers\OAuth\OAuthController;
 use App\Http\Controllers\Reports\PublicReportController;
@@ -141,6 +142,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/dev/product-tour/reset', [DevToolsController::class, 'resetProductTour'])->name('dev.product-tour.reset');
     Route::get('/oauth/redirect', [OAuthController::class, 'redirect'])->middleware(['space', 'writer', 'throttle:oauth'])->name('oauth.redirect');
 });
+
+/**
+ * How Bluesky knows this app. Changing the address disconnects every account.
+ */
+Route::get('/oauth-client-metadata.json', BlueskyClientMetadataController::class)->name('bluesky.client-metadata');
 
 /**
  * The OAuth callback and page picker, which clients use without a Zilfu login.

@@ -6,6 +6,7 @@ use App\Enums\MediaType;
 use App\Enums\PostStatus;
 use App\Models\Post;
 use App\Models\User;
+use App\Rules\BlueskyMedia;
 use App\Rules\PlatformContentLength;
 use App\Rules\StoryShape;
 use App\Rules\TikTokPhotoTitle;
@@ -69,6 +70,11 @@ class UpdatePostRules
 
         if (in_array($social, ['pinterest', 'instagram', 'tiktok'], true) && array_key_exists('media', $input)) {
             $rules['media'] = ['required', 'array'];
+        }
+
+        if ($social === 'bluesky') {
+            $rules['media'][] = new BlueskyMedia($social);
+            $rules['children.*.media'][] = new BlueskyMedia($social);
         }
 
         if ($social === 'youtube') {
