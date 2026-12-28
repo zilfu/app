@@ -1,48 +1,19 @@
-import { Button } from "@zilfu/design/button";
-import { cn } from "@zilfu/design/utils";
-import {
-  ArrowRight,
-  CalendarDays,
-  ChartNoAxesColumn,
-  CircleCheck,
-  Code,
-  Eye,
-  Inbox,
-  Layers,
-  LayoutGrid,
-  Link as LinkIcon,
-  MapPin,
-  MessageSquare,
-  Minus,
-  Plus,
-  Store,
-  UserRound,
-  Users,
-} from "lucide-react";
-import { useState } from "react";
-import type { IconType } from "react-icons";
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaLinkedinIn,
-  FaPinterestP,
-  FaThreads,
-  FaTiktok,
-  FaXTwitter,
-} from "react-icons/fa6";
 import { Link } from "react-router";
-import { FinalCta } from "~/components/final-cta";
-import { appUrl } from "~/data/docs";
-import { openGraphImage, siteOrigin } from "~/lib/meta";
+import { FeaturePage, Hero, Stage } from "~/components/page/feature-page";
+import { Window } from "~/components/page/visuals";
+import { Note, Paper, PostRow } from "~/components/ui/mock";
+import { NetworkIcon } from "~/components/ui/network-icon";
+import { Heading, Section } from "~/components/ui/section";
+import { Phone, Photo } from "~/components/ui/shot";
+import type { PageHandle } from "~/layouts/app-layout";
+import { pageMeta } from "~/lib/page-meta";
+
+export const handle: PageHandle = { hour: "noon" };
 
 const pageTitle = "Social Media Scheduler for Businesses with Multiple Accounts | Zilfu";
 
 const description =
   "Manage every store, location and brand profile in one place. Schedule across multiple Instagram, Facebook and TikTok accounts, add colleagues free, and give the owner sign-off. From $19/mo.";
-
-const url = `${siteOrigin}/for/business`;
-
-const image = openGraphImage("/for/business");
 
 const faq = [
   {
@@ -82,592 +53,197 @@ const faq = [
 ];
 
 export function meta() {
-  return [
-    { title: pageTitle },
-    { name: "description", content: description },
-    { name: "robots", content: "index,follow" },
-    { tagName: "link", rel: "canonical", href: url },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: url },
-    { property: "og:site_name", content: "Zilfu" },
-    { property: "og:image", content: image },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: pageTitle },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Zilfu", item: `${siteOrigin}/` },
-          { "@type": "ListItem", position: 2, name: "For business", item: url },
-        ],
-      },
-    },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: faq.map((item) => {
-          return {
-            "@type": "Question",
-            name: item.question,
-            acceptedAnswer: { "@type": "Answer", text: item.answer },
-          };
-        }),
-      },
-    },
-  ];
-}
-
-const link = "underline decoration-muted-foreground/40 underline-offset-4 hover:text-foreground";
-
-function Ctas() {
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <Button asChild size="lg" className="px-4">
-        <a href={appUrl("/signup")}>
-          Get started
-          <ArrowRight aria-hidden />
-        </a>
-      </Button>
-      <Button asChild size="lg" variant="outline" className="px-4">
-        <a href="#count">Count your accounts</a>
-      </Button>
-    </div>
-  );
-}
-
-const handles: { icon: IconType; name: string }[] = [
-  { icon: FaInstagram, name: "@atlas.downtown" },
-  { icon: FaInstagram, name: "@atlas.harbor" },
-  { icon: FaFacebookF, name: "Atlas Coffee Downtown" },
-  { icon: FaFacebookF, name: "Atlas Coffee Harbor" },
-  { icon: FaTiktok, name: "@atlascoffee" },
-];
-
-function Converge() {
-  return (
-    <figure
-      className="mx-auto flex max-w-3xl flex-col items-center gap-4 sm:flex-row sm:items-stretch sm:gap-0"
-      aria-hidden
-    >
-      <ul className="grid w-full max-w-xs shrink-0 grid-rows-5 sm:w-64">
-        {handles.map((handle) => {
-          const Icon = handle.icon;
-
-          return (
-            <li key={handle.name} className="py-1">
-              <span className="flex items-center gap-2.5 rounded-full border bg-background py-1.5 pr-4 pl-1.5 text-left text-sm">
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
-                  <Icon className="size-3.5" />
-                </span>
-                <span className="truncate">{handle.name}</span>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        className="hidden min-h-full flex-1 text-border sm:block"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      >
-        {[10, 30, 50, 70, 90].map((y) => {
-          return (
-            <path key={y} d={`M0 ${y} C55 ${y} 45 50 100 50`} vectorEffect="non-scaling-stroke" />
-          );
-        })}
-      </svg>
-
-      <ArrowRight className="size-5 rotate-90 text-muted-foreground sm:hidden" />
-
-      <div className="flex shrink-0 items-center self-center">
-        <div className="rounded-3xl border bg-background p-5 text-left shadow-sm">
-          <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <Store className="size-5" />
-          </span>
-          <p className="mt-4 font-medium">Atlas Coffee</p>
-          <p className="text-sm text-muted-foreground">5 accounts · 1 workspace</p>
-          <p className="mt-3 flex gap-1.5">
-            {[FaInstagram, FaFacebookF, FaTiktok].map((Icon, index) => {
-              return (
-                <span
-                  key={index}
-                  className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary"
-                >
-                  <Icon className="size-3.5" />
-                </span>
-              );
-            })}
-          </p>
-        </div>
-      </div>
-    </figure>
-  );
-}
-
-const pains = [
-  "Each of our accounts is separate. I'm managing five profiles across three networks.",
-  "I want a colleague to help schedule without a seat fee or sharing passwords.",
-  "The owner wants to see the plan and sign off, but not touch the accounts.",
-  "Enterprise tools are overkill and overpriced for a team our size.",
-];
-
-// Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
-const plans = [
-  { name: "Pro", limit: 10, price: 19 },
-  { name: "Growth", limit: 30, price: 39 },
-  { name: "Business", limit: 100, price: 79 },
-  { name: "Scale", limit: 300, price: 179 },
-];
-
-const networks: { name: string; icon: IconType; start: number }[] = [
-  { name: "Instagram", icon: FaInstagram, start: 2 },
-  { name: "Facebook", icon: FaFacebookF, start: 2 },
-  { name: "TikTok", icon: FaTiktok, start: 1 },
-  { name: "LinkedIn", icon: FaLinkedinIn, start: 0 },
-  { name: "Pinterest", icon: FaPinterestP, start: 0 },
-  { name: "Threads", icon: FaThreads, start: 0 },
-  { name: "X", icon: FaXTwitter, start: 0 },
-];
-
-function Stepper({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  const button =
-    "grid size-8 place-items-center rounded-full border bg-background text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40 disabled:hover:text-muted-foreground";
-
-  return (
-    <span className="flex items-center gap-2">
-      <button
-        type="button"
-        className={button}
-        disabled={value === 0}
-        aria-label={`Remove a ${label} account`}
-        onClick={() => {
-          onChange(Math.max(0, value - 1));
-        }}
-      >
-        <Minus className="size-3.5" />
-      </button>
-      <span className="w-7 text-center text-lg font-semibold tabular-nums">{value}</span>
-      <button
-        type="button"
-        className={button}
-        disabled={value === 99}
-        aria-label={`Add a ${label} account`}
-        onClick={() => {
-          onChange(Math.min(99, value + 1));
-        }}
-      >
-        <Plus className="size-3.5" />
-      </button>
-    </span>
-  );
-}
-
-function Counter() {
-  const [counts, setCounts] = useState(
-    networks.map((network) => {
-      return network.start;
-    }),
-  );
-
-  const total = counts.reduce((sum, count) => {
-    return sum + count;
-  }, 0);
-
-  const used = counts.filter((count) => {
-    return count > 0;
-  }).length;
-
-  const plan = plans.find((candidate) => {
-    return total <= candidate.limit;
+  return pageMeta({
+    title: pageTitle,
+    description,
+    path: "/for/business",
+    crumbs: [{ name: "For business", path: "/for/business" }],
+    faq,
   });
-
-  return (
-    <div className="grid overflow-hidden rounded-[2rem] border lg:grid-cols-[3fr_2fr]">
-      <ul className="divide-y p-3 sm:p-5">
-        {networks.map((network, index) => {
-          const Icon = network.icon;
-          const count = counts[index];
-
-          return (
-            <li key={network.name} className="flex items-center gap-4 px-2 py-3 sm:px-4">
-              <span
-                className={cn(
-                  "grid size-10 shrink-0 place-items-center rounded-xl transition-colors",
-                  count > 0 ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
-                )}
-              >
-                <Icon className="size-4" />
-              </span>
-              <span className="flex-1 font-medium">{network.name}</span>
-              <Stepper
-                label={network.name}
-                value={count}
-                onChange={(value) => {
-                  setCounts(
-                    counts.map((current, position) => {
-                      return position === index ? value : current;
-                    }),
-                  );
-                }}
-              />
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className="flex flex-col bg-muted/40 p-7 sm:p-10" aria-live="polite">
-        <p className="text-sm text-muted-foreground">You're running</p>
-        <p className="mt-2 text-3xl font-semibold tracking-tight text-balance">
-          {total} {total === 1 ? "profile" : "profiles"} across {used}{" "}
-          {used === 1 ? "network" : "networks"}
-        </p>
-        <ul className="mt-8 space-y-2.5 text-sm text-muted-foreground">
-          {["One login for all of them", "Unlimited colleagues, $0 each", "Unlimited posts"].map(
-            (item) => {
-              return (
-                <li key={item} className="flex gap-3">
-                  <CircleCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                  {item}
-                </li>
-              );
-            },
-          )}
-        </ul>
-
-        {plan ? (
-          <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-10">
-            <p className="text-sm text-muted-foreground">
-              {plan.name} plan,
-              <br />
-              up to {plan.limit} accounts
-            </p>
-            <p className="text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">
-              ${plan.price}
-              <span className="text-base font-normal text-muted-foreground">/mo</span>
-            </p>
-          </div>
-        ) : (
-          <div className="mt-auto pt-10">
-            <p className="text-2xl font-semibold tracking-tight">Over 300 accounts?</p>
-            <p className="mt-2 text-muted-foreground">
-              <a href="mailto:info@zilfu.app" className={link}>
-                Email us
-              </a>{" "}
-              and we'll set you up.
-            </p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
 }
 
-const roles = [
-  {
-    icon: UserRound,
-    who: "You",
-    headline: "Run the whole thing.",
-    items: [
-      "Every account and workspace",
-      "Weekly time slots",
-      "Invite the team and set their roles",
-    ],
-  },
-  {
-    icon: Users,
-    who: "A colleague or store manager",
-    headline: "Help, without your password.",
-    items: ["Create, edit and publish posts", "Only the stores you choose", "Remove them any time"],
-  },
-  {
-    icon: Eye,
-    who: "The owner",
-    headline: "See it all. Sign off. Touch nothing.",
-    items: [
-      "Schedule and analytics in view",
-      "Approve or request changes",
-      "No edit, publish or delete",
-    ],
-  },
+const week = [
+  ["espresso", "New beans are in", "Mon 8:30"],
+  ["tulip", "How we steam oat milk", "Tue 9:00"],
+  ["swirl", "Rolls out of the oven at 8", "Wed 8:00"],
+  ["glasses", "Meet Sam, on the bar since June", "Thu 12:15"],
+  ["loaf", "Friday loaves. Forty of them", "Fri 7:30"],
+] as const;
+
+const people = [
+  ["You", "Run the whole thing.", "Every account, every shop, the posting times and who gets in."],
+  [
+    "A colleague",
+    "Help, without your password.",
+    "They write and schedule for the shops you choose. Take them off any time.",
+  ],
+  [
+    "The owner",
+    "See it all. Sign off. Touch nothing.",
+    "They read the plan, tap approve and check the numbers. They can't break a thing.",
+  ],
 ];
 
-const splits = [
-  {
-    icon: Layers,
-    title: "One workspace, every location",
-    body: "Every store's accounts side by side, one calendar, one post sent to all of them at once.",
-    groups: [["Downtown", "Harbor", "Airport"]],
-  },
-  {
-    icon: MapPin,
-    title: "A workspace per location",
-    body: "Each store keeps its own calendar and bio link page. Switch between them in a click.",
-    groups: [["Downtown"], ["Harbor"], ["Airport"]],
-  },
-];
-
-const included = [
-  { icon: CalendarDays, title: "Scheduling", path: "/features/scheduling" },
-  { icon: CircleCheck, title: "Approvals", path: "/features/approvals" },
-  { icon: ChartNoAxesColumn, title: "Analytics", path: "/features/analytics" },
-  { icon: LayoutGrid, title: "Multiple accounts", path: "/features/multiple-accounts" },
-  { icon: LinkIcon, title: "Link in bio", path: "/features/link-in-bio" },
-  { icon: MessageSquare, title: "First comment", path: "/features/first-comment" },
-  { icon: Inbox, title: "Social inbox", path: "/features/inbox" },
-  { icon: Code, title: "API and MCP", path: "/features/api" },
-];
+const link = "font-medium text-azure underline-offset-4 hover:underline";
 
 export default function Page() {
   return (
-    <>
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section className="pt-16 text-center sm:pt-24">
-          <p className="text-sm text-muted-foreground">Zilfu for business</p>
-          <h1 className="mx-auto mt-5 max-w-4xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            Five logins became one.{" "}
-            <span className="text-muted-foreground">Every account, in one place.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Run every store, location and brand profile from a single workspace. Let a colleague
-            help without buying a seat, give the owner the final sign-off, and keep it all on one
-            flat plan.
-          </p>
-          <div className="mt-10">
-            <Ctas />
-          </div>
-          <div className="mt-16 sm:mt-20">
-            <Converge />
-          </div>
-          <p className="mx-auto mt-14 max-w-3xl text-left leading-7 text-pretty text-muted-foreground sm:text-center">
-            Zilfu lets a business manage several social accounts, including multiple Instagram,
-            Facebook and TikTok profiles for different stores or brands, from one workspace,
-            composed and scheduled together. Every plan includes unlimited colleagues with no
-            per-seat charge, and the owner can sign off on posts before they publish, from
-            $19/month.
-          </p>
-        </section>
-
-        <section className="py-24 sm:py-32">
-          <h2 className="text-center text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            The everyday friction. <span className="text-muted-foreground">Sound familiar?</span>
-          </h2>
-          <ul className="mx-auto mt-14 grid max-w-5xl gap-4 sm:grid-cols-2">
-            {pains.map((pain) => {
-              return (
-                <li key={pain} className="rounded-[1.75rem] bg-muted/40 p-7 sm:p-8">
-                  <p className="text-xl/[1.35] font-medium tracking-tight text-balance text-muted-foreground">
-                    <span className="mr-1 text-primary" aria-hidden>
-                      &ldquo;
-                    </span>
-                    {pain}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section id="count" className="scroll-mt-24 pb-24 sm:pb-32">
-          <h2 className="text-center text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            Count your accounts. <span className="text-muted-foreground">That's your price.</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-center text-lg text-pretty text-muted-foreground">
-            As many profiles per network as you really have. No social sets, no per-network fees.
-          </p>
-          <div className="mt-14">
-            <Counter />
-          </div>
-        </section>
-
-        <section className="pb-24 sm:pb-32">
-          <h2 className="text-center text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            Three people, one plan.{" "}
-            <span className="text-muted-foreground">Nobody pays for a seat.</span>
-          </h2>
-          <ul className="mt-14 grid gap-4 md:grid-cols-3">
-            {roles.map((role) => {
-              const Icon = role.icon;
-
-              return (
-                <li key={role.who} className="flex flex-col rounded-[1.75rem] border p-7 sm:p-8">
-                  <span className="flex items-center justify-between gap-4">
-                    <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
-                      <Icon className="size-5" aria-hidden />
-                    </span>
-                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium tabular-nums">
-                      $0 / seat
-                    </span>
-                  </span>
-                  <p className="mt-6 text-sm font-semibold text-primary">{role.who}</p>
-                  <p className="mt-2 text-2xl/[1.2] font-semibold tracking-tight text-balance">
-                    {role.headline}
-                  </p>
-                  <ul className="mt-6 space-y-2.5 text-muted-foreground">
-                    {role.items.map((item) => {
-                      return (
-                        <li key={item} className="flex gap-3">
-                          <CircleCheck className="mt-1 size-4 shrink-0 text-primary" aria-hidden />
-                          {item}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-pretty text-muted-foreground">
-            Everyone has a role, and opens all your workspaces or only some. More on{" "}
-            <Link to="/features/team" className={link}>
-              team & roles
-            </Link>
-            .
-          </p>
-        </section>
-
-        <section className="pb-24 sm:pb-32">
-          <div className="rounded-[2rem] border border-primary/20 bg-linear-160 from-primary/15 via-primary/5 to-transparent p-8 sm:p-14">
-            <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              More than one location?{" "}
-              <span className="text-muted-foreground">Split it the way you run it.</span>
-            </h2>
-            <p className="mt-4 max-w-xl text-lg text-pretty text-muted-foreground">
-              Workspaces are unlimited on every plan, so the layout is your call, not your bill's.
-            </p>
-            <div className="mt-12 grid gap-4 md:grid-cols-2">
-              {splits.map((split) => {
-                const Icon = split.icon;
-
+    <FeaturePage
+      hero={
+        <Hero
+          title="Post all week."
+          rest="Sit down once."
+          lead="You didn't open a shop to think up posts on your phone. Write the week in one go, pick the days, and Zilfu publishes to Instagram, Facebook, TikTok and more while you serve customers."
+        >
+          <div
+            className="relative isolate h-[36rem] overflow-hidden rounded-3xl sm:h-[42rem] sm:rounded-4xl"
+            aria-hidden
+          >
+            <Photo name="cafe" className="absolute inset-0 -z-10 size-full" />
+            <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/70 via-black/20 to-black/10" />
+            <div className="absolute inset-x-4 bottom-4 grid grid-cols-1 gap-2.5 text-left sm:right-auto sm:bottom-10 sm:left-10 sm:w-[27rem]">
+              {week.map(([photo, text, time], index) => {
                 return (
-                  <div key={split.title} className="rounded-[1.5rem] bg-background/60 p-7">
-                    <div className="flex flex-wrap gap-2" aria-hidden>
-                      {split.groups.map((group, index) => {
-                        return (
-                          <span
-                            key={index}
-                            className="flex flex-wrap gap-1.5 rounded-2xl border border-dashed border-primary/40 p-1.5"
-                          >
-                            {group.map((store) => {
-                              return (
-                                <span
-                                  key={store}
-                                  className="flex items-center gap-1.5 rounded-full bg-muted py-1 pr-3 pl-1.5 text-xs"
-                                >
-                                  <Store className="size-3.5 text-primary" />
-                                  {store}
-                                </span>
-                              );
-                            })}
-                          </span>
-                        );
-                      })}
-                    </div>
-                    <h3 className="mt-8 flex items-center gap-2 font-semibold">
-                      <Icon className="size-4 text-primary" aria-hidden />
-                      {split.title}
-                    </h3>
-                    <p className="mt-2 leading-7 text-pretty text-muted-foreground">{split.body}</p>
-                  </div>
+                  <PostRow
+                    key={text}
+                    photo={photo}
+                    text={text}
+                    time={time}
+                    on={index % 2 ? ["tiktok", "instagram"] : ["instagram", "facebook"]}
+                    state={index === 0 ? "posted" : "approved"}
+                  />
                 );
               })}
+              <Note className="mt-1">Written on Sunday, in 40 minutes</Note>
             </div>
           </div>
-        </section>
-
-        <section className="pb-24 sm:pb-32">
-          <h2 className="text-center text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            One flat plan. <span className="text-muted-foreground">Every feature.</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-center text-lg text-pretty text-muted-foreground">
-            Plans change how many accounts you can connect. Nothing else.
-          </p>
-          <ul className="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4">
-            {included.map((feature) => {
-              const Icon = feature.icon;
-
-              return (
-                <li key={feature.path}>
-                  <Link
-                    to={feature.path}
-                    className="group flex h-full flex-col gap-6 rounded-2xl border p-5 transition-colors hover:bg-muted/40"
-                  >
-                    <Icon className="size-5 text-primary" aria-hidden />
-                    <span className="flex items-center justify-between gap-2 font-medium">
-                      {feature.title}
-                      <ArrowRight
-                        className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                        aria-hidden
-                      />
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mx-auto mt-10 max-w-2xl text-center text-pretty text-muted-foreground">
-            Comparing options? See Zilfu vs{" "}
-            <Link to="/vs/buffer" className={link}>
-              Buffer
-            </Link>
-            ,{" "}
-            <Link to="/vs/later" className={link}>
-              Later
-            </Link>{" "}
-            and{" "}
-            <Link to="/vs/metricool" className={link}>
-              Metricool
-            </Link>
-            . Managing social for clients?{" "}
-            <Link to="/for/agencies" className={link}>
-              Zilfu for agencies
-            </Link>
-            .
-          </p>
-        </section>
-
-        <section className="pb-24 sm:pb-32">
-          <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
-            Your questions, <span className="text-muted-foreground">answered.</span>
-          </h2>
-          <div className="mx-auto mt-14 max-w-4xl border-t">
-            {faq.map((item, index) => {
-              return (
-                <details key={item.question} open={index === 0} className="group border-b">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-7 text-xl font-medium tracking-tight text-muted-foreground transition-colors group-open:text-foreground hover:text-foreground sm:text-2xl [&::-webkit-details-marker]:hidden">
-                    {item.question}
-                    <Plus
-                      className="size-5 shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none"
-                      aria-hidden
-                    />
-                  </summary>
-                  <p className="-mt-2 max-w-2xl pb-8 text-lg leading-8 text-pretty text-muted-foreground">
-                    {item.answer}
-                  </p>
-                </details>
-              );
-            })}
-          </div>
-        </section>
-      </main>
-      <FinalCta />
-    </>
+        </Hero>
+      }
+      blocks={[
+        {
+          title: "When the shop gets busy, posting is the first thing to stop.",
+          body: "So take it out of the busy part. Set your posting times once, fill them in one sitting and let the week run. If a post can't go out, you get an email.",
+          points: ["All your accounts in one calendar", "Unlimited posts on every plan"],
+          link: { label: "How scheduling works", to: "/features/scheduling" },
+          visual: <Window name="calendar-grid" hour="dawn" />,
+        },
+        {
+          title: "Two shops, or twelve. One login.",
+          body: "Keep every location in one workspace and post to all of them at once. Or give each shop its own calendar and its own bio page. Workspaces are unlimited, so split it the way you run it.",
+          link: { label: "Multiple accounts", to: "/features/multiple-accounts" },
+          visual: (
+            <Stage hour="noon" className="grid place-items-center px-4 py-8 sm:h-[30rem]">
+              <ul className="grid w-full max-w-md gap-3 text-left">
+                {(
+                  [
+                    ["Downtown", "cafe", 4],
+                    ["Harbor", "oak", 3],
+                    ["Airport", "shot", 2],
+                  ] as const
+                ).map(([shop, photo, count]) => {
+                  return (
+                    <li key={shop}>
+                      <Paper className="flex items-center gap-4 rounded-3xl p-4">
+                        <Photo name={photo} className="size-13 rounded-2xl sm:size-16" />
+                        <span className="flex-1">
+                          <span className="block text-lg font-semibold tight sm:text-xl">
+                            {shop}
+                          </span>
+                          <span className="text-slate">{count} accounts</span>
+                        </span>
+                        <span className="flex gap-1.5">
+                          {(["instagram", "facebook", "tiktok", "threads"] as const)
+                            .slice(0, count)
+                            .map((key) => {
+                              return <NetworkIcon key={key} name={key} />;
+                            })}
+                        </span>
+                      </Paper>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Stage>
+          ),
+        },
+        {
+          title: "The owner says yes from the sofa.",
+          body: "Send the week for approval. The owner opens a link, reads the posts and taps approve. Nothing goes out before that, and nothing gets edited behind your back.",
+          link: { label: "Approvals", to: "/features/approvals" },
+          visual: (
+            <Stage hour="dusk" className="h-[27rem] sm:h-[32rem]">
+              <Phone
+                name="approve"
+                alt=""
+                className="absolute top-10 left-1/2 w-64 -translate-x-1/2 text-left sm:w-72"
+              />
+            </Stage>
+          ),
+        },
+      ]}
+      swaps={{
+        title: "You know this week.",
+        rest: "Here's the other one.",
+        rows: [
+          ["Five profiles, three apps, one tired thumb.", "Every account in one calendar."],
+          ["Sharing the password so a colleague can help.", "They get their own login, for $0."],
+          ["Showing the owner screenshots of what's planned.", "They open it and approve it."],
+          ["Paying for enterprise software you use a tenth of.", "$19 a month, all of it useful."],
+          [
+            "Posting at closing time, when nobody's looking.",
+            "It goes out at the hour you picked.",
+          ],
+        ],
+      }}
+      faq={faq}
+      faqTitle="Shopkeepers ask."
+      related={[
+        "/features/scheduling",
+        "/features/inbox",
+        "/features/link-in-bio",
+        "/features/analytics",
+      ]}
+      final={{
+        title: "Give it one evening.",
+        rest: "Get the week back.",
+        lead: "Connect your accounts, write five posts and go back to the shop. Seven days free, no card.",
+      }}
+    >
+      <Section>
+        <Heading title="Three people. One plan." rest="Nobody pays for a seat." />
+        <ul className="mt-10 grid gap-3 md:grid-cols-3">
+          {people.map(([who, title, text]) => {
+            return (
+              <li key={who} className="flex flex-col rounded-3xl bg-mist p-7 sm:min-h-72 sm:p-8">
+                <p className="flex justify-between font-medium text-slate">
+                  {who} <span className="text-azure">$0</span>
+                </p>
+                <h3 className="mt-auto pt-10 text-[1.75rem] heading">{title}</h3>
+                <p className="mt-2.5 leading-relaxed text-pretty text-slate">{text}</p>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-8 leading-relaxed text-pretty text-slate">
+          Comparing options? See Zilfu next to{" "}
+          <Link to="/vs/buffer" className={link}>
+            Buffer
+          </Link>
+          ,{" "}
+          <Link to="/vs/later" className={link}>
+            Later
+          </Link>{" "}
+          and{" "}
+          <Link to="/vs/metricool" className={link}>
+            Metricool
+          </Link>
+          . Managing social for clients? See{" "}
+          <Link to="/for/agencies" className={link}>
+            Zilfu for agencies
+          </Link>
+          .
+        </p>
+      </Section>
+    </FeaturePage>
   );
 }

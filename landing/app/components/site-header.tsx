@@ -1,291 +1,269 @@
-import { Button } from "@zilfu/design/button";
 import { cn } from "@zilfu/design/utils";
-import {
-  CalendarDays,
-  ChartNoAxesColumn,
-  ChevronDown,
-  ChevronRight,
-  CircleCheck,
-  Code,
-  Inbox,
-  LayoutGrid,
-  Link as LinkIcon,
-  Menu,
-  MessageSquare,
-  Send,
-  Sparkles,
-  Users,
-} from "lucide-react";
-import {
-  FaFacebookF,
-  FaGithub,
-  FaInstagram,
-  FaLinkedinIn,
-  FaPinterestP,
-  FaThreads,
-  FaTiktok,
-  FaXTwitter,
-} from "react-icons/fa6";
-import { Link, NavLink } from "react-router";
+import { ChevronDown, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router";
+import { TrialButton } from "~/components/ui/button";
+import { Logo } from "~/components/ui/logo";
+import { NetworkIcon } from "~/components/ui/network-icon";
 import { appUrl } from "~/data/docs";
+import { audiencePages, productPages, resourcePages, type NavItem } from "~/data/navigation";
+import { networks } from "~/data/networks";
 import { repositoryUrl } from "~/lib/meta";
 
-const features = [
-  {
-    title: "Scheduling",
-    path: "/features/scheduling",
-    icon: CalendarDays,
-  },
-  {
-    title: "Analytics",
-    path: "/features/analytics",
-    icon: ChartNoAxesColumn,
-  },
-  {
-    title: "Approvals",
-    path: "/features/approvals",
-    icon: CircleCheck,
-  },
-  {
-    title: "Link in bio",
-    path: "/features/link-in-bio",
-    icon: LinkIcon,
-  },
-  {
-    title: "First comment",
-    path: "/features/first-comment",
-    icon: MessageSquare,
-  },
-  {
-    title: "Social inbox",
-    path: "/features/inbox",
-    icon: Inbox,
-  },
-  {
-    title: "Client links",
-    path: "/features/client-links",
-    icon: Send,
-  },
-  {
-    title: "Team & roles",
-    path: "/features/team",
-    icon: Users,
-  },
-  {
-    title: "Multiple accounts",
-    path: "/features/multiple-accounts",
-    icon: LayoutGrid,
-  },
-  {
-    title: "AI assistant",
-    path: "/features/ai-assistant",
-    icon: Sparkles,
-  },
-  {
-    title: "Developer API",
-    path: "/features/api",
-    icon: Code,
-  },
-];
+type MenuName = "product" | "networks" | "resources";
 
-const channels = [
-  { title: "Instagram", path: "/channels/instagram", icon: FaInstagram },
-  { title: "TikTok", path: "/channels/tiktok", icon: FaTiktok },
-  { title: "LinkedIn", path: "/channels/linkedin", icon: FaLinkedinIn },
-  { title: "Facebook", path: "/channels/facebook", icon: FaFacebookF },
-  { title: "Pinterest", path: "/channels/pinterest", icon: FaPinterestP },
-  { title: "Threads", path: "/channels/threads", icon: FaThreads },
-  { title: "X", path: "/channels/x", icon: FaXTwitter },
-];
-
-function closeMenu(event: React.MouseEvent<HTMLElement>) {
-  event.currentTarget.closest("details")?.removeAttribute("open");
-}
-
-function SiteLink({
-  path,
-  className,
-  children,
-}: {
-  path: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
+function MenuLink({ item }: { item: NavItem }) {
   return (
-    <Link to={path} onClick={closeMenu} className={className}>
-      {children}
+    <Link to={item.to} className="block rounded-xl px-3.5 py-2.5 transition-colors hover:bg-mist">
+      <span className="block font-medium tight">{item.label}</span>
+      <span className="block text-sm text-slate">{item.blurb}</span>
     </Link>
   );
 }
 
-function FeatureLink({ feature }: { feature: (typeof features)[number] }) {
-  const Icon = feature.icon;
+function MenuBody({ name }: { name: MenuName }) {
+  if (name === "networks") {
+    return (
+      <div className="grid w-[30rem] grid-cols-2 gap-1">
+        {networks.map((item) => {
+          return (
+            <Link
+              key={item.key}
+              to={item.to}
+              className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition-colors hover:bg-mist"
+            >
+              <NetworkIcon name={item.key} className="size-5" />
+              <span>
+                <span className="block font-medium tight">{item.name}</span>
+                <span className="block text-sm text-slate">{item.formats}</span>
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (name === "resources") {
+    return (
+      <div className="grid w-72 gap-1">
+        {resourcePages.map((item) => {
+          return <MenuLink key={item.to} item={item} />;
+        })}
+      </div>
+    );
+  }
 
   return (
-    <SiteLink
-      path={feature.path}
-      className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
-    >
-      <Icon className="size-3.5" aria-hidden />
-      {feature.title}
-    </SiteLink>
+    <div className="grid w-[46rem] grid-cols-3 gap-1">
+      {productPages.map((item) => {
+        return <MenuLink key={item.to} item={item} />;
+      })}
+    </div>
   );
 }
 
-function ChannelLink({ channel }: { channel: (typeof channels)[number] }) {
-  const Icon = channel.icon;
+const menus: { name: MenuName; label: string }[] = [
+  { name: "product", label: "Product" },
+  { name: "networks", label: "Networks" },
+  { name: "resources", label: "Resources" },
+];
+
+function DesktopNav() {
+  const [open, setOpen] = useState<MenuName | null>(null);
+  const root = useRef<HTMLElement>(null);
+  const location = useLocation();
+
+  useEffect(() => {
+    setOpen(null);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(null);
+      }
+    }
+
+    function onPress(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) {
+        setOpen(null);
+      }
+    }
+
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPress);
+
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPress);
+    };
+  }, [open]);
+
+  const plain = "rounded-full px-3.5 py-2 transition-colors hover:bg-mist";
 
   return (
-    <SiteLink
-      path={channel.path}
-      className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+    <nav
+      ref={root}
+      aria-label="Main navigation"
+      className="hidden items-center text-[0.9375rem] font-medium tight lg:flex"
     >
-      <Icon className="size-3.5" aria-hidden />
-      {channel.title}
-    </SiteLink>
-  );
-}
+      {menus.map((menu) => {
+        const shown = open === menu.name;
 
-const navLink =
-  "flex h-8 items-center rounded-md px-3 text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground";
-
-export function SiteHeader() {
-  return (
-    <header className="sticky top-0 z-50 border-b bg-background/75 backdrop-blur-lg">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <Link className="mr-3 shrink-0 text-lg font-semibold tracking-tight text-foreground" to="/">
-          Zilfu
-        </Link>
-
-        <nav className="hidden items-center text-sm md:flex" aria-label="Main navigation">
-          {/* The padding lets the pointer reach the panel without closing it. */}
-          <div className="group relative">
+        return (
+          <div
+            key={menu.name}
+            className="relative"
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") {
+                setOpen(menu.name);
+              }
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType === "mouse") {
+                setOpen(null);
+              }
+            }}
+          >
             <button
               type="button"
-              className="flex h-8 items-center gap-1 rounded-md px-3 text-muted-foreground transition-colors group-focus-within:text-foreground group-hover:text-foreground"
-              aria-haspopup="true"
+              aria-expanded={shown}
+              aria-controls={`menu-${menu.name}`}
+              className={cn(plain, "flex cursor-pointer items-center gap-1", shown && "bg-mist")}
+              onClick={(event) => {
+                // A mouse has already opened the menu by pointing at it, so a click must not
+                // close it again. Only the keyboard and touch toggle.
+                const mouse = (event.nativeEvent as PointerEvent).pointerType === "mouse";
+
+                setOpen(shown && !mouse ? null : menu.name);
+              }}
             >
-              Platform
+              {menu.label}
               <ChevronDown
-                className="size-3.5 transition-transform group-focus-within:rotate-180 group-hover:rotate-180 motion-reduce:transition-none"
+                className={cn("size-3.5 text-haze transition-transform", shown && "rotate-180")}
                 aria-hidden
               />
             </button>
-            <div className="invisible absolute top-full -left-3 pt-3 opacity-0 transition-[opacity,visibility] group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-              <div className="grid w-136 grid-cols-[1fr_11rem] overflow-hidden rounded-2xl border bg-background shadow-2xl shadow-black/40">
-                <div className="flex flex-col p-3">
-                  <p className="px-3 pt-2.5 pb-2 text-xs text-muted-foreground">Features</p>
-                  <div className="grid grid-cols-2">
-                    {features.map((feature) => {
-                      return <FeatureLink key={feature.path} feature={feature} />;
-                    })}
-                  </div>
-                  <a
-                    href="/pricing"
-                    className="mx-3 mt-auto flex items-center justify-between pt-3 pb-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    <span className="font-medium text-foreground">Plans for every team.</span>
-                    <span className="flex items-center gap-1">
-                      See pricing
-                      <ChevronRight className="size-4" aria-hidden />
-                    </span>
-                  </a>
-                </div>
-                <div className="border-l bg-muted/15 p-3">
-                  <p className="px-3 pt-2.5 pb-2 text-xs text-muted-foreground">Channels</p>
-                  {channels.map((channel) => {
-                    return <ChannelLink key={channel.path} channel={channel} />;
-                  })}
-                </div>
+            <div
+              id={`menu-${menu.name}`}
+              className={cn("absolute top-full left-0 pt-4", !shown && "hidden")}
+            >
+              <div className="rounded-3xl bg-white p-2.5 shadow-lift ring-1 ring-line">
+                <MenuBody name={menu.name} />
               </div>
             </div>
           </div>
-          <NavLink to="/agents" className={navLink}>
-            AI Agents CLI
-          </NavLink>
-          <a href="/pricing" className={navLink}>
+        );
+      })}
+      <Link to="/for/agencies" className={plain}>
+        Agencies
+      </Link>
+      <a href="/pricing" className={plain}>
+        Pricing
+      </a>
+    </nav>
+  );
+}
+
+function PhoneGroup({ title, items }: { title: string; items: { label: string; to: string }[] }) {
+  return (
+    <div>
+      <p className="text-sm font-medium text-slate">{title}</p>
+      <ul className="mt-2 grid grid-cols-2 gap-x-4">
+        {items.map((item) => {
+          return (
+            <li key={item.to}>
+              <Link to={item.to} className="flex min-h-11 items-center font-medium tight">
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function PhoneNav() {
+  const menu = useRef<HTMLDetailsElement>(null);
+  const location = useLocation();
+
+  useEffect(() => {
+    menu.current?.removeAttribute("open");
+  }, [location.pathname]);
+
+  return (
+    <details ref={menu} className="group lg:hidden">
+      <summary
+        aria-label="Menu"
+        className="grid size-11 cursor-pointer list-none place-items-center rounded-full bg-mist [&::-webkit-details-marker]:hidden"
+      >
+        <Menu className="size-5 group-open:hidden" aria-hidden />
+        <X className="hidden size-5 group-open:block" aria-hidden />
+      </summary>
+      <nav
+        aria-label="Mobile navigation"
+        className="absolute inset-x-0 top-full mt-2 grid max-h-[calc(100svh-6rem)] gap-6 overflow-y-auto rounded-3xl bg-white p-6 shadow-lift ring-1 ring-line"
+      >
+        <PhoneGroup title="Product" items={productPages} />
+        <PhoneGroup
+          title="Networks"
+          items={networks.map((item) => {
+            return { label: item.name, to: item.to };
+          })}
+        />
+        <PhoneGroup title="Who it's for" items={audiencePages} />
+        <PhoneGroup title="Resources" items={resourcePages} />
+        <div className="grid grid-cols-2 gap-x-4 border-t border-line pt-4 font-medium">
+          <a href="/pricing" className="flex min-h-11 items-center">
             Pricing
           </a>
-          <NavLink to="/docs" className={navLink}>
-            Docs
-          </NavLink>
-        </nav>
+          <a
+            href={repositoryUrl}
+            target="_blank"
+            rel="noopener"
+            className="flex min-h-11 items-center"
+          >
+            GitHub
+          </a>
+          <a href={appUrl("/signin")} className="flex min-h-11 items-center">
+            Sign in
+          </a>
+        </div>
+        <TrialButton className="w-full" />
+      </nav>
+    </details>
+  );
+}
 
-        <div className="ml-auto flex items-center gap-2">
+export function SiteHeader() {
+  return (
+    <header className="sticky top-3 z-50 px-3 sm:top-4 sm:px-5">
+      <div className="relative mx-auto flex max-w-[74rem] items-center gap-2 rounded-full bg-white/92 p-1.5 pl-3 shadow-float ring-1 ring-line/80 backdrop-blur-xl sm:pl-4">
+        <Link
+          to="/"
+          className="mr-auto flex items-center gap-2.5 rounded-full py-1 pr-3 text-xl font-semibold tracking-[-0.03em] lg:mr-3"
+        >
+          <Logo />
+          Zilfu
+        </Link>
+        <DesktopNav />
+        <div className="flex items-center gap-1 lg:ml-auto">
           <a
             href={appUrl("/signin")}
-            className="hidden h-9 items-center px-3 text-sm text-muted-foreground transition-colors hover:text-foreground sm:flex"
+            className="hidden rounded-full px-3.5 py-2 text-[0.9375rem] font-medium tight transition-colors hover:bg-mist sm:block"
           >
             Sign in
           </a>
-          <Button
-            asChild
-            variant="outline"
-            className="border-transparent bg-white text-neutral-950 hover:not-disabled:bg-white/85"
-          >
-            <a href={appUrl("/signup")}>Get started</a>
-          </Button>
-
-          {/* Not `fixed`, because the header's blur makes it the containing block. */}
-          <details className="group md:hidden">
-            <summary
-              className="grid size-9 cursor-pointer list-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
-              aria-label="Menu"
-            >
-              <Menu className="size-4" aria-hidden />
-            </summary>
-            <nav
-              className="absolute inset-x-0 top-full h-[calc(100svh-4rem)] overflow-y-auto border-t bg-background px-2 py-4"
-              aria-label="Mobile navigation"
-            >
-              <p className="px-3 pb-2 text-xs text-muted-foreground">Features</p>
-              <div className="grid grid-cols-2 gap-0.5">
-                {features.map((feature) => {
-                  return <FeatureLink key={feature.path} feature={feature} />;
-                })}
-              </div>
-              <p className="mt-6 px-3 pb-2 text-xs text-muted-foreground">Channels</p>
-              <div className="grid grid-cols-2 gap-0.5">
-                {channels.map((channel) => {
-                  return <ChannelLink key={channel.path} channel={channel} />;
-                })}
-              </div>
-              <div className="mt-6 grid gap-0.5 border-t px-1 pt-4 text-lg font-medium">
-                <NavLink
-                  to="/agents"
-                  onClick={closeMenu}
-                  className="rounded-lg px-2 py-2 hover:bg-muted/50"
-                >
-                  AI Agents CLI
-                </NavLink>
-                <a href="/pricing" className="rounded-lg px-2 py-2 hover:bg-muted/50">
-                  Pricing
-                </a>
-                <NavLink
-                  to="/docs"
-                  onClick={closeMenu}
-                  className="rounded-lg px-2 py-2 hover:bg-muted/50"
-                >
-                  Docs
-                </NavLink>
-                <a
-                  href={repositoryUrl}
-                  target="_blank"
-                  rel="noopener"
-                  className="flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-muted/50"
-                >
-                  GitHub
-                  <FaGithub className="size-4 text-muted-foreground" aria-hidden />
-                </a>
-                <a
-                  href={appUrl("/signin")}
-                  className={cn("rounded-lg px-2 py-2 text-muted-foreground hover:bg-muted/50")}
-                >
-                  Sign in
-                </a>
-              </div>
-            </nav>
-          </details>
+          <TrialButton size="sm" className="h-11 max-[22rem]:hidden">
+            Start free
+          </TrialButton>
+          <PhoneNav />
         </div>
       </div>
     </header>

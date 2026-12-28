@@ -1,102 +1,36 @@
-import { Badge } from "@zilfu/design/badge";
-import { Button } from "@zilfu/design/button";
-import { Card, CardContent } from "@zilfu/design/card";
-import { FieldLegend, FieldSet } from "@zilfu/design/field";
-import { Label } from "@zilfu/design/label";
-import { Textarea } from "@zilfu/design/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@zilfu/design/toggle-group";
-import { Check, Copy } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
-import { FinalCta } from "~/components/final-cta";
-import { openGraphImage, siteOrigin } from "~/lib/meta";
+import { Board, Choice, CopyButton, Counts, Label, TextArea, Tip } from "~/components/tools/kit";
+import { ToolPage, toolMeta } from "~/components/tools/tool-page";
+import type { PageHandle } from "~/layouts/app-layout";
+import { xLength } from "~/lib/post-length";
 
-const pageTitle = "Free Thread Splitter for X & Threads — Turn Long Text Into a Thread | Zilfu";
+export const handle: PageHandle = { hour: "night" };
 
 const description =
-  "Paste long text and split it into a ready-to-post thread for X (280 characters) or Threads (500) — smart breaks at paragraphs and sentences, optional 1/n numbering, copy each post in a click. Free, no signup.";
-
-const url = `${siteOrigin}/tools/thread-splitter`;
-
-const image = openGraphImage("/tools/thread-splitter");
-
-const related = [
-  {
-    slug: "character-counter",
-    name: "Character Counter",
-    summary:
-      "Check your post against every platform's limit at once — X, Instagram, LinkedIn, TikTok, and more, with X's link rules applied.",
-  },
-  {
-    slug: "hashtag-counter",
-    name: "Hashtag Counter",
-    summary:
-      "Count hashtags against 2026 limits — including Instagram's new 5-hashtag cap — and catch duplicates before posting.",
-  },
-  {
-    slug: "instagram-line-break-generator",
-    name: "Instagram Line Break Generator",
-    summary:
-      "Make caption spacing survive the paste. No more walls of text when Instagram eats your line breaks.",
-  },
-];
+  "Paste long text and split it into a ready-to-post thread for X (280 characters) or Threads (500), smart breaks at paragraphs and sentences, optional 1/n numbering, copy each post in a click. Free, no signup.";
 
 export function meta() {
-  return [
-    { title: pageTitle },
-    { name: "description", content: description },
-    { name: "robots", content: "index,follow" },
-    { tagName: "link", rel: "canonical", href: url },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: url },
-    { property: "og:site_name", content: "Zilfu" },
-    { property: "og:image", content: image },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: pageTitle },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Zilfu", item: `${siteOrigin}/` },
-          { "@type": "ListItem", position: 2, name: "Free tools", item: `${siteOrigin}/tools` },
-          { "@type": "ListItem", position: 3, name: "Thread Splitter", item: url },
-        ],
-      },
-    },
-  ];
+  return toolMeta({
+    slug: "thread-splitter",
+    title: "Free Thread Splitter for X & Threads: Turn Long Text Into a Thread | Zilfu",
+    description,
+  });
 }
 
 const platforms = [
-  { id: "x", label: "X (280)", limit: 280 },
-  { id: "threads", label: "Threads (500)", limit: 500 },
+  { value: "x", label: "X, 280", limit: 280 },
+  { value: "threads", label: "Threads, 500", limit: 500 },
 ] as const;
 
-type Platform = (typeof platforms)[number]["id"];
+type Platform = (typeof platforms)[number]["value"];
 
-// X counts a link as 23 characters, and most emoji as 2.
+const numberings = [
+  { value: "on", label: "Add (1/n)" },
+  { value: "off", label: "None" },
+] as const;
+
 function measure(text: string, platform: Platform) {
-  if (platform !== "x") {
-    return Array.from(text).length;
-  }
-
-  let length = 0;
-
-  const rest = text.replace(/https?:\/\/\S+|www\.\S+/g, () => {
-    length += 23;
-
-    return "";
-  });
-
-  for (const char of rest) {
-    length += char.codePointAt(0)! > 0xffff ? 2 : 1;
-  }
-
-  return length;
+  return platform === "x" ? xLength(text) : Array.from(text).length;
 }
 
 // Split by paragraphs, then sentences, then words, and only cut words that are longer
@@ -167,196 +101,102 @@ function split(text: string, max: number, platform: Platform) {
 function Splitter() {
   const [text, setText] = useState("");
   const [platform, setPlatform] = useState<Platform>("x");
-  const [numbering, setNumbering] = useState(true);
-  const [copied, setCopied] = useState<number | null>(null);
+  const [numbering, setNumbering] = useState<"on" | "off">("on");
 
-  const limit = platforms.find((item) => {
-    return item.id === platform;
-  })!.limit;
+  const { limit } = platforms.find((item) => {
+    return item.value === platform;
+  })!;
 
   // Leaves room for " (12/34)".
   const posts = text.trim()
-    ? split(text.trim(), Math.max(40, limit - (numbering ? 8 : 0)), platform)
+    ? split(text.trim(), Math.max(40, limit - (numbering === "on" ? 8 : 0)), platform)
     : [];
 
   const thread = posts.map((post, index) => {
-    return numbering && posts.length > 1 ? `${post} (${index + 1}/${posts.length})` : post;
+    return numbering === "on" && posts.length > 1 ? `${post} (${index + 1}/${posts.length})` : post;
   });
 
-  const copy = (value: string, key: number) => {
-    void navigator.clipboard.writeText(value).then(() => {
-      setCopied(key);
-      setTimeout(() => {
-        setCopied((current) => {
-          return current === key ? null : current;
-        });
-      }, 1500);
-    });
-  };
-
   return (
-    <Card>
-      <CardContent className="text-left">
-        <div className="mb-6 flex flex-wrap gap-x-7 gap-y-4">
-          <FieldSet className="gap-0">
-            <FieldLegend variant="label">Platform</FieldLegend>
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              spacing={2}
-              className="flex-wrap"
-              value={platform}
-              onValueChange={(value) => {
-                if (value) {
-                  setPlatform(value as Platform);
-                }
-              }}
-            >
-              {platforms.map((item) => {
-                return (
-                  <ToggleGroupItem key={item.id} value={item.id}>
-                    {item.label}
-                  </ToggleGroupItem>
-                );
-              })}
-            </ToggleGroup>
-          </FieldSet>
-          <FieldSet className="gap-0">
-            <FieldLegend variant="label">Numbering</FieldLegend>
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              spacing={2}
-              className="flex-wrap"
-              value={numbering ? "on" : "off"}
-              onValueChange={(value) => {
-                if (value) {
-                  setNumbering(value === "on");
-                }
-              }}
-            >
-              <ToggleGroupItem value="on">Add (1/n)</ToggleGroupItem>
-              <ToggleGroupItem value="off">None</ToggleGroupItem>
-            </ToggleGroup>
-          </FieldSet>
-        </div>
-
-        <Label htmlFor="ts-input" className="mb-2">
-          Your long text
-        </Label>
-        <Textarea
-          id="ts-input"
-          className="min-h-52 text-base md:text-base"
-          placeholder="Paste your long-form text here and watch it become a thread…"
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-        />
-        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-          <span>
-            <strong className="font-semibold text-foreground tabular-nums">
-              {Array.from(text).length.toLocaleString("en-US")}
-            </strong>{" "}
-            characters
-          </span>
-          <span>
-            <strong className="font-semibold text-foreground tabular-nums">{thread.length}</strong>{" "}
-            posts
-          </span>
-        </p>
-
-        <div className="mt-6">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!thread.length}
-            onClick={() => {
-              copy(thread.join("\n\n"), -1);
+    <Board
+      input={
+        <>
+          <div className="mb-7 flex flex-wrap gap-x-8 gap-y-5">
+            <Choice label="For" options={platforms} value={platform} onChange={setPlatform} />
+            <Choice
+              label="Numbers"
+              options={numberings}
+              value={numbering}
+              onChange={setNumbering}
+            />
+          </div>
+          <Label htmlFor="long-text">Your long text</Label>
+          <TextArea
+            id="long-text"
+            className="min-h-80"
+            placeholder="Paste the whole thing"
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value);
             }}
-          >
-            {copied === -1 ? <Check aria-hidden /> : <Copy aria-hidden />}
-            {copied === -1 ? "Copied!" : "Copy whole thread"}
-          </Button>
-        </div>
-        <div className="mt-4 grid gap-2.5">
+          />
+          <Counts
+            items={[
+              [Array.from(text).length, "characters"],
+              [thread.length, "posts"],
+            ]}
+          />
+        </>
+      }
+    >
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-2xl heading">Your thread</p>
+        <CopyButton text={thread.join("\n\n")} look="ink">
+          Copy all of it
+        </CopyButton>
+      </div>
+      {thread.length === 0 ? (
+        <Tip className="mt-5 text-lg">
+          It appears here as you paste. We cut between paragraphs first, then between sentences, and
+          never in the middle of a word that fits.
+        </Tip>
+      ) : (
+        <ol className="mt-5 grid gap-3">
           {thread.map((post, index) => {
             return (
-              <div
-                key={index}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 rounded-lg border bg-background/40 px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <span className="mb-1 block text-[0.6875rem] font-medium tracking-wider text-muted-foreground uppercase">
-                    Post {index + 1} · {measure(post, platform)} / {limit}
+              <li key={index} className="rounded-2xl bg-white p-5 sm:rounded-3xl">
+                <p className="text-lg leading-relaxed wrap-anywhere whitespace-pre-wrap">{post}</p>
+                <div className="mt-4 flex items-center justify-between gap-4">
+                  <span className="text-slate tabular-nums">
+                    {measure(post, platform)} / {limit}
                   </span>
-                  <span className="text-sm leading-6 wrap-anywhere whitespace-pre-wrap">
-                    {post}
-                  </span>
+                  <CopyButton text={post}>
+                    Copy<span className="sr-only"> post {index + 1}</span>
+                  </CopyButton>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    copy(post, index);
-                  }}
-                >
-                  {copied === index ? <Check aria-hidden /> : <Copy aria-hidden />}
-                  {copied === index ? "Copied!" : "Copy"}
-                </Button>
-              </div>
+              </li>
             );
           })}
-        </div>
-      </CardContent>
-    </Card>
+        </ol>
+      )}
+    </Board>
   );
 }
 
 export default function Page() {
   return (
-    <>
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section className="pt-16 text-center sm:pt-24">
-          <p className="text-sm text-muted-foreground">Free tool · No signup</p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            Thread <span className="text-muted-foreground">splitter</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-pretty text-muted-foreground">
-            Paste anything — an essay, a blog post, your shower thoughts — and get it split into a
-            clean thread for X or Threads. Breaks land at paragraphs and sentences, never mid-word.
-          </p>
-          <div className="mx-auto mt-12 max-w-4xl sm:mt-16">
-            <Splitter />
-          </div>
-        </section>
-
-        <section className="py-24 sm:py-32" aria-labelledby="more-tools">
-          <h2 id="more-tools" className="mb-6 text-xl font-semibold tracking-tight">
-            More free tools
-          </h2>
-          <div className="grid gap-5 md:grid-cols-3">
-            {related.map((tool) => {
-              return (
-                <Link
-                  key={tool.slug}
-                  to={`/tools/${tool.slug}`}
-                  className="group flex h-full flex-col gap-4 rounded-xl border p-6 transition-colors hover:bg-muted/50"
-                >
-                  <Badge variant="secondary">Free tool</Badge>
-                  <h3 className="text-xl leading-7 font-semibold tracking-tight text-pretty group-hover:text-primary">
-                    {tool.name}
-                  </h3>
-                  <p className="text-sm leading-6 text-muted-foreground">{tool.summary}</p>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      </main>
-      <FinalCta />
-    </>
+    <ToolPage
+      title="Paste the essay."
+      rest="Get the thread."
+      lead="Free thread splitter for X and Threads. Long text goes in, posts of the right length come out, cut at the paragraphs and sentences and numbered if you like."
+      pitch={{
+        title: "Tell an assistant to post it.",
+        body: 'Connect Claude or another assistant to Zilfu and say "turn these notes into a thread for Tuesday". It lands on your calendar.',
+        to: "/features/ai-assistant",
+        label: "See the AI assistant connection",
+      }}
+      related={["character-counter", "hashtag-counter", "instagram-line-break-generator"]}
+    >
+      <Splitter />
+    </ToolPage>
   );
 }

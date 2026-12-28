@@ -1,72 +1,19 @@
-import { Badge } from "@zilfu/design/badge";
-import { Button } from "@zilfu/design/button";
-import { Card, CardContent } from "@zilfu/design/card";
-import { Input } from "@zilfu/design/input";
-import { Label } from "@zilfu/design/label";
-import { Check, Copy } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
-import { FinalCta } from "~/components/final-cta";
-import { openGraphImage, siteOrigin } from "~/lib/meta";
+import { CopyButton, Label, TextInput } from "~/components/tools/kit";
+import { ToolPage, toolMeta } from "~/components/tools/tool-page";
+import type { PageHandle } from "~/layouts/app-layout";
 
-const pageTitle = "Instagram Font Generator — Copy & Paste Fancy Text Fonts (Free) | Zilfu";
+export const handle: PageHandle = { hour: "dusk" };
 
 const description =
   "Turn plain text into 𝐛𝐨𝐥𝐝, 𝘪𝘵𝘢𝘭𝘪𝘤, 𝓈𝒸𝓇𝒾𝓅𝓉, and 19 more font styles for your Instagram bio, captions, and comments. Copy and paste in one click. Works on X, TikTok, LinkedIn too. Free, no signup.";
 
-const url = `${siteOrigin}/tools/instagram-font-generator`;
-
-const image = openGraphImage("/tools/instagram-font-generator");
-
-const related = [
-  {
-    slug: "instagram-line-break-generator",
-    name: "Instagram Line Break Generator",
-    summary:
-      "Make caption spacing survive the paste. No more walls of text when Instagram eats your line breaks.",
-  },
-  {
-    slug: "character-counter",
-    name: "Character Counter",
-    summary:
-      "Check your post against every platform's limit at once — X, Instagram, LinkedIn, TikTok, and more, with X's link rules applied.",
-  },
-  {
-    slug: "instagram-grid-maker",
-    name: "Instagram Grid Maker",
-    summary:
-      "Split a photo into a 3×3, 3×2, or 3×1 puzzle grid or carousel slides, with a live profile preview and posting order built in.",
-  },
-];
-
 export function meta() {
-  return [
-    { title: pageTitle },
-    { name: "description", content: description },
-    { name: "robots", content: "index,follow" },
-    { tagName: "link", rel: "canonical", href: url },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: url },
-    { property: "og:site_name", content: "Zilfu" },
-    { property: "og:image", content: image },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: pageTitle },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Zilfu", item: `${siteOrigin}/` },
-          { "@type": "ListItem", position: 2, name: "Free tools", item: `${siteOrigin}/tools` },
-          { "@type": "ListItem", position: 3, name: "Instagram Font Generator", item: url },
-        ],
-      },
-    },
-  ];
+  return toolMeta({
+    slug: "instagram-font-generator",
+    title: "Instagram Font Generator: Copy & Paste Fancy Text Fonts (Free) | Zilfu",
+    description,
+  });
 }
 
 const upperA = "A".charCodeAt(0);
@@ -244,109 +191,64 @@ const styles: { name: string; transform: (text: string) => string }[] = [
   },
 ];
 
+const sample = "Fresh rolls at eight";
+
 function Generator() {
-  const [text, setText] = useState("Your text here");
-  const [copied, setCopied] = useState<string | null>(null);
+  const [text, setText] = useState(sample);
 
   return (
-    <Card>
-      <CardContent className="text-left">
-        <Label htmlFor="fg-input" className="mb-2">
-          Your text
-        </Label>
-        <Input
-          id="fg-input"
-          className="h-11 text-base md:text-base"
+    <div className="rounded-3xl bg-mist p-3 sm:rounded-4xl">
+      <div className="rounded-2xl bg-white p-5 shadow-float sm:rounded-3xl sm:p-8">
+        <Label htmlFor="text">Your text</Label>
+        <TextInput
+          id="text"
+          className="h-16 text-2xl font-medium"
           autoComplete="off"
           value={text}
           onChange={(event) => {
             setText(event.target.value);
           }}
         />
-        <div className="mt-6 grid gap-2.5">
-          {styles.map((style) => {
-            const output = style.transform(text || "Your text here");
+      </div>
+      <ul className="mt-3 grid gap-3 md:grid-cols-2">
+        {styles.map((style) => {
+          const output = style.transform(text || sample);
 
-            return (
-              <div
-                key={style.name}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-lg border bg-background/40 px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <span className="mb-1 block text-[0.6875rem] font-medium tracking-wider text-muted-foreground uppercase">
-                    {style.name}
-                  </span>
-                  <span className="text-lg wrap-anywhere">{output}</span>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    void navigator.clipboard.writeText(output).then(() => {
-                      setCopied(style.name);
-                      setTimeout(() => {
-                        setCopied((current) => {
-                          return current === style.name ? null : current;
-                        });
-                      }, 1500);
-                    });
-                  }}
-                >
-                  {copied === style.name ? <Check aria-hidden /> : <Copy aria-hidden />}
-                  {copied === style.name ? "Copied!" : "Copy"}
-                </Button>
-              </div>
-            );
-          })}
-        </div>
-      </CardContent>
-    </Card>
+          return (
+            <li
+              key={style.name}
+              className="flex items-center justify-between gap-4 rounded-2xl bg-white p-4 pl-5 sm:rounded-3xl sm:pl-6"
+            >
+              <span className="min-w-0">
+                <span className="block text-sm text-slate">{style.name}</span>
+                <span className="mt-0.5 block text-xl wrap-anywhere">{output}</span>
+              </span>
+              <CopyButton text={output}>
+                Copy<span className="sr-only"> {style.name}</span>
+              </CopyButton>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
 export default function Page() {
   return (
-    <>
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section className="pt-16 text-center sm:pt-24">
-          <p className="text-sm text-muted-foreground">Free tool · No signup</p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            Instagram <span className="text-muted-foreground">font generator</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-pretty text-muted-foreground">
-            Type once, get your text in 20+ fancy font styles — 𝐛𝐨𝐥𝐝, 𝘪𝘵𝘢𝘭𝘪𝘤, 𝓈𝒸𝓇𝒾𝓅𝓉, 𝔣𝔯𝔞𝔨𝔱𝔲𝔯,
-            ⓒⓘⓡⓒⓛⓔⓓ and more. Copy and paste them into your bio, captions, and comments.
-          </p>
-          <div className="mx-auto mt-12 max-w-4xl sm:mt-16">
-            <Generator />
-          </div>
-        </section>
-
-        <section className="py-24 sm:py-32" aria-labelledby="more-tools">
-          <h2 id="more-tools" className="mb-6 text-xl font-semibold tracking-tight">
-            More free tools
-          </h2>
-          <div className="grid gap-5 md:grid-cols-3">
-            {related.map((tool) => {
-              return (
-                <Link
-                  key={tool.slug}
-                  to={`/tools/${tool.slug}`}
-                  className="group flex h-full flex-col gap-4 rounded-xl border p-6 transition-colors hover:bg-muted/50"
-                >
-                  <Badge variant="secondary">Free tool</Badge>
-                  <h3 className="text-xl leading-7 font-semibold tracking-tight text-pretty group-hover:text-primary">
-                    {tool.name}
-                  </h3>
-                  <p className="text-sm leading-6 text-muted-foreground">{tool.summary}</p>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      </main>
-      <FinalCta />
-    </>
+    <ToolPage
+      title="Instagram has one font."
+      rest="Here are 22 more."
+      lead="Instagram font generator. Type once, copy the style you like and paste it into your bio, a caption or a comment. It works on X, TikTok and LinkedIn too."
+      pitch={{
+        title: "A bio that looks good. And a link that sells.",
+        body: "The bio gets you one link. Zilfu turns it into a page with your shop, your bookings and your latest video, in your own colors.",
+        to: "/features/link-in-bio",
+        label: "See link in bio",
+      }}
+      related={["instagram-line-break-generator", "character-counter", "instagram-grid-maker"]}
+    >
+      <Generator />
+    </ToolPage>
   );
 }

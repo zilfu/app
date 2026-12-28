@@ -1,92 +1,38 @@
-import { Alert, AlertDescription } from "@zilfu/design/alert";
-import { Badge } from "@zilfu/design/badge";
-import { Card, CardContent } from "@zilfu/design/card";
-import { FieldLegend, FieldSet } from "@zilfu/design/field";
-import { Input } from "@zilfu/design/input";
-import { Label } from "@zilfu/design/label";
-import { ToggleGroup, ToggleGroupItem } from "@zilfu/design/toggle-group";
 import { useState } from "react";
-import { Link } from "react-router";
-import { FinalCta } from "~/components/final-cta";
-import { openGraphImage, siteOrigin } from "~/lib/meta";
+import { Board, Choice, Label, TextInput, Tip } from "~/components/tools/kit";
+import { ToolPage, toolMeta } from "~/components/tools/tool-page";
+import type { PageHandle } from "~/layouts/app-layout";
 
-const pageTitle = "Engagement Rate Calculator — Instagram, TikTok, X & More (Free) | Zilfu";
+export const handle: PageHandle = { hour: "dawn" };
 
 const description =
-  "Calculate your engagement rate by followers, reach, or impressions — with benchmarks for Instagram, TikTok, X, Facebook, and LinkedIn so you know if your number is good. Free, no signup.";
-
-const url = `${siteOrigin}/tools/engagement-rate-calculator`;
-
-const image = openGraphImage("/tools/engagement-rate-calculator");
-
-const related = [
-  {
-    slug: "utm-builder",
-    name: "UTM Builder",
-    summary:
-      "Build clean campaign tracking URLs with presets for Instagram, Facebook, X, LinkedIn, and email.",
-  },
-  {
-    slug: "character-counter",
-    name: "Character Counter",
-    summary:
-      "Check your post against every platform's limit at once — X, Instagram, LinkedIn, TikTok, and more, with X's link rules applied.",
-  },
-  {
-    slug: "social-media-image-sizes",
-    name: "Social Media Image Sizes",
-    summary:
-      "The 2026 cheat sheet: every post, story, profile, and cover dimension for all eight major platforms.",
-  },
-];
+  "Calculate your engagement rate by followers, reach, or impressions, with benchmarks for Instagram, TikTok, X, Facebook, and LinkedIn so you know if your number is good. Free, no signup.";
 
 export function meta() {
-  return [
-    { title: pageTitle },
-    { name: "description", content: description },
-    { name: "robots", content: "index,follow" },
-    { tagName: "link", rel: "canonical", href: url },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: url },
-    { property: "og:site_name", content: "Zilfu" },
-    { property: "og:image", content: image },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: pageTitle },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Zilfu", item: `${siteOrigin}/` },
-          { "@type": "ListItem", position: 2, name: "Free tools", item: `${siteOrigin}/tools` },
-          { "@type": "ListItem", position: 3, name: "Engagement Rate Calculator", item: url },
-        ],
-      },
-    },
-  ];
+  return toolMeta({
+    slug: "engagement-rate-calculator",
+    title: "Engagement Rate Calculator: Instagram, TikTok, X & More (Free) | Zilfu",
+    description,
+  });
 }
 
 const platforms = [
-  { id: "instagram", name: "Instagram" },
-  { id: "tiktok", name: "TikTok" },
-  { id: "x", name: "X" },
-  { id: "facebook", name: "Facebook" },
-  { id: "linkedin", name: "LinkedIn" },
+  { value: "instagram", label: "Instagram" },
+  { value: "tiktok", label: "TikTok" },
+  { value: "x", label: "X" },
+  { value: "facebook", label: "Facebook" },
+  { value: "linkedin", label: "LinkedIn" },
 ] as const;
 
-type Platform = (typeof platforms)[number]["id"];
+type Platform = (typeof platforms)[number]["value"];
 
 const modes = [
-  { id: "followers", name: "Followers", label: "Followers" },
-  { id: "reach", name: "Reach", label: "Reach (unique viewers)" },
-  { id: "impressions", name: "Impressions", label: "Impressions (total views)" },
+  { value: "followers", label: "Followers", field: "Followers" },
+  { value: "reach", label: "Reach", field: "Reach, unique viewers" },
+  { value: "impressions", label: "Impressions", field: "Impressions, total views" },
 ] as const;
 
-type Mode = (typeof modes)[number]["id"];
+type Mode = (typeof modes)[number]["value"];
 
 // Low, average and good rates by reach.
 const benchmarks: Record<Platform, [number, number, number]> = {
@@ -100,20 +46,60 @@ const benchmarks: Record<Platform, [number, number, number]> = {
 // The rates above are by reach, so show the median for followers instead.
 const followerMedians: Record<Platform, string> = {
   instagram:
-    "Brand median by followers is ~0.36–0.48% (RivalIQ, Socialinsider 2025) — clear ~0.5% and you beat the median.",
+    "Brand median by followers is about 0.36–0.48% (RivalIQ, Socialinsider 2025): clear about 0.5% and you beat the median.",
   tiktok:
-    "Brand average by followers is ~3.7% (Socialinsider 2025) — TikTok runs far higher than other platforms.",
-  x: "Brand average by followers is ~0.12% (Socialinsider 2025).",
-  facebook: "Brand average by followers is ~0.15% (Socialinsider 2025).",
+    "Brand average by followers is about 3.7% (Socialinsider 2025), TikTok runs far higher than other platforms.",
+  x: "Brand average by followers is about 0.12% (Socialinsider 2025).",
+  facebook: "Brand average by followers is about 0.15% (Socialinsider 2025).",
   linkedin:
-    "LinkedIn by-follower medians are not widely published — track against your own posts over time.",
+    "LinkedIn by-follower medians are not widely published, track against your own posts over time.",
 };
+
+function verdictFor(rate: number, platform: Platform, mode: Mode, name: string) {
+  if (mode === "followers") {
+    return { title: "Here's the yardstick.", text: followerMedians[platform] };
+  }
+
+  if (mode === "impressions") {
+    return {
+      title: "Compare it with yourself.",
+      text: "Rates by impressions run lowest of the three. Track this one against your own posts over time.",
+    };
+  }
+
+  const [low, average, good] = benchmarks[platform];
+
+  if (rate < low) {
+    return {
+      title: "Below average.",
+      text: `Posts on ${name} usually reach ${low}% or more by reach.`,
+    };
+  }
+
+  if (rate < average) {
+    return {
+      title: "About average.",
+      text: `A good post on ${name} gets ${average}% or more by reach.`,
+    };
+  }
+
+  if (rate < good) {
+    return {
+      title: "That's a good post.",
+      text: `Above ${good}% by reach is excellent on ${name}.`,
+    };
+  }
+
+  return {
+    title: "Excellent. Make another one.",
+    text: `Above ${good}% by reach is excellent on ${name}.`,
+  };
+}
 
 function Calculator() {
   const [platform, setPlatform] = useState<Platform>("instagram");
   const [mode, setMode] = useState<Mode>("followers");
   const [values, setValues] = useState({ base: "", likes: "", comments: "", extra: "" });
-
   const base = parseFloat(values.base);
 
   const engagements =
@@ -123,201 +109,88 @@ function Calculator() {
 
   const rate = base > 0 && engagements > 0 ? (engagements / base) * 100 : null;
 
-  const name = platforms.find((item) => {
-    return item.id === platform;
-  })!.name;
+  const { label: name } = platforms.find((item) => {
+    return item.value === platform;
+  })!;
 
-  let verdict: { tone: "bad" | "warn" | "good" | "info"; text: string } | null = null;
+  const { field } = modes.find((item) => {
+    return item.value === mode;
+  })!;
 
-  if (rate !== null) {
-    if (mode === "reach") {
-      const [low, average, good] = benchmarks[platform];
-
-      verdict =
-        rate < low
-          ? { tone: "bad", text: `Below average by reach for ${name}` }
-          : rate < average
-            ? { tone: "warn", text: `Around average by reach for ${name}` }
-            : rate < good
-              ? { tone: "good", text: `Good by reach for ${name}` }
-              : { tone: "good", text: `Excellent by reach for ${name} 🎉` };
-    } else if (mode === "followers") {
-      verdict = { tone: "info", text: followerMedians[platform] };
-    } else {
-      verdict = {
-        tone: "info",
-        text: "By-impressions rates run lowest of the three — track it against your own posts over time.",
-      };
-    }
-  }
+  const verdict = rate === null ? null : verdictFor(rate, platform, mode, name);
 
   const fields = [
-    {
-      key: "base",
-      label: modes.find((item) => {
-        return item.id === mode;
-      })!.label,
-      placeholder: "10,000",
-    },
+    { key: "base", label: field, placeholder: "10000" },
     { key: "likes", label: "Likes", placeholder: "250" },
     { key: "comments", label: "Comments", placeholder: "30" },
-    { key: "extra", label: "Saves + shares", optional: true, placeholder: "15" },
+    { key: "extra", label: "Saves and shares", hint: "optional", placeholder: "15" },
   ] as const;
 
   return (
-    <Card>
-      <CardContent className="text-left">
-        <div className="mb-6 flex flex-wrap gap-x-7 gap-y-4">
-          <FieldSet className="gap-0">
-            <FieldLegend variant="label">Platform</FieldLegend>
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              spacing={2}
-              className="flex-wrap"
-              value={platform}
-              onValueChange={(value) => {
-                if (value) {
-                  setPlatform(value as Platform);
-                }
-              }}
-            >
-              {platforms.map((item) => {
-                return (
-                  <ToggleGroupItem key={item.id} value={item.id}>
-                    {item.name}
-                  </ToggleGroupItem>
-                );
-              })}
-            </ToggleGroup>
-          </FieldSet>
-          <FieldSet className="gap-0">
-            <FieldLegend variant="label">Calculate by</FieldLegend>
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              spacing={2}
-              className="flex-wrap"
-              value={mode}
-              onValueChange={(value) => {
-                if (value) {
-                  setMode(value as Mode);
-                }
-              }}
-            >
-              {modes.map((item) => {
-                return (
-                  <ToggleGroupItem key={item.id} value={item.id}>
-                    {item.name}
-                  </ToggleGroupItem>
-                );
-              })}
-            </ToggleGroup>
-          </FieldSet>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          {fields.map((field) => {
-            return (
-              <div key={field.key}>
-                <Label htmlFor={`er-${field.key}`} className="mb-2">
-                  {field.label}
-                  {"optional" in field && (
-                    <span className="font-normal text-muted-foreground"> (optional)</span>
-                  )}
-                </Label>
-                <Input
-                  id={`er-${field.key}`}
-                  type="number"
-                  min="0"
-                  className="h-11 text-base md:text-base"
-                  placeholder={field.placeholder}
-                  value={values[field.key]}
-                  onChange={(event) => {
-                    setValues({ ...values, [field.key]: event.target.value });
-                  }}
-                />
-              </div>
-            );
-          })}
-        </div>
-
-        <div
-          className="mt-8 rounded-2xl border bg-background/40 px-6 py-8 text-center"
-          aria-live="polite"
-        >
-          <div className="text-5xl font-semibold tracking-tight tabular-nums">
-            {rate === null ? "—" : `${rate >= 100 ? Math.round(rate) : rate.toFixed(2)}%`}
+    <Board
+      input={
+        <div className="grid gap-7">
+          <Choice label="Network" options={platforms} value={platform} onChange={setPlatform} />
+          <Choice label="Calculate by" options={modes} value={mode} onChange={setMode} />
+          <div className="grid gap-5 sm:grid-cols-2">
+            {fields.map((item) => {
+              return (
+                <div key={item.key}>
+                  <Label htmlFor={item.key} hint={"hint" in item ? item.hint : undefined}>
+                    {item.label}
+                  </Label>
+                  <TextInput
+                    id={item.key}
+                    type="number"
+                    min="0"
+                    inputMode="numeric"
+                    placeholder={item.placeholder}
+                    value={values[item.key]}
+                    onChange={(event) => {
+                      setValues({ ...values, [item.key]: event.target.value });
+                    }}
+                  />
+                </div>
+              );
+            })}
           </div>
-          <div className="mt-2 text-sm text-muted-foreground">engagement rate</div>
-          {verdict &&
-            (verdict.tone === "info" ? (
-              <Alert className="mx-auto mt-5 max-w-xl">
-                <AlertDescription>{verdict.text}</AlertDescription>
-              </Alert>
-            ) : (
-              <Badge
-                className="mt-5"
-                variant={
-                  verdict.tone === "bad"
-                    ? "destructive"
-                    : verdict.tone === "warn"
-                      ? "secondary"
-                      : "default"
-                }
-              >
-                {verdict.text}
-              </Badge>
-            ))}
         </div>
-      </CardContent>
-    </Card>
+      }
+    >
+      <div className="flex min-h-80 flex-col justify-between gap-10" aria-live="polite">
+        <p>
+          <span className="block text-[5rem] display tabular-nums sm:text-[7.5rem]">
+            {rate === null ? "0%" : `${rate >= 100 ? Math.round(rate) : rate.toFixed(2)}%`}
+          </span>
+          <span className="mt-2 block text-lg text-slate">engagement rate by {mode}</span>
+        </p>
+        <div className="border-t border-deep/12 pt-6">
+          <p className="text-3xl heading">{verdict?.title ?? "Fill in one post."}</p>
+          <Tip className="mt-3 text-lg">
+            {verdict?.text ??
+              "Add up the likes, comments, saves and shares, divide by the people. We do the sum and tell you how it compares."}
+          </Tip>
+        </div>
+      </div>
+    </Board>
   );
 }
 
 export default function Page() {
   return (
-    <>
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section className="pt-16 text-center sm:pt-24">
-          <p className="text-sm text-muted-foreground">Free tool · No signup</p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            Engagement rate <span className="text-muted-foreground">calculator</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-pretty text-muted-foreground">
-            Drop in a post's numbers and get its engagement rate instantly — by followers, reach, or
-            impressions — plus a benchmark that tells you whether it's actually good for your
-            platform.
-          </p>
-          <div className="mx-auto mt-12 max-w-4xl sm:mt-16">
-            <Calculator />
-          </div>
-        </section>
-
-        <section className="py-24 sm:py-32" aria-labelledby="more-tools">
-          <h2 id="more-tools" className="mb-6 text-xl font-semibold tracking-tight">
-            More free tools
-          </h2>
-          <div className="grid gap-5 md:grid-cols-3">
-            {related.map((tool) => {
-              return (
-                <Link
-                  key={tool.slug}
-                  to={`/tools/${tool.slug}`}
-                  className="group flex h-full flex-col gap-4 rounded-xl border p-6 transition-colors hover:bg-muted/50"
-                >
-                  <Badge variant="secondary">Free tool</Badge>
-                  <h3 className="text-xl leading-7 font-semibold tracking-tight text-pretty group-hover:text-primary">
-                    {tool.name}
-                  </h3>
-                  <p className="text-sm leading-6 text-muted-foreground">{tool.summary}</p>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      </main>
-      <FinalCta />
-    </>
+    <ToolPage
+      title="Is that a good post?"
+      rest="Do the sum in ten seconds."
+      lead="Engagement rate calculator for Instagram, TikTok, X, Facebook and LinkedIn. Put in one post's numbers and see its rate by followers, reach or impressions, next to a benchmark."
+      pitch={{
+        title: "Or never do the sum again.",
+        body: "Zilfu works out the rate of every post you publish, in each network's own terms, and refreshes it every four hours. It's on every plan.",
+        to: "/features/analytics",
+        label: "See the analytics",
+      }}
+      related={["utm-builder", "character-counter", "social-media-image-sizes"]}
+    >
+      <Calculator />
+    </ToolPage>
   );
 }

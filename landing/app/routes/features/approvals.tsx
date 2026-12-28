@@ -1,26 +1,16 @@
-import { Button } from "@zilfu/design/button";
-import { cn } from "@zilfu/design/utils";
-import {
-  ArrowRight,
-  Check,
-  CircleCheck,
-  Link as LinkIcon,
-  MousePointer2,
-  Plus,
-} from "lucide-react";
-import { FaInstagram } from "react-icons/fa6";
-import { FinalCta } from "~/components/final-cta";
-import { appUrl } from "~/data/docs";
-import { openGraphImage, siteOrigin } from "~/lib/meta";
+import { FeaturePage, Hero, Stage } from "~/components/page/feature-page";
+import { Window } from "~/components/page/visuals";
+import { Bubble, Note } from "~/components/ui/mock";
+import { Phone, Shot } from "~/components/ui/shot";
+import type { PageHandle } from "~/layouts/app-layout";
+import { pageMeta } from "~/lib/page-meta";
+
+export const handle: PageHandle = { hour: "dawn" };
 
 const pageTitle = "Social Media Approval Workflow for Clients and Teams | Zilfu";
 
 const description =
   "Send clients one link to approve posts or ask for changes, with no account. Approved posts go out at the planned time. Unlimited free reviewers on every plan.";
-
-const url = `${siteOrigin}/features/approvals`;
-
-const image = openGraphImage("/features/approvals");
 
 const faq = [
   {
@@ -71,326 +61,122 @@ const faq = [
 ];
 
 export function meta() {
-  return [
-    { title: pageTitle },
-    { name: "description", content: description },
-    { name: "robots", content: "index,follow" },
-    { tagName: "link", rel: "canonical", href: url },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: url },
-    { property: "og:site_name", content: "Zilfu" },
-    { property: "og:image", content: image },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: pageTitle },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Zilfu", item: `${siteOrigin}/` },
-          { "@type": "ListItem", position: 2, name: "Approvals", item: url },
-        ],
-      },
-    },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: faq.map((item) => {
-          return {
-            "@type": "Question",
-            name: item.question,
-            acceptedAnswer: { "@type": "Answer", text: item.answer },
-          };
-        }),
-      },
-    },
-  ];
-}
-
-// Photos are hotlinked from Unsplash, as its guidelines ask.
-function unsplash(id: string, width: number) {
-  return `https://images.unsplash.com/photo-${id}?w=${width}&q=70&auto=format&fit=crop`;
-}
-
-const posts = [
-  {
-    photo: "1764072396689-953cc059db86",
-    text: "Handmade in Athens, fired in one kiln",
-    when: "Instagram, Thu 9:00",
-    open: true,
-  },
-  {
-    photo: "1771523351104-03d9c2cc347c",
-    text: "Mixing the glazes for spring",
-    when: "Facebook, Fri 12:00",
-  },
-  {
-    photo: "1721328004336-c19ee38adcd1",
-    text: "Nine small bowls, one kiln",
-    when: "Threads, Sat 10:00",
-  },
-];
-
-function Decision() {
-  return (
-    <>
-      <span className="flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium md:order-last">
-        Ask for changes
-      </span>
-      <span className="relative flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground">
-        <Check className="size-3.5" />
-        Approve
-        <MousePointer2 className="absolute right-3 -bottom-3 size-5 fill-foreground text-background drop-shadow-lg" />
-      </span>
-    </>
-  );
-}
-
-function AppPreview() {
-  return (
-    <div className="rounded-3xl border bg-muted/20 p-2 sm:p-3" aria-hidden>
-      <div className="overflow-hidden rounded-2xl border bg-background text-left">
-        <div className="flex justify-center border-b px-4 py-2.5">
-          <span className="flex min-w-0 items-center gap-2 rounded-full bg-muted/60 px-4 py-1.5 text-xs text-muted-foreground">
-            <LinkIcon className="size-3.5 shrink-0" />
-            <span className="truncate">app.zilfu.app/approve/k7Qm2xRt9b</span>
-          </span>
-        </div>
-        <div className="md:grid md:grid-cols-[13rem_minmax(0,1fr)_14rem] lg:grid-cols-[16rem_minmax(0,1fr)_17rem]">
-          <div className="hidden p-4 md:block">
-            <p className="text-[11px] text-muted-foreground">Lumen Studio</p>
-            <p className="text-sm font-medium">Kiln & Co</p>
-            <p className="mt-6 text-[11px] text-muted-foreground">3 posts to approve</p>
-            <ul className="mt-2 -ml-2 space-y-1">
-              {posts.map((post) => {
-                return (
-                  <li
-                    key={post.text}
-                    className={cn(
-                      "flex items-center gap-2.5 rounded-lg p-2",
-                      post.open && "bg-muted",
-                    )}
-                  >
-                    <img
-                      src={unsplash(post.photo, 96)}
-                      alt=""
-                      loading="lazy"
-                      className="size-9 shrink-0 rounded-md bg-muted object-cover"
-                    />
-                    <span className="min-w-0">
-                      <span className="block truncate text-xs font-medium">{post.text}</span>
-                      <span className="block truncate text-[11px] text-muted-foreground">
-                        {post.when}
-                      </span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          <div className="bg-muted/30 px-4 py-6 sm:py-10 md:border-x">
-            <div className="mx-auto w-full max-w-sm overflow-hidden rounded-xl border bg-background">
-              <div className="flex items-center gap-2.5 p-4">
-                <span className="grid size-8 place-items-center rounded-full bg-[#ff5a36] text-xs font-semibold text-white">
-                  K
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-medium">kilnandco</p>
-                  <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                    <FaInstagram className="size-3" />
-                    Instagram
-                  </p>
-                </div>
-              </div>
-              <p className="px-4 pb-4 text-[13px] leading-5">
-                <span className="font-medium">Handmade in Athens</span>, fired in one kiln. The
-                spring line is here: twelve pieces, no two the same 🌱
-              </p>
-              <img
-                src={unsplash(posts[0].photo, 760)}
-                alt=""
-                loading="lazy"
-                className="aspect-4/3 w-full bg-muted object-cover"
-              />
-            </div>
-          </div>
-
-          <div className="border-t p-4 sm:p-5 md:border-t-0">
-            <p className="text-sm font-medium">Thursday, 9:00</p>
-            <p className="text-[11px] text-muted-foreground">on Instagram</p>
-            <p className="mt-6 text-xs font-medium">Your name</p>
-            <p className="mt-2 rounded-lg border px-3 py-2 text-xs">Daniel</p>
-            <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-1">
-              <Decision />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const chores: { when: string; now: React.ReactNode; before: string }[] = [
-  {
-    when: "Sign-off",
-    before: "Emailing screenshots and waiting for a reply.",
-    now: "Send it for review. It waits for a yes.",
-  },
-  {
-    when: "The client",
-    before: "Sharing your password so the client can check.",
-    now: "Send one link. They approve or ask for changes, with no account.",
-  },
-  {
-    when: "Feedback",
-    before: "Digging for notes across three email threads.",
-    now: "Notes live on the post.",
-  },
-  {
-    when: "Changes",
-    before: "Rebuilding the post after one small edit.",
-    now: "Send it back with a note.",
-  },
-  {
-    when: "Timing",
-    before: "Rescheduling everything once it's approved.",
-    now: "It goes out at the time you planned.",
-  },
-  {
-    when: "Status",
-    before: "Writing “any update?” emails.",
-    now: "Your team is emailed when it moves.",
-  },
-  {
-    when: "Seats",
-    before: "Paying for a seat so a client can click approve.",
-    now: "Reviewers are free, unlimited, on every plan.",
-  },
-];
-
-const shapes = ["sm:col-span-2", "sm:row-span-2", "", "", "", "", "sm:col-span-2"];
-
-const hero = new Set([0, 1, 6]);
-
-function ChoreGrid() {
-  return (
-    <ul className="grid gap-4 sm:auto-rows-[18rem] sm:grid-cols-2">
-      {chores.map((item, index) => {
-        return (
-          <li
-            key={item.when}
-            className={cn(
-              "flex min-h-64 flex-col rounded-[1.75rem] bg-muted/40 p-7 sm:p-8",
-              shapes[index],
-            )}
-          >
-            <p className="text-sm font-semibold text-primary">{item.when}</p>
-            <p
-              className={cn(
-                "mt-3 max-w-md font-semibold tracking-tight text-balance text-muted-foreground/60 line-through decoration-primary/80 decoration-2",
-                hero.has(index) ? "text-2xl/[1.2] sm:text-[1.75rem]/[1.15]" : "text-xl/[1.25]",
-              )}
-            >
-              {item.before}
-            </p>
-            <p
-              className={cn(
-                "mt-auto max-w-md pt-8 font-semibold tracking-tight text-balance",
-                hero.has(index) ? "text-[1.75rem]/[1.15] sm:text-[2rem]/[1.1]" : "text-2xl/[1.2]",
-              )}
-            >
-              {item.now}
-            </p>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function Ctas() {
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <Button asChild size="lg" className="px-4">
-        <a href={appUrl("/signup")}>
-          Get started
-          <ArrowRight aria-hidden />
-        </a>
-      </Button>
-      <Button asChild size="lg" variant="outline" className="px-4">
-        <a href="/pricing">See pricing</a>
-      </Button>
-    </div>
-  );
+  return pageMeta({
+    title: pageTitle,
+    description,
+    path: "/features/approvals",
+    crumbs: [{ name: "Approvals", path: "/features/approvals" }],
+    faq,
+  });
 }
 
 export default function Page() {
   return (
-    <>
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section className="pt-16 text-center sm:pt-24">
-          <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-            <CircleCheck className="size-4" aria-hidden />
-            Approvals
-          </p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            Get the yes. <span className="text-muted-foreground">Skip the email chain.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Send your client one link. They approve posts or ask for changes, with no account, and
-            approved posts go out at the time you planned.
-          </p>
-          <div className="mt-10">
-            <Ctas />
-          </div>
-          <div className="mt-16 sm:mt-20">
-            <AppPreview />
-          </div>
-        </section>
-
-        <section className="mx-auto grid max-w-5xl gap-10 py-24 sm:py-32 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <h2 className="max-w-64 text-2xl leading-tight font-medium tracking-tight text-balance">
-              Fewer emails. <span className="text-muted-foreground">Faster yes.</span>
-            </h2>
-            <p className="mt-4 max-w-64 text-muted-foreground">
-              Cross out the back-and-forth. Keep the sign-off.
-            </p>
-          </div>
-          <ChoreGrid />
-        </section>
-
-        <section className="pb-24 sm:pb-32">
-          <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
-            Before you <span className="text-muted-foreground">send the link.</span>
-          </h2>
-          <div className="mx-auto mt-14 max-w-4xl border-t">
-            {faq.map((item, index) => {
-              return (
-                <details key={item.question} open={index === 0} className="group border-b">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-7 text-xl font-medium tracking-tight text-muted-foreground transition-colors group-open:text-foreground hover:text-foreground sm:text-2xl [&::-webkit-details-marker]:hidden">
-                    {item.question}
-                    <Plus
-                      className="size-5 shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none"
-                      aria-hidden
-                    />
-                  </summary>
-                  <p className="-mt-2 max-w-2xl pb-8 text-lg leading-8 text-pretty text-muted-foreground">
-                    {item.answer}
-                  </p>
-                </details>
-              );
-            })}
-          </div>
-        </section>
-      </main>
-      <FinalCta />
-    </>
+    <FeaturePage
+      hero={
+        <Hero
+          title="Get the yes."
+          rest="Skip the email chain."
+          lead="Send your client one link. They see their posts, tap approve or ask for a change, and never create an account. Whatever they approve goes out at the time you planned."
+        >
+          <Stage hour="dawn" className="h-[30rem] sm:h-[38rem]">
+            <div className="absolute top-16 left-[8%] hidden w-[34rem] overflow-hidden rounded-2xl bg-white shadow-lift lg:block">
+              <Shot name="review" alt="" className="w-full rounded-none" />
+            </div>
+            <Phone
+              name="approve"
+              alt=""
+              eager
+              className="absolute top-10 left-1/2 w-60 -translate-x-1/2 text-left sm:top-14 sm:w-72 lg:left-[68%]"
+            />
+            <Note className="absolute bottom-8 left-1/2 -translate-x-1/2 sm:bottom-12 lg:left-[52%] lg:translate-x-0">
+              Daniel approved it. Goes out Thursday, 9:00
+            </Note>
+          </Stage>
+        </Hero>
+      }
+      blocks={[
+        {
+          title: "Your client will actually do this one.",
+          body: "No login, no password, no app to learn. They open the link on a phone, type their name and see only the posts waiting for them.",
+          points: [
+            "Approve, or ask for changes with a note",
+            "They never see your comments or your other clients",
+            "Replace the link or switch it off whenever you like",
+          ],
+          visual: (
+            <Stage hour="noon" className="grid h-88 place-items-center p-6 sm:h-[30rem]">
+              <div className="grid w-full max-w-md gap-2.5 text-left">
+                <Bubble from="you">
+                  Three posts for next week, Daniel. Have a look when you can.
+                  <span className="mt-2 block rounded-xl bg-white/20 px-3 py-2 text-sm break-all">
+                    app.zilfu.app/approve/k7Qm2xRt9b
+                  </span>
+                </Bubble>
+                <Bubble from="them" className="shadow-float">
+                  Done. Moved one word on Saturday's.
+                </Bubble>
+                <div className="mt-4 grid gap-2">
+                  <Note>Winter blend, approved</Note>
+                  <Note>Oven day, approved</Note>
+                  <Note tone="wait">Saturday cupping, sent back</Note>
+                </div>
+              </div>
+            </Stage>
+          ),
+        },
+        {
+          title: "Nothing goes out until somebody says so.",
+          body: "A creator sends a post for review and it waits. Approve it and it keeps the time it was planned for. Send it back and the note stays on the post, not in an inbox three people share.",
+          points: [
+            "Every round of changes is kept on the post",
+            "Each account's version is approved on its own",
+            "The author gets an email when it moves",
+          ],
+          visual: <Window name="review" hour="dusk" shotClassName="sm:mx-auto sm:w-[88%]" />,
+        },
+        {
+          title: "See what's stuck, and with whom.",
+          body: "One list holds every post that is waiting, sent back or approved, for every account. You'll know what to chase before the client asks where it is.",
+          link: { label: "How agencies run on this", to: "/for/agencies" },
+          visual: (
+            <Window
+              name="approvals"
+              hour="day"
+              className="sm:h-96"
+              shotClassName="w-[46rem] max-w-none sm:w-[60rem]"
+            />
+          ),
+        },
+      ]}
+      swaps={{
+        title: "The old way to get a yes.",
+        rest: "And the new one.",
+        rows: [
+          ["Emailing screenshots and waiting for a reply.", "One link. It waits for a yes."],
+          ["Sharing your password so the client can check.", "They look with no account at all."],
+          ["Digging for notes across three email threads.", "Notes live on the post."],
+          ["Rebuilding the post after one small edit.", "Send it back with a note."],
+          ["Rescheduling everything once it's approved.", "It goes out at the time you planned."],
+          [
+            "Paying for a seat so a client can click approve.",
+            "Reviewers are free, on every plan.",
+          ],
+        ],
+      }}
+      faq={faq}
+      faqTitle="Before you send the link."
+      related={[
+        "/features/team",
+        "/features/client-links",
+        "/features/scheduling",
+        "/features/analytics",
+      ]}
+      final={{
+        title: "Send one link tonight.",
+        rest: "Wake up to a yes.",
+        lead: "Schedule three posts, send the link to one client and see how fast it comes back. Seven days free, no card.",
+      }}
+    />
   );
 }

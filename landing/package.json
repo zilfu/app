@@ -17,6 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6.0.0",
     "@react-router/node": "^8.5.4",
     "@react-router/serve": "^8.5.4",
     "@scalar/server-side-rendering": "0.1.60",

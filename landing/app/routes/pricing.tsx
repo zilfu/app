@@ -1,20 +1,17 @@
-import { Button } from "@zilfu/design/button";
-import { cn } from "@zilfu/design/utils";
-import { ArrowDown, ArrowRight, Check, Plus, Tag } from "lucide-react";
-import { Link } from "react-router";
+import { Check } from "lucide-react";
 import { FinalCta } from "~/components/final-cta";
-import { appUrl } from "~/data/docs";
-import {
-  featureGroups,
-  formatLimit,
-  formatPrice,
-  planDescriptions,
-  type Pricing,
-  type PricingPlan,
-} from "~/data/pricing";
+import { Bill } from "~/components/home/bill";
+import { ButtonLink } from "~/components/ui/button";
+import { Faq } from "~/components/ui/faq";
+import { PlanCards } from "~/components/ui/plan-cards";
+import { Heading, Section } from "~/components/ui/section";
+import { featureGroups, formatLimit, formatPrice, type Pricing } from "~/data/pricing";
+import type { PageHandle } from "~/layouts/app-layout";
 import { openGraphImage, siteOrigin } from "~/lib/meta";
 import { getPricing } from "~/lib/pricing.server";
 import type { Route } from "./+types/pricing";
+
+export const handle: PageHandle = { hour: "dawn" };
 
 export async function loader() {
   return getPricing();
@@ -49,7 +46,7 @@ function pricingFaq(pricing: Pricing) {
     {
       question: "Do I need a credit card to get started?",
       answer: trial
-        ? "No. Start for free, no credit card required. Add a card whenever you're ready to keep going after your trial."
+        ? `No. The trial runs for ${pricing.trial_days} days on the ${trialPlan.label} plan, and we don't ask for a card. Add one whenever you want to keep going. If you don't, nothing is charged and your accounts pause.`
         : "Yes. Every plan takes your card and starts billing at checkout.",
     },
     {
@@ -94,7 +91,7 @@ function pricingFaq(pricing: Pricing) {
 }
 
 export const meta: Route.MetaFunction = ({ loaderData }) => {
-  const title = "Pricing — Zilfu";
+  const title = "Pricing: Every Feature on Every Plan | Zilfu";
   const url = `${siteOrigin}/pricing`;
 
   const description = loaderData
@@ -177,336 +174,145 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
   ];
 };
 
-function featureValue(kind: string, plan: PricingPlan, currency: string) {
-  switch (kind) {
-    case "price":
-      return `${formatPrice(plan.monthly_price_cents, currency)} / month`;
-    case "account_limit":
-      return formatLimit(plan.account_limit);
-    case "monthly_post_limit":
-      return formatLimit(plan.monthly_post_limit);
-    case "team_member_limit":
-      return formatLimit(plan.team_member_limit);
-    case "api_rate_limit":
-      return "120 / min";
-    default:
-      return (
-        <>
-          <Check className="mx-auto size-4 text-primary" aria-hidden />
-          <span className="sr-only">Included</span>
-        </>
-      );
-  }
-}
+// Every plan has every feature, so one list says it better than four identical columns.
+const everyPlan = featureGroups
+  .map((group) => {
+    return {
+      title: group.title,
+      features: group.features.filter((feature) => {
+        return feature.kind === "included";
+      }),
+    };
+  })
+  .filter((group) => {
+    return group.features.length > 0;
+  });
 
-function SectionHeading({ title, lead }: { title: React.ReactNode; lead?: string }) {
+function EveryFeature() {
   return (
-    <div className="mx-auto max-w-2xl text-center">
-      <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
-      {lead && <p className="mt-4 text-lg text-pretty text-muted-foreground">{lead}</p>}
+    <div className="border-b border-line">
+      {everyPlan.map((group) => {
+        return (
+          <section
+            key={group.title}
+            className="grid gap-x-10 gap-y-6 border-t border-line py-10 lg:grid-cols-[16rem_1fr]"
+          >
+            <h3 className="text-2xl heading">{group.title}</h3>
+            <dl className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+              {group.features.map((feature) => {
+                return (
+                  <div key={feature.label} className="relative pl-8">
+                    <Check
+                      className="absolute top-0.5 left-0 size-5 text-azure"
+                      strokeWidth={2.75}
+                      aria-hidden
+                    />
+                    <dt className="font-semibold tight">{feature.label}</dt>
+                    <dd className="mt-1 leading-relaxed text-pretty text-slate">
+                      {feature.description}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </section>
+        );
+      })}
     </div>
   );
 }
 
-/** Get the reasons to start, based on the live prices. */
-function heroPerks(pricing: Pricing): string[] {
-  const startsFree =
-    pricing.trial_days > 0 &&
-    pricing.plans.some((plan) => {
-      return plan.trial_available;
-    });
-
-  const unlimitedPosts = pricing.plans.every((plan) => {
-    return plan.monthly_post_limit === null;
-  });
-
-  return [
-    ...(startsFree ? ["Start for free", "No credit card required"] : []),
-    ...(unlimitedPosts ? ["Unlimited posts"] : []),
-  ];
-}
-
-export default function PricingPage({ loaderData: pricing }: Route.ComponentProps) {
+export default function Page({ loaderData: pricing }: Route.ComponentProps) {
   return (
     <>
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section className="pt-16 text-center sm:pt-24">
-          <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-            <Tag className="size-4" aria-hidden />
-            Pricing
-          </p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            Simple plans. <span className="text-muted-foreground">Pick what fits.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Every feature, on every plan. Choose the social-account capacity your team needs and get
-            back to creating.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
-            {heroPerks(pricing).map((label) => {
-              return (
-                <span key={label} className="inline-flex items-center gap-2">
-                  <Check className="size-4" aria-hidden />
-                  {label}
-                </span>
-              );
-            })}
-          </div>
-        </section>
-
-        <section
-          aria-label="Pricing plans"
-          className="mx-auto mt-16 grid max-w-5xl gap-4 sm:mt-20 sm:grid-cols-2 xl:max-w-none xl:grid-cols-4"
-        >
-          {pricing.plans.map((plan) => {
-            const featured = plan.key === "business";
-
-            const startsFree =
-              pricing.trial_days > 0 &&
-              pricing.plans.some((candidate) => {
-                return candidate.trial_available;
-              });
-
-            const features = [
-              `${formatLimit(plan.account_limit)} social accounts`,
-              `${formatLimit(plan.monthly_post_limit)} posts`,
-              "Unlimited workspaces",
-              `${formatLimit(plan.team_member_limit)} team members`,
-              "Collaborative approvals",
-              "Analytics & client reports",
-              "Link in bio",
-              "Webhooks & REST APIs",
-              "Priority support",
-            ];
-
-            return (
-              <article
-                key={plan.key}
-                aria-labelledby={`plan-${plan.key}`}
-                className={cn(
-                  "flex flex-col rounded-2xl border p-7 xl:p-6",
-                  featured && "border-primary/60 bg-muted/20",
-                )}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <h2 id={`plan-${plan.key}`} className="text-xl font-medium tracking-tight">
-                    {plan.label}
-                  </h2>
-                  {featured && (
-                    <span className="rounded-full border border-primary/40 px-2.5 py-0.5 text-xs text-primary">
-                      Most popular
-                    </span>
-                  )}
-                </div>
-                <p className="mt-2 min-h-12 text-[15px] leading-6 text-pretty text-muted-foreground">
-                  {planDescriptions[plan.key]}
-                </p>
-                <p className="mt-6 flex items-baseline gap-2">
-                  <span className="text-5xl font-semibold tracking-tight">
-                    {formatPrice(plan.monthly_price_cents, pricing.currency)}
-                  </span>
-                  <span className="text-sm text-muted-foreground">/ month</span>
-                </p>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Billed monthly in {pricing.currency}.
-                </p>
-                <Button
-                  asChild
-                  variant={featured ? "default" : "outline"}
-                  size="lg"
-                  className="mt-7 w-full px-4"
-                >
-                  <a href={appUrl("/signup")}>
-                    {startsFree ? `Start free for ${pricing.trial_days} days` : "Get started"}
-                    <ArrowRight aria-hidden />
-                  </a>
-                </Button>
-                <p className="mt-3 text-center text-xs text-muted-foreground">
-                  {startsFree
-                    ? "No credit card required."
-                    : "Starts billing at checkout. Cancel anytime."}
-                </p>
-                <ul className="mt-7 grid gap-3 border-t pt-7 text-sm">
-                  {features.map((feature) => {
-                    return (
-                      <li key={feature} className="flex items-start gap-2.5">
-                        <Check
-                          className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                          aria-hidden
-                        />
-                        {feature}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </article>
-            );
-          })}
-        </section>
-        <div className="pt-10 text-center">
-          <a
-            href="#compare"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Compare every feature
-            <ArrowDown className="size-4" aria-hidden />
-          </a>
-        </div>
-
-        <section id="compare" aria-labelledby="compare-title" className="py-24 sm:py-32">
-          <SectionHeading
-            title={
-              <span id="compare-title">
-                The whole toolkit. <span className="text-muted-foreground">At every size.</span>
-              </span>
-            }
-            lead="Account capacity is pooled across all workspaces in your organization."
+      <main id="main-content">
+        <section className="px-5 pt-16 sm:px-8 sm:pt-24">
+          <Heading
+            as="h1"
+            center
+            title="Count your accounts."
+            rest="That's your price."
+            lead="Teammates, clients, posts and workspaces are free on every plan, however many there are. Every feature is on every plan too."
           />
-          <p
-            id="compare-hint"
-            className="mx-auto mt-14 mb-3 max-w-5xl text-xs text-muted-foreground sm:hidden"
-          >
-            Scroll sideways to compare all the plans.
-          </p>
-          <div
-            className="mx-auto max-w-5xl overflow-x-auto rounded-2xl border sm:mt-14"
-            role="region"
-            aria-label="Plan comparison"
-            aria-describedby="compare-hint"
-            tabIndex={0}
-          >
-            <table className="w-full min-w-3xl border-collapse text-sm">
-              <caption className="sr-only">
-                Zilfu features compared across{" "}
-                {pricing.plans
-                  .map((plan) => {
-                    return plan.label;
-                  })
-                  .join(", ")}
-                .
-              </caption>
-              <thead>
-                <tr className="border-b">
-                  <th scope="col" className="w-1/3 p-5 text-left font-medium">
-                    Features
-                  </th>
-                  {pricing.plans.map((plan) => {
-                    return (
-                      <th
-                        key={plan.key}
-                        scope="col"
-                        className={cn(
-                          "p-5 text-center font-medium",
-                          plan.key === "pro" && "bg-muted/20",
-                        )}
-                      >
-                        <span className="block">{plan.label}</span>
-                        <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                          {formatPrice(plan.monthly_price_cents, pricing.currency)} / month
-                        </span>
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              {featureGroups.map((group) => {
-                return (
-                  <tbody key={group.title}>
-                    <tr className="border-y bg-muted/15">
-                      <th
-                        scope="rowgroup"
-                        colSpan={pricing.plans.length + 1}
-                        className="px-5 py-3 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase"
-                      >
-                        {group.title}
-                      </th>
-                    </tr>
-                    {group.features.map((feature) => {
-                      return (
-                        <tr key={feature.label} className="border-b last:border-b-0">
-                          <th scope="row" className="p-5 text-left font-normal">
-                            <details className="group">
-                              <summary className="cursor-pointer list-none font-medium [&::-webkit-details-marker]:hidden">
-                                {feature.label}
-                                <Plus
-                                  className="ml-2 inline size-3 text-muted-foreground transition-transform group-open:rotate-45 motion-reduce:transition-none"
-                                  aria-hidden
-                                />
-                              </summary>
-                              <p className="mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
-                                {feature.description}
-                              </p>
-                            </details>
-                          </th>
-                          {pricing.plans.map((plan) => {
-                            return (
-                              <td
-                                key={plan.key}
-                                className={cn(
-                                  "p-5 text-center tabular-nums",
-                                  plan.key === "pro" && "bg-muted/20",
-                                )}
-                              >
-                                {featureValue(feature.kind, plan, pricing.currency)}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                );
+          <div className="mx-auto mt-12 max-w-[74rem] rounded-3xl bg-mist p-3 sm:mt-16 sm:rounded-4xl sm:p-4">
+            <h2 className="sr-only">Pricing plans</h2>
+            <PlanCards
+              plans={pricing.plans.map((plan) => {
+                return {
+                  key: plan.key,
+                  name: plan.label,
+                  accounts: plan.account_limit,
+                  price: formatPrice(plan.monthly_price_cents, pricing.currency),
+                  trial: plan.trial_available && pricing.trial_days > 0,
+                };
               })}
-            </table>
+            />
           </div>
+          <p className="mt-6 text-center text-pretty text-slate">
+            Billed monthly in {pricing.currency}. Cancel any time and keep access until the period
+            ends. More than 300 accounts?{" "}
+            <a
+              href="mailto:info@zilfu.app"
+              className="font-medium text-azure underline-offset-4 hover:underline"
+            >
+              Email us
+            </a>
+            .
+          </p>
         </section>
 
-        <section id="faq" aria-labelledby="faq-title" className="pb-24 sm:pb-32">
-          <h2
-            id="faq-title"
-            className="text-center text-3xl font-semibold tracking-tight sm:text-4xl"
-          >
-            Pricing <span className="text-muted-foreground">questions.</span>
-          </h2>
-          <div className="mx-auto mt-14 max-w-4xl border-t">
-            {pricingFaq(pricing).map(({ question, answer }, index) => {
-              return (
-                <details key={question} open={index === 0} className="group border-b">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-7 text-xl font-medium tracking-tight text-muted-foreground transition-colors group-open:text-foreground hover:text-foreground sm:text-2xl [&::-webkit-details-marker]:hidden">
-                    {question}
-                    <Plus
-                      className="size-5 shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none"
-                      aria-hidden
-                    />
-                  </summary>
-                  <p className="-mt-2 max-w-2xl pb-8 text-lg leading-8 text-pretty text-muted-foreground">
-                    {answer}
-                  </p>
-                </details>
-              );
-            })}
+        <Section>
+          <Heading
+            title="What the same month costs elsewhere."
+            rest="Move the dials to your team."
+          />
+          <div className="mt-10">
+            <Bill />
           </div>
-        </section>
+          <p className="mt-4 px-2 text-sm leading-relaxed text-pretty text-slate">
+            Public prices from December 2026, per month at the yearly rate. Zilfu's price is month
+            to month.
+          </p>
+        </Section>
+
+        <Section>
+          <Heading
+            title="All of it, on all of them."
+            rest="Read the list. Look for the catch."
+            lead="Accounts are pooled across every workspace in your organization."
+          />
+          <div className="mt-10">
+            <EveryFeature />
+          </div>
+        </Section>
+
+        <Faq title="Money questions." items={pricingFaq(pricing)} hour="dawn" />
       </main>
-      <FinalCta />
+      <FinalCta
+        title="Seven days."
+        rest="No card. Your real accounts."
+        lead="Connect what you run today and schedule next week for real. If it doesn't earn its $19, close the tab. There is nothing to cancel."
+      />
     </>
   );
 }
 
 export function ErrorBoundary() {
   return (
-    <main id="main-content" className="mx-auto max-w-2xl px-4 py-24 text-center">
-      <h1 className="text-4xl font-semibold tracking-tight">Pricing is temporarily unavailable.</h1>
-      <p className="mt-5 leading-7 text-muted-foreground">
-        We couldn't load the current plans. Please try again shortly.
-      </p>
-      <div className="mt-8 flex justify-center gap-3">
-        <Button asChild>
-          <a href="/pricing">Try again</a>
-        </Button>
-        <Button asChild variant="outline">
-          <Link to="/">Back to home</Link>
-        </Button>
+    <main id="main-content" className="px-5 py-28 text-center sm:py-40">
+      <Heading
+        as="h1"
+        center
+        title="Our prices are taking a minute."
+        lead="We couldn't load the current plans. They start at $19 a month for 10 accounts. Try again shortly."
+      />
+      <div className="mt-9 flex flex-wrap justify-center gap-3">
+        <ButtonLink href="/pricing" size="lg">
+          Try again
+        </ButtonLink>
+        <ButtonLink href="/" look="sky" size="lg">
+          Back to the home page
+        </ButtonLink>
       </div>
     </main>
   );

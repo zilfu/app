@@ -1,6 +1,6 @@
-import { Button } from "@zilfu/design/button";
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
+import { buttonClass } from "~/components/ui/button";
 
 /** Copies a docs page as Markdown, ready to paste into an AI assistant. */
 export function CopyMarkdownButton({ href }: { href: string }) {
@@ -30,9 +30,9 @@ export function CopyMarkdownButton({ href }: { href: string }) {
   const Icon = copied ? Check : Copy;
 
   return (
-    <Button type="button" variant="outline" size="sm" onClick={copy}>
+    <button type="button" className={buttonClass("sky", "sm")} onClick={copy}>
       <Icon aria-hidden />
       <span aria-live="polite">{copied ? "Copied" : "Copy as Markdown"}</span>
-    </Button>
+    </button>
   );
 }

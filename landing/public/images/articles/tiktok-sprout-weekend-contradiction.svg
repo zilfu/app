@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 372" width="680" height="372" role="img" aria-labelledby="sw-title sw-desc" font-family="'Bricolage Grotesque', 'Outfit', system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 372" width="680" height="372" role="img" aria-labelledby="sw-title sw-desc" font-family="system-ui, sans-serif">
   <title id="sw-title">Sprout Social's nine TikTok industries and which of them are given weekend peak times</title>
   <desc id="sw-desc">Grid of Sprout Social's nine TikTok industries against Saturday and Sunday. Its headline table says to avoid posting on both days. Financial services is given a Saturday peak, nonprofits a Saturday peak, software and technology both a Saturday and a Sunday peak, and travel and hospitality both a Saturday and a Sunday peak. Four of the nine industries are given a weekend peak the headline says does not exist.</desc>
 
-  <text x="0" y="20" font-size="16" font-weight="600" fill="#1a1714">Sprout says avoid the weekend, then schedules it</text>
-  <text x="0" y="40" font-size="13" fill="#6b6259">Its own nine industry tables, against its own headline advice.</text>
+  <text x="0" y="20" font-size="16" font-weight="600" fill="#0b1016">Sprout says avoid the weekend, then schedules it</text>
+  <text x="0" y="40" font-size="13" fill="#5b6673">Its own nine industry tables, against its own headline advice.</text>
 
   <g transform="translate(0,14)">
-  <g font-size="12" fill="#6b6259" text-anchor="middle">
+  <g font-size="12" fill="#5b6673" text-anchor="middle">
     <text x="420" y="66">Saturday</text>
     <text x="530" y="66">Sunday</text>
   </g>
-  <line x1="0" y1="76" x2="600" y2="76" stroke="rgba(26,23,20,0.08)" stroke-width="1"/>
+  <line x1="0" y1="76" x2="600" y2="76" stroke="rgba(11,42,94,0.08)" stroke-width="1"/>
 
-  <g font-size="13" fill="#4a413a">
+  <g font-size="13" fill="#36414d">
     <text x="0" y="100">Education</text>
     <text x="0" y="128">Financial services</text>
     <text x="0" y="156">Food and beverage</text>
@@ -24,7 +24,7 @@
     <text x="0" y="324">Travel</text>
   </g>
 
-  <g fill="rgba(26,23,20,0.10)">
+  <g fill="rgba(11,42,94,0.10)">
     <circle cx="420" cy="96" r="5"/>
     <circle cx="530" cy="96" r="5"/>
     <circle cx="530" cy="124" r="5"/>
@@ -39,7 +39,7 @@
     <circle cx="530" cy="264" r="5"/>
   </g>
 
-  <g fill="#ff5a36">
+  <g fill="#1663e8">
     <circle cx="420" cy="124" r="8"/>
     <circle cx="420" cy="236" r="8"/>
     <circle cx="420" cy="292" r="8"/>
@@ -48,7 +48,7 @@
     <circle cx="530" cy="320" r="8"/>
   </g>
 
-  <g font-size="11.5" fill="#6b6259">
+  <g font-size="11.5" fill="#5b6673">
     <text x="434" y="128">6pm</text>
     <text x="434" y="240">11am to 2pm</text>
     <text x="434" y="296">8am</text>
@@ -57,6 +57,6 @@
     <text x="544" y="324">10am to 2pm</text>
   </g>
 
-  <text x="0" y="352" font-size="12" fill="#6b6259">Four of the nine are given a weekend peak the same page says does not exist.</text>
+  <text x="0" y="352" font-size="12" fill="#5b6673">Four of the nine are given a weekend peak the same page says does not exist.</text>
   </g>
 </svg>

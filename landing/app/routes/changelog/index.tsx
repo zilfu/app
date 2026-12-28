@@ -1,10 +1,15 @@
-import { Button } from "@zilfu/design/button";
 import { Rss } from "lucide-react";
 import { CopyMarkdownButton } from "~/components/copy-markdown-button";
+import { FinalCta } from "~/components/final-cta";
+import { buttonClass } from "~/components/ui/button";
+import { Heading } from "~/components/ui/section";
+import type { PageHandle } from "~/layouts/app-layout";
 import { changelogDescription, maintenanceNote, releaseUrl } from "~/lib/changelog";
 import { getChangelog } from "~/lib/changelog.server";
 import { createMeta, siteOrigin } from "~/lib/meta";
 import type { Route } from "./+types/index";
+
+export const handle: PageHandle = { hour: "day" };
 
 export function loader() {
   return { releases: getChangelog() };
@@ -13,7 +18,7 @@ export function loader() {
 export const meta: Route.MetaFunction = ({ loaderData }) => {
   return [
     ...createMeta({
-      title: "Changelog — Zilfu",
+      title: "Changelog | Zilfu",
       description: changelogDescription,
       path: "/changelog",
     }),
@@ -35,7 +40,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
       "script:ld+json": {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
-        name: "Changelog — Zilfu",
+        name: "Changelog | Zilfu",
         url: `${siteOrigin}/changelog`,
         mainEntity: {
           "@type": "ItemList",
@@ -66,73 +71,69 @@ export default function Page({ loaderData }: Route.ComponentProps) {
   const { releases } = loaderData;
 
   return (
-    <main
-      id="main-content"
-      className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
-    >
-      <header className="mb-12">
-        <p className="mb-4 text-sm font-medium text-muted-foreground">Changelog</p>
-        <h1 className="text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
-          What's new in Zilfu.
-        </h1>
-        <p className="mt-5 text-lg leading-8 text-pretty text-muted-foreground">
-          New features and fixes in each release, newest first. Follow along in a feed reader, or
-          hand the Markdown to your AI assistant.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <Button asChild variant="outline" size="sm">
-            <a href="/changelog.xml">
-              <Rss aria-hidden />
-              Subscribe to the feed
-            </a>
-          </Button>
+    <>
+      <main id="main-content" className="mx-auto w-full max-w-[76rem] px-5 pt-16 sm:px-8 sm:pt-24">
+        <Heading
+          as="h1"
+          title="What's new in Zilfu."
+          rest="It got better again."
+          lead="Every feature and every fix, newest first. You already have all of them: nothing here costs extra."
+        />
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href="/changelog.xml" className={buttonClass("line", "sm")}>
+            <Rss aria-hidden />
+            Subscribe to the feed
+          </a>
           <CopyMarkdownButton href="/changelog.md" />
-          <Button asChild variant="ghost" size="sm">
-            <a href="/changelog.md">View as Markdown</a>
-          </Button>
+          <a href="/changelog.md" className={buttonClass("line", "sm")}>
+            View as Markdown
+          </a>
         </div>
-      </header>
-      <div className="grid gap-10">
-        {releases.map(({ version, date, sections }) => {
-          return (
-            <article
-              key={version}
-              id={`v${version}`}
-              aria-labelledby={`v${version}-title`}
-              className="grid scroll-mt-24 gap-x-8 gap-y-3 border-t pt-8 sm:grid-cols-[9rem_1fr]"
-            >
-              <header>
-                <h2 id={`v${version}-title`} className="text-lg font-semibold tracking-tight">
-                  <a className="hover:text-primary" href={`#v${version}`}>
-                    {version}
-                  </a>
-                </h2>
-                <time className="text-sm text-muted-foreground" dateTime={date}>
-                  {dateLabel(date)}
-                </time>
-              </header>
-              <div className="grid gap-5">
-                {sections.map(({ title, items }) => {
-                  return (
-                    <section key={title}>
-                      <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>
-                      <ul className="mt-2 grid list-disc gap-1.5 pl-5 leading-7 marker:text-muted-foreground/70">
-                        {items.map((item) => {
-                          return <li key={item}>{item}</li>;
-                        })}
-                      </ul>
-                    </section>
-                  );
-                })}
-                {sections.length === 0 && (
-                  <p className="leading-7 text-muted-foreground">{maintenanceNote}</p>
-                )}
-              </div>
-            </article>
-          );
-        })}
-        {releases.length === 0 && <p className="text-muted-foreground">No releases yet.</p>}
-      </div>
-    </main>
+        <div className="mt-16">
+          {releases.map(({ version, date, sections }) => {
+            return (
+              <article
+                key={version}
+                id={`v${version}`}
+                aria-labelledby={`v${version}-title`}
+                className="grid scroll-mt-24 gap-x-14 gap-y-5 border-t border-line py-10 lg:grid-cols-[15rem_minmax(0,46rem)]"
+              >
+                <header className="lg:sticky lg:top-28 lg:self-start">
+                  <h2 id={`v${version}-title`} className="text-[1.75rem] heading">
+                    <a className="transition-colors hover:text-azure" href={`#v${version}`}>
+                      {version}
+                    </a>
+                  </h2>
+                  <time className="mt-1 block text-slate" dateTime={date}>
+                    {dateLabel(date)}
+                  </time>
+                </header>
+                <div className="grid gap-7 text-[1.0625rem] leading-relaxed">
+                  {sections.map(({ title, items }) => {
+                    return (
+                      <section key={title}>
+                        <h3 className="font-medium tight">{title}</h3>
+                        <ul className="mt-2.5 grid list-disc gap-2 pl-5 text-pretty wrap-anywhere text-slate marker:text-azure">
+                          {items.map((item) => {
+                            return <li key={item}>{item}</li>;
+                          })}
+                        </ul>
+                      </section>
+                    );
+                  })}
+                  {sections.length === 0 && <p className="text-slate">{maintenanceNote}</p>}
+                </div>
+              </article>
+            );
+          })}
+          {releases.length === 0 && <p className="text-slate">No releases yet.</p>}
+        </div>
+      </main>
+      <FinalCta
+        title="This is what it does today."
+        rest="Next week it does more."
+        lead="Every plan gets every new feature on the day it ships. Try all of it for 7 days, no card."
+      />
+    </>
   );
 }

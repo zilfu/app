@@ -1,114 +1,61 @@
-import { Badge } from "@zilfu/design/badge";
-import { Card, CardContent } from "@zilfu/design/card";
-import { Label } from "@zilfu/design/label";
-import { Textarea } from "@zilfu/design/textarea";
 import { cn } from "@zilfu/design/utils";
 import { useState } from "react";
-import { Link } from "react-router";
-import { FinalCta } from "~/components/final-cta";
-import { openGraphImage, siteOrigin } from "~/lib/meta";
+import { Board, Counts, Label, TextArea, toneText, type Tone } from "~/components/tools/kit";
+import { ToolPage, toolMeta } from "~/components/tools/tool-page";
+import { NetworkIcon } from "~/components/ui/network-icon";
+import { network, type NetworkKey } from "~/data/networks";
+import type { PageHandle } from "~/layouts/app-layout";
 
-const pageTitle = "Hashtag Counter — Check Hashtag Limits for Instagram, TikTok & More | Zilfu";
+export const handle: PageHandle = { hour: "noon" };
 
 const description =
-  "Paste your caption and instantly count your hashtags against every platform's 2026 limits — including Instagram's new 5-hashtag cap. Spot duplicates and over-limit posts before you publish. Free, no signup.";
-
-const url = `${siteOrigin}/tools/hashtag-counter`;
-
-const image = openGraphImage("/tools/hashtag-counter");
-
-const related = [
-  {
-    slug: "character-counter",
-    name: "Character Counter",
-    summary:
-      "Check your post against every platform's limit at once — X, Instagram, LinkedIn, TikTok, and more, with X's link rules applied.",
-  },
-  {
-    slug: "instagram-line-break-generator",
-    name: "Instagram Line Break Generator",
-    summary:
-      "Make caption spacing survive the paste. No more walls of text when Instagram eats your line breaks.",
-  },
-  {
-    slug: "thread-splitter",
-    name: "Thread Splitter",
-    summary:
-      "Split long text into a ready-to-post thread for X or Threads, with smart breaks and optional (1/n) numbering.",
-  },
-];
+  "Paste your caption and instantly count your hashtags against every platform's 2026 limits, including Instagram's new 5-hashtag cap. Spot duplicates and over-limit posts before you publish. Free, no signup.";
 
 export function meta() {
-  return [
-    { title: pageTitle },
-    { name: "description", content: description },
-    { name: "robots", content: "index,follow" },
-    { tagName: "link", rel: "canonical", href: url },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: url },
-    { property: "og:site_name", content: "Zilfu" },
-    { property: "og:image", content: image },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: pageTitle },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Zilfu", item: `${siteOrigin}/` },
-          { "@type": "ListItem", position: 2, name: "Free tools", item: `${siteOrigin}/tools` },
-          { "@type": "ListItem", position: 3, name: "Hashtag Counter", item: url },
-        ],
-      },
-    },
-  ];
+  return toolMeta({
+    slug: "hashtag-counter",
+    title: "Hashtag Counter: Check Hashtag Limits for Instagram, TikTok & More | Zilfu",
+    description,
+  });
 }
 
-type Tone = "ok" | "warn" | "over";
-
-const platforms: { name: string; check: (count: number) => [Tone, string] }[] = [
+const rules: { on: NetworkKey; check: (count: number) => [Tone, string] }[] = [
   {
-    name: "Instagram",
+    on: "instagram",
     check: (count) => {
-      return count > 5 ? ["over", `${count} / 5 max — over the limit`] : ["ok", `${count} / 5 max`];
+      return count > 5 ? ["over", `${count} of 5. Too many`] : ["ok", `${count} of 5`];
     },
   },
   {
-    name: "Threads",
+    on: "threads",
     check: (count) => {
-      return count > 1
-        ? ["over", `${count} / 1 topic tag — over the limit`]
-        : ["ok", `${count} / 1 topic tag`];
+      return count > 1 ? ["over", `${count} of 1 topic. Too many`] : ["ok", `${count} of 1 topic`];
     },
   },
   {
-    name: "YouTube",
+    on: "youtube",
     check: (count) => {
       return count > 60
-        ? ["over", `${count} / 60 — all hashtags will be ignored`]
-        : [count > 5 ? "warn" : "ok", `${count} (3–5 recommended)`];
+        ? ["over", `${count}. Above 60, all are ignored`]
+        : [count > 5 ? "warn" : "ok", `${count}. Best with 3 to 5`];
     },
   },
   {
-    name: "TikTok",
+    on: "tiktok",
     check: (count) => {
-      return [count > 5 ? "warn" : "ok", `${count} (3–5 recommended)`];
+      return [count > 5 ? "warn" : "ok", `${count}. Best with 3 to 5`];
     },
   },
   {
-    name: "X",
+    on: "x",
     check: (count) => {
-      return [count > 2 ? "warn" : "ok", `${count} (1–2 recommended)`];
+      return [count > 2 ? "warn" : "ok", `${count}. Best with 1 or 2`];
     },
   },
   {
-    name: "LinkedIn",
+    on: "linkedin",
     check: (count) => {
-      return [count > 5 ? "warn" : "ok", `${count} (~3 recommended)`];
+      return [count > 5 ? "warn" : "ok", `${count}. Best with about 3`];
     },
   },
 ];
@@ -120,131 +67,91 @@ function Counter() {
 
   const chips = tags.map((tag) => {
     const key = tag.toLowerCase();
-    const duplicate = seen.has(key);
+    const double = seen.has(key);
 
     seen.add(key);
 
-    return { tag, duplicate };
+    return { tag, double };
   });
 
-  const stats = [
-    [tags.length, "hashtags"],
-    [seen.size, "unique"],
-    [tags.length - seen.size, "duplicates"],
-  ] as const;
-
   return (
-    <Card>
-      <CardContent className="text-left">
-        <Label htmlFor="hc-input" className="mb-2">
-          Your caption
-        </Label>
-        <Textarea
-          id="hc-input"
-          className="min-h-40 text-base md:text-base"
-          placeholder="Paste your caption with #hashtags here…"
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-        />
-        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-          {stats.map(([value, label]) => {
-            return (
-              <span key={label}>
-                <strong className="font-semibold text-foreground tabular-nums">{value}</strong>{" "}
-                {label}
-              </span>
-            );
-          })}
-        </p>
-        {chips.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {chips.map(({ tag, duplicate }, index) => {
-              return (
-                <Badge key={index} variant={duplicate ? "destructive" : "secondary"}>
-                  {tag}
-                  {duplicate && " (duplicate)"}
-                </Badge>
-              );
-            })}
-          </div>
-        )}
-        <div className="mt-6">
-          {platforms.map((platform) => {
-            const [tone, status] = platform.check(tags.length);
+    <Board
+      input={
+        <>
+          <Label htmlFor="caption">Your caption</Label>
+          <TextArea
+            id="caption"
+            placeholder="Paste it with the #hashtags"
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value);
+            }}
+          />
+          <Counts
+            items={[
+              [tags.length, "hashtags"],
+              [seen.size, "different"],
+              [tags.length - seen.size, "doubles"],
+            ]}
+          />
+        </>
+      }
+    >
+      <ul className="border-t border-deep/12">
+        {rules.map(({ on, check }) => {
+          const [tone, status] = check(tags.length);
 
+          return (
+            <li
+              key={on}
+              className="flex items-center justify-between gap-4 border-b border-deep/12 py-4.5"
+            >
+              <span className="flex items-center gap-2.5 text-lg font-medium tight">
+                <NetworkIcon name={on} className="size-5" />
+                {network(on).name}
+              </span>
+              <span className={cn("text-right tabular-nums", toneText[tone])}>{status}</span>
+            </li>
+          );
+        })}
+      </ul>
+      {chips.length > 0 && (
+        <ul className="mt-6 flex flex-wrap gap-1.5">
+          {chips.map(({ tag, double }, index) => {
             return (
-              <div
-                key={platform.name}
-                className="flex items-center justify-between gap-4 border-b py-3 last:border-b-0"
+              <li
+                key={index}
+                className={cn(
+                  "rounded-full bg-white px-3.5 py-1.5 font-medium tight",
+                  double && "text-[#c22a2a] line-through",
+                )}
               >
-                <span className="text-sm font-medium">{platform.name}</span>
-                <span
-                  className={cn(
-                    "text-right text-sm tabular-nums",
-                    tone === "over"
-                      ? "text-destructive"
-                      : tone === "warn"
-                        ? "text-amber-400"
-                        : "text-muted-foreground",
-                  )}
-                >
-                  {status}
-                </span>
-              </div>
+                {tag}
+                {double && <span className="sr-only"> (double)</span>}
+              </li>
             );
           })}
-        </div>
-      </CardContent>
-    </Card>
+        </ul>
+      )}
+    </Board>
   );
 }
 
 export default function Page() {
   return (
-    <>
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section className="pt-16 text-center sm:pt-24">
-          <p className="text-sm text-muted-foreground">
-            Free tool · Updated for Instagram's new 5-hashtag limit
-          </p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            Hashtag <span className="text-muted-foreground">counter</span> & limit checker
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-pretty text-muted-foreground">
-            Paste your caption and see every hashtag counted against each platform's current rules —
-            including Instagram's December 2025 cut from 30 hashtags to just 5.
-          </p>
-          <div className="mx-auto mt-12 max-w-4xl sm:mt-16">
-            <Counter />
-          </div>
-        </section>
-
-        <section className="py-24 sm:py-32" aria-labelledby="more-tools">
-          <h2 id="more-tools" className="mb-6 text-xl font-semibold tracking-tight">
-            More free tools
-          </h2>
-          <div className="grid gap-5 md:grid-cols-3">
-            {related.map((tool) => {
-              return (
-                <Link
-                  key={tool.slug}
-                  to={`/tools/${tool.slug}`}
-                  className="group flex h-full flex-col gap-4 rounded-xl border p-6 transition-colors hover:bg-muted/50"
-                >
-                  <Badge variant="secondary">Free tool</Badge>
-                  <h3 className="text-xl leading-7 font-semibold tracking-tight text-pretty group-hover:text-primary">
-                    {tool.name}
-                  </h3>
-                  <p className="text-sm leading-6 text-muted-foreground">{tool.summary}</p>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      </main>
-      <FinalCta />
-    </>
+    <ToolPage
+      title="Instagram cut hashtags to five."
+      rest="How many are in yours?"
+      lead="Hashtag counter and limit checker. Paste your caption and see your hashtags against each network's current rules, including Instagram's drop from 30 to 5 in December 2025."
+      pitch={{
+        title: "Better still, keep them out of the caption.",
+        body: "Zilfu puts your hashtags in a first comment that goes up by itself, minutes after the post. The caption stays readable.",
+        to: "/features/first-comment",
+        label: "See first comment",
+      }}
+      related={["character-counter", "instagram-line-break-generator", "instagram-font-generator"]}
+    >
+      <Counter />
+    </ToolPage>
   );
 }

@@ -1,38 +1,9 @@
-import { Button } from "@zilfu/design/button";
-import { cn } from "@zilfu/design/utils";
-import {
-  ArrowLeftRight,
-  ArrowRight,
-  ChartNoAxesColumn,
-  Check,
-  Code,
-  Link as LinkIcon,
-  Plus,
-  Scale,
-  UserPlus,
-  Users,
-} from "lucide-react";
-import { Link } from "react-router";
-import { FinalCta } from "~/components/final-cta";
-import { appUrl } from "~/data/docs";
-import { openGraphImage, siteOrigin } from "~/lib/meta";
+import { compareMeta } from "~/components/compare/compare-meta";
+import { ComparePage, type Comparison } from "~/components/compare/compare-page";
+import { planFor } from "~/data/plans";
+import type { PageHandle } from "~/layouts/app-layout";
 
-const pageTitle = "Pallyy Alternative — Multiple Accounts Per Network, No Per-Set Fees | Zilfu";
-
-const description =
-  "A Pallyy alternative without per-social-set metering. Zilfu holds several accounts per network on one flat plan from $19/mo, with unlimited team members, where Pallyy charges $10 for each extra set and starts teams at $99.";
-
-const url = `${siteOrigin}/vs/pallyy`;
-
-const image = openGraphImage("/vs/pallyy");
-
-// Mirrors Plan::accountLimit() and Plan::monthlyPriceCents() in app/.
-const plans = [
-  { name: "Pro", limit: 10, price: 19 },
-  { name: "Growth", limit: 30, price: 39 },
-  { name: "Business", limit: 100, price: 79 },
-  { name: "Scale", limit: 300, price: 179 },
-];
+export const handle: PageHandle = { hour: "dusk" };
 
 const faq = [
   {
@@ -68,120 +39,20 @@ const faq = [
 ];
 
 export function meta() {
-  return [
-    { title: pageTitle },
-    { name: "description", content: description },
-    { name: "robots", content: "index,follow" },
-    { tagName: "link", rel: "canonical", href: url },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: url },
-    { property: "og:site_name", content: "Zilfu" },
-    { property: "og:image", content: image },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: pageTitle },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        "@id": `${url}#webpage`,
-        url,
-        name: "Pallyy alternative",
-        isPartOf: { "@id": `${siteOrigin}/#website` },
-        about: { "@id": `${siteOrigin}/#software` },
-        datePublished: "2026-06-25T00:00:00Z",
-        dateModified: "2026-12-24T00:00:00Z",
-        publisher: { "@id": `${siteOrigin}/#organization` },
-      },
-    },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "@id": `${siteOrigin}/#software`,
-        name: "Zilfu",
-        applicationCategory: "BusinessApplication",
-        operatingSystem: "Web",
-        url: `${siteOrigin}/`,
-        description:
-          "Plan, schedule, and publish social posts across every major network. Every plan includes unlimited posts, team members, and built-in approvals at one flat price, starting at $19/month.",
-        offers: {
-          "@type": "AggregateOffer",
-          priceCurrency: "USD",
-          lowPrice: "19",
-          highPrice: "179",
-          offerCount: plans.length,
-          offers: plans.map((plan) => {
-            return {
-              "@type": "Offer",
-              name: plan.name,
-              price: String(plan.price),
-              priceCurrency: "USD",
-              category: "subscription",
-              url: `${siteOrigin}/pricing`,
-            };
-          }),
-        },
-      },
-    },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Zilfu", item: `${siteOrigin}/` },
-          { "@type": "ListItem", position: 2, name: "Comparisons", item: `${siteOrigin}/vs` },
-          { "@type": "ListItem", position: 3, name: "Pallyy alternative", item: url },
-        ],
-      },
-    },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: faq.map((item) => {
-          return {
-            "@type": "Question",
-            name: item.question,
-            acceptedAnswer: { "@type": "Answer", text: item.answer },
-          };
-        }),
-      },
-    },
-  ];
+  return compareMeta({
+    title: "Pallyy Alternative — Multiple Accounts Per Network, No Per-Set Fees | Zilfu",
+    description:
+      "A Pallyy alternative without per-social-set metering. Zilfu holds several accounts per network on one flat plan from $19/mo, with unlimited team members, where Pallyy charges $10 for each extra set and starts teams at $99.",
+    path: "/vs/pallyy",
+    name: "Pallyy alternative",
+    published: "2026-06-25",
+    modified: "2026-12-28",
+    faq,
+  });
 }
-
-const link = "underline decoration-muted-foreground/40 underline-offset-4 hover:text-foreground";
-
-function FeatureLink({
-  to,
-  icon: Icon,
-  children,
-}: {
-  to: string;
-  icon: React.ComponentType<{ className?: string }>;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      to={to}
-      className="whitespace-nowrap text-foreground decoration-muted-foreground/40 underline-offset-[6px] hover:underline"
-    >
-      <span className="mr-2 inline-grid size-[1.15em] translate-y-[-0.08em] place-items-center rounded-md border bg-muted align-middle text-muted-foreground">
-        <Icon className="size-[0.6em]" aria-hidden />
-      </span>
-      {children}
-    </Link>
-  );
-}
-
-type Side = "zilfu" | "pallyy";
 
 // Each row ends with the winner, or null for a tie.
-const table: { title: string; rows: [string, string, string, Side | null][] }[] = [
+const table: Comparison["table"] = [
   {
     title: "Pricing & accounts",
     rows: [
@@ -201,8 +72,8 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
   {
     title: "Engagement & planning",
     rows: [
-      ["Social inbox", "Comments, 3 networks", "Comments and DMs", "pallyy"],
-      ["Visual Instagram grid planner", "None", "Yes", "pallyy"],
+      ["Social inbox", "Comments, 3 networks", "Comments and DMs", "rival"],
+      ["Visual Instagram grid planner", "None", "Yes", "rival"],
       ["Link in bio", "Included", "Included", null],
     ],
   },
@@ -212,7 +83,7 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
       ["Threads, Pinterest, X", "Yes", "Yes", null],
       ["YouTube", "Yes", "Yes", null],
-      ["Google Business, Bluesky", "Not yet", "Yes", "pallyy"],
+      ["Google Business, Bluesky", "Not yet", "Yes", "rival"],
     ],
   },
   {
@@ -224,182 +95,6 @@ const table: { title: string; rows: [string, string, string, Side | null][] }[] 
     ],
   },
 ];
-
-const tint: Record<Side, { pill: string; dot: string; icon: string }> = {
-  zilfu: {
-    pill: "bg-primary/10 ring-primary/30",
-    dot: "bg-primary",
-    icon: "text-primary",
-  },
-  pallyy: {
-    pill: "bg-[#6c4cf1]/10 ring-[#6c4cf1]/30",
-    dot: "bg-[#6c4cf1]",
-    icon: "text-[#6c4cf1]",
-  },
-};
-
-function Verdict({
-  side,
-  value,
-  winner,
-  mirror = false,
-}: {
-  side: Side;
-  value: string;
-  winner: Side | null;
-  mirror?: boolean;
-}) {
-  const won = winner === side;
-
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full py-1 text-pretty",
-        won && cn("px-3 font-medium text-foreground ring-1", tint[side].pill),
-        winner && !won && "text-muted-foreground",
-        mirror && "flex-row-reverse text-right",
-      )}
-    >
-      {won && <Check className={cn("size-3.5 shrink-0", tint[side].icon)} aria-hidden />}
-      {value}
-      {won && <span className="sr-only"> (ahead)</span>}
-    </span>
-  );
-}
-
-// The verdict of a group. A tie counts toward its total.
-function GroupVerdict({ zilfu, pallyy, rows }: { zilfu: number; pallyy: number; rows: number }) {
-  if (zilfu === pallyy) {
-    return <p className="text-xs text-muted-foreground">Even</p>;
-  }
-
-  const leader: Side = zilfu > pallyy ? "zilfu" : "pallyy";
-
-  return (
-    <p className="text-xs text-muted-foreground tabular-nums">
-      <span className={cn("font-medium", tint[leader].icon)}>{names[leader]}</span> wins{" "}
-      {Math.max(zilfu, pallyy)} of {rows}
-    </p>
-  );
-}
-
-const names: Record<Side, string> = { zilfu: "Zilfu", pallyy: "Pallyy" };
-
-const columns = "grid grid-cols-[1fr_minmax(11rem,16rem)_1fr] gap-x-12";
-
-function MobileRow({
-  feature,
-  values,
-  winner,
-}: {
-  feature: string;
-  values: Record<Side, string>;
-  winner: Side | null;
-}) {
-  return (
-    <div className="px-4 py-4 sm:hidden">
-      <p className="font-medium">{feature}</p>
-      <dl className="mt-3 space-y-2">
-        {(["zilfu", "pallyy"] as const).map((side) => {
-          return (
-            <div key={side} className="flex items-center justify-between gap-4">
-              <dt className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-                <span className={cn("size-1.5 rounded-full", tint[side].dot)} aria-hidden />
-                {names[side]}
-              </dt>
-              <dd
-                className={cn(
-                  "flex items-center justify-end gap-1.5 text-right text-pretty",
-                  winner === side && "font-medium text-foreground",
-                  winner && winner !== side && "text-muted-foreground",
-                )}
-              >
-                {winner === side && (
-                  <Check className={cn("size-3.5 shrink-0", tint[side].icon)} aria-hidden />
-                )}
-                {values[side]}
-                {winner === side && <span className="sr-only"> (ahead)</span>}
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
-    </div>
-  );
-}
-
-function HeadToHead() {
-  return (
-    <div className="mx-auto max-w-5xl">
-      <div
-        className={cn(
-          columns,
-          "sticky top-16 z-10 hidden items-end border-b bg-background/80 py-5 backdrop-blur-lg sm:grid",
-        )}
-      >
-        <p className="text-right">
-          <span className="block text-2xl font-semibold tracking-tight">Zilfu</span>
-          <span className="text-sm text-muted-foreground">From $19 / month</span>
-        </p>
-        <p className="self-center text-center text-sm text-muted-foreground">vs</p>
-        <p>
-          <span className="block text-2xl font-semibold tracking-tight">Pallyy</span>
-          <span className="text-sm text-muted-foreground">From $25 / month</span>
-        </p>
-      </div>
-
-      {table.map((group, index) => {
-        const wins = (side: Side) => {
-          return group.rows.filter((row) => {
-            return row[3] === side;
-          }).length;
-        };
-
-        return (
-          <section
-            key={group.title}
-            aria-label={group.title}
-            className={cn("mt-12", index === 0 && "mt-0 sm:mt-12")}
-          >
-            <div className="flex items-center justify-between gap-4 pb-3">
-              <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                {group.title}
-              </h3>
-              <GroupVerdict
-                zilfu={wins("zilfu")}
-                pallyy={wins("pallyy")}
-                rows={group.rows.length}
-              />
-            </div>
-            <ul className="rounded-2xl border">
-              {group.rows.map(([feature, zilfu, pallyy, winner]) => {
-                return (
-                  <li
-                    key={feature}
-                    className="border-b text-sm transition-colors last:border-b-0 hover:bg-muted/20"
-                  >
-                    <MobileRow feature={feature} values={{ zilfu, pallyy }} winner={winner} />
-                    <div className={cn(columns, "hidden items-center px-3 py-3.5 sm:grid")}>
-                      <span className="flex justify-end">
-                        <span className="sr-only">Zilfu: </span>
-                        <Verdict side="zilfu" value={zilfu} winner={winner} mirror />
-                      </span>
-                      <span className="text-center font-medium">{feature}</span>
-                      <span>
-                        <span className="sr-only">Pallyy: </span>
-                        <Verdict side="pallyy" value={pallyy} winner={winner} />
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
-  );
-}
 
 // Pallyy's prices, billed monthly, as of December 2026.
 //
@@ -455,20 +150,12 @@ function price(scenario: (typeof scenarios)[number]) {
       return candidate.total < cheapest.total ? candidate : cheapest;
     });
 
-  const plan =
-    plans.find((candidate) => {
-      return scenario.accounts <= candidate.limit;
-    }) ?? plans[plans.length - 1];
+  const plan = planFor(scenario.accounts);
 
   return {
     pallyy: pallyy,
     zilfu: plan,
-    yearly: (pallyy.total - plan.price) * 12,
   };
-}
-
-function money(amount: number) {
-  return `$${amount.toLocaleString("en-US")}`;
 }
 
 const reasons = [
@@ -477,39 +164,33 @@ const reasons = [
     figure: "Same network, no new set",
     body: "Connect as many Instagram, Facebook or TikTok accounts as you like in one workspace, with no per-set surcharge.",
     rival: "each extra same-network account needs another social set at $10/month.",
-    icon: Scale,
   },
   {
     label: "Team",
     figure: "Unlimited teammates, free",
     body: "Add colleagues, freelancers and client reviewers without a per-user line item.",
     rival: "Pro is for one person, and Agency starts at $99/month with three.",
-    icon: Users,
   },
   {
     label: "Open source",
     figure: "Run it yourself if you like",
     body: "Zilfu's code is public, so you can host it on your own server. The hosted plans include the REST API and an MCP server for AI agents.",
     rival: "an API and an MCP server too, but only as a hosted service.",
-    icon: Code,
   },
 ];
 
 const steps = [
   {
-    icon: UserPlus,
     title: "Create your account",
     body: "Pick the plan that fits your account count.",
     time: "~20 seconds",
   },
   {
-    icon: LinkIcon,
     title: "Connect your accounts",
     body: "Each network's official sign-in. No export or CSV.",
     time: "~30 seconds each",
   },
   {
-    icon: Users,
     title: "Invite clients and team",
     body: "Add teammates and client reviewers at no per-seat cost, then set your approval flow.",
     time: "~1 minute",
@@ -523,267 +204,46 @@ const others = [
   ["Metricool", "/vs/metricool"],
 ] as const;
 
-function SectionHeading({ title, lead }: { title: React.ReactNode; lead?: string }) {
-  return (
-    <div className="mx-auto max-w-2xl text-center">
-      <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
-      {lead && <p className="mt-4 text-lg text-pretty text-muted-foreground">{lead}</p>}
-    </div>
-  );
-}
+const comparison: Comparison = {
+  name: "Pallyy",
+  title: "Three people cost $99 a month on Pallyy.",
+  rest: "On Zilfu, $19.",
+  lead: "Pallyy prices per social set, one account per network, so a second Instagram is a second set at $10/mo, and a team needs its $99 Agency plan. Zilfu is flat from $19/month for 10 accounts in any mix, with unlimited team members.",
+  from: "From $25 / month",
+  gist: {
+    title: "Pallyy meters by the account.",
+    rest: "Zilfu charges one flat price.",
+    body: "Run several accounts per network or grow the team, and the per-set math adds up. Zilfu is flat from $19. Bring the whole team, route posts through approvals, send clients branded reports and automate it with the API. The bill only moves when your account count does.",
+  },
+  table,
+  verdict:
+    "Pallyy takes DMs, its grid planner and network breadth. Zilfu takes multi-account pricing, unlimited team members and open source.",
+  disclaimer:
+    "Published rates as of December 2026, billed monthly: Free, Pro $25, Agency $99 and Scale $199. An extra social set is $10 on Pro and Agency, and an extra user is $10 on Agency. A social set holds one account per network. Accurate to the best of our knowledge; verify on each provider's pricing page.",
+  bills: scenarios.map((scenario) => {
+    const bill = price(scenario);
+
+    return {
+      who: scenario.who,
+      setup: scenario.setup,
+      tier: bill.pallyy.name,
+      total: bill.pallyy.total,
+      plan: bill.zilfu,
+    };
+  }),
+  heroBill: 1,
+  billNote: "Three common setups, priced on both at December 2026 monthly rates, add-ons included.",
+  reasons: {
+    title: "When the per-set math stops adding up.",
+    lead: "The friction shows up when you manage several accounts per network, or grow the team.",
+    items: reasons,
+  },
+  switching: "Let Pallyy publish what's queued, or rebuild the queue in Zilfu in minutes.",
+  steps,
+  faq,
+  others,
+};
 
 export default function Page() {
-  return (
-    <>
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section className="pt-16 text-center sm:pt-24">
-          <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-            <ArrowLeftRight className="size-4" aria-hidden />
-            Pallyy alternative
-          </p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            The Pallyy alternative{" "}
-            <span className="text-muted-foreground">that doesn't charge per account.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Pallyy prices per social set, one account per network, so a second Instagram is a second
-            set at $10/mo, and a team needs its $99 Agency plan. Zilfu is flat from $19/month for 10
-            accounts in any mix, with unlimited team members.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <Button asChild size="lg" className="px-4">
-              <a href={appUrl("/signup")}>
-                Switch from Pallyy
-                <ArrowRight aria-hidden />
-              </a>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="px-4">
-              <a href="#compare">Compare side by side</a>
-            </Button>
-          </div>
-        </section>
-
-        <section className="mx-auto grid max-w-5xl gap-8 py-24 sm:py-32 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <Scale className="size-8 text-foreground" aria-hidden />
-            <h2 className="mt-6 max-w-64 text-2xl leading-tight font-medium tracking-tight text-balance">
-              Pallyy meters by the account.{" "}
-              <span className="text-muted-foreground">Zilfu charges one flat price.</span>
-            </h2>
-            <p className="mt-4 max-w-64 text-muted-foreground">
-              Pallyy has a lovely DM inbox and grid planner, and it's a great single-brand tool.
-            </p>
-          </div>
-          <p className="text-2xl leading-[1.45] font-medium tracking-tight text-pretty text-muted-foreground sm:text-3xl">
-            Run several accounts per network or grow the team, and the per-set math adds up.{" "}
-            <span className="text-foreground">Zilfu is flat from $19.</span> Bring the whole{" "}
-            <FeatureLink to="/features/team" icon={Users}>
-              team
-            </FeatureLink>
-            , route posts through{" "}
-            <FeatureLink to="/features/approvals" icon={Check}>
-              approvals
-            </FeatureLink>
-            , send clients branded{" "}
-            <FeatureLink to="/features/analytics" icon={ChartNoAxesColumn}>
-              reports
-            </FeatureLink>{" "}
-            and automate it with the{" "}
-            <FeatureLink to="/features/api" icon={Code}>
-              API
-            </FeatureLink>
-            . The bill only moves when your account count does.
-          </p>
-        </section>
-
-        <section
-          id="compare"
-          aria-labelledby="compare-title"
-          className="scroll-mt-24 pb-24 sm:pb-32"
-        >
-          <SectionHeading
-            title={
-              <span id="compare-title">
-                Zilfu vs Pallyy, <span className="text-muted-foreground">line by line.</span>
-              </span>
-            }
-            lead="Pallyy takes DMs, its grid planner and network breadth. Zilfu takes multi-account pricing, unlimited team members and open source."
-          />
-          <div className="mt-14">
-            <HeadToHead />
-          </div>
-          <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-5 text-pretty text-muted-foreground">
-            Published rates as of December 2026, billed monthly: Free, Pro $25, Agency $99 and Scale
-            $199. An extra social set is $10 on Pro and Agency, and an extra user is $10 on Agency.
-            A social set holds one account per network. Accurate to the best of our knowledge;
-            verify on each provider's pricing page.
-          </p>
-        </section>
-
-        <section className="mx-auto grid max-w-5xl gap-10 pb-24 sm:pb-32 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <h2 className="max-w-64 text-2xl leading-tight font-medium tracking-tight text-balance">
-              What the same team <span className="text-muted-foreground">costs.</span>
-            </h2>
-            <p className="mt-4 max-w-64 text-muted-foreground">
-              Three common setups, priced on both at December 2026 monthly rates, add-ons included.
-            </p>
-          </div>
-          <ul className="border-t">
-            {scenarios.map((scenario) => {
-              const bill = price(scenario);
-
-              return (
-                <li key={scenario.who} className="border-b py-6 sm:py-7">
-                  <p className="text-xl leading-snug font-medium tracking-tight sm:text-2xl">
-                    {scenario.who}
-                  </p>
-                  <p className="mt-1 text-sm text-pretty text-muted-foreground">{scenario.setup}</p>
-                  <dl className="mt-5 grid grid-cols-3 gap-4">
-                    <div>
-                      <dt className="text-xs text-muted-foreground">Pallyy {bill.pallyy.name}</dt>
-                      <dd className="mt-1 text-xl font-medium tracking-tight text-muted-foreground tabular-nums sm:text-2xl">
-                        {money(bill.pallyy.total)}
-                        <span className="text-sm font-normal">/mo</span>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-muted-foreground">Zilfu {bill.zilfu.name}</dt>
-                      <dd className="mt-1 text-xl font-medium tracking-tight tabular-nums sm:text-2xl">
-                        {money(bill.zilfu.price)}
-                        <span className="text-sm font-normal text-muted-foreground">/mo</span>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-muted-foreground">You keep</dt>
-                      <dd className="mt-1 text-xl font-medium tracking-tight text-primary tabular-nums sm:text-2xl">
-                        {money(bill.yearly)}
-                        <span className="text-sm font-normal text-muted-foreground">/yr</span>
-                      </dd>
-                    </div>
-                  </dl>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section className="pb-24 sm:pb-32">
-          <SectionHeading
-            title={
-              <>
-                When the per-set math{" "}
-                <span className="text-muted-foreground">stops adding up.</span>
-              </>
-            }
-            lead="The friction shows up when you manage several accounts per network, or grow the team."
-          />
-          <ul className="mx-auto mt-14 grid max-w-5xl gap-4 lg:grid-cols-3">
-            {reasons.map((reason) => {
-              const Icon = reason.icon;
-
-              return (
-                <li key={reason.label} className="flex flex-col rounded-[1.75rem] border p-7">
-                  <span className="grid size-10 place-items-center rounded-xl bg-muted text-foreground">
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  <div className="mt-6 flex flex-1 flex-col">
-                    <p className="text-xs text-muted-foreground">{reason.label}</p>
-                    <h3 className="mt-1.5 text-xl font-semibold tracking-tight">{reason.figure}</h3>
-                    <p className="mt-2 mb-6 text-[15px] leading-6 text-pretty text-muted-foreground">
-                      {reason.body}
-                    </p>
-                    <p className="mt-auto text-xs text-muted-foreground/70">
-                      Pallyy: {reason.rival}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section className="pb-24 sm:pb-32">
-          <SectionHeading
-            title={
-              <>
-                Switch before lunch.{" "}
-                <span className="text-muted-foreground">No export needed.</span>
-              </>
-            }
-            lead="Let Pallyy publish what's queued, or rebuild the queue in Zilfu in minutes."
-          />
-          <ol className="mx-auto mt-14 grid max-w-5xl gap-4 lg:grid-cols-3">
-            {steps.map((step, index) => {
-              const Icon = step.icon;
-
-              return (
-                <li key={step.title} className="relative rounded-[1.75rem] border p-7">
-                  <span className="flex items-center justify-between">
-                    <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
-                      <Icon className="size-5" aria-hidden />
-                    </span>
-                    <span className="font-mono text-xs text-muted-foreground">{step.time}</span>
-                  </span>
-                  <h3 className="mt-6 font-semibold tracking-tight">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-pretty text-muted-foreground">
-                    {step.body}
-                  </p>
-                  {index < steps.length - 1 && (
-                    <ArrowRight
-                      className="absolute top-1/2 -right-3.5 z-10 hidden size-5 -translate-y-1/2 rounded-full bg-background text-muted-foreground lg:block"
-                      aria-hidden
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-
-        <section className="pb-24 sm:pb-32">
-          <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
-            Leaving Pallyy, <span className="text-muted-foreground">answered.</span>
-          </h2>
-          <div className="mx-auto mt-14 max-w-4xl border-t">
-            {faq.map((item, index) => {
-              return (
-                <details key={item.question} open={index === 0} className="group border-b">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-7 text-xl font-medium tracking-tight text-muted-foreground transition-colors group-open:text-foreground hover:text-foreground sm:text-2xl [&::-webkit-details-marker]:hidden">
-                    {item.question}
-                    <Plus
-                      className="size-5 shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none"
-                      aria-hidden
-                    />
-                  </summary>
-                  <p className="-mt-2 max-w-2xl pb-8 text-lg leading-8 text-pretty text-muted-foreground">
-                    {item.answer}
-                  </p>
-                </details>
-              );
-            })}
-          </div>
-          <p className="mx-auto mt-10 max-w-2xl text-center text-pretty text-muted-foreground">
-            Still shopping? Compare Zilfu with{" "}
-            {others.map(([name, path], index) => {
-              return (
-                <span key={path}>
-                  <a href={path} className={link}>
-                    {name}
-                  </a>
-                  {index < others.length - 2 ? ", " : index === others.length - 2 ? " and " : ""}
-                </span>
-              );
-            })}
-            . Running an agency?{" "}
-            <Link to="/for/agencies" className={link}>
-              Zilfu for agencies
-            </Link>
-            .
-          </p>
-        </section>
-      </main>
-      <FinalCta />
-    </>
-  );
+  return <ComparePage comparison={comparison} />;
 }

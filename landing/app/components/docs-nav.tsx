@@ -16,13 +16,11 @@ function DocsNavList({
   variant: "rail" | "disclosure";
 }) {
   return (
-    <div className={cn("grid gap-4", variant === "disclosure" && "border-t p-2")}>
+    <div className={cn("grid gap-6", variant === "disclosure" && "px-3 pt-2 pb-4")}>
       {sections.map((section) => {
         return (
           <div key={section.title}>
-            <p className="flex h-8 items-center px-2 text-xs font-medium text-muted-foreground">
-              {section.title}
-            </p>
+            <p className="px-3 pb-1.5 font-medium tight text-ink">{section.title}</p>
             <ul className="grid list-none gap-0.5">
               {section.pages.map((page) => {
                 const active = page.slug === current;
@@ -31,7 +29,7 @@ function DocsNavList({
                   <li key={page.slug}>
                     <a
                       href={page.href}
-                      className="flex min-h-8 items-center rounded-md px-2 py-1.5 text-sm text-foreground/75 transition-colors hover:bg-muted hover:text-foreground data-active:bg-muted data-active:font-medium data-active:text-foreground"
+                      className="flex min-h-9 items-center rounded-full px-3 py-1.5 text-[0.9375rem] leading-snug text-slate transition-colors hover:bg-mist hover:text-ink data-active:bg-frost data-active:font-medium data-active:text-deep max-lg:min-h-11"
                       data-active={active || undefined}
                       aria-current={active ? "page" : undefined}
                     >
@@ -60,15 +58,15 @@ export function DocsSidebar({
 }) {
   return (
     <nav
-      className="no-scrollbar min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100svh-8rem)] lg:overflow-y-auto"
+      className="no-scrollbar min-w-0 lg:sticky lg:top-28 lg:max-h-[calc(100svh-8rem)] lg:overflow-y-auto"
       aria-label="Documentation"
     >
-      <details className="group rounded-lg border lg:hidden">
-        <summary className="flex h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm select-none [&::-webkit-details-marker]:hidden">
-          <span className="text-muted-foreground">Docs</span>
+      <details className="group rounded-3xl bg-mist lg:hidden">
+        <summary className="flex h-14 cursor-pointer list-none items-center gap-2 px-6 tight select-none [&::-webkit-details-marker]:hidden">
+          <span className="text-slate">Docs</span>
           <span className="min-w-0 flex-1 truncate font-medium">{currentTitle}</span>
           <ChevronRight
-            className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
+            className="size-5 shrink-0 text-azure transition-transform group-open:rotate-90 motion-reduce:transition-none"
             aria-hidden
           />
         </summary>
@@ -81,7 +79,8 @@ export function DocsSidebar({
   );
 }
 
-export function DocsToc({ toc }: { toc: Heading[] }) {
+/** The headings of a page. `children` stay below them while the page scrolls. */
+export function DocsToc({ toc, children }: { toc: Heading[]; children?: React.ReactNode }) {
   const [activeId, setActiveId] = useState(toc[0]?.id);
 
   useEffect(() => {
@@ -110,36 +109,36 @@ export function DocsToc({ toc }: { toc: Heading[] }) {
     };
   }, [toc]);
 
-  if (toc.length === 0) {
+  if (toc.length === 0 && !children) {
     return null;
   }
 
   return (
-    <aside
-      className="sticky top-24 no-scrollbar hidden max-h-[calc(100svh-8rem)] overflow-y-auto xl:block"
-      aria-label="On this page"
-    >
-      <p className="flex h-8 items-center px-2 text-xs font-medium text-muted-foreground">
-        On this page
-      </p>
-      <ul className="mt-1 grid list-none border-l">
-        {toc.map((heading) => {
-          return (
-            <li key={heading.id}>
-              <a
-                href={`#${heading.id}`}
-                className={cn(
-                  "-ml-px block border-l border-transparent py-1 text-sm leading-6 text-muted-foreground transition-colors hover:text-foreground data-active:border-primary data-active:font-medium data-active:text-foreground",
-                  heading.level === 3 ? "pl-6" : "pl-3",
-                )}
-                data-active={heading.id === activeId || undefined}
-              >
-                {heading.title}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+    <aside className="sticky top-28 hidden max-h-[calc(100svh-8rem)] flex-col gap-8 xl:flex">
+      {toc.length > 0 && (
+        <nav className="no-scrollbar min-h-0 overflow-y-auto" aria-label="On this page">
+          <p className="px-3 pb-1.5 font-medium tight">On this page</p>
+          <ul className="grid list-none">
+            {toc.map((heading) => {
+              return (
+                <li key={heading.id}>
+                  <a
+                    href={`#${heading.id}`}
+                    className={cn(
+                      "block py-1 text-[0.9375rem] leading-snug text-slate transition-colors hover:text-ink data-active:font-medium data-active:text-azure",
+                      heading.level === 3 ? "pl-7" : "pl-3",
+                    )}
+                    data-active={heading.id === activeId || undefined}
+                  >
+                    {heading.title}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
+      {children}
     </aside>
   );
 }

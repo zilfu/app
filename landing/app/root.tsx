@@ -8,6 +8,9 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { SiteTelemetry } from "~/components/telemetry";
+import { ButtonLink } from "~/components/ui/button";
+import { Heading } from "~/components/ui/section";
+import { PageFrame } from "~/layouts/app-layout";
 import { telemetryScript } from "~/lib/telemetry-config";
 import { telemetrySettings } from "~/lib/telemetry-config.server";
 import type { Route } from "./+types/root";
@@ -35,7 +38,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const data = useRouteLoaderData<typeof loader>("root");
 
   return (
-    <html lang="en" className="dark scheme-dark">
+    <html lang="en" className="scheme-light">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -58,28 +61,38 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
-  let stack: string | undefined;
-
-  if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
-    details =
-      error.status === 404 ? "The requested page could not be found." : error.statusText || details;
-  } else if (import.meta.env.DEV && error && error instanceof Error) {
-    details = error.message;
-    stack = error.stack;
-  }
+  const missing = isRouteErrorResponse(error) && error.status === 404;
+  const stack = import.meta.env.DEV && error instanceof Error ? error.stack : undefined;
 
   return (
-    <main className="container mx-auto p-4 pt-16">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre className="w-full overflow-x-auto p-4">
-          <code>{stack}</code>
-        </pre>
-      )}
-    </main>
+    <PageFrame hour="night">
+      <main id="main-content" className="px-5 py-24 sm:px-8 sm:py-36">
+        <title>{missing ? "Page not found | Zilfu" : "Something broke | Zilfu"}</title>
+        <Heading
+          as="h1"
+          center
+          title={missing ? "Nothing is scheduled here." : "That one is on us."}
+          rest={missing ? "The page moved, or never was." : "The page didn't load."}
+          lead={
+            missing
+              ? "Check the address, or start again from one of these."
+              : "Try again in a minute. If it keeps happening, write to info@zilfu.app and a person will look at it."
+          }
+        />
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <ButtonLink href="/" size="lg">
+            Go to the home page
+          </ButtonLink>
+          <ButtonLink href="/docs" look="sky" size="lg">
+            Read the docs
+          </ButtonLink>
+        </div>
+        {stack && (
+          <pre className="mx-auto mt-12 max-w-4xl overflow-x-auto rounded-2xl bg-mist p-5 text-sm">
+            <code>{stack}</code>
+          </pre>
+        )}
+      </main>
+    </PageFrame>
   );
 }

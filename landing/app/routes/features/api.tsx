@@ -1,19 +1,16 @@
-import { Button } from "@zilfu/design/button";
-import { cn } from "@zilfu/design/utils";
-import { ArrowRight, Code as CodeIcon, Plus, Terminal, Webhook } from "lucide-react";
 import { Link } from "react-router";
-import { FinalCta } from "~/components/final-cta";
-import { appUrl } from "~/data/docs";
-import { openGraphImage, siteOrigin } from "~/lib/meta";
+import { FeaturePage, Hero, Stage } from "~/components/page/feature-page";
+import { Code, Window } from "~/components/page/visuals";
+import { Heading, Section } from "~/components/ui/section";
+import type { PageHandle } from "~/layouts/app-layout";
+import { pageMeta } from "~/lib/page-meta";
+
+export const handle: PageHandle = { hour: "night" };
 
 const pageTitle = "Social Media Scheduling API, SDK, CLI and Webhooks | Zilfu";
 
 const description =
   "A public API and signed webhooks on every plan, from $19 a month for 10 accounts. See the eight events, the limits, and how other schedulers compare.";
-
-const url = `${siteOrigin}/features/api`;
-
-const image = openGraphImage("/features/api");
 
 const faq = [
   {
@@ -29,7 +26,7 @@ const faq = [
   {
     question: "How do I authenticate?",
     answer:
-      "Your account already has a key under Settings → REST API. Send it as a Bearer token. Add extra tokens, one per machine or CI job, and revoke them one at a time. The same key works for the MCP server and the CLI.",
+      "Your account already has a key under Settings, REST API. Send it as a Bearer token. Add extra tokens, one per machine or CI job, and revoke them one at a time. The same key works for the MCP server and the CLI.",
   },
   {
     question: "What can the API do?",
@@ -54,359 +51,52 @@ const faq = [
 ];
 
 export function meta() {
-  return [
-    { title: pageTitle },
-    { name: "description", content: description },
-    { name: "robots", content: "index,follow" },
-    { tagName: "link", rel: "canonical", href: url },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: url },
-    { property: "og:site_name", content: "Zilfu" },
-    { property: "og:image", content: image },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: pageTitle },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Zilfu",
-            item: `${siteOrigin}/`,
-          },
-          { "@type": "ListItem", position: 2, name: "API", item: url },
-        ],
-      },
-    },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: faq.map((item) => {
-          return {
-            "@type": "Question",
-            name: item.question,
-            acceptedAnswer: { "@type": "Answer", text: item.answer },
-          };
-        }),
-      },
-    },
-  ];
+  return pageMeta({
+    title: pageTitle,
+    description,
+    path: "/features/api",
+    crumbs: [{ name: "API and webhooks", path: "/features/api" }],
+    faq,
+  });
 }
 
-// The colors of the code below.
-const tone = {
-  k: "text-[#c792ea]",
-  s: "text-[#c3e88d]",
-  n: "text-[#f78c6c]",
-  p: "text-[#82aaff]",
-  c: "text-muted-foreground",
-  ok: "text-primary",
-  t: "",
-};
+const sdk = `import { createZilfuClient } from "@zilfu/sdk";
 
-type Line = [keyof typeof tone, string][];
+const api = createZilfuClient({ token: process.env.ZILFU_TOKEN });
 
-const sdk: Line[] = [
-  [
-    ["k", "import"],
-    ["t", " { createZilfuClient } "],
-    ["k", "from"],
-    ["s", ' "@zilfu/sdk"'],
-    ["t", ";"],
-  ],
-  [],
-  [
-    ["k", "const"],
-    ["t", " api = "],
-    ["p", "createZilfuClient"],
-    ["t", "({"],
-  ],
-  [
-    ["t", "  token: process.env."],
-    ["n", "ZILFU_TOKEN"],
-    ["t", ","],
-  ],
-  [["t", "});"]],
-  [],
-  [["c", "// One post, two accounts, link in the first comment"]],
-  [
-    ["k", "const"],
-    ["t", " main = { content: "],
-    ["s", '"The spring line is live ✨"'],
-    ["t", " };"],
-  ],
-  [
-    ["k", "await"],
-    ["t", " api.posts."],
-    ["p", "create"],
-    ["t", "({"],
-  ],
-  [
-    ["t", "  path: { space: "],
-    ["n", "1"],
-    ["t", " },"],
-  ],
-  [["t", "  body: {"]],
-  [
-    ["t", "    space_id: "],
-    ["n", "1"],
-    ["t", ","],
-  ],
-  [
-    ["t", "    at: "],
-    ["s", '"2026-10-23T09:00:00Z"'],
-    ["t", ","],
-  ],
-  [["t", "    comment: {"]],
-  [
-    ["t", "      content: "],
-    ["s", '"Shop it: lumenstudio.co/spring"'],
-    ["t", ","],
-  ],
-  [
-    ["t", "      delay_minutes: "],
-    ["n", "45"],
-    ["t", ","],
-  ],
-  [["t", "    },"]],
-  [["t", "    items: ["]],
-  [
-    ["t", "      { account_id: "],
-    ["n", "12"],
-    ["t", ", social: "],
-    ["s", '"instagram"'],
-    ["t", ", main },"],
-  ],
-  [
-    ["t", "      { account_id: "],
-    ["n", "13"],
-    ["t", ", social: "],
-    ["s", '"facebook"'],
-    ["t", ", main },"],
-  ],
-  [["t", "    ],"]],
-  [["t", "  },"]],
-  [["t", "});"]],
-];
+// One post, two accounts, link in the first comment
+const main = { content: "The winter blend is here" };
 
-const cli: Line[] = [
-  [
-    ["ok", "$"],
-    ["t", " zilfu posts create --space 1 \\"],
-  ],
-  [["t", "    --account 12 --account 13 \\"]],
-  [
-    ["t", "    --text "],
-    ["s", '"Ship day."'],
-    ["t", " \\"],
-  ],
-  [["t", "    --at 2026-10-23T09:00:00Z"]],
-  [],
-  [["c", "id   account_id  status     scheduled_at"]],
-  [
-    ["t", "502  12          "],
-    ["ok", "scheduled"],
-    ["t", "  2026-10-23T09:00"],
-  ],
-  [
-    ["t", "503  13          "],
-    ["ok", "scheduled"],
-    ["t", "  2026-10-23T09:00"],
-  ],
-];
-
-const hook: Line[] = [
-  [["t", "{"]],
-  [
-    ["t", "  "],
-    ["p", '"event"'],
-    ["t", ": "],
-    ["s", '"post.published"'],
-    ["t", ","],
-  ],
-  [
-    ["t", "  "],
-    ["p", '"data"'],
-    ["t", ": {"],
-  ],
-  [
-    ["t", "    "],
-    ["p", '"post_id"'],
-    ["t", ": "],
-    ["n", "502"],
-    ["t", ","],
-  ],
-  [
-    ["t", "    "],
-    ["p", '"permalink"'],
-    ["t", ": "],
-    ["s", '"https://instagram.com/p/C8xY"'],
-    ["t", ","],
-  ],
-  [
-    ["t", "    "],
-    ["p", '"published_at"'],
-    ["t", ": "],
-    ["s", '"2026-10-23T09:00:02Z"'],
-  ],
-  [["t", "  }"]],
-  [["t", "}"]],
-];
-
-function Code({
-  lines,
-  numbered = false,
-  className,
-}: {
-  lines: Line[];
-  numbered?: boolean;
-  className?: string;
-}) {
-  return (
-    <pre className={cn("overflow-hidden font-mono leading-[1.7] whitespace-pre", className)}>
-      {lines.map((line, index) => {
-        return (
-          <div key={index} className="flex">
-            {numbered && (
-              <span className="mr-5 w-5 shrink-0 text-right text-muted-foreground/40 select-none">
-                {index + 1}
-              </span>
-            )}
-            <span>
-              {line.length === 0
-                ? " "
-                : line.map(([kind, text], part) => {
-                    return (
-                      <span key={part} className={tone[kind]}>
-                        {text}
-                      </span>
-                    );
-                  })}
-            </span>
-          </div>
-        );
-      })}
-    </pre>
-  );
-}
-
-function Panel({
-  icon: Icon,
-  title,
-  aside,
-  className,
-  children,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  title: React.ReactNode;
-  aside?: React.ReactNode;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={cn("overflow-hidden rounded-xl border bg-[#0d0f12]", className)}>
-      <p className="flex items-center gap-2 border-b px-3.5 py-2.5 text-[11px] text-muted-foreground">
-        <Icon className="size-3.5" />
-        {title}
-        {aside && <span className="ml-auto">{aside}</span>}
-      </p>
-      <div className="p-3.5">{children}</div>
-    </div>
-  );
-}
-
-function AppPreview() {
-  return (
-    <div className="rounded-3xl border bg-muted/20 p-2 sm:p-3" aria-hidden>
-      <div className="max-h-[26rem] overflow-hidden rounded-2xl border bg-background mask-b-from-45% p-4 text-left sm:max-h-[30rem] sm:p-5">
-        <div className="grid gap-2.5 md:grid-cols-5">
-          <Panel
-            icon={CodeIcon}
-            className="md:col-span-3"
-            title={
-              <span className="flex gap-3">
-                <span className="text-foreground">schedule.ts</span>
-                <span>TypeScript SDK</span>
-              </span>
-            }
-            aside={<span className="font-mono">@zilfu/sdk</span>}
-          >
-            <Code lines={sdk} numbered className="text-[13px] sm:text-[15px]" />
-          </Panel>
-
-          <div className="grid content-start gap-2.5 max-md:hidden md:col-span-2">
-            <Panel
-              icon={Terminal}
-              title="Terminal"
-              aside={<span className="font-mono">@zilfu/cli</span>}
-            >
-              <Code lines={cli} className="text-xs sm:text-[13px]" />
-            </Panel>
-
-            <Panel
-              icon={Webhook}
-              title={<span className="text-foreground">POST acme.com/webhook</span>}
-              aside={
-                <span className="rounded bg-[#3fae5a]/15 px-1.5 py-px text-[#3fae5a]">200</span>
-              }
-            >
-              <Code lines={hook} className="text-xs sm:text-[13px]" />
-            </Panel>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const chores: { when: string; now: React.ReactNode; before: string }[] = [
-  {
-    when: "Access",
-    before: "Paying for a developer tier just to get an API.",
-    now: "The full REST API is on every plan.",
+await api.posts.create({
+  path: { space: 1 },
+  body: {
+    space_id: 1,
+    at: "2027-01-07T09:00:00Z",
+    comment: { content: "Order: juniper.example/shop", delay_minutes: 45 },
+    items: [
+      { account_id: 12, social: "instagram", main },
+      { account_id: 13, social: "facebook", main },
+    ],
   },
-  {
-    when: "Knowing what happened",
-    before: "Polling a dashboard to see if a post went live.",
-    now: "A signed webhook the moment it publishes, fails or gets a comment.",
-  },
-  {
-    when: "Auth",
-    before: "An OAuth dance for a ten-line script.",
-    now: "One key in a Bearer header.",
-  },
-  {
-    when: "Types",
-    before: "Guessing what the response looks like.",
-    now: "A typed TypeScript SDK.",
-  },
-  {
-    when: "One-offs",
-    before: "Writing a script to post one thing.",
-    now: "One line in the CLI.",
-  },
-  {
-    when: "Leaked keys",
-    before: "One leaked key taking everything down.",
-    now: "A token per machine, revoked one by one.",
-  },
-  {
-    when: "Coverage",
-    before: "An API that only does posts.",
-    now: "Posts, media, slots, analytics, bio pages and webhooks.",
-  },
-];
+});`;
 
-const shapes = ["sm:col-span-2", "sm:row-span-2", "", "", "", "", "sm:col-span-2"];
+const cli = `$ zilfu posts create --space 1 \\
+    --account 12 --account 13 \\
+    --text "Fresh rolls at eight." \\
+    --at 2027-01-07T08:30:00Z
 
-const hero = new Set([0, 1, 6]);
+id   account_id  status     scheduled_at
+502  12          scheduled  2027-01-07T08:30
+503  13          scheduled  2027-01-07T08:30`;
+
+const hook = `{
+  "event": "post.published",
+  "data": {
+    "post_id": 502,
+    "permalink": "https://instagram.com/p/C8xY",
+    "published_at": "2027-01-07T08:30:02Z"
+  }
+}`;
 
 const events: [string, string][] = [
   ["post.scheduled", "A post gets a publishing time, or an approved post is scheduled"],
@@ -531,8 +221,9 @@ const schedulers: {
   },
 ];
 
-const link =
-  "font-medium text-foreground underline decoration-primary/40 underline-offset-4 hover:decoration-primary";
+const link = "font-medium text-azure underline-offset-4 hover:underline";
+
+const cell = "border-b border-line py-4 pr-6 align-top";
 
 function Table({
   label,
@@ -547,17 +238,22 @@ function Table({
 }) {
   return (
     <div
-      className="overflow-x-auto rounded-2xl border"
+      className="-mx-5 mt-10 overflow-x-auto px-5 sm:mx-0 sm:px-0"
       role="region"
       aria-label={label}
+      // The table can scroll sideways, so the keyboard must be able to reach it.
       tabIndex={0}
     >
-      <table className={cn("w-full border-collapse text-left text-sm", className)}>
+      <table className={`w-full text-left ${className ?? ""}`}>
         <thead>
-          <tr className="border-b bg-muted/20">
+          <tr>
             {columns.map((column) => {
               return (
-                <th key={column} scope="col" className="px-5 py-4 font-medium">
+                <th
+                  key={column}
+                  scope="col"
+                  className="border-b border-ink pr-6 pb-3 font-medium text-slate"
+                >
                   {column}
                 </th>
               );
@@ -570,96 +266,99 @@ function Table({
   );
 }
 
-function Events() {
+function Webhooks() {
   return (
-    <section className="mx-auto max-w-5xl pb-24 sm:pb-32">
-      <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-        Which webhooks <span className="text-muted-foreground">does Zilfu send?</span>
-      </h2>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-pretty text-muted-foreground">
-        Eight events, on every plan. Each message is signed with HMAC-SHA256, and a post to five
-        accounts sends five messages, so you know which one failed. The{" "}
-        <Link to="/docs/webhooks" className={link}>
-          webhook guide
-        </Link>{" "}
-        has the fields and the code to check a signature.
-      </p>
-      <div className="mt-10">
-        <Table label="Webhook events" columns={["Event", "Sent when"]}>
-          {events.map(([event, when]) => {
-            return (
-              <tr key={event} className="border-b last:border-b-0">
-                <th scope="row" className="px-5 py-3.5 font-mono text-[13px] font-normal">
-                  {event}
-                </th>
-                <td className="px-5 py-3.5 text-muted-foreground">{when}</td>
-              </tr>
-            );
-          })}
-        </Table>
-      </div>
-
-      <h2 className="mt-24 text-3xl font-semibold tracking-tight sm:mt-32 sm:text-4xl">
-        What can't <span className="text-muted-foreground">the API do?</span>
-      </h2>
-      <dl className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
-        {limits.map(({ title, text }) => {
+    <Section id="webhooks">
+      <Heading
+        title="Which webhooks does Zilfu send?"
+        rest="Eight, on every plan."
+        lead={
+          <>
+            Each message is signed with HMAC-SHA256, and a post to five accounts sends five
+            messages, so you know which one failed. The{" "}
+            <Link to="/docs/webhooks" className={link}>
+              webhook guide
+            </Link>{" "}
+            has the fields and the code to check a signature.
+          </>
+        }
+      />
+      <Table label="Webhook events" columns={["Event", "Sent when"]}>
+        {events.map(([event, when]) => {
           return (
-            <div key={title} className="border-t pt-5">
-              <dt className="font-medium">{title}</dt>
-              <dd className="mt-2 text-pretty text-muted-foreground">{text}</dd>
-            </div>
+            <tr key={event}>
+              <th scope="row" className={`${cell} font-mono text-[0.9375rem] font-medium`}>
+                {event}
+              </th>
+              <td className={`${cell} text-slate`}>{when}</td>
+            </tr>
           );
         })}
-      </dl>
-    </section>
+      </Table>
+    </Section>
   );
 }
 
-function Comparison() {
+function Limits() {
   return (
-    <section className="mx-auto max-w-5xl pb-24 sm:pb-32">
-      <h2 className="max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-        Which social media schedulers{" "}
-        <span className="text-muted-foreground">have a public API and webhooks?</span>
-      </h2>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-pretty text-muted-foreground">
-        These eight have both. The price is for 10 accounts, paid by the month unless we say
-        otherwise, on the cheapest plan that fits. We checked each one on 27 December 2026.
-      </p>
-      <div className="mt-10">
-        <Table
-          label="Schedulers with a public API and webhooks"
-          columns={["Scheduler", "10 accounts, a month", "Public API", "Webhooks", "Sources"]}
-          className="min-w-3xl"
-        >
-          {schedulers.map((scheduler) => {
+    <Section>
+      <div className="rounded-3xl bg-mist p-6 sm:rounded-4xl sm:p-12">
+        <Heading title="What can't the API do?" rest="Better you hear it now." />
+        <dl className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+          {limits.map(({ title, text }) => {
             return (
-              <tr key={scheduler.name} className="border-b align-top last:border-b-0">
-                <th scope="row" className="px-5 py-4 font-medium">
-                  {scheduler.name}
-                </th>
-                <td className="px-5 py-4 tabular-nums">{scheduler.price}</td>
-                <td className="px-5 py-4 text-muted-foreground">{scheduler.api}</td>
-                <td className="px-5 py-4 text-muted-foreground">{scheduler.webhooks}</td>
-                <td className="px-5 py-4 text-muted-foreground">
-                  {scheduler.sources.map(([label, href], index) => {
-                    return (
-                      <span key={href}>
-                        {index > 0 && ", "}
-                        <a href={href} className={link}>
-                          {label}
-                        </a>
-                      </span>
-                    );
-                  })}
-                </td>
-              </tr>
+              <div key={title} className="border-t border-deep/15 pt-5">
+                <dt className="text-xl font-semibold tight">{title}</dt>
+                <dd className="mt-2 leading-relaxed text-pretty text-slate">{text}</dd>
+              </div>
             );
           })}
-        </Table>
+        </dl>
       </div>
-      <div className="mt-8 max-w-2xl space-y-4 text-pretty text-muted-foreground">
+    </Section>
+  );
+}
+
+function Schedulers() {
+  return (
+    <Section>
+      <Heading
+        title="Which social media schedulers have a public API and webhooks?"
+        lead="These eight have both. The price is for 10 accounts, paid by the month unless we say otherwise, on the cheapest plan that fits. We checked each one on 27 December 2026."
+      />
+      <Table
+        label="Schedulers with a public API and webhooks"
+        columns={["Scheduler", "10 accounts, a month", "Public API", "Webhooks", "Sources"]}
+        className="min-w-[56rem]"
+      >
+        {schedulers.map((scheduler) => {
+          return (
+            <tr key={scheduler.name} className="first:text-azure">
+              <th scope="row" className={`${cell} text-lg font-semibold tight`}>
+                {scheduler.name}
+              </th>
+              <td className={`${cell} text-lg font-semibold tight tabular-nums`}>
+                {scheduler.price}
+              </td>
+              <td className={`${cell} text-slate`}>{scheduler.api}</td>
+              <td className={`${cell} text-slate`}>{scheduler.webhooks}</td>
+              <td className={`${cell} text-slate`}>
+                {scheduler.sources.map(([label, href], index) => {
+                  return (
+                    <span key={href}>
+                      {index > 0 && ", "}
+                      <a href={href} className={link}>
+                        {label}
+                      </a>
+                    </span>
+                  );
+                })}
+              </td>
+            </tr>
+          );
+        })}
+      </Table>
+      <div className="mt-8 grid gap-x-12 gap-y-4 leading-relaxed text-pretty text-slate lg:grid-cols-2">
         <p>
           We make Zilfu, so here is when to pick another one. Zernio keeps trying for 51 hours,
           which suits a server that can be down for a while. TryPost has no account limit on its $19
@@ -675,128 +374,76 @@ function Comparison() {
           instead.
         </p>
       </div>
-    </section>
-  );
-}
-
-function ChoreGrid() {
-  return (
-    <ul className="grid gap-4 sm:auto-rows-[18rem] sm:grid-cols-2">
-      {chores.map((item, index) => {
-        return (
-          <li
-            key={item.when}
-            className={cn(
-              "flex min-h-64 flex-col rounded-[1.75rem] bg-muted/40 p-7 sm:p-8",
-              shapes[index],
-            )}
-          >
-            <p className="text-sm font-semibold text-primary">{item.when}</p>
-            <p
-              className={cn(
-                "mt-3 max-w-md font-semibold tracking-tight text-balance text-muted-foreground/60 line-through decoration-primary/80 decoration-2",
-                hero.has(index) ? "text-2xl/[1.2] sm:text-[1.75rem]/[1.15]" : "text-xl/[1.25]",
-              )}
-            >
-              {item.before}
-            </p>
-            <p
-              className={cn(
-                "mt-auto max-w-md pt-8 font-semibold tracking-tight text-balance",
-                hero.has(index) ? "text-[1.75rem]/[1.15] sm:text-[2rem]/[1.1]" : "text-2xl/[1.2]",
-              )}
-            >
-              {item.now}
-            </p>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function Ctas() {
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <Button asChild size="lg" className="px-4">
-        <a href={appUrl("/signup")}>
-          Get started
-          <ArrowRight aria-hidden />
-        </a>
-      </Button>
-      <Button asChild size="lg" variant="outline" className="px-4">
-        <Link to="/docs/api-quickstart">Read the docs</Link>
-      </Button>
-    </div>
+    </Section>
   );
 }
 
 export default function Page() {
   return (
-    <>
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section className="pt-16 text-center sm:pt-24">
-          <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-            <CodeIcon className="size-4" aria-hidden />
-            Developer API
-          </p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            Schedule from your code.{" "}
-            <span className="text-muted-foreground">Hear back when it's live.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Zilfu has a public REST API and signed webhooks on every plan, from $19 a month for 10
-            accounts. A typed TypeScript SDK and a CLI come with it.
-          </p>
-          <div className="mt-10">
-            <Ctas />
-          </div>
-          <div className="mt-16 sm:mt-20">
-            <AppPreview />
-          </div>
-        </section>
-
-        <section className="mx-auto grid max-w-5xl gap-10 py-24 sm:py-32 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <h2 className="max-w-64 text-2xl leading-tight font-medium tracking-tight text-balance">
-              Less glue code. <span className="text-muted-foreground">More shipping.</span>
-            </h2>
-            <p className="mt-4 max-w-64 text-muted-foreground">
-              Cross out the workarounds. Keep the automation.
-            </p>
-          </div>
-          <ChoreGrid />
-        </section>
-
-        <Events />
-
-        <Comparison />
-
-        <section className="pb-24 sm:pb-32">
-          <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
-            Before you <span className="text-muted-foreground">write the first call.</span>
-          </h2>
-          <div className="mx-auto mt-14 max-w-4xl border-t">
-            {faq.map((item, index) => {
-              return (
-                <details key={item.question} open={index === 0} className="group border-b">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-7 text-xl font-medium tracking-tight text-muted-foreground transition-colors group-open:text-foreground hover:text-foreground sm:text-2xl [&::-webkit-details-marker]:hidden">
-                    {item.question}
-                    <Plus
-                      className="size-5 shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none"
-                      aria-hidden
-                    />
-                  </summary>
-                  <p className="-mt-2 max-w-2xl pb-8 text-lg leading-8 text-pretty text-muted-foreground">
-                    {item.answer}
-                  </p>
-                </details>
-              );
-            })}
-          </div>
-        </section>
-      </main>
-      <FinalCta />
-    </>
+    <FeaturePage
+      hero={
+        <Hero
+          title="Schedule from your code."
+          rest="Hear back when it's live."
+          lead="A public REST API and signed webhooks on every plan, from $19 a month for 10 accounts. A typed TypeScript SDK and a CLI come with it. No developer tier, no sales call."
+          second={{ label: "Read the docs", href: "/docs/api-quickstart" }}
+        >
+          <Stage
+            hour="night"
+            decorative={false}
+            className="grid grid-cols-1 gap-4 p-4 text-left sm:p-10 lg:grid-cols-12"
+          >
+            <Code title="schedule.ts" className="lg:col-span-7 lg:row-span-2">
+              {sdk}
+            </Code>
+            <Code title="Terminal" className="lg:col-span-5">
+              {cli}
+            </Code>
+            <Code title="POST to your webhook, seconds later" className="lg:col-span-5">
+              {hook}
+            </Code>
+          </Stage>
+        </Hero>
+      }
+      blocks={[
+        {
+          title: "Your first post before the coffee's cold.",
+          body: "Your key is already in your settings. Send it as a Bearer token and you're in. The same key works for the CLI and the MCP server.",
+          points: [
+            "120 requests and 30 publishing calls a minute",
+            "A token per machine, revoked one at a time",
+            "Posts, media, slots, analytics, bio pages and webhooks",
+          ],
+          link: { label: "Open the API reference", to: "/docs/api" },
+          visual: <Window name="api" hour="day" />,
+        },
+      ]}
+      swaps={{
+        title: "Code you don't have to write.",
+        rows: [
+          [
+            "Paying for a developer tier just to get an API.",
+            "The full REST API is on every plan.",
+          ],
+          ["Polling to see if a post went live.", "A signed webhook the moment it does, or fails."],
+          ["An OAuth dance for a ten-line script.", "One key in a Bearer header."],
+          ["Guessing what the response looks like.", "A typed TypeScript SDK."],
+          ["Writing a script to post one thing.", "One line in the CLI."],
+          ["One leaked key taking everything down.", "A token per machine, revoked one by one."],
+        ],
+      }}
+      faq={faq}
+      faqTitle="Before you write the first call."
+      related={["/agents", "/features/ai-assistant", "/features/scheduling", "/features/analytics"]}
+      final={{
+        title: "Make the first call.",
+        rest: "It's a good one.",
+        lead: "Sign up, copy your key, schedule a post from your terminal. Seven days free, no card.",
+      }}
+    >
+      <Webhooks />
+      <Limits />
+      <Schedulers />
+    </FeaturePage>
   );
 }
