@@ -1,3 +1,9 @@
+## [1.44.1](https://github.com/zilfu/app/compare/v1.44.0...v1.44.1) (2026-12-28)
+
+### Bug Fixes
+
+* **app:** connect x accounts after x renamed its media permission ([#166](https://github.com/zilfu/app/issues/166)) ([d138be6](https://github.com/zilfu/app/commit/d138be632b29a9ec8484151f268384bb52ecab94))
+
 ## [1.44.0](https://github.com/zilfu/app/compare/v1.43.0...v1.44.0) (2026-12-27)
 
 ### Features
