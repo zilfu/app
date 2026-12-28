@@ -79,7 +79,7 @@ return [
         'tweet.write' => 'Publish posts',
         'users.read' => 'Basic profile access',
         'offline.access' => 'Stay connected without re-authorizing',
-        'media.write' => 'Upload media',
+        'media' => 'Upload media',
 
         // LinkedIn
         'r_basicprofile' => 'Basic profile access',
