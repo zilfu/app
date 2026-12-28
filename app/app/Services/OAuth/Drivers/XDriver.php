@@ -59,7 +59,7 @@ class XDriver implements OAuthDriver
             ->throw()
             ->json();
 
-        $this->ensureScopesGranted('x', $response['scope'] ?? null);
+        $this->ensureScopesGranted('x', $this->withCurrentScopeNames($response['scope'] ?? null));
 
         return array_filter([
             'access_token' => $response['access_token'],
@@ -132,6 +132,20 @@ class XDriver implements OAuthDriver
         $inState = $stateData['code_verifier'] ?? null;
 
         return is_string($inState) && $inState !== '' ? $inState : null;
+    }
+
+    /**
+     * X renamed `media.write` to `media` and still accepts the old name, so a
+     * token that reports either one can upload.
+     *
+     * @return list<string>
+     */
+    private function withCurrentScopeNames(?string $granted): array
+    {
+        return array_map(
+            fn (string $scope): string => $scope === 'media.write' ? 'media' : $scope,
+            $this->normalizeScopes($granted),
+        );
     }
 
     private function verifierKey(string $state): string

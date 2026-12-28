@@ -3,7 +3,7 @@ title: Connect networks
 description: Create the developer apps that let your own Zilfu server publish to each social network.
 section: Self-hosting
 order: 810
-updated_at: 2026-12-24
+updated_at: 2026-12-28
 ---
 
 Each network asks you to register an app before your server may publish. You do this once for each network, and only for the networks you use.
@@ -61,7 +61,7 @@ Add `CLIENT_ID` and `CLIENT_SECRET` to the start shown here. TikTok uses `TIKTOK
 | LinkedIn  | [LinkedIn Developers](https://developer.linkedin.com)    | `LINKEDIN_`         | `r_basicprofile`, `w_member_social`, `w_organization_social`, `rw_organization_admin`, `r_organization_social`, `r_member_postAnalytics`                               |
 | Pinterest | [Pinterest Developers](https://developers.pinterest.com) | `PINTEREST_`        | `user_accounts:read`, `boards:read`, `boards:write`, `pins:read`, `pins:write`, and the `_secret` version of the last four                                             |
 | YouTube   | [Google Cloud](https://console.cloud.google.com)         | `YOUTUBE_`          | `youtube.readonly`, `youtube.upload`                                                                                                                                   |
-| X         | [X Developers](https://developer.x.com)                  | `X_`                | `tweet.read`, `tweet.write`, `users.read`, `offline.access`, `media.write`                                                                                             |
+| X         | [X Developers](https://developer.x.com)                  | `X_`                | `tweet.read`, `tweet.write`, `users.read`, `offline.access`, `media`                                                                                                   |
 
 - **Instagram:** use the product called "Instagram API with Instagram Login".
 - **TikTok:** verify the domain of your images and videos. This is your Zilfu domain, or the one in `AWS_URL` if you use a bucket.

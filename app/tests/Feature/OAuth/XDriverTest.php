@@ -10,7 +10,7 @@ beforeEach(function () {
         'services.x.client_id' => 'test-client-id',
         'services.x.client_secret' => 'test-client-secret',
         'services.x.redirect_uri' => 'https://app.test/oauth/callback',
-        'services.x.scopes' => 'tweet.read tweet.write users.read offline.access media.write',
+        'services.x.scopes' => 'tweet.read tweet.write users.read offline.access media',
     ]);
 
     $this->driver = new XDriver;

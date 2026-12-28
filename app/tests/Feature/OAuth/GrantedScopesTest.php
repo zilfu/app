@@ -30,7 +30,7 @@ it('rejects a tiktok token missing requested scopes', function () {
 });
 
 it('rejects an x token missing requested scopes', function () {
-    config(['services.x.scopes' => 'tweet.read tweet.write users.read offline.access media.write']);
+    config(['services.x.scopes' => 'tweet.read tweet.write users.read offline.access media']);
 
     Http::fake([
         'api.x.com/2/oauth2/token' => Http::response([
@@ -44,9 +44,23 @@ it('rejects an x token missing requested scopes', function () {
         (new XDriver)->exchange('auth-code', ['code_verifier' => 'verifier']);
         $this->fail('Expected OAuthScopeDeniedException');
     } catch (OAuthScopeDeniedException $e) {
-        expect($e->missingScopes)->toBe(['tweet.write', 'media.write']);
+        expect($e->missingScopes)->toBe(['tweet.write', 'media']);
     }
 });
+
+it('accepts an x token that reports the media scope by either name', function (string $scope) {
+    Http::fake([
+        'api.x.com/2/oauth2/token' => Http::response([
+            'access_token' => 'x-token',
+            'expires_in' => 7200,
+            'scope' => "tweet.read tweet.write users.read offline.access {$scope}",
+        ]),
+    ]);
+
+    $tokens = (new XDriver)->exchange('auth-code', ['code_verifier' => 'verifier']);
+
+    expect($tokens['access_token'])->toBe('x-token');
+})->with(['media', 'media.write']);
 
 it('rejects a pinterest token missing requested scopes', function () {
     config(['services.pinterest.scopes' => 'pins:read,pins:write,boards:read,user_accounts:read']);
