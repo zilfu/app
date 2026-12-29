@@ -80,7 +80,7 @@ export default function Page() {
           lead="Send your client one link. They see their posts, tap approve or ask for a change, and never create an account. Whatever they approve goes out at the time you planned."
         >
           <Stage hour="dawn" className="h-[30rem] sm:h-[38rem]">
-            <div className="absolute top-16 left-[8%] hidden w-[34rem] overflow-hidden rounded-2xl bg-white shadow-lift lg:block">
+            <div className="absolute top-16 left-[8%] hidden w-[37rem] overflow-hidden rounded-2xl bg-white shadow-lift lg:block">
               <Shot name="review" alt="" className="w-full rounded-none" />
             </div>
             <Phone
@@ -90,7 +90,7 @@ export default function Page() {
               className="absolute top-10 left-1/2 w-60 -translate-x-1/2 text-left sm:top-14 sm:w-72 lg:left-[68%]"
             />
             <Note className="absolute bottom-8 left-1/2 -translate-x-1/2 sm:bottom-12 lg:left-[52%] lg:translate-x-0">
-              Daniel approved it. Goes out Thursday, 9:00
+              Daniel approved it. Out Thursday
             </Note>
           </Stage>
         </Hero>
@@ -105,7 +105,10 @@ export default function Page() {
             "Replace the link or switch it off whenever you like",
           ],
           visual: (
-            <Stage hour="noon" className="grid h-88 place-items-center p-6 sm:h-[30rem]">
+            <Stage
+              hour="noon"
+              className="grid min-h-88 grid-cols-1 place-items-center p-6 sm:h-[30rem]"
+            >
               <div className="grid w-full max-w-md gap-2.5 text-left">
                 <Bubble from="you">
                   Three posts for next week, Daniel. Have a look when you can.
@@ -133,7 +136,7 @@ export default function Page() {
             "Each account's version is approved on its own",
             "The author gets an email when it moves",
           ],
-          visual: <Window name="review" hour="dusk" shotClassName="sm:mx-auto sm:w-[88%]" />,
+          visual: <Window name="review" hour="dusk" />,
         },
         {
           title: "See what's stuck, and with whom.",

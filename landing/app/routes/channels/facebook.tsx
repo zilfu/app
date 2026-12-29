@@ -90,7 +90,7 @@ export default function Page() {
           title: "The regulars ask in the comments. Answer them.",
           body: "\"Are you open Monday?\" lands in your Zilfu inbox next to Instagram's and Threads'. Reply from there, as the Page.",
           link: { label: "Social inbox", to: "/features/inbox" },
-          visual: <Window name="inbox" hour="day" shotClassName="sm:mx-auto sm:w-[80%]" />,
+          visual: <Window name="inbox" hour="day" />,
         },
         {
           title: "Know which posts people saw.",

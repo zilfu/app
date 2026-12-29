@@ -51,11 +51,11 @@ export function ToolPage({
   return (
     <>
       <main id="main-content">
-        <section className="px-3 pt-14 sm:px-6 sm:pt-20">
-          <div className="px-2">
+        <section className="px-4 pt-14 sm:px-8 sm:pt-20">
+          <div>
             <Heading as="h1" center title={title} rest={rest} lead={lead} />
           </div>
-          <div className="mx-auto mt-10 max-w-[74rem] sm:mt-14">{children}</div>
+          <div className="mx-auto mt-10 max-w-[72rem] sm:mt-14">{children}</div>
         </section>
 
         <Section className="pb-6 sm:pb-8">

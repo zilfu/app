@@ -244,7 +244,7 @@ function PhoneNav() {
 export function SiteHeader() {
   return (
     <header className="sticky top-3 z-50 px-3 sm:top-4 sm:px-5">
-      <div className="relative mx-auto flex max-w-[74rem] items-center gap-2 rounded-full bg-white/92 p-1.5 pl-3 shadow-float ring-1 ring-line/80 backdrop-blur-xl sm:pl-4">
+      <div className="relative mx-auto flex max-w-[72rem] items-center gap-2 rounded-full bg-white/92 p-1.5 pl-3 shadow-float ring-1 ring-line/80 backdrop-blur-xl sm:pl-4">
         <Link
           to="/"
           className="mr-auto flex items-center gap-2.5 rounded-full py-1 pr-3 text-xl font-semibold tracking-[-0.03em] lg:mr-3"

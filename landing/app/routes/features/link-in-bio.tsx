@@ -111,13 +111,16 @@ export default function Page() {
             "Video and music play right on the page",
             "Changes save on their own",
           ],
-          visual: <Window name="bio" hour="day" shotClassName="sm:mx-auto sm:w-[86%]" />,
+          visual: <Window name="bio" hour="day" />,
         },
         {
           title: "Turn the Christmas link off. Keep it for next year.",
           body: "Every item has a switch, so a seasonal offer comes down without being deleted. Each workspace has its own page, which means each client does too.",
           visual: (
-            <Stage hour="noon" className="grid h-80 place-items-center p-6 sm:h-[26rem]">
+            <Stage
+              hour="noon"
+              className="grid h-80 grid-cols-1 place-items-center p-6 sm:h-[26rem]"
+            >
               <div className="grid w-full max-w-md gap-3 text-left">
                 {[
                   ["Buy the winter blend", true],

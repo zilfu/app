@@ -68,7 +68,7 @@ export default function Page() {
     <FeaturePage
       hero={
         <Hero
-          title={`Tell Claude: "Plan next week's posts."`}
+          title="Tell Claude: “Plan next week's posts.”"
           rest="Zilfu puts them on your calendar."
           lead="Connect Claude, ChatGPT, Cursor, Codex or any other MCP assistant. It reads what worked, finds your open slots and schedules the posts. It can never do more than you're allowed to."
           second={{ label: "Set it up", href: "/docs/mcp-connecting" }}

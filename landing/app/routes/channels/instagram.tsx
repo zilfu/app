@@ -90,7 +90,7 @@ export default function Page() {
           title: "Hashtags underneath. Caption on top.",
           body: "Write a line people want to read and put the tags and the link in a first comment. It goes up by itself, 5 minutes to 2 hours after the post.",
           link: { label: "First comment", to: "/features/first-comment" },
-          visual: <Window name="compose" hour="dawn" />,
+          visual: <Window name="compose-comment" hour="dawn" />,
         },
         {
           title: "Then do more of what sold.",

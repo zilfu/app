@@ -71,7 +71,7 @@ const people = [
 
 const roles = [
   ["Creator", "Writes posts. Somebody else says yes.", "The new hire, the freelancer"],
-  ["Publisher", "Writes and publishes without asking.", "The person you trust with the keys"],
+  ["Publisher", "Writes and publishes without asking.", "Someone you trust"],
   ["Approver", "Reads, comments, approves. Can't touch the posts.", "The client, the lawyer"],
   ["Manager", "Runs posts, accounts and people.", "Your right hand"],
 ];
@@ -125,7 +125,7 @@ export default function Page() {
           title: "The client can say yes. And nothing else.",
           body: "Make them an Approver and they can read, comment and approve. They can't write, publish, delete or see your billing. If even that is too much, send them a link instead.",
           link: { label: "Approvals from a link", to: "/features/approvals" },
-          visual: <Window name="review" hour="dusk" shotClassName="sm:mx-auto sm:w-[84%]" />,
+          visual: <Window name="review" hour="dusk" />,
         },
       ]}
       swaps={{
@@ -164,7 +164,7 @@ export default function Page() {
             return (
               <li key={role} className="flex flex-col rounded-3xl bg-mist p-7 sm:min-h-72">
                 <h3 className="text-[1.75rem] heading">{role}</h3>
-                <p className="mt-3 text-lg leading-snug text-pretty text-slate">{does}</p>
+                <p className="mt-3 mb-6 text-lg leading-snug text-pretty text-slate">{does}</p>
                 <p className="mt-auto border-t border-deep/15 pt-4 font-medium tight text-pretty">
                   {who}
                 </p>

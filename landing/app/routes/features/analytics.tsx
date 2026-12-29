@@ -117,21 +117,26 @@ export default function Page() {
             "Every post's numbers in one CSV",
           ],
           visual: (
-            <Stage hour="dawn" className="grid h-88 place-items-center p-5 sm:h-[30rem] sm:p-10">
+            <Stage
+              hour="dawn"
+              className="grid h-88 grid-cols-1 place-items-center p-5 sm:h-[30rem] sm:p-10"
+            >
               <Paper className="w-full max-w-lg p-2 text-left">
                 {best.map((post, index) => {
                   return (
                     <div
                       key={post.text}
-                      className="flex items-center gap-4 rounded-xl p-3 first:bg-mist"
+                      className="flex items-center gap-3 rounded-xl p-2.5 first:bg-mist sm:gap-4 sm:p-3"
                     >
                       <span className="w-4 text-lg font-semibold text-slate tabular-nums">
                         {index + 1}
                       </span>
                       <Photo name={post.photo} className="size-14 rounded-xl sm:size-16" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium tight">{post.text}</span>
-                        <span className="mt-1 flex items-center gap-1.5 text-sm text-slate">
+                        <span className="block leading-tight font-medium tight text-balance">
+                          {post.text}
+                        </span>
+                        <span className="mt-1 flex items-center gap-1.5 text-sm whitespace-nowrap text-slate">
                           <NetworkIcon name={post.on} className="size-3.5" />
                           {post.saves} saves
                         </span>
@@ -154,7 +159,7 @@ export default function Page() {
           title: "A zero that means zero.",
           body: "An Instagram view and a Facebook reach are different things, so we never add them into one big flattering number. When a network won't share a metric, we tell you why instead of printing a 0.",
           visual: (
-            <Stage className="grid h-88 place-items-center p-6 sm:h-[26rem]">
+            <Stage className="grid h-88 grid-cols-1 place-items-center p-6 sm:h-[26rem]">
               <div className="grid w-full max-w-md gap-3 text-left">
                 <Paper className="p-5">
                   <p className="flex items-baseline justify-between">

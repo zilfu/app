@@ -148,13 +148,16 @@ export default function Page() {
             "A thread reopens when they write again",
             "Works on posts you didn't schedule here too",
           ],
-          visual: <Window name="inbox" hour="noon" shotClassName="sm:mx-auto sm:w-[80%]" />,
+          visual: <Window name="inbox" hour="noon" />,
         },
         {
           title: "Nobody waits for the person with the login.",
           body: "Anyone on your team who edits posts can reply. If a reply doesn't go through, whoever wrote it gets the reason and a retry button.",
           visual: (
-            <Stage hour="dusk" className="grid h-88 place-items-center p-6 sm:h-[30rem]">
+            <Stage
+              hour="dusk"
+              className="grid h-88 grid-cols-1 place-items-center p-6 sm:h-[30rem]"
+            >
               <div className="grid w-full max-w-md gap-2.5 text-left">
                 <Bubble from="them">
                   Do you ship the winter blend? Asking for my whole office

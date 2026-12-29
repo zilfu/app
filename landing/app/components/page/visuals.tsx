@@ -3,7 +3,10 @@ import { Stage } from "~/components/page/feature-page";
 import { Shot, type ShotName } from "~/components/ui/shot";
 import type { Hour } from "~/components/ui/sky";
 
-/** A screenshot that rises out of the bottom right corner of a sky. */
+const dialogs = new Set<ShotName>(["review", "inbox"]);
+
+/** A screenshot that rises out of the bottom right corner of a sky. The narrow dialogs stand in the
+ *  middle instead. */
 export function Window({
   name,
   hour,
@@ -20,15 +23,32 @@ export function Window({
   return (
     <Stage
       hour={hour}
-      className={cn("h-88 sm:h-[30rem]", name === "approvals" && "h-72", className)}
+      className={cn(
+        "h-88 sm:h-[30rem]",
+        name === "approvals" && "h-72",
+        name === "report" && "h-84 sm:h-[42rem] lg:h-[34rem]",
+        name === "inbox" && "h-72",
+        name === "compose-comment" && "sm:h-[25rem]",
+        className,
+      )}
     >
-      <div className="absolute top-8 right-0 bottom-0 left-6 overflow-hidden rounded-tl-2xl bg-white shadow-lift sm:top-12 sm:left-12">
+      <div
+        className={cn(
+          "absolute top-8 bottom-0 overflow-hidden bg-white shadow-lift sm:top-12",
+          dialogs.has(name)
+            ? "inset-x-6 rounded-t-2xl sm:inset-x-[13%]"
+            : "right-0 left-6 rounded-tl-2xl sm:left-12",
+        )}
+      >
         <Shot
           name={name}
           alt=""
           className={cn(
-            "w-full rounded-none max-sm:w-[34rem] max-sm:max-w-none",
-            name === "compose" && "max-sm:-ml-60",
+            "w-full rounded-none shadow-none ring-0 sm:rounded-none",
+            !dialogs.has(name) && "max-sm:w-[34rem] max-sm:max-w-none",
+            name === "report" && "max-sm:w-[30rem]",
+            name.startsWith("compose") && "max-sm:w-[176%]",
+            name === "team" && "max-sm:w-[200%]",
             name === "approvals" && "max-sm:w-[52rem]",
             shotClassName,
           )}
@@ -78,7 +98,9 @@ export function Code({
   parts.push(children.slice(end));
 
   return (
-    <figure className={cn("overflow-hidden rounded-2xl bg-ink text-white shadow-lift", className)}>
+    <figure
+      className={cn("h-full overflow-hidden rounded-2xl bg-ink text-white shadow-lift", className)}
+    >
       <figcaption className="border-b border-white/10 px-5 py-3 text-sm text-white/70">
         {title}
       </figcaption>

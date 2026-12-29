@@ -16,7 +16,7 @@ export function Section({
       id={id}
       aria-label={label}
       className={cn(
-        "mx-auto w-full max-w-[76rem] scroll-mt-24 px-5 py-14 sm:px-8 sm:py-20",
+        "mx-auto w-full max-w-[76rem] scroll-mt-24 px-4 py-14 sm:px-8 sm:py-20",
         className,
       )}
     >
@@ -50,14 +50,18 @@ export function Heading({
             : "text-[2rem] heading sm:text-[2.9rem]",
         )}
       >
-        {title}
-        {rest && <span className="text-haze max-sm:block"> {rest}</span>}
+        {title}{" "}
+        {rest && (
+          <span className={cn("text-haze", center ? "block" : "inline-block max-lg:block")}>
+            {rest}
+          </span>
+        )}
       </Tag>
       {lead && (
         <p
           className={cn(
-            "mt-5 max-w-2xl text-lg leading-relaxed text-pretty text-slate sm:text-xl sm:leading-relaxed",
-            center && "mx-auto",
+            "mt-5 max-w-2xl text-lg leading-relaxed text-slate sm:text-xl sm:leading-relaxed",
+            center ? "mx-auto text-balance" : "text-pretty",
           )}
         >
           {lead}

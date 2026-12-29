@@ -130,7 +130,7 @@ export default function Page() {
         {
           title: "One post. Each brand in its own words.",
           body: "Write it once and send it to many. Every account gets its own copy, so the bakery can say it its way without anyone pasting anything.",
-          visual: <Window name="compose" hour="dusk" />,
+          visual: <Window name="compose-accounts" hour="dusk" />,
         },
       ]}
       swaps={{

@@ -19,7 +19,7 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto w-full max-w-[76rem] px-5 pt-16 pb-10 sm:px-8">
+    <footer className="mx-auto w-full max-w-[76rem] px-4 pt-16 pb-10 sm:px-8">
       <div className="grid gap-12 lg:grid-cols-[20rem_1fr] lg:gap-16">
         <div>
           <Link

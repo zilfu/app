@@ -72,7 +72,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <main id="main-content" className="mx-auto w-full max-w-[76rem] px-5 pt-16 sm:px-8 sm:pt-24">
+      <main id="main-content" className="mx-auto w-full max-w-[76rem] px-4 pt-16 sm:px-8 sm:pt-24">
         <Heading
           as="h1"
           title="What's new in Zilfu."

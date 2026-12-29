@@ -16,16 +16,15 @@ export function FinalCta({
   return (
     <section
       aria-label="Start your trial"
-      className="mx-auto w-full max-w-[78rem] px-3 pt-8 sm:px-6 sm:pt-12"
+      className="mx-auto w-full max-w-[76rem] px-4 pt-8 sm:px-8 sm:pt-12"
     >
       <div className="relative isolate overflow-hidden rounded-3xl px-6 py-24 text-center text-white sm:rounded-4xl sm:py-36">
         <Sky hour={hour} drift className="-z-10" />
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_50%_50%,rgb(11_20_60/0.62),rgb(11_20_60/0.28))]" />
         <h2 className="mx-auto max-w-4xl text-[2.6rem] display sm:text-7xl">
-          {title} <br className="hidden sm:block" />
-          {rest}
+          <span className="block">{title}</span> <span className="block">{rest}</span>
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-pretty text-white/95 sm:text-xl sm:leading-relaxed">
+        <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-balance text-white/95 sm:text-xl sm:leading-relaxed">
           {lead}
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">

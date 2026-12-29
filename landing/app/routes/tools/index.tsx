@@ -53,11 +53,11 @@ export default function Page() {
   return (
     <>
       <main id="main-content">
-        <section className="px-5 pt-16 sm:px-8 sm:pt-24">
+        <section className="px-4 pt-16 sm:px-8 sm:pt-24">
           <Heading
             as="h1"
             center
-            title="Ten free social media tools."
+            title="Free social media tools."
             rest="No account. No catch."
             lead="We built them for ourselves and left the door open. They run in your browser, so your text and your pictures stay with you."
           />

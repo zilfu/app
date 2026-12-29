@@ -95,13 +95,11 @@ export default function Page() {
           rest="Sit down once."
           lead="You didn't open a shop to think up posts on your phone. Write the week in one go, pick the days, and Zilfu publishes to Instagram, Facebook, TikTok and more while you serve customers."
         >
-          <div
-            className="relative isolate h-[36rem] overflow-hidden rounded-3xl sm:h-[42rem] sm:rounded-4xl"
-            aria-hidden
+          <Stage
+            hour="day"
+            className="grid grid-cols-1 gap-3 p-3 sm:p-4 lg:grid-cols-[1fr_1.35fr] lg:gap-4"
           >
-            <Photo name="cafe" className="absolute inset-0 -z-10 size-full" />
-            <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/70 via-black/20 to-black/10" />
-            <div className="absolute inset-x-4 bottom-4 grid grid-cols-1 gap-2.5 text-left sm:right-auto sm:bottom-10 sm:left-10 sm:w-[27rem]">
+            <div className="grid grid-cols-1 content-center gap-2.5 text-left sm:p-6 lg:pr-4">
               {week.map(([photo, text, time], index) => {
                 return (
                   <PostRow
@@ -116,7 +114,11 @@ export default function Page() {
               })}
               <Note className="mt-1">Written on Sunday, in 40 minutes</Note>
             </div>
-          </div>
+            <Photo
+              name="cafe"
+              className="order-first aspect-4/3 h-full w-full rounded-2xl sm:rounded-3xl lg:order-none lg:aspect-5/4"
+            />
+          </Stage>
         </Hero>
       }
       blocks={[

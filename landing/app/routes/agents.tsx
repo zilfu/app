@@ -120,7 +120,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: npm install -g @zilfu/cli
-      - run: zilfu posts create --space 1 --account 12 --text "\${{ github.event.release.tag_name }} is out."
+      - run: >
+          zilfu posts create --space 1 --account 12
+          --text "\${{ github.event.release.tag_name }} is out."
         env:
           ZILFU_TOKEN: \${{ secrets.ZILFU_TOKEN }}`;
 
@@ -291,7 +293,7 @@ function Commands() {
           const name = [command.noun, command.verb].filter(Boolean).join(" ");
 
           return (
-            <li key={name} className="flex min-h-44 flex-col rounded-3xl bg-mist p-6">
+            <li key={name} className="flex flex-col rounded-3xl bg-mist p-6 sm:min-h-44">
               <p className="font-mono text-lg font-semibold">
                 <span className="text-slate">zilfu</span> {name}
               </p>
@@ -390,13 +392,13 @@ export default function Page() {
       ]}
       final={{
         title: "One install.",
-        rest: "One tab you never open again.",
+        rest: "One less tab to open.",
         lead: "Give your agent a token and a week to fill. Seven days free, no card.",
       }}
     >
       <Section>
         <Heading title="Copy, paste, done." rest="Three to start with." />
-        <div className="mt-10 grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div className="grid grid-cols-1 gap-3">
             <Code title="A whole week in a loop">{week}</Code>
             <Code title="A native thread">{thread}</Code>

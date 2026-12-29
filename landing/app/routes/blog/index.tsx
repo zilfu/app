@@ -63,7 +63,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <main id="main-content">
-        <section className="px-5 pt-16 pb-12 sm:px-8 sm:pt-24 sm:pb-16">
+        <section className="px-4 pt-16 pb-12 sm:px-8 sm:pt-24 sm:pb-16">
           <Heading
             as="h1"
             center
@@ -73,7 +73,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
           />
         </section>
         {lead && (
-          <div className="mx-auto w-full max-w-[78rem] px-3 sm:px-6">
+          <div className="mx-auto w-full max-w-[76rem] px-4 sm:px-8">
             <LeadArticle article={lead} />
           </div>
         )}

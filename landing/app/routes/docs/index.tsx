@@ -145,7 +145,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
   return (
     <main
       id="main-content"
-      className="mx-auto grid w-full max-w-[80rem] grid-cols-1 items-start gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-14 lg:py-14"
+      className="mx-auto grid w-full max-w-[80rem] grid-cols-1 items-start gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-14 lg:py-14"
     >
       <DocsSidebar sections={docsSections} current="" currentTitle="Overview" />
       <article className="min-w-0">

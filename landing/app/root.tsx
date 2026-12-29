@@ -66,7 +66,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <PageFrame hour="night">
-      <main id="main-content" className="px-5 py-24 sm:px-8 sm:py-36">
+      <main id="main-content" className="px-4 py-24 sm:px-8 sm:py-36">
         <title>{missing ? "Page not found | Zilfu" : "Something broke | Zilfu"}</title>
         <Heading
           as="h1"

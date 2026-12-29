@@ -8,10 +8,13 @@ const shots = {
   approvals: [1600, 534],
   review: [1344, 1668],
   inbox: [1140, 1668],
-  compose: [1600, 1489],
-  bio: [1496, 1700],
+  compose: [1600, 1328],
+  "compose-accounts": [1600, 1328],
+  "compose-comment": [1600, 1221],
+  "compose-tiktok": [1600, 1328],
+  bio: [1600, 1606],
   agents: [1600, 1600],
-  team: [1600, 1671],
+  team: [1600, 1606],
   accounts: [1600, 1431],
   slots: [1600, 1600],
   api: [1600, 1600],
@@ -41,7 +44,7 @@ export function Shot({
       srcSet={
         small ? `/images/app/${name}-sm.webp 1000w, /images/app/${name}.webp 2000w` : undefined
       }
-      sizes={small ? "(min-width: 1024px) 1100px, 100vw" : undefined}
+      sizes={small ? "(min-width: 1024px) 1100px, 44rem" : undefined}
       width={width}
       height={height}
       alt={alt}

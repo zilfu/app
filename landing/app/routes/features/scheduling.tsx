@@ -1,8 +1,6 @@
 import { FeaturePage, Hero, Stage } from "~/components/page/feature-page";
 import { Window } from "~/components/page/visuals";
 import { Note, Paper, PostRow } from "~/components/ui/mock";
-import { NetworkTile } from "~/components/ui/network-icon";
-import { networks } from "~/data/networks";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
@@ -100,24 +98,17 @@ export default function Page() {
             "Each account gets its own copy to edit",
             "TikTok privacy, Pinterest boards and the rest, set per network",
           ],
-          visual: (
-            <Window name="compose" hour="noon">
-              <div className="absolute right-4 bottom-4 flex gap-1.5 sm:right-6 sm:bottom-6">
-                {networks.slice(0, 6).map((network) => {
-                  return (
-                    <NetworkTile key={network.key} name={network.key} className="shadow-float" />
-                  );
-                })}
-              </div>
-            </Window>
-          ),
+          visual: <Window name="compose-accounts" hour="noon" />,
         },
         {
           title: "The launch slipped. Drag it to Friday.",
           body: "Move one post and leave the rest where they are. If a network refuses a post, you get an email and a retry button, so you don't find out from the gap in your feed.",
           link: { label: "Add a first comment to the post", to: "/features/first-comment" },
           visual: (
-            <Stage hour="dusk" className="grid h-88 place-items-center p-6 sm:h-[30rem]">
+            <Stage
+              hour="dusk"
+              className="grid h-88 grid-cols-1 place-items-center p-6 sm:h-[30rem]"
+            >
               <div className="grid w-full max-w-md gap-3">
                 <PostRow
                   photo="heart"

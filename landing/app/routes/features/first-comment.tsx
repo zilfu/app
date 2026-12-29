@@ -86,7 +86,7 @@ export default function Page() {
               </Paper>
               <div className="grid gap-3">
                 <Note>9:00, the post is live</Note>
-                <span className="ml-5 h-14 w-0.5 rounded bg-white/70" />
+                <span className="-my-3 ml-6 h-12 w-0.5 bg-white" />
                 <Paper className="p-5">
                   <p className="font-medium tight">junipercoffee</p>
                   <p className="mt-1 text-lg leading-snug">
@@ -95,7 +95,7 @@ export default function Page() {
                   </p>
                 </Paper>
                 <Note>9:45, the comment posts itself</Note>
-                <span className="ml-5 h-14 w-0.5 rounded bg-white/70" />
+                <span className="-my-3 ml-6 h-12 w-0.5 bg-white" />
                 <Paper className="w-fit p-5">
                   <p className="font-medium tight">giulia.makes</p>
                   <p className="mt-1 text-lg leading-snug">Just ordered two bags</p>
@@ -115,7 +115,7 @@ export default function Page() {
             "No post, no comment: it never goes up on its own",
           ],
           link: { label: "How to schedule a first comment", to: "/docs/first-comments" },
-          visual: <Window name="compose" hour="dawn" />,
+          visual: <Window name="compose-comment" hour="dawn" />,
         },
       ]}
       swaps={{

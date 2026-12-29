@@ -75,7 +75,7 @@ const switches: [string, boolean][] = [
 
 function Controls() {
   return (
-    <Stage hour="noon" className="grid h-96 place-items-center p-6 sm:h-[30rem]">
+    <Stage hour="noon" className="grid h-96 grid-cols-1 place-items-center p-6 sm:h-[30rem]">
       <Paper className="w-full max-w-md rounded-3xl p-6 text-left text-lg">
         <p className="flex items-center justify-between border-b border-line pb-4 font-medium tight">
           Who can watch
@@ -128,7 +128,7 @@ export default function Page() {
           title: "The same video, seven more places.",
           body: "One upload can also go to Instagram, YouTube, Facebook, Threads and the rest, each with its own caption. You filmed it once. Post it everywhere it can work.",
           link: { label: "Multiple accounts", to: "/features/multiple-accounts" },
-          visual: <Window name="compose" hour="day" />,
+          visual: <Window name="compose-tiktok" hour="day" />,
         },
       ]}
       limits={[

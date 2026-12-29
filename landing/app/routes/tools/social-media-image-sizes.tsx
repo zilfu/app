@@ -49,7 +49,7 @@ export default function Page() {
   return (
     <>
       <main id="main-content">
-        <section className="px-5 pt-14 text-center sm:px-8 sm:pt-20">
+        <section className="px-4 pt-14 text-center sm:px-8 sm:pt-20">
           <Heading
             as="h1"
             center

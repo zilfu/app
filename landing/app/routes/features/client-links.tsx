@@ -80,7 +80,7 @@ export default function Page() {
     <FeaturePage
       hero={
         <Hero
-          title={`"What's your Instagram password?"`}
+          title="“What's your Instagram password?”"
           rest="Never send that text again."
           lead="Send your client a link. They sign in on Instagram, Facebook, TikTok, LinkedIn, Threads or Pinterest themselves, and the accounts land in their workspace."
         >
@@ -105,7 +105,7 @@ export default function Page() {
                 })}
               </ul>
               <p className="mt-5 text-sm text-slate">
-                Your password is never shared. This link stops working in 48 hours.
+                No password is shared. The link works for 48 hours.
               </p>
             </Paper>
             <div className="grid w-full max-w-md gap-3 text-left">
@@ -131,7 +131,10 @@ export default function Page() {
           body: "Create the link in their workspace, paste it in a message, get on with your day. You get an email each time they connect something, with the list.",
           points: ["Works for 48 hours, or until you cancel it", "One live link per workspace"],
           visual: (
-            <Stage hour="noon" className="grid h-88 place-items-center p-6 sm:h-[30rem]">
+            <Stage
+              hour="noon"
+              className="grid h-88 grid-cols-1 place-items-center p-6 sm:h-[30rem]"
+            >
               <div className="grid w-full max-w-md gap-2.5 text-left">
                 <Bubble from="you">
                   Hi Daniel! Tap this, sign in to your accounts, and we're set for January.

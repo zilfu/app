@@ -11,14 +11,19 @@ export type PlanCard = {
   trial: boolean;
 };
 
-const lines: Record<string, { who: string; per: string }> = {
-  pro: { who: "One brand, or a handful.", per: "Every feature on this page" },
-  growth: { who: "A few clients, a small team.", per: "Everything in Pro, 3× the accounts" },
-  business: { who: "An agency with real volume.", per: "Everything in Pro, 10× the accounts" },
-  scale: { who: "Many brands, many places.", per: "Everything in Pro, 30× the accounts" },
+const who: Record<string, string> = {
+  pro: "One brand, or a handful.",
+  growth: "A few clients, a small team.",
+  business: "An agency with real volume.",
+  scale: "Many brands, many places.",
 };
 
-const everywhere = ["Unlimited teammates", "Unlimited posts", "Unlimited workspaces"];
+const everywhere = [
+  "Every feature",
+  "Unlimited teammates",
+  "Unlimited posts",
+  "Unlimited workspaces",
+];
 
 /** The four plans. The only thing that differs is the number of accounts, so it is the headline of
  *  each card. */
@@ -50,10 +55,10 @@ export function PlanCards({ plans }: { plans: PlanCard[] }) {
               <span className={first ? "text-white/75" : "text-slate"}> a month, in total</span>
             </p>
             <p className={cn("mt-4 text-pretty", first ? "text-white/80" : "text-slate")}>
-              {lines[plan.key]?.who}
+              {who[plan.key]}
             </p>
             <ul className="mt-6 mb-8 grid gap-2.5 text-[0.9375rem]">
-              {[lines[plan.key]?.per, ...everywhere].map((line) => {
+              {everywhere.map((line) => {
                 return (
                   <li key={line} className="flex gap-2.5">
                     <Check

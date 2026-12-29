@@ -67,7 +67,7 @@ export function meta() {
 
 function Counter() {
   return (
-    <Stage hour="noon" className="grid h-80 place-items-center p-6 sm:h-[28rem]">
+    <Stage hour="noon" className="grid h-80 grid-cols-1 place-items-center p-6 sm:h-[28rem]">
       <Paper className="w-full max-w-md rounded-3xl p-6 text-left sm:p-8">
         <p className="text-2xl leading-snug font-medium tight text-pretty sm:text-3xl">
           New beans on Friday <span className="rounded-lg bg-air px-1">☕</span>

@@ -226,7 +226,7 @@ export default function Page({ loaderData: pricing }: Route.ComponentProps) {
   return (
     <>
       <main id="main-content">
-        <section className="px-5 pt-16 sm:px-8 sm:pt-24">
+        <section className="px-4 pt-16 sm:px-8 sm:pt-24">
           <Heading
             as="h1"
             center
@@ -234,7 +234,7 @@ export default function Page({ loaderData: pricing }: Route.ComponentProps) {
             rest="That's your price."
             lead="Teammates, clients, posts and workspaces are free on every plan, however many there are. Every feature is on every plan too."
           />
-          <div className="mx-auto mt-12 max-w-[74rem] rounded-3xl bg-mist p-3 sm:mt-16 sm:rounded-4xl sm:p-4">
+          <div className="mx-auto mt-12 max-w-[72rem] rounded-3xl bg-mist p-3 sm:mt-16 sm:rounded-4xl sm:p-4">
             <h2 className="sr-only">Pricing plans</h2>
             <PlanCards
               plans={pricing.plans.map((plan) => {

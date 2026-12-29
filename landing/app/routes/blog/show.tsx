@@ -84,7 +84,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <main id="main-content" className="mx-auto w-full max-w-[76rem] px-5 pt-12 sm:px-8 sm:pt-16">
+      <main id="main-content" className="mx-auto w-full max-w-[76rem] px-4 pt-12 sm:px-8 sm:pt-16">
         <header className="max-w-4xl">
           <Link
             to="/blog"

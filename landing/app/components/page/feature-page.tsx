@@ -52,8 +52,8 @@ export function Hero({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="px-3 pt-14 sm:px-6 sm:pt-24">
-      <div className="px-2 text-center">
+    <section className="px-4 pt-14 sm:px-8 sm:pt-24">
+      <div className="text-center">
         {mark && <div className="mb-7 flex justify-center">{mark}</div>}
         <Heading as="h1" center title={title} rest={rest} lead={lead} className="max-w-5xl" />
         <div className="mt-9 flex flex-wrap justify-center gap-3">
@@ -64,7 +64,7 @@ export function Hero({
         </div>
         <p className="mt-4 text-slate">No card. Nothing to cancel.</p>
       </div>
-      {children && <div className="mx-auto mt-12 max-w-[74rem] sm:mt-16">{children}</div>}
+      {children && <div className="mx-auto mt-12 max-w-[72rem] sm:mt-16">{children}</div>}
     </section>
   );
 }
