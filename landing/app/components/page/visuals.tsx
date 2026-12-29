@@ -28,7 +28,7 @@ export function Window({
         name === "approvals" && "h-72",
         name === "report" && "h-84 sm:h-[42rem] lg:h-[34rem]",
         name === "inbox" && "h-72",
-        name === "compose-comment" && "sm:h-[25rem]",
+        name === "compose-comment" && "h-104 sm:aspect-[648/464] sm:h-auto",
         className,
       )}
     >
