@@ -42,7 +42,7 @@ const faq = [
   {
     question: "LinkedIn has its own scheduler. Why use Zilfu?",
     answer:
-      "If you only post from one profile, LinkedIn's scheduler may be all you need. Zilfu helps when LinkedIn is one of several accounts: one calendar for every network, weekly posting slots, your profile and pages side by side, and approvals before anything goes out.",
+      "Because LinkedIn is rarely your only account. Zilfu gives you one calendar for every network, weekly posting slots, your profile and pages side by side, and approvals before anything goes out.",
   },
   {
     question: "How many LinkedIn accounts can I connect?",
@@ -119,7 +119,7 @@ export default function Page() {
           title: "Legal wants to see it first? Fine.",
           body: "Send the post for review. Whoever has to say yes does it from a link, and it goes out at the hour you planned.",
           link: { label: "Approvals", to: "/features/approvals" },
-          visual: <Window name="review" hour="dusk" shotClassName="sm:mx-auto sm:w-[84%]" />,
+          visual: <Window name="review" hour="dusk" />,
         },
       ]}
       limits={[
@@ -129,7 +129,7 @@ export default function Page() {
         ["1", "Sign-in for your profile and all your pages"],
       ]}
       honest={
-        "If you post from one profile and nowhere else, LinkedIn's own scheduler may be all you need. It also doesn't share follower counts for personal profiles, so we can only chart those for company pages."
+        "Numbers come in for your profile and your pages. LinkedIn shares follower counts for company pages only, so that chart lives there."
       }
       faq={faq}
       related={[

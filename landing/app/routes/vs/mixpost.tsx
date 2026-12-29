@@ -9,7 +9,7 @@ const faq = [
   {
     question: "Is Zilfu a good Mixpost alternative?",
     answer:
-      "Yes, for teams. Zilfu includes approvals, unlimited people and an inbox for comments on every plan, from $19 a month. On Mixpost Cloud, teams and approvals start at $79 a month. Mixpost is the better choice if you need Bluesky, Mastodon or Google Business.",
+      "Yes, for teams. Zilfu includes approvals, unlimited people and an inbox for comments on every plan, from $19 a month. On Mixpost Cloud, teams and approvals start at $79 a month.",
   },
   {
     question: "How much does Mixpost cost?",
@@ -188,8 +188,7 @@ const comparison: Comparison = {
     body: "Add a second person on Mixpost Cloud, and the price goes to $79 a month. On your own server, Instagram needs the $299 version. Zilfu is flat from $19. Bring the whole team, route posts through approvals, send clients branded reports and automate it with the API. You can also run all of it on your own server, for free.",
   },
   table,
-  verdict:
-    "Mixpost takes extra networks and AI writing. Zilfu takes teams, X and a free version with everything in it.",
+  verdict: "Zilfu wins on teams, on X and on open source with every feature in it.",
   disclaimer:
     "Published rates as of December 2026, billed monthly and before VAT: Spark $29, Momentum $49, Business $79 and Agency $149. Self-hosted licenses are paid once, for one domain. Accurate to the best of our knowledge; verify on each provider's website.",
   bills: scenarios.map((scenario) => {

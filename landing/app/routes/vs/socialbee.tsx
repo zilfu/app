@@ -217,8 +217,7 @@ const comparison: Comparison = {
     body: "If you need a team and approvals, per-seat and per-profile metering adds up. Zilfu is flat from $19. Bring the whole team, route posts through approvals, send clients branded reports and automate it with the API. The bill only moves when your account count does.",
   },
   table,
-  verdict:
-    "SocialBee takes evergreen recycling and content automation. Zilfu takes price, team model, profile limits and approvals.",
+  verdict: "Zilfu wins on price, team model, profile limits and approvals.",
   disclaimer:
     "Published list rates as of June 2026: Bootstrap $29 (5 profiles, 1 user), Accelerate $49 (10 profiles, 1 user) and Pro $99 (25 profiles, 3 users), plus higher agency tiers; extra profiles and users are paid add-ons. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {

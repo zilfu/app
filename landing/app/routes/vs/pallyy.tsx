@@ -216,8 +216,7 @@ const comparison: Comparison = {
     body: "Run several accounts per network or grow the team, and the per-set math adds up. Zilfu is flat from $19. Bring the whole team, route posts through approvals, send clients branded reports and automate it with the API. The bill only moves when your account count does.",
   },
   table,
-  verdict:
-    "Pallyy takes DMs, its grid planner and network breadth. Zilfu takes multi-account pricing, unlimited team members and open source.",
+  verdict: "Zilfu wins on multi-account pricing, unlimited team members and open source.",
   disclaimer:
     "Published rates as of December 2026, billed monthly: Free, Pro $25, Agency $99 and Scale $199. An extra social set is $10 on Pro and Agency, and an extra user is $10 on Agency. A social set holds one account per network. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {

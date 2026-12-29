@@ -9,7 +9,7 @@ const faq = [
   {
     question: "Is Zilfu a good Postiz alternative?",
     answer:
-      "Yes, if a client or a manager has to approve posts before they go out. In Zilfu, a post by a writer stays on hold until someone approves it, on every plan. Postiz is the better choice if you need networks such as Bluesky, Mastodon or Reddit, or want AI to make images and videos for you.",
+      "Yes, if a client or a manager has to approve posts before they go out. In Zilfu, a post by a writer stays on hold until someone approves it, on every plan.",
   },
   {
     question: "How much does Postiz cost?",
@@ -190,8 +190,7 @@ const comparison: Comparison = {
     body: "When clients or managers have a say, a comment isn't enough. A post should wait until they agree. Zilfu is flat from $19. Bring the whole team, route posts through approvals, send clients branded reports and automate it with the API. You can also run all of it on your own server, for free.",
   },
   table,
-  verdict:
-    "Postiz takes network breadth and AI media. Zilfu takes approvals, the entry price and a simpler server.",
+  verdict: "Zilfu wins on approvals, the entry price and a simpler server.",
   disclaimer:
     "Published rates as of December 2026, billed monthly: Standard $29, Team $39, Pro $49 and Ultimate $99. Billed yearly, they are $23, $31, $39 and $79 a month. Postiz names an inbox on its website, but its documentation doesn't describe one. Accurate to the best of our knowledge; verify on each provider's website.",
   bills: scenarios.map((scenario) => {

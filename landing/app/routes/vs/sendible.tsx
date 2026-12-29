@@ -210,8 +210,7 @@ const comparison: Comparison = {
     body: "Approvals, client visibility and multi-account scheduling are table stakes for agency work. On Zilfu they start at $19. Bring the whole team, route posts through approvals, send clients branded reports and automate it with the API. The bill only moves when your account count does.",
   },
   table,
-  verdict:
-    "Sendible takes white-label dashboards, DMs and network reach. Zilfu takes price, team model, approvals and automation.",
+  verdict: "Zilfu wins on price, team model, approvals and automation.",
   disclaimer:
     "Published monthly rates as of June 2026: Creator $29, Traction $89, Scale $199, Advanced $299 and Enterprise $750, with users and social profiles bundled per tier. White-label is a paid add-on on higher tiers. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {

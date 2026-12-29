@@ -212,8 +212,7 @@ const comparison: Comparison = {
     body: "Multiply accounts and teammates, though, and the calculator takes over. Zilfu stays flat from $19. Bring the whole team, route posts through approvals, send clients branded reports and automate it with the API. The bill only moves when your account count does.",
   },
   table,
-  verdict:
-    "Publer takes network breadth, bulk tooling and the solo free plan. Zilfu takes flat pricing, team seats, approvals and the API.",
+  verdict: "Zilfu wins on flat pricing, team seats, approvals and the API.",
   disclaimer:
     "Published monthly rates as of June 2026: Professional $4 per account and $2 per extra member, Business $7 and $3; every 10th account is free, and annual billing is roughly two months free. The free plan covers 3 accounts with no X. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {

@@ -227,8 +227,7 @@ export default function Page() {
           <AgencyBill />
         </div>
         <p className="mt-6 leading-relaxed text-pretty text-slate">
-          One thing we don't have: a dashboard on your own domain. The report is yours, the app your
-          team works in is Zilfu. Weighing it up? Compare Zilfu with{" "}
+          Weighing it up? Compare Zilfu with{" "}
           <Link to="/vs/metricool" className={link}>
             Metricool
           </Link>

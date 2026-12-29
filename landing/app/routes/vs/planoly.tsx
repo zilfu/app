@@ -218,8 +218,7 @@ const comparison: Comparison = {
     body: "Add a second account on the same network, or a teammate, and Planoly meters it. Zilfu is flat from $19. Bring the whole team, route posts through approvals, send clients branded reports and automate it with the API. The bill only moves when your account count does.",
   },
   table,
-  verdict:
-    "Planoly takes Instagram aesthetics and creator commerce. Zilfu takes multi-account scale, team pricing and approvals.",
+  verdict: "Zilfu wins on multi-account scale, team pricing and approvals.",
   disclaimer:
     "Published rates as of December 2026, billed monthly: Starter $29, Growth $48 and Pro $79, or $24, $38 and $64 a month when billed yearly. On Growth, an extra social set is $10 and an extra user $5. A social set holds one account per network. Planoly also has a free plan with 10 posts a month in its mobile app. Verify on planoly.com.",
   bills: scenarios.map((scenario) => {

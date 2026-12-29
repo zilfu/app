@@ -231,8 +231,7 @@ const comparison: Comparison = {
     body: "A Later social set holds one profile per network, so every second brand, client or region on the same network buys another set. On Zilfu an account is just an account. Connect as many per network as you need, bring the whole team, route posts through approvals, report with analytics and automate it with the API.",
   },
   table,
-  verdict:
-    "Later takes visual planning and Snapchat. Zilfu takes the account model, pricing, approvals and automation.",
+  verdict: "Zilfu wins on the account model, pricing, approvals and automation.",
   disclaimer:
     "Published rates as of June 2026, monthly billing. Later Starter is $25, Growth $50 and Scale $110 a month; annual billing is 25% less and still metered by social set. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {

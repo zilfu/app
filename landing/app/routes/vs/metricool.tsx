@@ -242,8 +242,7 @@ const comparison: Comparison = {
     body: "A Metricool brand holds one profile per network, X is billed per account, and collaboration waits for Advanced. On Zilfu one workspace holds the whole client. Connect several accounts per network, bring the team, route posts through approvals, send branded reports and automate it with the API.",
   },
   table,
-  verdict:
-    "Metricool takes analytics, inbox, ads and network breadth. Zilfu takes the account model, pricing, approvals and automation.",
+  verdict: "Zilfu wins on the account model, pricing, approvals and automation.",
   disclaimer:
     "Published rates as of August 2026. Metricool Starter is $25/month ($20 annual) for 5 brands, Advanced $67/month ($53 annual) for 15, scaling to about $210/month at 50 brands; X is +$10/month per connected account on paid plans. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {

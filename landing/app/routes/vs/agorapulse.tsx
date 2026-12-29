@@ -196,8 +196,7 @@ const comparison: Comparison = {
     body: "If you mainly schedule, approve and publish, a per-seat bill and a 10-profile wall add up fast. Zilfu is flat from $19. Bring the whole team, route posts through approvals, report with analytics and automate it with the API. The bill only moves when your account count does.",
   },
   table,
-  verdict:
-    "Agorapulse takes inbox, listening and ROI reporting. Zilfu takes price, team model, profile limits and approvals.",
+  verdict: "Zilfu wins on price, team model, profile limits and approvals.",
   disclaimer:
     "Published per-seat rates as of June 2026, billed annually: Standard ~$79, Professional ~$119 and Advanced ~$149 per seat/month. Every paid plan includes 10 social profiles, with extra profiles as paid add-ons. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {

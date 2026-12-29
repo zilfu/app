@@ -109,25 +109,6 @@ const events: [string, string][] = [
   ["account.disconnected", "A social account is deleted from Zilfu"],
 ];
 
-const limits: { title: string; text: string }[] = [
-  {
-    title: "Connect a social account",
-    text: "You connect and reconnect accounts in the app, because each network asks you to sign in.",
-  },
-  {
-    title: "Approve a post",
-    text: "Approving stays with a person, in the app or on the client's review page.",
-  },
-  {
-    title: "Read or answer comments",
-    text: "A webhook tells you about a new comment. You answer it in the inbox.",
-  },
-  {
-    title: "Send old webhook messages again",
-    text: "Zilfu tries three times over about two minutes and keeps no list. After that, read the state from the API.",
-  },
-];
-
 /** Prices are for 10 accounts, paid monthly unless the row says otherwise. */
 const schedulers: {
   name: string;
@@ -238,7 +219,7 @@ function Table({
 }) {
   return (
     <div
-      className="-mx-5 mt-10 overflow-x-auto px-5 sm:mx-0 sm:px-0"
+      className="-mx-4 mt-10 overflow-x-auto px-4 sm:mx-0 sm:px-0"
       role="region"
       aria-label={label}
       // The table can scroll sideways, so the keyboard must be able to reach it.
@@ -283,7 +264,11 @@ function Webhooks() {
           </>
         }
       />
-      <Table label="Webhook events" columns={["Event", "Sent when"]}>
+      <Table
+        label="Webhook events"
+        columns={["Event", "Sent when"]}
+        className="max-sm:block max-sm:[&_tbody]:block max-sm:[&_tbody_th]:block max-sm:[&_tbody_th]:border-0 max-sm:[&_tbody_th]:pb-0 max-sm:[&_td]:block max-sm:[&_td]:pt-1 max-sm:[&_thead]:hidden max-sm:[&_tr]:block"
+      >
         {events.map(([event, when]) => {
           return (
             <tr key={event}>
@@ -295,26 +280,6 @@ function Webhooks() {
           );
         })}
       </Table>
-    </Section>
-  );
-}
-
-function Limits() {
-  return (
-    <Section>
-      <div className="rounded-3xl bg-mist p-6 sm:rounded-4xl sm:p-12">
-        <Heading title="What can't the API do?" rest="Better you hear it now." />
-        <dl className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
-          {limits.map(({ title, text }) => {
-            return (
-              <div key={title} className="border-t border-deep/15 pt-5">
-                <dt className="text-xl font-semibold tight">{title}</dt>
-                <dd className="mt-2 leading-relaxed text-pretty text-slate">{text}</dd>
-              </div>
-            );
-          })}
-        </dl>
-      </div>
     </Section>
   );
 }
@@ -358,22 +323,15 @@ function Schedulers() {
           );
         })}
       </Table>
-      <div className="mt-8 grid gap-x-12 gap-y-4 leading-relaxed text-pretty text-slate lg:grid-cols-2">
-        <p>
-          We make Zilfu, so here is when to pick another one. Zernio keeps trying for 51 hours,
-          which suits a server that can be down for a while. TryPost has no account limit on its $19
-          plan. Postiz covers more than 30 networks.
-        </p>
-        <p>
-          Buffer has a public API on every plan, but its documentation lists no webhooks, so you
-          have to keep asking whether a post went out. Later, Loomly and SocialBee have no public
-          API. If you build a product where your own customers connect their accounts, read our{" "}
-          <Link to="/blog/social-media-scheduling-api" className={link}>
-            comparison of scheduling APIs
-          </Link>{" "}
-          instead.
-        </p>
-      </div>
+      <p className="mt-8 max-w-4xl leading-relaxed text-pretty text-slate">
+        Buffer has a public API on every plan, but its documentation lists no webhooks, so you have
+        to keep asking whether a post went out. Later, Loomly and SocialBee have no public API. If
+        you build a product where your own customers connect their accounts, read our{" "}
+        <Link to="/blog/social-media-scheduling-api" className={link}>
+          comparison of scheduling APIs
+        </Link>{" "}
+        instead.
+      </p>
     </Section>
   );
 }
@@ -442,7 +400,6 @@ export default function Page() {
       }}
     >
       <Webhooks />
-      <Limits />
       <Schedulers />
     </FeaturePage>
   );

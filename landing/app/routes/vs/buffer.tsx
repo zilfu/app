@@ -44,7 +44,7 @@ const faq = [
   {
     question: "Does Zilfu support every network Buffer does?",
     answer:
-      "Not yet, honestly. Zilfu covers Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X. Buffer additionally supports Bluesky, Mastodon, Google Business Profile, and Substack. If those are core to your workflow, Buffer is the better fit.",
+      "Not yet, honestly. Zilfu covers Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X. Buffer additionally supports Bluesky, Mastodon, Google Business Profile, and Substack.",
   },
 ];
 
@@ -206,7 +206,7 @@ const comparison: Comparison = {
     body: "On Buffer every new client account is another $5 to $10 a month, and the first teammate moves every channel to the pricier plan. Zilfu is flat from $19. Bring the whole team, route posts through approvals, send clients branded reports and drive it all from the API and webhooks. Ten accounts or one, the bill stays the same.",
   },
   table,
-  verdict: "Buffer takes channels and the free tier. Zilfu takes pricing, teams and webhooks.",
+  verdict: "Zilfu wins on pricing, teams and webhooks.",
   disclaimer:
     "Published rates as of October 2026. Buffer Essentials is $5 and Team $10 per channel/month, billed annually; channels above ten cost less. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {

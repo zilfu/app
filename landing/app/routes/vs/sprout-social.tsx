@@ -205,8 +205,7 @@ const comparison: Comparison = {
     body: "Plenty of teams buy Sprout for the publishing and pay enterprise prices for features they never open. Zilfu is flat from $19. Bring the whole team, route posts through approvals, report with analytics and automate it with the API. The bill only moves when your account count does.",
   },
   table,
-  verdict:
-    "Sprout takes enterprise breadth and network coverage. Zilfu takes price, team model, approvals and automation.",
+  verdict: "Zilfu wins on price, team model, approvals and automation.",
   disclaimer:
     "Published per-seat list rates as of June 2026, billed annually: Essentials $79, Standard $199, Professional $299 and Advanced $399 per seat/month; 5 profiles on Essentials and Standard, unlimited on Professional and above. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {

@@ -224,8 +224,7 @@ const comparison: Comparison = {
     body: "Inbox at $50, approvals at $100, white-label at $200, the API on a sales call. Zilfu ships one feature set from $19. Bring the whole team, route posts through approvals, send clients branded reports and automate it with the API. The bill only moves when your account count does.",
   },
   table,
-  verdict:
-    "SocialPilot takes its white-label dashboard, DMs, reviews and bulk tools. Zilfu takes price, team model, approvals and the API.",
+  verdict: "Zilfu wins on price, team model, approvals and the API.",
   disclaimer:
     "Published monthly rates as of June 2026: Essentials $30, Standard $50, Premium $100 and Ultimate $200, with 7, 15, 25 or 50 accounts and 1, 3, 6 or unlimited users; extra accounts $4/month and extra users $5/month. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {

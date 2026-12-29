@@ -215,8 +215,7 @@ const comparison: Comparison = {
     body: "Every client is another workspace bill, every post counts against a cap, and analytics costs extra on each one. Zilfu is flat from $19. Bring the whole team, route posts through approvals, report with analytics and automate it with the API. The bill only moves when your account count does.",
   },
   table,
-  verdict:
-    "Planable takes review depth and non-social content. Zilfu takes price, post limits, analytics and the API.",
+  verdict: "Zilfu wins on price, post limits, analytics and the API.",
   disclaimer:
     "Published per-workspace rates as of June 2026: Basic $33 and Pro $49 per workspace/month, with 60 or 150 posts and 4 or 10 social pages per workspace; analytics ($12–14) and the social inbox ($7.50–9) are per-workspace add-ons. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {

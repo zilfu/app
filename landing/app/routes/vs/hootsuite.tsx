@@ -218,7 +218,7 @@ const comparison: Comparison = {
     body: "On Hootsuite every teammate, freelancer and client who clicks approve is another seat at $99 to $399 a month. Zilfu is flat from $19. Bring the whole team, route posts through approvals, send clients branded reports and drive it all from the API. The bill only moves when your account count does.",
   },
   table,
-  verdict: "Hootsuite takes channels and engagement. Zilfu takes pricing, teams and automation.",
+  verdict: "Zilfu wins on pricing, teams and automation.",
   disclaimer:
     "Published rates as of December 2026. Hootsuite Essentials is $69/month for one user, Standard $99, Professional $199 and Advanced $399 per user/month, billed annually; Enterprise is custom. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {

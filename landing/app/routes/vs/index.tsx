@@ -84,8 +84,8 @@ export default function Page() {
             as="h1"
             center
             title="What are you paying for now?"
-            rest="Find it below. See what you'd keep."
-            lead="17 schedulers next to Zilfu, with real bills for the same team. Where the other one is better, its page says so."
+            rest="See what you'd keep."
+            lead="17 schedulers next to Zilfu, with real bills for the same team. Find yours and see the difference."
           />
         </section>
 

@@ -55,7 +55,7 @@ function yearly(bill: Comparison["bills"][number]) {
 /** Two bills for the same team, side by side. */
 function Bills({ name, bill }: { name: string; bill: Comparison["bills"][number] }) {
   return (
-    <Panel className="mx-auto max-w-5xl p-4 sm:p-12 lg:px-20">
+    <Panel className="mx-auto max-w-[72rem] p-4 sm:p-12 lg:px-36">
       <Sky hour="dusk" eager className="-z-10" />
       <div className="grid items-end gap-3 sm:grid-cols-2 sm:gap-5">
         <div className="rounded-2xl bg-white/95 p-6 sm:p-8">
@@ -77,7 +77,7 @@ function Bills({ name, bill }: { name: string; bill: Comparison["bills"][number]
           <p className="mt-3">a month, for the same. Everyone included.</p>
         </div>
       </div>
-      <p className="mt-6 px-2 text-center text-2xl heading text-white sm:mt-12 sm:text-3xl">
+      <p className="mt-6 px-2 text-center text-2xl heading text-white max-sm:mb-3 sm:mt-12 sm:text-3xl">
         You keep {money(yearly(bill))} a year.
       </p>
     </Panel>
@@ -216,16 +216,10 @@ const included = [
 export function ComparePage({ comparison }: { comparison: Comparison }) {
   const { name, others } = comparison;
 
-  const theirs = comparison.table.flatMap((group) => {
-    return group.rows.filter((row) => {
-      return row[3] !== null && row[3] !== "zilfu";
-    });
-  });
-
   return (
     <>
       <main id="main-content">
-        <section className="px-5 pt-16 text-center sm:px-8 sm:pt-24">
+        <section className="px-4 pt-16 text-center sm:px-8 sm:pt-24">
           <Heading
             as="h1"
             center
@@ -320,24 +314,6 @@ export function ComparePage({ comparison }: { comparison: Comparison }) {
             {comparison.disclaimer}
           </p>
         </Section>
-
-        {theirs.length > 0 && (
-          <Section>
-            <div className="grid gap-8 rounded-3xl bg-mist p-7 sm:rounded-4xl sm:p-12 lg:grid-cols-[1fr_1.3fr] lg:gap-14">
-              <Heading title={`Stay with ${name}`} rest="if you live on one of these." />
-              <ul className="grid content-start gap-x-8 sm:grid-cols-2">
-                {theirs.map(([feature, , rival]) => {
-                  return (
-                    <li key={feature} className="border-b border-air py-3.5">
-                      <span className="block font-semibold tight">{feature}</span>
-                      <span className="text-slate">{rival}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </Section>
-        )}
 
         <Section>
           <Panel className="grid grid-cols-1 lg:grid-cols-2">

@@ -1,4 +1,3 @@
-import { Check, X } from "lucide-react";
 import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";
 import { Audiences } from "~/components/home/audiences";
@@ -202,12 +201,12 @@ function Included() {
                 <Photo name="yellow" className="h-32 w-full" />
                 <div className="grid gap-2 p-4 text-[0.9375rem] leading-snug">
                   <p>
-                    <b className="font-semibold">junipercoffee</b> Tote bags are here. They carry
-                    exactly nine lemons.
+                    <b className="font-semibold">junipercoffee</b> The yellow cup is back. First
+                    come, first served.
                   </p>
                   <p className="border-t border-line pt-2">
                     <b className="font-semibold">junipercoffee</b>{" "}
-                    <span className="text-azure">#coffeeshop #totebag #milano</span>
+                    <span className="text-azure">#coffeeshop #latteart #milano</span>
                   </p>
                 </div>
               </Paper>
@@ -277,7 +276,7 @@ function ApprovalStory() {
             alt=""
             className="absolute top-6 h-fit w-72 text-ink sm:w-80 lg:top-16"
           />
-          <Note className="absolute bottom-24 left-6 max-sm:left-3 sm:bottom-32 lg:-left-2">
+          <Note className="absolute bottom-24 left-6 max-sm:left-3 sm:bottom-32 lg:left-2">
             Approved. Out Thursday, 9:00
           </Note>
         </div>
@@ -421,58 +420,6 @@ function Proof() {
   );
 }
 
-const against = [
-  "You run two or three channels alone. Buffer's free plan may be all you need.",
-  "You need Bluesky, Mastodon or Google Business. We don't publish there yet.",
-  "You answer private messages all day. Our inbox does comments, not DMs.",
-];
-
-const inFavor = [
-  "You run four accounts or more, and the bill keeps climbing.",
-  "More than one person writes, checks or approves.",
-  "Someone has to say yes before a post goes out.",
-];
-
-function Honest() {
-  return (
-    <Section>
-      <Heading title="When not to buy Zilfu." rest="Better you hear it from us." />
-      <div className="mt-10 grid gap-3 sm:mt-14 md:grid-cols-2">
-        <div className="rounded-3xl bg-mist p-7 sm:p-10">
-          <h3 className="text-xl font-semibold tight">Keep your money if</h3>
-          <ul className="mt-6 grid gap-5 text-lg leading-snug text-pretty">
-            {against.map((line) => {
-              return (
-                <li key={line} className="flex gap-4">
-                  <X className="mt-0.5 size-5 shrink-0 text-haze" strokeWidth={2.75} aria-hidden />
-                  <span className="text-slate">{line}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <div className="rounded-3xl bg-air p-7 text-deep sm:p-10">
-          <h3 className="text-xl font-semibold tight">Start today if</h3>
-          <ul className="mt-6 grid gap-5 text-lg leading-snug font-medium tight text-pretty">
-            {inFavor.map((line) => {
-              return (
-                <li key={line} className="flex gap-4">
-                  <Check
-                    className="mt-0.5 size-5 shrink-0 text-azure"
-                    strokeWidth={3}
-                    aria-hidden
-                  />
-                  {line}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </div>
-    </Section>
-  );
-}
-
 export default function Page() {
   return (
     <>
@@ -521,7 +468,6 @@ export default function Page() {
         </Section>
 
         <Proof />
-        <Honest />
 
         <Section>
           <Heading title="Pay for accounts." rest="Never for people." center />

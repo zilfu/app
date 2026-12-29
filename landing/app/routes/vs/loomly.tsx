@@ -194,8 +194,7 @@ const comparison: Comparison = {
     body: "If you need approvals and a team, a 5x jump for the fourth seat is hard to justify. Zilfu is flat from $19. Bring the whole team, route posts through approvals, send clients branded reports and automate it with the API. The bill only moves when your account count does.",
   },
   table,
-  verdict:
-    "Loomly takes content ideation, mockups and multi-step roles. Zilfu takes price, unlimited users and reviewers, and the API.",
+  verdict: "Zilfu wins on price, unlimited users and reviewers, and the API.",
   disclaimer:
     "Published rates as of June 2026: Free; Starter about $49/month annual ($65 monthly) for 3 users and 12 accounts; Beyond about $249/month annual ($332 monthly) for unlimited users and 60 accounts; Enterprise custom. Loomly has changed pricing at short notice; verify on loomly.com.",
   bills: scenarios.map((scenario) => {

@@ -211,8 +211,7 @@ const comparison: Comparison = {
     body: "Vista Social meters profiles, seats and even X. Zilfu counts one thing: accounts. Bring the whole team, route posts through approvals, send clients branded reports and automate it with the API. The bill only moves when your account count does.",
   },
   table,
-  verdict:
-    "Vista Social takes DMs, reviews, listening and network breadth. Zilfu takes price per account, the team model, X and the API.",
+  verdict: "Zilfu wins on price per account, the team model, X and the API.",
   disclaimer:
     "Published rates as of June 2026: Professional $79/month (15 profiles, 3 users), Advanced $149 (30 profiles, 6 users, multi-stage approvals) and Scale $349 (70 profiles, 10 users, white-label). X is $29/month per connected X profile since March 1, 2026, and listening beyond owned profiles is $75/month. Accurate to the best of our knowledge; verify on each provider's pricing page.",
   bills: scenarios.map((scenario) => {
