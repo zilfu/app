@@ -9,7 +9,7 @@ import { getChangelog } from "~/lib/changelog.server";
 import { createMeta, siteOrigin } from "~/lib/meta";
 import type { Route } from "./+types/index";
 
-export const handle: PageHandle = { hour: "day" };
+export const handle: PageHandle = { tone: "azure" };
 
 export function loader() {
   return { releases: getChangelog() };

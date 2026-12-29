@@ -1,7 +1,7 @@
 import { cn } from "@zilfu/design/utils";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
-import { Sky } from "~/components/ui/sky";
+import { Gradient } from "~/components/ui/gradient";
 import type { getBlogArticles } from "~/lib/blog.server";
 
 export type ArticleSummary = ReturnType<typeof getBlogArticles>[number];
@@ -60,19 +60,19 @@ export function ArticleRow({ article }: { article: ArticleSummary }) {
   );
 }
 
-/** The newest article, under a sky. */
+/** The newest article, on a gradient. */
 export function LeadArticle({ article }: { article: ArticleSummary }) {
   return (
     <Link
       to={`/blog/${article.slug}`}
       className="group relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-3xl p-6 text-white sm:min-h-[30rem] sm:rounded-4xl sm:p-12"
     >
-      <Sky
-        hour="noon"
+      <Gradient
+        tone="sky"
         eager
         className="-z-10 transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
       />
-      <div className="absolute inset-0 -z-10 bg-linear-to-t from-deep/90 via-deep/45 to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-t from-deep/90 via-deep/65 to-transparent" />
       <h2 className="max-w-3xl text-[2rem] heading wrap-anywhere sm:text-5xl">{article.title}</h2>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-pretty text-white/95">
         {article.excerpt}

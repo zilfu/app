@@ -4,8 +4,8 @@ import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";
 import { ButtonLink, TrialButton } from "~/components/ui/button";
 import { Faq, type Question } from "~/components/ui/faq";
+import { Gradient, type Tone } from "~/components/ui/gradient";
 import { Heading, Panel, Section } from "~/components/ui/section";
-import { Sky, type Hour } from "~/components/ui/sky";
 import { productPages } from "~/data/navigation";
 
 export type Block = {
@@ -16,21 +16,21 @@ export type Block = {
   visual: React.ReactNode;
 };
 
-/** A picture of the product under a sky. A decorative one says nothing that the text doesn't. */
+/** A picture of the product on a gradient. A decorative one says nothing that the text doesn't. */
 export function Stage({
-  hour,
+  tone,
   decorative = true,
   className,
   children,
 }: {
-  hour?: Hour;
+  tone?: Tone;
   decorative?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <Panel className={cn("min-h-80", className)} aria-hidden={decorative || undefined}>
-      {hour && <Sky hour={hour} className="-z-10" />}
+      {tone && <Gradient tone={tone} className="-z-10" />}
       {children}
     </Panel>
   );

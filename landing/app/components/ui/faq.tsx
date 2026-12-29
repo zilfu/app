@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
+import { Gradient, type Tone } from "~/components/ui/gradient";
 import { Section } from "~/components/ui/section";
-import { Sky, type Hour } from "~/components/ui/sky";
 
 export type Question = { question: string; answer: string };
 
@@ -8,12 +8,12 @@ export type Question = { question: string; answer: string };
 export function Faq({
   title = "Asked before buying.",
   items,
-  hour = "day",
+  tone = "azure",
   children,
 }: {
   title?: string;
   items: readonly Question[];
-  hour?: Hour;
+  tone?: Tone;
   children?: React.ReactNode;
 }) {
   return (
@@ -22,8 +22,8 @@ export function Faq({
         <div className="flex flex-col gap-8 lg:sticky lg:top-28 lg:self-start">
           <h2 className="text-[2rem] heading sm:text-[2.9rem]">{title}</h2>
           <div className="relative isolate hidden min-h-64 flex-col justify-end overflow-hidden rounded-3xl p-6 text-white lg:flex">
-            <Sky hour={hour} className="-z-10" />
-            <div className="absolute inset-0 -z-10 bg-linear-to-t from-deep/85 via-deep/35 to-transparent" />
+            <Gradient tone={tone} className="-z-10" />
+            <div className="absolute inset-0 -z-10 bg-linear-to-t from-deep/85 via-deep/55 to-transparent" />
             <p className="text-xl leading-snug font-medium tight">Yours isn't here?</p>
             <p className="mt-1.5 text-white/90">
               Write to{" "}

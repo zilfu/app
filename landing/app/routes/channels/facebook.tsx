@@ -4,7 +4,7 @@ import { Window } from "~/components/page/visuals";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "noon" };
+export const handle: PageHandle = { tone: "sky" };
 
 const pageTitle = "Facebook Scheduler: Schedule Page Posts, Reels and Stories | Zilfu";
 
@@ -84,19 +84,19 @@ export default function Page() {
           body: "Sign in once, tick the Pages you want and leave the rest. Pages in a business portfolio work too, and you never have to open Meta Business Suite.",
           points: ["Each Page counts as one account", "Post to one Page or to all of them"],
           link: { label: "Multiple accounts", to: "/features/multiple-accounts" },
-          visual: <Window name="accounts" hour="dawn" />,
+          visual: <Window name="accounts" tone="cobalt" />,
         },
         {
           title: "The regulars ask in the comments. Answer them.",
           body: "\"Are you open Monday?\" lands in your Zilfu inbox next to Instagram's and Threads'. Reply from there, as the Page.",
           link: { label: "Social inbox", to: "/features/inbox" },
-          visual: <Window name="inbox" hour="day" />,
+          visual: <Window name="inbox" tone="azure" />,
         },
         {
           title: "Know which posts people saw.",
           body: "Reach, reactions, comments, shares and clicks for every post, plus Page followers, refreshed every four hours.",
           link: { label: "Analytics", to: "/features/analytics" },
-          visual: <Window name="analytics" hour="dusk" />,
+          visual: <Window name="analytics" tone="navy" />,
         },
       ]}
       limits={[

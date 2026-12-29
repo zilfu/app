@@ -3,7 +3,7 @@ import { CopyButton, Label, TextInput } from "~/components/tools/kit";
 import { ToolPage, toolMeta } from "~/components/tools/tool-page";
 import type { PageHandle } from "~/layouts/app-layout";
 
-export const handle: PageHandle = { hour: "dusk" };
+export const handle: PageHandle = { tone: "navy" };
 
 const description =
   "Turn plain text into 𝐛𝐨𝐥𝐝, 𝘪𝘵𝘢𝘭𝘪𝘤, 𝓈𝒸𝓇𝒾𝓅𝓉, and 19 more font styles for your Instagram bio, captions, and comments. Copy and paste in one click. Works on X, TikTok, LinkedIn too. Free, no signup.";

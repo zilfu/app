@@ -5,13 +5,13 @@ import { DocsToc } from "~/components/docs-nav";
 import { FinalCta } from "~/components/final-cta";
 import { MarkdownContent } from "~/components/markdown-content";
 import { TrialButton } from "~/components/ui/button";
-import { Sky } from "~/components/ui/sky";
+import { Gradient } from "~/components/ui/gradient";
 import type { PageHandle } from "~/layouts/app-layout";
 import { getBlogPage } from "~/lib/blog.server";
 import { createMeta, siteOrigin } from "~/lib/meta";
 import type { Route } from "./+types/show";
 
-export const handle: PageHandle = { hour: "dawn" };
+export const handle: PageHandle = { tone: "cobalt" };
 
 export function loader({ params }: Route.LoaderArgs) {
   return getBlogPage(params.slug);
@@ -168,7 +168,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
           </article>
           <DocsToc toc={article.toc}>
             <div className="relative isolate shrink-0 overflow-hidden rounded-3xl p-6 text-white">
-              <Sky hour="dusk" className="-z-10" />
+              <Gradient tone="navy" className="-z-10" />
               <div className="absolute inset-0 -z-10 bg-deep/55" />
               <p className="text-xl leading-snug font-medium tight">
                 Write it once. Post it to eight networks.

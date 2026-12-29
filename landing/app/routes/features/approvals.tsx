@@ -5,7 +5,7 @@ import { Phone, Shot } from "~/components/ui/shot";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "dawn" };
+export const handle: PageHandle = { tone: "cobalt" };
 
 const pageTitle = "Social Media Approval Workflow for Clients and Teams | Zilfu";
 
@@ -79,7 +79,7 @@ export default function Page() {
           rest="Skip the email chain."
           lead="Send your client one link. They see their posts, tap approve or ask for a change, and never create an account. Whatever they approve goes out at the time you planned."
         >
-          <Stage hour="dawn" className="h-[30rem] sm:h-[38rem]">
+          <Stage tone="cobalt" className="h-[30rem] sm:h-[38rem]">
             <div className="absolute top-16 left-[8%] hidden w-[37rem] overflow-hidden rounded-2xl bg-white shadow-lift lg:block">
               <Shot name="review" alt="" className="w-full rounded-none" />
             </div>
@@ -106,11 +106,11 @@ export default function Page() {
           ],
           visual: (
             <Stage
-              hour="noon"
+              tone="sky"
               className="grid min-h-88 grid-cols-1 place-items-center p-6 sm:h-[30rem]"
             >
               <div className="grid w-full max-w-md gap-2.5 text-left">
-                <Bubble from="you">
+                <Bubble from="you" dark>
                   Three posts for next week, Daniel. Have a look when you can.
                   <span className="mt-2 block rounded-xl bg-white/20 px-3 py-2 text-sm break-all">
                     app.zilfu.app/approve/k7Qm2xRt9b
@@ -136,7 +136,7 @@ export default function Page() {
             "Each account's version is approved on its own",
             "The author gets an email when it moves",
           ],
-          visual: <Window name="review" hour="dusk" />,
+          visual: <Window name="review" tone="navy" />,
         },
         {
           title: "See what's stuck, and with whom.",
@@ -145,7 +145,7 @@ export default function Page() {
           visual: (
             <Window
               name="approvals"
-              hour="day"
+              tone="azure"
               className="sm:h-96"
               shotClassName="w-[46rem] max-w-none sm:w-[60rem]"
             />

@@ -13,7 +13,7 @@ import {
   type ImageFile,
 } from "~/lib/image-file";
 
-export const handle: PageHandle = { hour: "noon" };
+export const handle: PageHandle = { tone: "sky" };
 
 const description =
   "Resize any image for Instagram (1080×1080, 1080×1350, stories), X, Facebook, LinkedIn, Pinterest, TikTok, and YouTube, crop with a draggable focal point or fit with a blurred background, export JPEG/PNG/WebP. Free, no signup, your image never leaves your browser.";

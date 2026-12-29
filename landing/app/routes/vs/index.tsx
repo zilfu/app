@@ -7,7 +7,7 @@ import type { PageHandle } from "~/layouts/app-layout";
 import { siteOrigin } from "~/lib/meta";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "dusk" };
+export const handle: PageHandle = { tone: "navy" };
 
 export function meta() {
   const url = `${siteOrigin}/vs`;

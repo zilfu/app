@@ -3,7 +3,7 @@ import { Board, Choice, CopyButton, Label, TextInput, Tip } from "~/components/t
 import { ToolPage, toolMeta } from "~/components/tools/tool-page";
 import type { PageHandle } from "~/layouts/app-layout";
 
-export const handle: PageHandle = { hour: "noon" };
+export const handle: PageHandle = { tone: "sky" };
 
 const description =
   "Build UTM tracking links for Google Analytics with one-click presets for Instagram, Facebook, X, LinkedIn, and email. Live preview, copy-ready, no signup, free UTM generator.";

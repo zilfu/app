@@ -6,7 +6,7 @@ import { networks } from "~/data/networks";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "dawn" };
+export const handle: PageHandle = { tone: "cobalt" };
 
 const pageTitle = "Client Links: Clients Connect Their Own Social Accounts | Zilfu";
 
@@ -85,7 +85,7 @@ export default function Page() {
           lead="Send your client a link. They sign in on Instagram, Facebook, TikTok, LinkedIn, Threads or Pinterest themselves, and the accounts land in their workspace."
         >
           <Stage
-            hour="dawn"
+            tone="cobalt"
             className="grid place-items-center gap-4 px-4 py-12 sm:py-20 lg:grid-cols-2 lg:px-16"
           >
             <Paper className="w-full max-w-md rounded-3xl p-6 text-left sm:p-8">
@@ -131,12 +131,9 @@ export default function Page() {
           body: "Create the link in their workspace, paste it in a message, get on with your day. You get an email each time they connect something, with the list.",
           points: ["Works for 48 hours, or until you cancel it", "One live link per workspace"],
           visual: (
-            <Stage
-              hour="noon"
-              className="grid h-88 grid-cols-1 place-items-center p-6 sm:h-[30rem]"
-            >
+            <Stage tone="sky" className="grid h-88 grid-cols-1 place-items-center p-6 sm:h-[30rem]">
               <div className="grid w-full max-w-md gap-2.5 text-left">
-                <Bubble from="you">
+                <Bubble from="you" dark>
                   Hi Daniel! Tap this, sign in to your accounts, and we're set for January.
                   <span className="mt-2 block rounded-xl bg-white/20 px-3 py-2 text-sm break-all">
                     app.zilfu.app/connect/k3Q9vXbT2m
@@ -145,7 +142,9 @@ export default function Page() {
                 <Bubble from="them" className="shadow-float">
                   That was it?
                 </Bubble>
-                <Bubble from="you">That was it.</Bubble>
+                <Bubble from="you" dark>
+                  That was it.
+                </Bubble>
               </div>
             </Stage>
           ),
@@ -158,7 +157,7 @@ export default function Page() {
             "The code goes to the person signing in, not to you",
             "Reconnecting an expired account costs no extra slot",
           ],
-          visual: <Window name="accounts" hour="dusk" />,
+          visual: <Window name="accounts" tone="navy" />,
         },
       ]}
       swaps={{

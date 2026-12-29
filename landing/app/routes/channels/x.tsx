@@ -6,7 +6,7 @@ import { Paper } from "~/components/ui/mock";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "night" };
+export const handle: PageHandle = { tone: "ink" };
 
 const pageTitle = "X Scheduler: Schedule Posts, Images and Video on X | Zilfu";
 
@@ -67,7 +67,7 @@ export function meta() {
 
 function Counter() {
   return (
-    <Stage hour="noon" className="grid h-80 grid-cols-1 place-items-center p-6 sm:h-[28rem]">
+    <Stage tone="sky" className="grid h-80 grid-cols-1 place-items-center p-6 sm:h-[28rem]">
       <Paper className="w-full max-w-md rounded-3xl p-6 text-left sm:p-8">
         <p className="text-2xl leading-snug font-medium tight text-pretty sm:text-3xl">
           New beans on Friday <span className="rounded-lg bg-air px-1">☕</span>
@@ -108,13 +108,13 @@ export default function Page() {
           title: "Say it once. Reach the other seven.",
           body: "The same post can go to Threads and LinkedIn too, each with its own version. Tick the accounts and change the line that needs changing.",
           link: { label: "Multiple accounts", to: "/features/multiple-accounts" },
-          visual: <Window name="compose" hour="dusk" />,
+          visual: <Window name="compose" tone="navy" />,
         },
         {
           title: "Find the ones people kept.",
           body: "Impressions, likes, replies, reposts, quotes and bookmarks for every post. A bookmark means somebody wants it again, so write another one.",
           link: { label: "Analytics", to: "/features/analytics" },
-          visual: <Window name="analytics" hour="day" />,
+          visual: <Window name="analytics" tone="azure" />,
         },
       ]}
       limits={[

@@ -2,9 +2,9 @@ import { cn } from "@zilfu/design/utils";
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { MoreLink } from "~/components/ui/card";
+import { Gradient } from "~/components/ui/gradient";
 import { Note, PostRow } from "~/components/ui/mock";
 import { Photo, Shot } from "~/components/ui/shot";
-import { Sky } from "~/components/ui/sky";
 
 const audiences = [
   {
@@ -54,7 +54,7 @@ function Picture({ name }: { name: AudienceKey }) {
   if (name === "agency") {
     return (
       <>
-        <Sky hour="dawn" />
+        <Gradient tone="cobalt" />
         <Shot
           name="team"
           alt=""

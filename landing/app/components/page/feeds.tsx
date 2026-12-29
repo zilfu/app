@@ -42,7 +42,7 @@ const grid = [
 
 export function InstagramFeed() {
   return (
-    <Stage hour="dusk" className="px-4 py-10 sm:px-14 sm:py-16">
+    <Stage tone="navy" className="px-4 py-10 sm:px-14 sm:py-16">
       <Paper className="mx-auto max-w-4xl rounded-3xl p-4 text-left sm:p-6">
         <div className="flex items-center justify-between gap-4">
           <Who name="junipercoffee" line="Six posts planned this week" />
@@ -80,7 +80,7 @@ const videos = [
 
 export function TikTokFeed() {
   return (
-    <Stage hour="night" className="px-4 py-10 sm:px-12 sm:py-16">
+    <Stage tone="ink" className="px-4 py-10 sm:px-12 sm:py-16">
       <ul className="mx-auto grid max-w-5xl grid-cols-2 gap-3 text-left text-white sm:grid-cols-4 sm:gap-4">
         {videos.map(([photo, text, note], index) => {
           return (
@@ -109,7 +109,7 @@ export function TikTokFeed() {
 
 export function FacebookFeed() {
   return (
-    <Stage hour="noon" className="px-4 py-10 sm:py-16">
+    <Stage tone="sky" className="px-4 py-10 sm:py-16">
       <div className="mx-auto grid max-w-4xl items-start gap-4 text-left md:grid-cols-[1.35fr_1fr]">
         <Paper className="overflow-hidden rounded-3xl">
           <div className="p-5">
@@ -162,7 +162,7 @@ const slides = [
 
 export function LinkedInFeed() {
   return (
-    <Stage hour="day" className="px-4 py-10 sm:py-16">
+    <Stage tone="azure" className="px-4 py-10 sm:py-16">
       <div className="mx-auto grid max-w-5xl items-start gap-4 text-left md:grid-cols-[1.5fr_1fr]">
         <Paper className="rounded-3xl p-5 sm:p-6">
           <Who name="Maya Rossi" line="Founder at Juniper Coffee. Tuesday, 8:30" />
@@ -224,7 +224,7 @@ const pins = [
 
 export function PinterestFeed() {
   return (
-    <Stage hour="dawn" className="px-4 py-10 sm:px-12 sm:py-14">
+    <Stage tone="cobalt" className="px-4 py-10 sm:px-12 sm:py-14">
       <div className="mx-auto grid max-w-5xl grid-cols-2 items-start gap-3 text-left sm:grid-cols-4 sm:gap-4">
         {pins.map((column, index) => {
           return (
@@ -265,7 +265,7 @@ const thoughts = [
 
 export function ThreadsFeed() {
   return (
-    <Stage hour="dusk" className="grid place-items-center px-4 py-10 sm:py-16">
+    <Stage tone="navy" className="grid place-items-center px-4 py-10 sm:py-16">
       <Paper className="w-full max-w-2xl divide-y divide-line rounded-3xl px-5 text-left sm:px-7">
         {thoughts.map(([when, text, likes, replies]) => {
           return (
@@ -304,7 +304,7 @@ export function ThreadsFeed() {
 
 export function XFeed() {
   return (
-    <Stage hour="night" className="px-4 py-10 sm:py-16">
+    <Stage tone="ink" className="px-4 py-10 sm:py-16">
       <div className="mx-auto grid max-w-4xl items-start gap-4 text-left md:grid-cols-2">
         <Paper className="rounded-3xl p-5 sm:p-6">
           <Who name="Juniper Coffee" line="@junipercoffee" />

@@ -1,17 +1,17 @@
 import { ButtonLink, TrialButton } from "~/components/ui/button";
-import { Sky, type Hour } from "~/components/ui/sky";
+import { Gradient, type Tone } from "~/components/ui/gradient";
 
-/** The last thing on a page: the offer again, under the evening sky. */
+/** The last thing on a page: the offer again, on a dark gradient. */
 export function FinalCta({
   title = "It's Sunday night.",
   rest = "Next week is already posted.",
   lead = "Write it once, pick the days, close the laptop. Try all of it for 7 days. We don't ask for a card, so there is nothing to cancel.",
-  hour = "dusk",
+  tone = "navy",
 }: {
   title?: string;
   rest?: string;
   lead?: string;
-  hour?: Hour;
+  tone?: Tone;
 }) {
   return (
     <section
@@ -19,7 +19,7 @@ export function FinalCta({
       className="mx-auto w-full max-w-[76rem] px-4 pt-8 sm:px-8 sm:pt-12"
     >
       <div className="relative isolate overflow-hidden rounded-3xl px-6 py-24 text-center text-white sm:rounded-4xl sm:py-36">
-        <Sky hour={hour} drift className="-z-10" />
+        <Gradient tone={tone} drift className="-z-10" />
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_50%_50%,rgb(11_20_60/0.62),rgb(11_20_60/0.28))]" />
         <h2 className="mx-auto max-w-4xl text-[2.6rem] display sm:text-7xl">
           <span className="block">{title}</span> <span className="block">{rest}</span>

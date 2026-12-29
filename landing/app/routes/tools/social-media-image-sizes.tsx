@@ -9,7 +9,7 @@ import { imageSizes, type ImageFormat } from "~/data/image-sizes";
 import { networks } from "~/data/networks";
 import type { PageHandle } from "~/layouts/app-layout";
 
-export const handle: PageHandle = { hour: "day" };
+export const handle: PageHandle = { tone: "azure" };
 
 const description =
   "Every social media image size for 2026 in one cheat sheet: Instagram, Facebook, X, LinkedIn, TikTok, Pinterest, YouTube, and Threads, posts, stories, profiles, covers, and video specs.";

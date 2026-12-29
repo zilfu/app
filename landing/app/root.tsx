@@ -65,7 +65,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const stack = import.meta.env.DEV && error instanceof Error ? error.stack : undefined;
 
   return (
-    <PageFrame hour="night">
+    <PageFrame tone="ink">
       <main id="main-content" className="px-4 py-24 sm:px-8 sm:py-36">
         <title>{missing ? "Page not found | Zilfu" : "Something broke | Zilfu"}</title>
         <Heading

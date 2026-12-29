@@ -87,10 +87,13 @@ export function Note({
 
 export function Bubble({
   from,
+  dark = false,
   children,
   className,
 }: {
   from: "you" | "them";
+  /** Black instead of blue, so that it stands out on a gradient. */
+  dark?: boolean;
   children: React.ReactNode;
   className?: string;
 }) {
@@ -99,7 +102,7 @@ export function Bubble({
       className={cn(
         "w-fit max-w-[88%] rounded-3xl px-4.5 py-3 text-[0.9875rem] leading-snug tight",
         from === "you"
-          ? "ml-auto rounded-br-md bg-azure text-white"
+          ? cn("ml-auto rounded-br-md text-white", dark ? "bg-ink" : "bg-azure")
           : "rounded-bl-md bg-white text-ink",
         className,
       )}

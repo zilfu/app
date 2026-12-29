@@ -8,7 +8,7 @@ import type { PageHandle } from "~/layouts/app-layout";
 import { siteOrigin } from "~/lib/meta";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "night" };
+export const handle: PageHandle = { tone: "ink" };
 
 const pageTitle = "Social Media CLI for AI Agents: Schedule & Publish | Zilfu";
 
@@ -340,7 +340,7 @@ export default function Page() {
           second={{ label: "Read the CLI docs", href: "/docs/cli-getting-started" }}
         >
           <Stage
-            hour="night"
+            tone="ink"
             decorative={false}
             className="grid grid-cols-1 gap-3 px-4 py-10 sm:px-14 sm:py-16"
           >
@@ -364,7 +364,7 @@ export default function Page() {
           visual: (
             <Window
               name="approvals"
-              hour="dusk"
+              tone="navy"
               className="sm:h-96"
               shotClassName="w-[46rem] max-w-none sm:w-[60rem]"
             />

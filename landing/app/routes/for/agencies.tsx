@@ -10,7 +10,7 @@ import type { NetworkKey } from "~/data/networks";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "dawn" };
+export const handle: PageHandle = { tone: "cobalt" };
 
 const pageTitle = "Social Media Management for Agencies: One Workspace per Client | Zilfu";
 
@@ -108,7 +108,7 @@ export default function Page() {
           lead="Every client gets their own workspace. They see their posts, approve them or ask for a change, and connect their own accounts. You pay one flat price and never for a head."
           second={{ label: "Price your agency", href: "#price" }}
         >
-          <Stage hour="dawn" className="h-[34rem] sm:h-[38rem]">
+          <Stage tone="cobalt" className="h-[34rem] sm:h-[38rem]">
             <ul className="absolute inset-y-0 left-[6%] hidden w-[27rem] content-center gap-3 text-left lg:grid">
               {clients.map((client) => {
                 return (
@@ -153,13 +153,13 @@ export default function Page() {
             "Creators, publishers, approvers and managers",
           ],
           link: { label: "Team and roles", to: "/features/team" },
-          visual: <Window name="team" hour="day" />,
+          visual: <Window name="team" tone="azure" />,
         },
         {
           title: "No more passwords on WhatsApp.",
           body: "Send the client a link. They sign in on the network itself and choose which Pages to share. You get an email when their accounts arrive. When a login expires, send a new link.",
           link: { label: "How client links work", to: "/features/client-links" },
-          visual: <Window name="accounts" hour="dusk" />,
+          visual: <Window name="accounts" tone="navy" />,
         },
         {
           title: "Month-end goes out under your name.",
@@ -169,7 +169,7 @@ export default function Page() {
             "Zilfu's branding switched off",
           ],
           link: { label: "Analytics and reports", to: "/features/analytics" },
-          visual: <Window name="report" hour="noon" />,
+          visual: <Window name="report" tone="sky" />,
         },
       ]}
       swaps={{

@@ -6,7 +6,7 @@ import type { PageHandle } from "~/layouts/app-layout";
 import { siteOrigin } from "~/lib/meta";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "day" };
+export const handle: PageHandle = { tone: "azure" };
 
 const pageTitle = "Free Social Media Tools: Counters, Calculators & Generators | Zilfu";
 

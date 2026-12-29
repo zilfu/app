@@ -1,4 +1,4 @@
-/** What the Open Graph images share: the size, the sky, the font and the render. */
+/** What the Open Graph images share: the size, the gradient, the font and the render. */
 import { readFile } from "node:fs/promises";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
@@ -8,7 +8,7 @@ const RESOURCES = new URL("../resources/", import.meta.url);
 export const WIDTH = 1200;
 export const HEIGHT = 630;
 
-/** The sky that shows around the sheet. */
+/** The gradient that shows around the sheet. */
 export const INSET = 44;
 
 /** --color-ink and --color-haze of the site. */
@@ -28,8 +28,8 @@ const image = async (file, type) => {
   return `data:image/${type};base64,${data.toString("base64")}`;
 };
 
-const [sky, mark] = await Promise.all([
-  image("../resources/images/og-sky.jpg", "jpeg"),
+const [gradient, mark] = await Promise.all([
+  image("../resources/images/og-gradient.jpg", "jpeg"),
   image("../public/apple-touch-icon.png", "png"),
 ]);
 
@@ -56,7 +56,7 @@ export const logo = (size, color) => {
   ]);
 };
 
-/** The white sheet of the site under the sky. It runs off the bottom of the image. */
+/** The white sheet of the site on the gradient. It runs off the bottom of the image. */
 export const sheet = (style, children) => {
   return h(
     "div",
@@ -67,7 +67,7 @@ export const sheet = (style, children) => {
       padding: `${INSET}px ${INSET}px 0`,
       // Without this, Satori adds the padding to the size.
       boxSizing: "border-box",
-      backgroundImage: `url(${sky})`,
+      backgroundImage: `url(${gradient})`,
       backgroundSize: `${WIDTH}px ${HEIGHT}px`,
       fontFamily: "Instrument Sans",
       fontWeight: 600,

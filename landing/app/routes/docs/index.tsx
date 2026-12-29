@@ -6,7 +6,7 @@ import { getDocsNavigation } from "~/lib/docs.server";
 import { openGraphImage } from "~/lib/meta";
 import type { Route } from "./+types/index";
 
-export const handle: PageHandle = { hour: "noon" };
+export const handle: PageHandle = { tone: "sky" };
 
 export function loader() {
   return { docsSections: getDocsNavigation() };

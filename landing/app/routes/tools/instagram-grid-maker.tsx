@@ -11,7 +11,7 @@ import {
   type ImageFile,
 } from "~/lib/image-file";
 
-export const handle: PageHandle = { hour: "dusk" };
+export const handle: PageHandle = { tone: "navy" };
 
 const description =
   "Split one photo into perfectly sized Instagram grid tiles (3×3, 3×2, 3×1) or seamless carousel slides, live profile preview, 3:4 grid-safe overlay, tiles numbered in posting order. Free, no signup, your photo never leaves your browser.";

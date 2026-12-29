@@ -7,7 +7,7 @@ import type { NetworkKey } from "~/data/networks";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "noon" };
+export const handle: PageHandle = { tone: "sky" };
 
 const pageTitle = "Social Media Analytics for Every Network, Explained | Zilfu";
 
@@ -104,7 +104,7 @@ export default function Page() {
           rest="Do more of it."
           lead="Every account in its own network's numbers, each one explained in plain English. You'll know which posts earned their place and what to write next."
         >
-          <Window name="analytics" hour="noon" className="h-96 sm:h-[42rem]" />
+          <Window name="analytics" tone="sky" className="h-96 sm:h-[42rem]" />
         </Hero>
       }
       blocks={[
@@ -118,7 +118,7 @@ export default function Page() {
           ],
           visual: (
             <Stage
-              hour="dawn"
+              tone="cobalt"
               className="grid h-88 grid-cols-1 place-items-center p-5 sm:h-[30rem] sm:p-10"
             >
               <Paper className="w-full max-w-lg p-2 text-left">
@@ -153,7 +153,7 @@ export default function Page() {
           title: "A client report with your name on it. Not ours.",
           body: "Your logo, your color, your words at the top. Send one link and the client opens it without a login. It can keep itself up to date, or stay fixed on the month you're billing for.",
           points: ["Turn the link off any time", "Zilfu's branding can be switched off"],
-          visual: <Window name="report" hour="dusk" />,
+          visual: <Window name="report" tone="navy" />,
         },
         {
           title: "A zero that means zero.",

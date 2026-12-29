@@ -11,7 +11,7 @@ import { openGraphImage, siteOrigin } from "~/lib/meta";
 import { getPricing } from "~/lib/pricing.server";
 import type { Route } from "./+types/pricing";
 
-export const handle: PageHandle = { hour: "dawn" };
+export const handle: PageHandle = { tone: "cobalt" };
 
 export async function loader() {
   return getPricing();
@@ -286,7 +286,7 @@ export default function Page({ loaderData: pricing }: Route.ComponentProps) {
           </div>
         </Section>
 
-        <Faq title="Money questions." items={pricingFaq(pricing)} hour="dawn" />
+        <Faq title="Money questions." items={pricingFaq(pricing)} tone="cobalt" />
       </main>
       <FinalCta
         title="Seven days."

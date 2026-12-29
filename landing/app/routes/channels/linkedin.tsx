@@ -7,7 +7,7 @@ import { Photo } from "~/components/ui/shot";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "day" };
+export const handle: PageHandle = { tone: "azure" };
 
 const pageTitle = "LinkedIn Scheduler: Schedule Posts to Profiles and Pages | Zilfu";
 
@@ -73,7 +73,7 @@ export function meta() {
 
 function Preview() {
   return (
-    <Stage hour="dawn" className="grid place-items-center px-5 py-10 sm:py-14">
+    <Stage tone="cobalt" className="grid place-items-center px-5 py-10 sm:py-14">
       <div className="grid w-full max-w-md gap-3 text-left">
         <Paper className="rounded-3xl p-5 opacity-85">
           <p className="text-slate">Elsewhere</p>
@@ -108,7 +108,7 @@ export default function Page() {
           body: "Connect once and Zilfu finds your profile and every company page you manage. Post as yourself on Tuesday, as the company on Thursday, and see both on one screen.",
           points: ["Text, images, video and PDF carousels", "Each page counts as one account"],
           link: { label: "How scheduling works", to: "/features/scheduling" },
-          visual: <Window name="calendar-grid" hour="noon" />,
+          visual: <Window name="calendar-grid" tone="sky" />,
         },
         {
           title: "Links that look like you meant them.",
@@ -119,7 +119,7 @@ export default function Page() {
           title: "Legal wants to see it first? Fine.",
           body: "Send the post for review. Whoever has to say yes does it from a link, and it goes out at the hour you planned.",
           link: { label: "Approvals", to: "/features/approvals" },
-          visual: <Window name="review" hour="dusk" />,
+          visual: <Window name="review" tone="navy" />,
         },
       ]}
       limits={[

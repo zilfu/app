@@ -4,7 +4,7 @@ import { Note, Paper, PostRow } from "~/components/ui/mock";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "noon" };
+export const handle: PageHandle = { tone: "sky" };
 
 const pageTitle = "Social Media Scheduling with Recurring Slots and a Smart Queue | Zilfu";
 
@@ -73,7 +73,7 @@ export default function Page() {
           rest="Take the rest of it off."
           lead="Set your posting times once and fill them in one sitting. Zilfu publishes to all eight networks, on time, in your timezone, whether you're at your desk or not."
         >
-          <Window name="calendar-grid" hour="day" className="h-96 sm:h-[42rem]">
+          <Window name="calendar-grid" tone="azure" className="h-96 sm:h-[42rem]">
             <Note className="absolute bottom-6 left-4 sm:bottom-10 sm:left-6">
               Posted Tuesday, 8:30. You were asleep.
             </Note>
@@ -89,7 +89,7 @@ export default function Page() {
             "Slots that already have a post are skipped",
             "Pick an exact minute when it's a launch",
           ],
-          visual: <Window name="slots" hour="dawn" shotClassName="sm:w-[108%] sm:max-w-none" />,
+          visual: <Window name="slots" tone="cobalt" shotClassName="sm:w-[108%] sm:max-w-none" />,
         },
         {
           title: "Eight networks. One time through.",
@@ -98,7 +98,7 @@ export default function Page() {
             "Each account gets its own copy to edit",
             "TikTok privacy, Pinterest boards and the rest, set per network",
           ],
-          visual: <Window name="compose-accounts" hour="noon" />,
+          visual: <Window name="compose-accounts" tone="sky" />,
         },
         {
           title: "The launch slipped. Drag it to Friday.",
@@ -106,7 +106,7 @@ export default function Page() {
           link: { label: "Add a first comment to the post", to: "/features/first-comment" },
           visual: (
             <Stage
-              hour="dusk"
+              tone="navy"
               className="grid h-88 grid-cols-1 place-items-center p-6 sm:h-[30rem]"
             >
               <div className="grid w-full max-w-md gap-3">
@@ -117,7 +117,7 @@ export default function Page() {
                   on={["instagram", "facebook"]}
                   state="posted"
                 />
-                <Paper className="rounded-2xl border-2 border-dashed border-white/70 bg-white/20 p-5 text-center font-medium text-white shadow-none ring-0">
+                <Paper className="rounded-2xl border-2 border-dashed border-white/70 bg-deep/70 p-5 text-center font-medium text-white shadow-none ring-0">
                   Thursday, 9:00 is free again
                 </Paper>
                 <PostRow

@@ -1,28 +1,28 @@
 import { cn } from "@zilfu/design/utils";
 import { Stage } from "~/components/page/feature-page";
+import type { Tone } from "~/components/ui/gradient";
 import { Shot, type ShotName } from "~/components/ui/shot";
-import type { Hour } from "~/components/ui/sky";
 
 const dialogs = new Set<ShotName>(["review", "inbox"]);
 
-/** A screenshot that rises out of the bottom right corner of a sky. The narrow dialogs stand in the
+/** A screenshot that rises out of the bottom right corner of a gradient. The narrow dialogs stand in the
  *  middle instead. */
 export function Window({
   name,
-  hour,
+  tone,
   className,
   shotClassName,
   children,
 }: {
   name: ShotName;
-  hour?: Hour;
+  tone?: Tone;
   className?: string;
   shotClassName?: string;
   children?: React.ReactNode;
 }) {
   return (
     <Stage
-      hour={hour}
+      tone={tone}
       className={cn(
         "h-88 sm:h-[30rem]",
         name === "approvals" && "h-72",

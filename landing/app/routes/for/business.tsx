@@ -8,7 +8,7 @@ import { Phone, Photo } from "~/components/ui/shot";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "noon" };
+export const handle: PageHandle = { tone: "sky" };
 
 const pageTitle = "Social Media Scheduler for Businesses with Multiple Accounts | Zilfu";
 
@@ -96,7 +96,7 @@ export default function Page() {
           lead="You didn't open a shop to think up posts on your phone. Write the week in one go, pick the days, and Zilfu publishes to Instagram, Facebook, TikTok and more while you serve customers."
         >
           <Stage
-            hour="day"
+            tone="azure"
             className="grid grid-cols-1 gap-3 p-3 sm:p-4 lg:grid-cols-[1fr_1.35fr] lg:gap-4"
           >
             <div className="grid grid-cols-1 content-center gap-2.5 text-left sm:p-6 lg:pr-4">
@@ -127,14 +127,14 @@ export default function Page() {
           body: "So take it out of the busy part. Set your posting times once, fill them in one sitting and let the week run. If a post can't go out, you get an email.",
           points: ["All your accounts in one calendar", "Unlimited posts on every plan"],
           link: { label: "How scheduling works", to: "/features/scheduling" },
-          visual: <Window name="calendar-grid" hour="dawn" />,
+          visual: <Window name="calendar-grid" tone="cobalt" />,
         },
         {
           title: "Two shops, or twelve. One login.",
           body: "Keep every location in one workspace and post to all of them at once. Or give each shop its own calendar and its own bio page. Workspaces are unlimited, so split it the way you run it.",
           link: { label: "Multiple accounts", to: "/features/multiple-accounts" },
           visual: (
-            <Stage hour="noon" className="grid place-items-center px-4 py-8 sm:h-[30rem]">
+            <Stage tone="sky" className="grid place-items-center px-4 py-8 sm:h-[30rem]">
               <ul className="grid w-full max-w-md gap-3 text-left">
                 {(
                   [
@@ -173,7 +173,7 @@ export default function Page() {
           body: "Send the week for approval. The owner opens a link, reads the posts and taps approve. Nothing goes out before that, and nothing gets edited behind your back.",
           link: { label: "Approvals", to: "/features/approvals" },
           visual: (
-            <Stage hour="dusk" className="h-[27rem] sm:h-[32rem]">
+            <Stage tone="navy" className="h-[27rem] sm:h-[32rem]">
               <Phone
                 name="approve"
                 alt=""

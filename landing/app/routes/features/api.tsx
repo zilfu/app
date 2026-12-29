@@ -5,7 +5,7 @@ import { Heading, Section } from "~/components/ui/section";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "night" };
+export const handle: PageHandle = { tone: "ink" };
 
 const pageTitle = "Social Media Scheduling API, SDK, CLI and Webhooks | Zilfu";
 
@@ -347,7 +347,7 @@ export default function Page() {
           second={{ label: "Read the docs", href: "/docs/api-quickstart" }}
         >
           <Stage
-            hour="night"
+            tone="ink"
             decorative={false}
             className="grid grid-cols-1 gap-4 p-4 text-left sm:p-10 lg:grid-cols-12"
           >
@@ -373,7 +373,7 @@ export default function Page() {
             "Posts, media, slots, analytics, bio pages and webhooks",
           ],
           link: { label: "Open the API reference", to: "/docs/api" },
-          visual: <Window name="api" hour="day" />,
+          visual: <Window name="api" tone="azure" />,
         },
       ]}
       swaps={{

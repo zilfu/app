@@ -5,7 +5,7 @@ import { Phone } from "~/components/ui/shot";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "dusk" };
+export const handle: PageHandle = { tone: "navy" };
 
 const pageTitle = "Link in Bio Page Built Into Your Social Media Scheduler | Zilfu";
 
@@ -80,7 +80,7 @@ export default function Page() {
           rest="Make it do everything."
           lead="Your shop, your booking page, your latest video and your socials, on one page in your brand. It comes with your scheduler, so there's no second app and no second bill."
         >
-          <Stage hour="dusk" className="h-[34rem] sm:h-[42rem]">
+          <Stage tone="navy" className="h-[34rem] sm:h-[42rem]">
             <Phone
               name="bio"
               alt=""
@@ -111,16 +111,13 @@ export default function Page() {
             "Video and music play right on the page",
             "Changes save on their own",
           ],
-          visual: <Window name="bio" hour="day" />,
+          visual: <Window name="bio" tone="azure" />,
         },
         {
           title: "Turn the Christmas link off. Keep it for next year.",
           body: "Every item has a switch, so a seasonal offer comes down without being deleted. Each workspace has its own page, which means each client does too.",
           visual: (
-            <Stage
-              hour="noon"
-              className="grid h-80 grid-cols-1 place-items-center p-6 sm:h-[26rem]"
-            >
+            <Stage tone="sky" className="grid h-80 grid-cols-1 place-items-center p-6 sm:h-[26rem]">
               <div className="grid w-full max-w-md gap-3 text-left">
                 {[
                   ["Buy the winter blend", true],

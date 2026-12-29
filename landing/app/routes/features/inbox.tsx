@@ -6,7 +6,7 @@ import type { NetworkKey } from "~/data/networks";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "day" };
+export const handle: PageHandle = { tone: "azure" };
 
 const pageTitle = "Social Inbox for Instagram, Facebook and Threads Comments | Zilfu";
 
@@ -113,7 +113,7 @@ export default function Page() {
             '"Do you ship here?" is a sale with a short life. Zilfu puts every Instagram, Facebook and Threads comment in one inbox, so you answer while they still want it.'
           }
         >
-          <Stage hour="day" className="grid place-items-center px-4 py-14 sm:py-24">
+          <Stage tone="azure" className="grid place-items-center px-4 py-14 sm:py-24">
             <ul className="grid w-full max-w-xl gap-3">
               {waiting.map((comment) => {
                 return (
@@ -148,21 +148,23 @@ export default function Page() {
             "A thread reopens when they write again",
             "Works on posts you didn't schedule here too",
           ],
-          visual: <Window name="inbox" hour="noon" />,
+          visual: <Window name="inbox" tone="sky" />,
         },
         {
           title: "Nobody waits for the person with the login.",
           body: "Anyone on your team who edits posts can reply. If a reply doesn't go through, whoever wrote it gets the reason and a retry button.",
           visual: (
             <Stage
-              hour="dusk"
+              tone="navy"
               className="grid h-88 grid-cols-1 place-items-center p-6 sm:h-[30rem]"
             >
               <div className="grid w-full max-w-md gap-2.5 text-left">
                 <Bubble from="them">
                   Do you ship the winter blend? Asking for my whole office
                 </Bubble>
-                <Bubble from="you">We do! Orders before noon leave the same day.</Bubble>
+                <Bubble from="you" dark>
+                  We do! Orders before noon leave the same day.
+                </Bubble>
                 <Bubble from="them">Perfect. Two bags, whole bean please.</Bubble>
                 <Note className="mt-3 ml-auto">Answered by Leo in 3 minutes</Note>
               </div>

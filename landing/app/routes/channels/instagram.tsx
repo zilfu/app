@@ -4,7 +4,7 @@ import { Window } from "~/components/page/visuals";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "dusk" };
+export const handle: PageHandle = { tone: "navy" };
 
 const pageTitle = "Instagram Scheduler: Schedule Reels, Stories and Carousels | Zilfu";
 
@@ -84,19 +84,19 @@ export default function Page() {
             "No Facebook Page needed",
           ],
           link: { label: "How scheduling works", to: "/features/scheduling" },
-          visual: <Window name="calendar-grid" hour="noon" />,
+          visual: <Window name="calendar-grid" tone="sky" />,
         },
         {
           title: "Hashtags underneath. Caption on top.",
           body: "Write a line people want to read and put the tags and the link in a first comment. It goes up by itself, 5 minutes to 2 hours after the post.",
           link: { label: "First comment", to: "/features/first-comment" },
-          visual: <Window name="compose-comment" hour="dawn" />,
+          visual: <Window name="compose-comment" tone="cobalt" />,
         },
         {
           title: "Then do more of what sold.",
           body: 'Reach, saves, shares and follower growth for every post, refreshed every four hours. The comments land in one inbox, so "do you ship?" gets an answer the same day.',
           link: { label: "Analytics", to: "/features/analytics" },
-          visual: <Window name="analytics" hour="day" />,
+          visual: <Window name="analytics" tone="azure" />,
         },
       ]}
       limits={[

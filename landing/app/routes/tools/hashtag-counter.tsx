@@ -6,7 +6,7 @@ import { NetworkIcon } from "~/components/ui/network-icon";
 import { network, type NetworkKey } from "~/data/networks";
 import type { PageHandle } from "~/layouts/app-layout";
 
-export const handle: PageHandle = { hour: "noon" };
+export const handle: PageHandle = { tone: "sky" };
 
 const description =
   "Paste your caption and instantly count your hashtags against every platform's 2026 limits, including Instagram's new 5-hashtag cap. Spot duplicates and over-limit posts before you publish. Free, no signup.";

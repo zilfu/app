@@ -5,7 +5,7 @@ import { Heading, Section } from "~/components/ui/section";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "dawn" };
+export const handle: PageHandle = { tone: "cobalt" };
 
 const pageTitle = "Team Collaboration with Unlimited Members and Roles | Zilfu";
 
@@ -85,7 +85,7 @@ export default function Page() {
           rest="Pay for none of them."
           lead="Teammates, clients, the freelancer who's here for a week. Give each one a role and only the workspaces they need. The bill doesn't move."
         >
-          <Stage hour="dawn" className="px-4 py-12 sm:px-14 sm:py-20">
+          <Stage tone="cobalt" className="px-4 py-12 sm:px-14 sm:py-20">
             <ul className="mx-auto grid max-w-5xl gap-3 text-left sm:grid-cols-2 lg:grid-cols-3">
               {people.map(([name, role, reach]) => {
                 return (
@@ -119,13 +119,13 @@ export default function Page() {
             "Managers can invite and remove people too",
             "Only the owner can pay or delete a workspace",
           ],
-          visual: <Window name="team" hour="noon" />,
+          visual: <Window name="team" tone="sky" />,
         },
         {
           title: "The client can say yes. And nothing else.",
           body: "Make them an Approver and they can read, comment and approve. They can't write, publish, delete or see your billing. If even that is too much, send them a link instead.",
           link: { label: "Approvals from a link", to: "/features/approvals" },
-          visual: <Window name="review" hour="dusk" />,
+          visual: <Window name="review" tone="navy" />,
         },
       ]}
       swaps={{

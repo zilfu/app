@@ -8,7 +8,7 @@ export function NetworkIcon({ name, className }: { name: NetworkKey; className?:
   return <Icon className={cn("size-4 shrink-0", className)} style={{ color }} aria-hidden />;
 }
 
-/** The icon on a white tile, for use on photos and skies. */
+/** The icon on a white tile, for use on photos and gradients. */
 export function NetworkTile({ name, className }: { name: NetworkKey; className?: string }) {
   return (
     <span

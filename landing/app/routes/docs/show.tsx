@@ -9,7 +9,7 @@ import { getDocsPage } from "~/lib/docs.server";
 import { openGraphImage } from "~/lib/meta";
 import type { Route } from "./+types/show";
 
-export const handle: PageHandle = { hour: "noon" };
+export const handle: PageHandle = { tone: "sky" };
 
 export function loader({ params, request }: Route.LoaderArgs) {
   const page = getDocsPage(params.slug);

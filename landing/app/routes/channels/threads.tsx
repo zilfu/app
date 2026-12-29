@@ -6,7 +6,7 @@ import { Paper } from "~/components/ui/mock";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "dusk" };
+export const handle: PageHandle = { tone: "navy" };
 
 const pageTitle = "Threads Scheduler: Schedule Threads Posts, Photos and Carousels | Zilfu";
 
@@ -69,7 +69,7 @@ const topics = ["Coffee", "Small business", "Milan", "Baking"];
 
 function Topics() {
   return (
-    <Stage hour="day" className="grid h-88 grid-cols-1 place-items-center p-6 sm:h-[30rem]">
+    <Stage tone="azure" className="grid h-88 grid-cols-1 place-items-center p-6 sm:h-[30rem]">
       <div className="w-full max-w-md text-left">
         <Paper className="rounded-3xl p-6">
           <p className="font-semibold tight">
@@ -84,7 +84,7 @@ function Topics() {
             return (
               <span
                 key={topic}
-                className={`rounded-full px-4.5 py-2.5 text-lg font-medium tight shadow-float ${index === 0 ? "bg-azure text-white" : "bg-white"}`}
+                className={`rounded-full px-4.5 py-2.5 text-lg font-medium tight shadow-float ${index === 0 ? "bg-ink text-white" : "bg-white"}`}
               >
                 {topic}
               </span>
@@ -117,13 +117,13 @@ export default function Page() {
           title: "The link goes underneath.",
           body: "Write the reply with the post. Zilfu adds it by itself, 5 minutes to 2 hours later, so the thought comes first and the shop comes second.",
           link: { label: "First comment", to: "/features/first-comment" },
-          visual: <Window name="compose-comment" hour="noon" />,
+          visual: <Window name="compose-comment" tone="sky" />,
         },
         {
           title: "They replied. Say something back.",
           body: "Threads replies land in the same inbox as your Instagram and Facebook comments. Answer them in one go.",
           link: { label: "Social inbox", to: "/features/inbox" },
-          visual: <Window name="inbox" hour="dawn" />,
+          visual: <Window name="inbox" tone="cobalt" />,
         },
       ]}
       limits={[

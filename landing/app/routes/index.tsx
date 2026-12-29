@@ -5,19 +5,19 @@ import { Bill } from "~/components/home/bill";
 import { ButtonLink, TrialButton } from "~/components/ui/button";
 import { FeatureCard, MoreLink } from "~/components/ui/card";
 import { Faq } from "~/components/ui/faq";
+import { Gradient } from "~/components/ui/gradient";
 import { Bubble, Note, Paper, PostRow } from "~/components/ui/mock";
 import { NetworkIcon } from "~/components/ui/network-icon";
 import { PlanCards } from "~/components/ui/plan-cards";
 import { Heading, Panel, Section } from "~/components/ui/section";
 import { Phone, Photo, Shot } from "~/components/ui/shot";
-import { Sky } from "~/components/ui/sky";
 import { networks } from "~/data/networks";
 import { money, plans } from "~/data/plans";
 import type { PageHandle } from "~/layouts/app-layout";
 import { repositoryUrl } from "~/lib/meta";
 import { pageMeta, softwareSchema } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "noon" };
+export const handle: PageHandle = { tone: "sky" };
 
 const faq = [
   {
@@ -145,7 +145,7 @@ function Included() {
       />
       <div className="mt-10 grid gap-3 sm:mt-14 lg:grid-cols-6">
         <FeatureCard
-          hour="day"
+          tone="azure"
           className="lg:col-span-4"
           title="A month of posts you can see at once"
           body="Write it once, tick the accounts, pick the day. Drag it when plans change. Slots you set once fill up on their own."
@@ -239,7 +239,7 @@ function ApprovalStory() {
   return (
     <Section>
       <Panel className="grid grid-cols-1 items-center text-white lg:grid-cols-[1.1fr_1fr]">
-        <Sky hour="dawn" className="-z-10" />
+        <Gradient tone="cobalt" className="-z-10" />
         <div className="absolute inset-0 -z-10 bg-linear-to-r from-deep/85 via-deep/60 to-deep/10 max-lg:bg-linear-to-b" />
         <div className="p-7 sm:p-14">
           <h2 className="text-[2rem] heading sm:text-[3.1rem]">
@@ -289,7 +289,7 @@ function Assistant() {
   return (
     <Section>
       <Panel className="grid grid-cols-1 items-center gap-4 text-white lg:grid-cols-2">
-        <Sky hour="night" drift className="-z-10" />
+        <Gradient tone="ink" drift className="-z-10" />
         <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#050a1c]/75 to-[#050a1c]/20" />
         <div className="p-7 sm:p-14">
           <h2 className="text-[2rem] heading sm:text-[3.1rem]">

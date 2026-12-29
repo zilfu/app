@@ -5,7 +5,7 @@ import { Photo } from "~/components/ui/shot";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "day" };
+export const handle: PageHandle = { tone: "azure" };
 
 const pageTitle = "Schedule a First Comment on Instagram, Facebook and LinkedIn | Zilfu";
 
@@ -73,7 +73,7 @@ export default function Page() {
           lead="Write the comment with the post. Zilfu puts it under the post once it's live, on Instagram, Facebook, LinkedIn and Threads. The caption stays clean and your alarm stays off."
           second={{ label: "How it works", href: "/docs/first-comments" }}
         >
-          <Stage hour="day" className="grid place-items-center px-4 py-12 sm:py-16">
+          <Stage tone="azure" className="grid place-items-center px-4 py-12 sm:py-16">
             <div className="grid w-full max-w-4xl items-center gap-5 text-left md:grid-cols-[1fr_1.1fr] md:gap-10">
               <Paper className="overflow-hidden rounded-3xl">
                 <p className="flex justify-between px-5 py-3.5 font-medium tight">
@@ -115,7 +115,7 @@ export default function Page() {
             "No post, no comment: it never goes up on its own",
           ],
           link: { label: "How to schedule a first comment", to: "/docs/first-comments" },
-          visual: <Window name="compose-comment" hour="dawn" />,
+          visual: <Window name="compose-comment" tone="cobalt" />,
         },
       ]}
       swaps={{

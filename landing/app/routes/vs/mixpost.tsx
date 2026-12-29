@@ -3,7 +3,7 @@ import { ComparePage, type Comparison } from "~/components/compare/compare-page"
 import { planFor } from "~/data/plans";
 import type { PageHandle } from "~/layouts/app-layout";
 
-export const handle: PageHandle = { hour: "dusk" };
+export const handle: PageHandle = { tone: "navy" };
 
 const faq = [
   {

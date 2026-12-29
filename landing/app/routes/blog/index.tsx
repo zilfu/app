@@ -6,7 +6,7 @@ import { getBlogArticles } from "~/lib/blog.server";
 import { createMeta } from "~/lib/meta";
 import type { Route } from "./+types/index";
 
-export const handle: PageHandle = { hour: "dawn" };
+export const handle: PageHandle = { tone: "cobalt" };
 
 export function loader() {
   return { articles: getBlogArticles() };

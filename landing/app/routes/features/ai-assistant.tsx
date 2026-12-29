@@ -5,7 +5,7 @@ import { Heading, Section } from "~/components/ui/section";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "night" };
+export const handle: PageHandle = { tone: "ink" };
 
 const pageTitle = "Connect Claude and Other AI Assistants to Your Social Scheduler | Zilfu";
 
@@ -73,7 +73,7 @@ export default function Page() {
           lead="Connect Claude, ChatGPT, Cursor, Codex or any other MCP assistant. It reads what worked, finds your open slots and schedules the posts. It can never do more than you're allowed to."
           second={{ label: "Set it up", href: "/docs/mcp-connecting" }}
         >
-          <Stage hour="night" className="px-4 py-12 sm:px-12 sm:py-20">
+          <Stage tone="ink" className="px-4 py-12 sm:px-12 sm:py-20">
             <div className="mx-auto grid max-w-5xl items-center gap-8 text-left lg:grid-cols-2 lg:gap-14">
               <div className="grid gap-3">
                 <Bubble from="you">
@@ -120,7 +120,7 @@ export default function Page() {
           body: "Give your assistant one address, sign in and approve it in the browser. The steps for each app are inside Zilfu, and you can disconnect it just as fast.",
           points: ["Claude and ChatGPT", "Claude Code, Codex and Gemini CLI", "Cursor and VS Code"],
           link: { label: "Read the setup guide", to: "/docs/mcp-connecting" },
-          visual: <Window name="agents" hour="day" />,
+          visual: <Window name="agents" tone="azure" />,
         },
         {
           title: "It drafts. You decide.",
@@ -133,7 +133,7 @@ export default function Page() {
           visual: (
             <Window
               name="approvals"
-              hour="dusk"
+              tone="navy"
               className="sm:h-96"
               shotClassName="w-[46rem] max-w-none sm:w-[60rem]"
             />

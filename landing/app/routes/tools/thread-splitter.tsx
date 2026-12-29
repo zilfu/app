@@ -4,7 +4,7 @@ import { ToolPage, toolMeta } from "~/components/tools/tool-page";
 import type { PageHandle } from "~/layouts/app-layout";
 import { xLength } from "~/lib/post-length";
 
-export const handle: PageHandle = { hour: "night" };
+export const handle: PageHandle = { tone: "ink" };
 
 const description =
   "Paste long text and split it into a ready-to-post thread for X (280 characters) or Threads (500), smart breaks at paragraphs and sentences, optional 1/n numbering, copy each post in a click. Free, no signup.";

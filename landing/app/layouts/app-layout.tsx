@@ -1,12 +1,12 @@
 import { Outlet, useMatches } from "react-router";
 import { SiteFooter } from "~/components/site-footer";
 import { SiteHeader } from "~/components/site-header";
-import { Sky, type Hour } from "~/components/ui/sky";
+import { Gradient, type Tone } from "~/components/ui/gradient";
 
-/** A route picks the sky behind its page with `export const handle = { hour: "dawn" }`. */
-export type PageHandle = { hour?: Hour };
+/** A route picks the gradient behind its page with `export const handle = { tone: "cobalt" }`. */
+export type PageHandle = { tone?: Tone };
 
-export function PageFrame({ hour, children }: { hour: Hour; children: React.ReactNode }) {
+export function PageFrame({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return (
     <div className="relative isolate">
       <a
@@ -19,7 +19,7 @@ export function PageFrame({ hour, children }: { hour: Hour; children: React.Reac
         className="absolute inset-x-0 top-0 -z-10 h-[62rem] overflow-hidden mask-b-from-45%"
         aria-hidden
       >
-        <Sky hour={hour} eager className="object-top" />
+        <Gradient tone={tone} eager />
       </div>
       <div className="mx-auto flex min-h-svh max-w-[88rem] flex-col p-2 sm:p-4 lg:px-10 lg:pt-7">
         <div className="flex grow flex-col rounded-3xl bg-sheet pt-3 shadow-[0_0_0_1px_rgb(255_255_255/0.6)] sm:rounded-4xl sm:pt-4">
@@ -36,10 +36,10 @@ export function PageFrame({ hour, children }: { hour: Hour; children: React.Reac
 
 export default function AppLayout() {
   const matches = useMatches();
-  const hour = (matches.at(-1)?.handle as PageHandle | undefined)?.hour ?? "day";
+  const tone = (matches.at(-1)?.handle as PageHandle | undefined)?.tone ?? "azure";
 
   return (
-    <PageFrame hour={hour}>
+    <PageFrame tone={tone}>
       <Outlet />
     </PageFrame>
   );

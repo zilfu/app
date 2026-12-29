@@ -5,9 +5,9 @@ import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";
 import { ButtonLink, TrialButton } from "~/components/ui/button";
 import { Faq, type Question } from "~/components/ui/faq";
+import { Gradient } from "~/components/ui/gradient";
 import { Heading, Panel, Section } from "~/components/ui/section";
 import { Shot } from "~/components/ui/shot";
-import { Sky } from "~/components/ui/sky";
 import { money, type Plan } from "~/data/plans";
 
 /** What is compared, Zilfu, the other tool, and who is ahead. `null` is a tie. */
@@ -56,7 +56,7 @@ function yearly(bill: Comparison["bills"][number]) {
 function Bills({ name, bill }: { name: string; bill: Comparison["bills"][number] }) {
   return (
     <Panel className="mx-auto max-w-[72rem] p-4 sm:p-12 lg:px-36">
-      <Sky hour="dusk" eager className="-z-10" />
+      <Gradient tone="navy" eager className="-z-10" />
       <div className="grid items-end gap-3 sm:grid-cols-2 sm:gap-5">
         <div className="rounded-2xl bg-white/95 p-6 sm:p-8">
           <p className="flex justify-between gap-4 font-medium">
@@ -346,7 +346,7 @@ export function ComparePage({ comparison }: { comparison: Comparison }) {
               </TrialButton>
             </div>
             <div className="relative min-h-80 overflow-hidden" aria-hidden>
-              <Sky hour="day" />
+              <Gradient tone="azure" />
               <Shot
                 name="accounts"
                 alt=""
@@ -356,7 +356,7 @@ export function ComparePage({ comparison }: { comparison: Comparison }) {
           </Panel>
         </Section>
 
-        <Faq title={`Leaving ${name}, answered.`} items={comparison.faq} hour="dawn">
+        <Faq title={`Leaving ${name}, answered.`} items={comparison.faq} tone="cobalt">
           <p>
             Still looking? See Zilfu next to{" "}
             {others.map(([other, path], index) => {

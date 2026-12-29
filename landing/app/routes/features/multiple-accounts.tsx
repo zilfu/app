@@ -10,7 +10,7 @@ import { money, plans } from "~/data/plans";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "noon" };
+export const handle: PageHandle = { tone: "sky" };
 
 const pageTitle = "Manage Multiple Social Media Accounts per Network | Zilfu";
 
@@ -87,7 +87,7 @@ export default function Page() {
           rest="Same price as one."
           lead="Connect as many accounts per network as your plan holds, in any mix, and tick the ones each post goes to. No social sets, no fee for the second account."
         >
-          <Stage hour="noon" className="px-4 py-10 sm:px-14 sm:py-16">
+          <Stage tone="sky" className="px-4 py-10 sm:px-14 sm:py-16">
             <ul className="mx-auto grid max-w-5xl gap-3 text-left sm:grid-cols-2 lg:grid-cols-3">
               {accounts.map((account, index) => {
                 return (
@@ -125,12 +125,12 @@ export default function Page() {
             "Your client can connect theirs from a link",
           ],
           link: { label: "Client links", to: "/features/client-links" },
-          visual: <Window name="accounts" hour="dawn" />,
+          visual: <Window name="accounts" tone="cobalt" />,
         },
         {
           title: "One post. Each brand in its own words.",
           body: "Write it once and send it to many. Every account gets its own copy, so the bakery can say it its way without anyone pasting anything.",
-          visual: <Window name="compose-accounts" hour="dusk" />,
+          visual: <Window name="compose-accounts" tone="navy" />,
         },
       ]}
       swaps={{

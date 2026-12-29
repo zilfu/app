@@ -8,7 +8,7 @@ import { Photo } from "~/components/ui/shot";
 import type { PageHandle } from "~/layouts/app-layout";
 import { pageMeta } from "~/lib/page-meta";
 
-export const handle: PageHandle = { hour: "dawn" };
+export const handle: PageHandle = { tone: "cobalt" };
 
 const pageTitle = "Pinterest Scheduler: Schedule Image and Video Pins | Zilfu";
 
@@ -75,7 +75,7 @@ const boards = [
 
 function Boards() {
   return (
-    <Stage hour="noon" className="grid place-items-center px-5 py-10 sm:h-[30rem]">
+    <Stage tone="sky" className="grid place-items-center px-5 py-10 sm:h-[30rem]">
       <div className="grid w-full max-w-lg items-center gap-4 text-left sm:grid-cols-[1fr_1.4fr]">
         <Paper className="overflow-hidden rounded-3xl max-sm:hidden">
           <Photo name="wheel" className="aspect-2/3 w-full" />
@@ -127,7 +127,7 @@ export default function Page() {
           title: "Count visits, not hearts.",
           body: "Impressions, saves, pin clicks and outbound clicks for every pin. The last one is the number that pays: people who left Pinterest for your site.",
           link: { label: "Analytics", to: "/features/analytics" },
-          visual: <Window name="analytics" hour="day" />,
+          visual: <Window name="analytics" tone="azure" />,
         },
         {
           title: "A quiet hour a month.",
@@ -136,7 +136,7 @@ export default function Page() {
             label: "How to schedule Pinterest pins",
             to: "/blog/how-to-schedule-pinterest-pins",
           },
-          visual: <Window name="slots" hour="dusk" />,
+          visual: <Window name="slots" tone="navy" />,
         },
       ]}
       limits={[

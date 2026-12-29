@@ -3,7 +3,7 @@ import { Board, Choice, Label, TextInput, Tip } from "~/components/tools/kit";
 import { ToolPage, toolMeta } from "~/components/tools/tool-page";
 import type { PageHandle } from "~/layouts/app-layout";
 
-export const handle: PageHandle = { hour: "dawn" };
+export const handle: PageHandle = { tone: "cobalt" };
 
 const description =
   "Calculate your engagement rate by followers, reach, or impressions, with benchmarks for Instagram, TikTok, X, Facebook, and LinkedIn so you know if your number is good. Free, no signup.";

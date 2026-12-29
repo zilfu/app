@@ -16,7 +16,7 @@ import { network, type NetworkKey } from "~/data/networks";
 import type { PageHandle } from "~/layouts/app-layout";
 import { xLength } from "~/lib/post-length";
 
-export const handle: PageHandle = { hour: "day" };
+export const handle: PageHandle = { tone: "azure" };
 
 const description =
   "Count characters for every social network at once. Live limits for X (280), Instagram (2,200), LinkedIn (3,000), TikTok (4,000), Threads (500), and more: updated for 2026. Free, no signup.";

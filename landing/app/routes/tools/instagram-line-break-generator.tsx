@@ -3,7 +3,7 @@ import { Board, CopyButton, Label, TextArea, Tip } from "~/components/tools/kit"
 import { ToolPage, toolMeta } from "~/components/tools/tool-page";
 import type { PageHandle } from "~/layouts/app-layout";
 
-export const handle: PageHandle = { hour: "dusk" };
+export const handle: PageHandle = { tone: "navy" };
 
 const description =
   "Instagram removing your line breaks? Paste your caption, get a copy-ready version with clean spacing that actually survives posting. Works for captions, bios, and comments. Free, no signup.";

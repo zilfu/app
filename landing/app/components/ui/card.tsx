@@ -1,7 +1,7 @@
 import { cn } from "@zilfu/design/utils";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
-import { Sky, type Hour } from "~/components/ui/sky";
+import { Gradient, type Tone } from "~/components/ui/gradient";
 
 export function MoreLink({
   to,
@@ -29,14 +29,14 @@ export function MoreLink({
   );
 }
 
-/** A card with a picture of the product above or below its text. With an hour it stands under a
- *  sky, without one on the pale panel color. */
+/** A card with a picture of the product above or below its text. With a tone it stands on a
+ *  gradient, without one on the pale panel color. */
 export function FeatureCard({
   title,
   body,
   to,
   more,
-  hour,
+  tone,
   visual,
   className,
   visualClassName,
@@ -46,7 +46,7 @@ export function FeatureCard({
   body: string;
   to?: string;
   more?: string;
-  hour?: Hour;
+  tone?: Tone;
   visual: React.ReactNode;
   className?: string;
   visualClassName?: string;
@@ -56,14 +56,14 @@ export function FeatureCard({
     <article
       className={cn(
         "relative isolate flex flex-col overflow-hidden rounded-3xl",
-        hour ? "text-white" : "bg-mist",
+        tone ? "text-white" : "bg-mist",
         flip && "flex-col-reverse justify-end",
         className,
       )}
     >
-      {hour && (
+      {tone && (
         <>
-          <Sky hour={hour} className="-z-10" />
+          <Gradient tone={tone} className="-z-10" />
           <div
             className={cn(
               "absolute inset-0 -z-10 from-deep/88 via-deep/30 to-transparent",
@@ -77,13 +77,13 @@ export function FeatureCard({
         <p
           className={cn(
             "mt-2.5 max-w-md leading-relaxed text-pretty",
-            hour ? "text-white/95" : "text-slate",
+            tone ? "text-white/95" : "text-slate",
           )}
         >
           {body}
         </p>
         {to && more && (
-          <MoreLink to={to} className={cn("mt-2", hour && "text-white")}>
+          <MoreLink to={to} className={cn("mt-2", tone && "text-white")}>
             {more}
           </MoreLink>
         )}
