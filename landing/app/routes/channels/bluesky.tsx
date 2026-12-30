@@ -178,7 +178,9 @@ export default function Page() {
         ["10 min", "A video, up to 300 MB"],
         ["5 min", "Shortest wait for the first reply"],
       ]}
-      honest={"Replies and view counts stay on Bluesky for now, so read and answer them there."}
+      honest={
+        "Zilfu counts the replies to every post, but you read and answer them on Bluesky. View counts stay there too."
+      }
       faq={faq}
       related={[
         "/features/first-comment",
