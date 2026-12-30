@@ -3,7 +3,7 @@ title: API recipes
 description: Copy-and-paste API requests for common jobs, such as posting with media, using the queue, and reading analytics.
 section: Developers
 order: 610
-updated_at: 2026-12-27
+updated_at: 2026-12-30
 ---
 
 Each recipe is a complete request. They assume your key is in `ZILFU_TOKEN`, your workspace id is `42`, and your account id is `310`. See the [API quickstart](/docs/api-quickstart) to find your own values.
@@ -110,7 +110,7 @@ Add `comment` to the request that creates the post. This one appears 45 minutes 
 "comment": { "content": "Read more: https://example.com", "delay_minutes": 45 }
 ```
 
-It works on Threads, Instagram, Facebook, and LinkedIn. Other accounts in the request skip it. See [Follow-up comments](/docs/first-comments).
+It works on Threads, Instagram, Facebook, LinkedIn, and Bluesky. Other accounts in the request skip it. See [Follow-up comments](/docs/first-comments).
 
 ## Publish a thread
 
@@ -125,7 +125,7 @@ Only the API and the [MCP server](/docs/mcp-tools) can publish a multi-part thre
 }
 ```
 
-Use it only for Threads and X. Other networks publish each part as a separate post.
+Use it only for Threads, X, and Bluesky. Other networks publish each part as a separate post.
 
 ## Publish a Story
 

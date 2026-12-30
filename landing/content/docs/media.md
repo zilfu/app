@@ -3,7 +3,7 @@ title: Media
 description: Which image, video, and PDF files you can post with Zilfu, how large they can be, and how the media library works.
 section: Using Zilfu
 order: 230
-updated_at: 2026-12-27
+updated_at: 2026-12-30
 ---
 
 Select **Media** in the composer to add images, videos, and PDFs. Everything you upload is kept in the workspace's library, so your team can use it again.
@@ -34,6 +34,7 @@ You can upload larger files to the library, but the composer does not let you po
 | TikTok    | 10 minutes    | 1 GB         |
 | X         | 20 minutes    | 1 GB         |
 | YouTube   | 15 minutes    | 1 GB         |
+| Bluesky   | 10 minutes    | 300 MB       |
 
 - **Instagram carousels:** each video can be up to 60 seconds.
 - **Stories:** up to 60 seconds, and 100 MB on Instagram. See [Stories](/docs/stories).
@@ -66,6 +67,7 @@ It depends on the network:
 | Pinterest          | One image, or one video with a cover image                    |
 | X                  | Several images, or one video                                  |
 | YouTube            | One video                                                     |
+| Bluesky            | Up to 10 images, or one video                                 |
 
 ## Delete a file
 

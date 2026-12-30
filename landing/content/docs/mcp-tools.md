@@ -3,7 +3,7 @@ title: Tool reference
 description: Every tool the Zilfu MCP server offers, with its inputs, limits, and an example call.
 section: AI agents
 order: 530
-updated_at: 2026-12-27
+updated_at: 2026-12-30
 ---
 
 Assistants read this list on their own when they connect. Use this page to check what a tool accepts, or to write instructions for an agent.
@@ -145,7 +145,7 @@ If the post failed because of its content or media, fix it with `update-post-too
 { "space_id": 42, "post_id": 9001, "content": "Book here: https://example.com", "delay_minutes": 5 }
 ```
 
-A new comment needs both `content` and `delay_minutes`. To change a comment, send only the field you want to change. A post has one follow-up comment, and it works on Threads, Instagram, Facebook, and LinkedIn.
+A new comment needs both `content` and `delay_minutes`. To change a comment, send only the field you want to change. A post has one follow-up comment, and it works on Threads, Instagram, Facebook, LinkedIn, and Bluesky.
 
 `delete-post-comment-tool` cancels the comment before it is posted. It takes `space_id` and `post_id`. The post stays as it is.
 

@@ -3,7 +3,7 @@ title: Writing posts
 description: Write one post for several networks, change the text for each, and find, edit, or delete posts later.
 section: Using Zilfu
 order: 210
-updated_at: 2026-12-27
+updated_at: 2026-12-30
 ---
 
 Select **New post** in the sidebar, or press `C` anywhere in the app.
@@ -27,6 +27,7 @@ The list shows what is missing for each account, such as "Too long" or "Needs a 
 | Network   | Characters                      |
 | --------- | ------------------------------- |
 | X         | 280                             |
+| Bluesky   | 300                             |
 | Threads   | 500                             |
 | Pinterest | 500                             |
 | Instagram | 2,200                           |
@@ -77,4 +78,4 @@ Deleting removes the post from Zilfu only. If it is already live, it stays on th
 
 ## Publish a thread
 
-The composer writes single posts. To publish several connected posts on Threads, ask an [AI assistant](/docs/mcp-prompts) or use the [API](/docs/api-recipes#publish-a-thread).
+The composer writes single posts. To publish several connected posts on Threads, X, or Bluesky, ask an [AI assistant](/docs/mcp-prompts) or use the [API](/docs/api-recipes#publish-a-thread).
