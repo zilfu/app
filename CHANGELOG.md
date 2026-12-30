@@ -1,3 +1,14 @@
+## [1.45.0](https://github.com/zilfu/app/compare/v1.44.1...v1.45.0) (2026-12-30)
+
+### Features
+
+* **app:** show analytics for bluesky accounts ([#169](https://github.com/zilfu/app/issues/169)) ([56217d7](https://github.com/zilfu/app/commit/56217d73a2446431f1381d61e6247d7ac40759ab))
+* **landing:** rebuild the whole website with a new design and sales copy ([#167](https://github.com/zilfu/app/issues/167)) ([5834e5b](https://github.com/zilfu/app/commit/5834e5bdd44d71b146f6644a22056a554002957d))
+
+### Refactors
+
+* **app:** remove code that nothing uses ([#168](https://github.com/zilfu/app/issues/168)) ([c2a2e73](https://github.com/zilfu/app/commit/c2a2e73352e06e1276e16b20686c6e16d23169c1))
+
 ## [1.44.1](https://github.com/zilfu/app/compare/v1.44.0...v1.44.1) (2026-12-28)
 
 ### Bug Fixes
