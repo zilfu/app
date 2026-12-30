@@ -3,7 +3,7 @@ title: "Post to Multiple Social Media at Once: 4 Ways Compared"
 excerpt: "Four ways to post to multiple social media at once, and why a single caption can't fit all seven networks, where character limits run from 280 to 5,000."
 category: Guide
 published_at: 2026-07-13
-updated_at: 2026-12-27
+updated_at: 2026-12-30
 read_minutes: 9
 author:
   name: Maria
@@ -80,7 +80,7 @@ None of this means writing seven original posts. Write one, then make two or thr
 
 ## How do you post to multiple social media accounts at once in Zilfu?
 
-Link the accounts once and pick them as a group, then publish immediately or drop the post into a recurring weekly slot. Zilfu supports eight networks: Threads, Instagram, Facebook, TikTok, YouTube, Pinterest, X, and LinkedIn. The queue checks for due posts once a minute, so scheduled posts go out on time rather than whenever a batch job wakes up.
+Link the accounts once and pick them as a group, then publish immediately or drop the post into a recurring weekly slot. Zilfu supports nine networks: Threads, Instagram, Facebook, TikTok, YouTube, Pinterest, X, LinkedIn, and Bluesky. The queue checks for due posts once a minute, so scheduled posts go out on time rather than whenever a batch job wakes up.
 
 Here's the setup end to end.
 

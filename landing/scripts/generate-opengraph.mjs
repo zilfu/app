@@ -25,7 +25,7 @@ const card = sheet({ alignItems: "center", paddingTop: 40 }, [
     { display: "flex", marginTop: 20, fontSize: SIZE, letterSpacing: SIZE * TRACKING, color: INK },
     [
       "Write it once.",
-      h("div", { marginLeft: SIZE * 0.24, color: HAZE }, "Post it to eight networks."),
+      h("div", { marginLeft: SIZE * 0.24, color: HAZE }, "Post it to nine networks."),
     ],
   ),
   picture(screenshot, 980, 457, {

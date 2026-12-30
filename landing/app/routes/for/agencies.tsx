@@ -31,7 +31,7 @@ const faq = [
   {
     question: "Do I need my client's passwords to connect their accounts?",
     answer:
-      "No. Send them a client link and they sign in on Instagram, Facebook, TikTok, LinkedIn, Threads or Pinterest themselves. The accounts land in their workspace; the client needs no Zilfu account, and you get an email when they connect. Included on every paid plan.",
+      "No. Send them a client link and they sign in on Instagram, Facebook, TikTok, LinkedIn or any other network Zilfu supports. The accounts land in their workspace; the client needs no Zilfu account, and you get an email when they connect. Included on every paid plan.",
   },
   {
     question: "Can clients approve posts before they publish?",
@@ -60,7 +60,7 @@ const faq = [
   },
   {
     question: "Which networks does Zilfu support?",
-    answer: "Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X.",
+    answer: "Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, X, and Bluesky.",
   },
 ];
 

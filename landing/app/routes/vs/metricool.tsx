@@ -39,7 +39,7 @@ const faq = [
   {
     question: "What does Metricool have that Zilfu doesn't?",
     answer:
-      "Honestly: a lot of analytics. Web analytics, competitor benchmarking up to 100 profiles, Looker Studio connections and unlimited history, plus an inbox that also covers DMs and Google reviews, ad reporting for Meta, Google and TikTok Ads, and more networks: Google Business Profile, Bluesky and Twitch. If you're analytics-first, Metricool earns its price. If you're a scheduling-and-approvals agency, you're paying for depth you may not use, while the brand model and add-ons charge you for what you do.",
+      "Honestly: a lot of analytics. Web analytics, competitor benchmarking up to 100 profiles, Looker Studio connections and unlimited history, plus an inbox that also covers DMs and Google reviews, ad reporting for Meta, Google and TikTok Ads, and more networks: Google Business Profile and Twitch. If you're analytics-first, Metricool earns its price. If you're a scheduling-and-approvals agency, you're paying for depth you may not use, while the brand model and add-ons charge you for what you do.",
   },
   {
     question: "How do I switch from Metricool to Zilfu?",
@@ -95,10 +95,10 @@ const table: Comparison["table"] = [
     title: "Channels",
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
-      ["Threads, Pinterest", "Yes", "Yes", null],
+      ["Threads, Pinterest, Bluesky", "Yes", "Yes", null],
       ["X", "Included", "Paid add-on", "zilfu"],
       ["YouTube", "Yes", "Yes", null],
-      ["Google Business, Bluesky, Twitch", "Not yet", "Yes", "rival"],
+      ["Google Business, Twitch", "Not yet", "Yes", "rival"],
     ],
   },
   {

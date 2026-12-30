@@ -34,11 +34,11 @@ const faq = [
   {
     question: "What does Postiz do that Zilfu doesn't?",
     answer:
-      "It posts to more than 30 networks, including Bluesky, Mastodon, Reddit, Discord and Google Business. Its plans include AI images, AI videos and video clipping. Postiz is also the older project with the larger community. Zilfu became public in December 2026.",
+      "It posts to more than 30 networks, including Mastodon, Reddit, Discord and Google Business. Its plans include AI images, AI videos and video clipping. Postiz is also the older project with the larger community. Zilfu became public in December 2026.",
   },
   {
     question: "Which networks does Zilfu support?",
-    answer: "Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest and X.",
+    answer: "Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest, X and Bluesky.",
   },
 ];
 
@@ -78,9 +78,9 @@ const table: Comparison["table"] = [
     title: "Channels",
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
-      ["Threads, Pinterest, X", "Yes", "Yes", null],
+      ["Threads, Pinterest, X, Bluesky", "Yes", "Yes", null],
       ["YouTube", "Yes", "Yes", null],
-      ["Bluesky, Mastodon, Reddit", "Not yet", "Yes", "rival"],
+      ["Mastodon, Reddit, Discord", "Not yet", "Yes", "rival"],
       ["Instagram Stories", "Yes", "Yes", null],
     ],
   },

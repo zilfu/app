@@ -69,7 +69,7 @@ export default function Page() {
       <FinalCta
         title="These save you a minute."
         rest="Zilfu saves you the week."
-        lead="Write it once, pick the days, and it posts itself to eight networks. Seven days free, no card."
+        lead="Write it once, pick the days, and it posts itself to nine networks. Seven days free, no card."
       />
     </>
   );

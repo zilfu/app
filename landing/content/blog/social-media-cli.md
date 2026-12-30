@@ -7,6 +7,7 @@ related:
   - social-media-scheduling-api
 category: Comparison
 published_at: 2026-12-27
+updated_at: 2026-12-30
 read_minutes: 8
 author:
   name: Maria
@@ -170,7 +171,7 @@ The [Zilfu CLI](/docs/cli-commands) has 16 commands. They create, list and delet
 - **You want a free plan.** Zilfu has a 7-day trial, without a card. Buffer has a free plan.
 - **You have 11 to 50 accounts and price comes first.** Zilfu goes from $19 to $39 at the 11th account, and to $79 at the 31st. Upload-Post costs $24 to $50 at these sizes.
 - **You want to edit posts from the terminal.** Look at Buffer or Zernio.
-- **You need more networks.** Zilfu publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn and Pinterest. Its CLI has no option to make a YouTube video public, so you do that on YouTube.
+- **You need more networks.** Zilfu publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest, X and Bluesky. Its CLI has no option to make a YouTube video public, so you do that on YouTube.
 
 If you chat with Claude or ChatGPT and don't use a terminal, see our [comparison of MCP servers](/blog/social-media-mcp-servers). If you write your own code, see the [comparison of APIs](/blog/social-media-scheduling-api).
 

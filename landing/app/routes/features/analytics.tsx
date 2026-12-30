@@ -22,7 +22,7 @@ const faq = [
   {
     question: "What metrics does Zilfu show?",
     answer:
-      "Whatever the network reports for that account. Threads gives views, likes, replies, reposts and quotes; Instagram views, reach, likes, comments, saves and shares; Facebook Pages reach, Like and Love reactions, comments, shares and clicks; TikTok views, likes, comments and shares; Pinterest impressions, saves, pin clicks and outbound clicks; LinkedIn impressions plus the people-counting version of them, reactions, comments and reposts. Each comes with a plain-English definition of what it counts.",
+      "Whatever the network reports for that account. Threads gives views, likes, replies, reposts and quotes; Instagram views, reach, likes, comments, saves and shares; Facebook Pages reach, Like and Love reactions, comments, shares and clicks; TikTok views, likes, comments and shares; Pinterest impressions, saves, pin clicks and outbound clicks; LinkedIn impressions plus the people-counting version of them, reactions, comments and reposts. Bluesky is the one network without numbers for now. Each comes with a plain-English definition of what it counts.",
   },
   {
     question: "Does Zilfu average metrics across platforms?",

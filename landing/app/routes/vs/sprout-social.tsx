@@ -24,12 +24,12 @@ const faq = [
   {
     question: "What does Sprout Social do that Zilfu does not?",
     answer:
-      "Sprout is a full enterprise suite: DMs and reviews in a unified Smart Inbox, social listening across the open web, premium analytics, CRM and helpdesk integrations (Salesforce, Zendesk), employee advocacy, SSO and review management. It also publishes to Bluesky and WhatsApp. Zilfu doesn't do these. It has its own comment inbox for Threads, Instagram and Facebook on every plan, and focuses on scheduling, approvals, analytics and multi-account publishing at a flat price.",
+      "Sprout is a full enterprise suite: DMs and reviews in a unified Smart Inbox, social listening across the open web, premium analytics, CRM and helpdesk integrations (Salesforce, Zendesk), employee advocacy, SSO and review management. It also publishes to WhatsApp. Zilfu doesn't do these. It has its own comment inbox for Threads, Instagram and Facebook on every plan, and focuses on scheduling, approvals, analytics and multi-account publishing at a flat price.",
   },
   {
     question: "Which networks does Zilfu support versus Sprout?",
     answer:
-      "Zilfu supports Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook and X. Sprout supports those plus Bluesky, WhatsApp, and review sources like Google Business Profile and Yelp. If those extra networks or review management are core to your work, Sprout covers more ground today.",
+      "Zilfu supports Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, X and Bluesky. Sprout supports those plus WhatsApp and review sources like Google Business Profile and Yelp. If those extra networks or review management are core to your work, Sprout covers more ground today.",
   },
   {
     question: "Can I manage multiple accounts on the same network?",
@@ -74,9 +74,9 @@ const table: Comparison["table"] = [
     title: "Channels",
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
-      ["Threads, Pinterest, X", "Yes", "Yes", null],
+      ["Threads, Pinterest, X, Bluesky", "Yes", "Yes", null],
       ["YouTube", "Yes", "Yes", null],
-      ["Bluesky, WhatsApp", "Not yet", "Yes", "rival"],
+      ["WhatsApp", "Not yet", "Yes", "rival"],
       ["Reviews (Google, Yelp)", "None", "Yes", "rival"],
     ],
   },

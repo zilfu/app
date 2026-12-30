@@ -46,7 +46,7 @@ const faq = [
   {
     question: "Which networks can I publish to?",
     answer:
-      "Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Threads and X, each with its own settings, like TikTok privacy controls and Pinterest board selection.",
+      "Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Threads, X and Bluesky, each with its own settings, like TikTok privacy controls and Pinterest board selection.",
   },
   {
     question: "How much does Zilfu cost?",
@@ -64,7 +64,7 @@ export function meta() {
   return pageMeta({
     title: "Open-Source Social Media Scheduler: 10 Accounts for $19 | Zilfu",
     description:
-      "Open-source scheduler for Instagram, TikTok, LinkedIn and five more networks, with client approvals and analytics. Unlimited posts and teammates. From $19/month.",
+      "Open-source scheduler for Instagram, TikTok, LinkedIn and six more networks, with client approvals and analytics. Unlimited posts and teammates. From $19/month.",
     path: "/",
     faq,
     schema: [softwareSchema],
@@ -79,7 +79,7 @@ function Hero() {
         <span className="block text-haze">$19 a month.</span>
       </h1>
       <p className="mx-auto mt-6 max-w-[43rem] animate-rise text-lg leading-relaxed text-pretty text-slate [animation-delay:80ms] sm:mt-8 sm:text-xl sm:leading-relaxed">
-        Plan, approve and publish to Instagram, TikTok, LinkedIn, YouTube and four more from one
+        Plan, approve and publish to Instagram, TikTok, LinkedIn, YouTube and five more from one
         calendar. No seat fees. No per-channel bill. No post limits.
       </p>
       <div className="mt-8 flex animate-rise flex-wrap justify-center gap-3 [animation-delay:160ms] sm:mt-10">
@@ -198,7 +198,7 @@ function Included() {
         <FeatureCard
           className="lg:col-span-2"
           title="Hashtags out of the caption"
-          body="Write the first comment with the post. It goes up by itself on Instagram, Facebook, LinkedIn and Threads."
+          body="Write the first comment with the post. It goes up by itself on Instagram, Facebook, LinkedIn, Threads and Bluesky."
           to="/features/first-comment"
           more="First comment"
           visual={

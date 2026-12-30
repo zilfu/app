@@ -171,7 +171,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
               <Gradient tone="navy" className="-z-10" />
               <div className="absolute inset-0 -z-10 bg-deep/55" />
               <p className="text-xl leading-snug font-medium tight">
-                Write it once. Post it to eight networks.
+                Write it once. Post it to nine networks.
               </p>
               <TrialButton look="white" size="sm" className="mt-5" />
               <p className="mt-3 text-[0.9375rem] text-white/95">No card. Nothing to cancel.</p>

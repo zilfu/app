@@ -57,9 +57,9 @@ export const featureGroups = [
     title: "Publishing",
     features: [
       {
-        label: "Eight networks",
+        label: "Nine networks",
         description:
-          "Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook and X. Connect and publish to every one of them.",
+          "Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, X and Bluesky. Connect and publish to every one of them.",
         kind: "included",
       },
       {
@@ -113,7 +113,7 @@ export const featureGroups = [
     title: "Engagement",
     features: [
       {
-        label: "First comment on Instagram, Facebook, LinkedIn and Threads",
+        label: "First comment on Instagram, Facebook, LinkedIn, Threads and Bluesky",
         description: "Schedule a follow-up comment that posts on your own post once it goes live.",
         kind: "included",
       },

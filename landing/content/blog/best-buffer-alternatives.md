@@ -7,7 +7,7 @@ related:
   - open-source-social-media-scheduler
 category: Comparison
 published_at: 2026-06-21
-updated_at: 2026-12-27
+updated_at: 2026-12-30
 read_minutes: 8
 author:
   name: Maria
@@ -23,7 +23,7 @@ faq:
   - q: Is there a free alternative to Buffer?
     a: "Buffer's own free plan is hard to beat, with 3 channels and 10 scheduled posts for each. <strong>Publer</strong> offers the same numbers, but without X. <strong>Metricool</strong> has a free plan for 1 brand and 20 posts a month, without LinkedIn or X. <strong>Zilfu</strong> and <strong>Postiz</strong> are free if you run them on your own server."
   - q: What is the best open source alternative to Buffer?
-    a: 'We recommend <strong>Zilfu</strong>, which we make, if posts need approval or you want a comment inbox. <strong>Postiz</strong> is closer to Buffer if you use Bluesky, Mastodon or Google Business Profile. Both use the AGPL-3.0 license and have hosted versions. Our guide compares <a href="/blog/open-source-social-media-scheduler">six open source schedulers</a>.'
+    a: 'We recommend <strong>Zilfu</strong>, which we make, if posts need approval or you want a comment inbox. <strong>Postiz</strong> is closer to Buffer if you use Mastodon or Google Business Profile. Both use the AGPL-3.0 license and have hosted versions. Our guide compares <a href="/blog/open-source-social-media-scheduler">six open source schedulers</a>.'
   - q: What is the best developer-friendly alternative to Buffer?
     a: "<strong>Zilfu</strong> and <strong>Postiz</strong>. Both have an API, webhooks, a command line tool and an MCP server for AI assistants on every plan, and you can read the code. Buffer has an API and an MCP server on every plan too, but <strong>no webhooks</strong>, and it limits how many requests you can make each month."
   - q: How much does Buffer cost in 2026?
@@ -130,7 +130,7 @@ Zilfu costs $19 a month for 10 accounts, $39 for 30, $79 for 100 and $179 for 30
 
 Every plan also has the [API, webhooks](/features/api) and a way to post from an [AI assistant](/agents). Zilfu is open source, so you can run it on your own server for free.
 
-**Choose something else if** you need Bluesky, Mastodon or Google Business Profile, or if three accounts are enough. Zilfu publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest and X, and it has no free plan. Here is [Buffer compared with Zilfu](/vs/buffer).
+**Choose something else if** you need Mastodon or Google Business Profile, or if three accounts are enough. Zilfu publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest, X and Bluesky, and it has no free plan. Here is [Buffer compared with Zilfu](/vs/buffer).
 
 ### SocialPilot: for small agencies
 

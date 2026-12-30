@@ -32,9 +32,9 @@ const faq = [
       "No. Publer's free plan is single-user, so approvals only exist once you pay for additional members. Zilfu ships approvals on every plan, with client reviewers at no extra cost.",
   },
   {
-    question: "Does Zilfu support Telegram, Mastodon, Bluesky or Google Business like Publer?",
+    question: "Does Zilfu support Telegram, Mastodon or Google Business like Publer?",
     answer:
-      "No. Publer's network list is genuinely broader, and it also publishes to WordPress. Zilfu covers Instagram, Facebook, TikTok, YouTube, Pinterest, X, LinkedIn and Threads, and focuses on flat pricing, approvals and multi-account publishing on those networks.",
+      "No. Publer's network list is genuinely broader, and it also publishes to WordPress. Zilfu covers Instagram, Facebook, TikTok, YouTube, Pinterest, X, LinkedIn, Threads and Bluesky, and focuses on flat pricing, approvals and multi-account publishing on those networks.",
   },
 ];
 
@@ -76,10 +76,10 @@ const table: Comparison["table"] = [
     title: "Channels",
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
-      ["Threads, Pinterest", "Yes", "Yes", null],
+      ["Threads, Pinterest, Bluesky", "Yes", "Yes", null],
       ["X", "Every plan", "Paid plans only", "zilfu"],
       ["YouTube", "Yes", "Yes", null],
-      ["Bluesky, Mastodon, Telegram, WordPress, Google Business", "Not yet", "Yes", "rival"],
+      ["Mastodon, Telegram, WordPress, Google Business", "Not yet", "Yes", "rival"],
     ],
   },
   {

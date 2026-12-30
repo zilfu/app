@@ -13,7 +13,7 @@ export const handle: PageHandle = { tone: "ink" };
 const pageTitle = "Social Media CLI for AI Agents: Schedule & Publish | Zilfu";
 
 const description =
-  "Let your AI agent run your social: sixteen commands to schedule, publish and analyse across 8 networks. Nothing publishes until you approve. Plans from $19/month.";
+  "Let your AI agent run your social: sixteen commands to schedule, publish and analyse across 9 networks. Nothing publishes until you approve. Plans from $19/month.";
 
 const install = "npm install -g @zilfu/cli";
 
@@ -46,7 +46,7 @@ const faq = [
   {
     question: "Which social networks can an agent publish to?",
     answer:
-      "All eight Zilfu supports: Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Threads and X, including multi-account posting, media uploads, and multi-part threads where the network supports them. A YouTube video sent from the CLI stays private until you change that on YouTube. Over MCP or the API, the agent can also make it public or unlisted.",
+      "All nine Zilfu supports: Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Threads, X and Bluesky, including multi-account posting, media uploads, and multi-part threads where the network supports them. A YouTube video sent from the CLI stays private until you change that on YouTube. Over MCP or the API, the agent can also make it public or unlisted.",
   },
   {
     question: "Can it read analytics back?",
@@ -336,7 +336,7 @@ export default function Page() {
         <Hero
           title="Your deploys run themselves."
           rest="Why are you still posting by hand?"
-          lead="Zilfu is the social media CLI your AI agent can run. One install, and it plans, schedules and measures a month across eight networks. Nothing goes live until you say so."
+          lead="Zilfu is the social media CLI your AI agent can run. One install, and it plans, schedules and measures a month across nine networks. Nothing goes live until you say so."
           second={{ label: "Read the CLI docs", href: "/docs/cli-getting-started" }}
         >
           <Stage
@@ -378,7 +378,7 @@ export default function Page() {
           ["Scraping a dashboard for what went out.", "Every command takes --json."],
           ["An SDK, a client and an OAuth flow.", "npm install, then zilfu login."],
           ["A browser session on a server.", "ZILFU_TOKEN in an env var."],
-          ["One script per network.", "Eight networks, one command."],
+          ["One script per network.", "Nine networks, one command."],
           ["A zero your agent repeats as fact.", "A dash when the network doesn't say."],
         ],
       }}

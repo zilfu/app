@@ -34,7 +34,7 @@ const faq = [
   {
     question: "What does Mixpost do that Zilfu doesn't?",
     answer:
-      "It posts to Bluesky, Mastodon, Pixelfed and Google Business. It has an AI assistant that writes text and makes images. Its Enterprise version lets you sell the tool to your own customers. On Zilfu, you connect the AI assistant that you already use.",
+      "It posts to Mastodon, Pixelfed and Google Business. It has an AI assistant that writes text and makes images. Its Enterprise version lets you sell the tool to your own customers. On Zilfu, you connect the AI assistant that you already use.",
   },
   {
     question: "What do I need to host each one myself?",
@@ -82,10 +82,10 @@ const table: Comparison["table"] = [
     title: "Hosted channels",
     rows: [
       ["Instagram, TikTok, LinkedIn, Facebook", "Yes", "Yes", null],
-      ["Threads, Pinterest", "Yes", "Yes", null],
+      ["Threads, Pinterest, Bluesky", "Yes", "Yes", null],
       ["X", "Every plan", "Self-hosted only", "zilfu"],
       ["YouTube", "Yes", "Yes", null],
-      ["Bluesky, Mastodon, Google Business", "Not yet", "Yes", "rival"],
+      ["Mastodon, Google Business", "Not yet", "Yes", "rival"],
       ["Instagram Stories", "Yes", "Yes", null],
     ],
   },

@@ -125,7 +125,7 @@ export default function Page() {
           visual: <Controls />,
         },
         {
-          title: "The same video, seven more places.",
+          title: "The same video, eight more places.",
           body: "One upload can also go to Instagram, YouTube, Facebook, Threads and the rest, each with its own caption. You filmed it once. Post it everywhere it can work.",
           link: { label: "Multiple accounts", to: "/features/multiple-accounts" },
           visual: <Window name="compose-tiktok" tone="azure" />,

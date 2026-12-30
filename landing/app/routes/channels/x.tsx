@@ -105,8 +105,8 @@ export default function Page() {
           visual: <Counter />,
         },
         {
-          title: "Say it once. Reach the other seven.",
-          body: "The same post can go to Threads and LinkedIn too, each with its own version. Tick the accounts and change the line that needs changing.",
+          title: "Say it once. Reach the other eight.",
+          body: "The same post can go to Bluesky and Threads too, each with its own version. Tick the accounts and change the line that needs changing.",
           link: { label: "Multiple accounts", to: "/features/multiple-accounts" },
           visual: <Window name="compose" tone="navy" />,
         },

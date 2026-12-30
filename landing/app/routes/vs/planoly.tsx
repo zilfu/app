@@ -34,7 +34,7 @@ const faq = [
   {
     question: "Which networks does each support?",
     answer:
-      "Zilfu supports Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook and X. Planoly is built around Instagram and also covers Amazon. It doesn't post to X for you: it sends a reminder and you finish the post yourself.",
+      "Zilfu supports Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, X and Bluesky. Planoly is built around Instagram and also covers Amazon. It doesn't post to X for you: it sends a reminder and you finish the post yourself.",
   },
 ];
 
@@ -170,7 +170,7 @@ const reasons = [
   {
     label: "Every network",
     figure: "Not just Instagram",
-    body: "Schedule Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook and X together, on one flat plan.",
+    body: "Schedule Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, X and Bluesky together, on one flat plan.",
     rival: "Instagram-first, and X posts go out as reminders you finish yourself.",
   },
   {

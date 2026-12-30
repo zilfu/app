@@ -109,7 +109,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
       <FinalCta
         title="You know when to post."
         rest="Now don't be there for it."
-        lead="Pick the hour once and Zilfu posts it to eight networks. Seven days free, no card."
+        lead="Pick the hour once and Zilfu posts it to nine networks. Seven days free, no card."
       />
     </>
   );

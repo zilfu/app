@@ -7,6 +7,7 @@ related:
   - social-media-scheduler-pricing
 category: Comparison
 published_at: 2026-12-27
+updated_at: 2026-12-30
 read_minutes: 8
 author:
   name: Maria
@@ -98,7 +99,7 @@ For more sizes, and without MCP, see [what schedulers cost for 10 to 300 account
 
 The price is not the only difference. These are the limits that we would want to know before we pay:
 
-- **Zilfu:** publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn and Pinterest, but not to Bluesky or Google Business Profile. The assistant can't approve posts or read private messages.
+- **Zilfu:** publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest, X and Bluesky, but not to Google Business Profile. The assistant can't approve posts or read private messages.
 - **Posterly:** the smaller plans allow fewer people. Its reports for the assistant need the Pro plan or higher.
 - **Metricool:** the assistant can't read comments or messages. Free accounts keep 30 days of numbers.
 - **Planable:** a limit on posts, 60 or 150 a month in each workspace. No LinkedIn polls or LinkedIn PDF files through the assistant.

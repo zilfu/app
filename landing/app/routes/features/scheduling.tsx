@@ -9,7 +9,7 @@ export const handle: PageHandle = { tone: "sky" };
 const pageTitle = "Social Media Scheduling with Recurring Slots and a Smart Queue | Zilfu";
 
 const description =
-  "Set your posting times once, write the week in one sitting and Zilfu posts it on time across eight networks, in your timezone, while you get on with your day.";
+  "Set your posting times once, write the week in one sitting and Zilfu posts it on time across nine networks, in your timezone, while you get on with your day.";
 
 const faq = [
   {
@@ -35,7 +35,7 @@ const faq = [
   {
     question: "Which networks can I schedule to?",
     answer:
-      "Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Threads and X. Write once, pick the accounts, and each network's own settings and limits are applied when the post goes out.",
+      "Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Threads, X and Bluesky. Write once, pick the accounts, and each network's own settings and limits are applied when the post goes out.",
   },
   {
     question: "What happens if a scheduled post fails?",
@@ -45,7 +45,7 @@ const faq = [
   {
     question: "Can I schedule a comment with my post?",
     answer:
-      "Yes. Add a first comment in the composer and choose when it follows, from 5 minutes to 2 hours after the post. It's skipped if the post never goes out. Available on Instagram, Facebook, LinkedIn and Threads.",
+      "Yes. Add a first comment in the composer and choose when it follows, from 5 minutes to 2 hours after the post. It's skipped if the post never goes out. Available on Instagram, Facebook, LinkedIn, Threads and Bluesky.",
   },
   {
     question: "Is there a limit on how many posts I can schedule?",
@@ -71,7 +71,7 @@ export default function Page() {
         <Hero
           title="Write the week on Monday."
           rest="Take the rest of it off."
-          lead="Set your posting times once and fill them in one sitting. Zilfu publishes to all eight networks, on time, in your timezone, whether you're at your desk or not."
+          lead="Set your posting times once and fill them in one sitting. Zilfu publishes to all nine networks, on time, in your timezone, whether you're at your desk or not."
         >
           <Window name="calendar-grid" tone="azure" className="h-96 sm:h-[42rem]">
             <Note className="absolute bottom-6 left-4 sm:bottom-10 sm:left-6">
@@ -92,7 +92,7 @@ export default function Page() {
           visual: <Window name="slots" tone="cobalt" shotClassName="sm:w-[108%] sm:max-w-none" />,
         },
         {
-          title: "Eight networks. One time through.",
+          title: "Nine networks. One time through.",
           body: "Write it once, tick the accounts, fix the odd line for the odd network. Zilfu checks each one's limits before it lets you schedule, so nothing bounces at 9 in the morning.",
           points: [
             "Each account gets its own copy to edit",

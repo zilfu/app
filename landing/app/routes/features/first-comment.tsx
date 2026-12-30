@@ -21,7 +21,7 @@ const faq = [
   {
     question: "Which networks support it?",
     answer:
-      "Instagram, Facebook, LinkedIn and Threads. On Threads the comment goes up as a reply to your post.",
+      "Instagram, Facebook, LinkedIn, Threads and Bluesky. On Threads and Bluesky the comment goes up as a reply to your post.",
   },
   {
     question: "Why put my link in a comment instead of the caption?",
@@ -70,7 +70,7 @@ export default function Page() {
         <Hero
           title="Link in the comments."
           rest="Posted for you."
-          lead="Write the comment with the post. Zilfu puts it under the post once it's live, on Instagram, Facebook, LinkedIn and Threads. The caption stays clean and your alarm stays off."
+          lead="Write the comment with the post. Zilfu puts it under the post once it's live, on Instagram, Facebook, LinkedIn, Threads and Bluesky. The caption stays clean and your alarm stays off."
           second={{ label: "How it works", href: "/docs/first-comments" }}
         >
           <Stage tone="azure" className="grid place-items-center px-4 py-12 sm:py-16">
