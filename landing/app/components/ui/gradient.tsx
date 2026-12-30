@@ -3,7 +3,8 @@ import { cn } from "@zilfu/design/utils";
 /** The gradients of the site, from the lightest blue to the darkest. */
 export type Tone = "sky" | "azure" | "cobalt" | "navy" | "ink";
 
-/** Streaks of light with a fine grain that fill their container. The container needs `relative` and
+/** A soft gradient with a fine grain that fills its container. It has no lines or edges, so that text
+ *  stays easy to read on it, and its light sits at the right. The container needs `relative` and
  *  `overflow-hidden`. */
 export function Gradient({
   tone,
