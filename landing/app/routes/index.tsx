@@ -1,3 +1,6 @@
+import { cn } from "@zilfu/design/utils";
+import { ArrowUpRight, Trophy } from "lucide-react";
+import { FaGithub } from "react-icons/fa6";
 import { Link } from "react-router";
 import { FinalCta } from "~/components/final-cta";
 import { Audiences } from "~/components/home/audiences";
@@ -345,6 +348,54 @@ function Assistant() {
   );
 }
 
+/** One reason to believe us that somebody can check. */
+function ProofCard({
+  href,
+  icon,
+  title,
+  body,
+  className,
+  bodyClassName,
+  children,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  title: string;
+  body: string;
+  className?: string;
+  bodyClassName?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener"
+      className={cn(
+        "group relative isolate flex flex-col justify-between gap-8 overflow-hidden rounded-3xl p-7 transition-colors sm:p-8",
+        className,
+      )}
+    >
+      {children}
+      <span className="flex items-start justify-between">
+        <span className="grid size-12 place-items-center rounded-2xl bg-white text-deep shadow-float">
+          {icon}
+        </span>
+        <ArrowUpRight
+          className="size-6 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+          aria-hidden
+        />
+      </span>
+      <span>
+        <span className="block text-2xl heading sm:text-[1.75rem]">{title}</span>
+        <span className={cn("mt-2.5 block leading-relaxed text-pretty", bodyClassName)}>
+          {body}
+        </span>
+      </span>
+    </a>
+  );
+}
+
 function Proof() {
   return (
     <Section>
@@ -378,45 +429,26 @@ function Proof() {
             </span>
           </figcaption>
         </figure>
-        <div className="grid gap-3">
-          <div className="flex flex-col justify-between gap-8 rounded-3xl bg-ink p-7 text-white sm:p-8">
-            <h2 className="text-2xl heading sm:text-[1.75rem]">Don't trust us. Read the code.</h2>
-            <div>
-              <p className="leading-relaxed text-pretty text-white/80">
-                All of Zilfu is open source. See how it handles your accounts, run it on your own
-                server, or fix what bugs you.
-              </p>
-              <p className="mt-3 flex flex-wrap gap-x-5 font-medium text-air">
-                <a
-                  href={repositoryUrl}
-                  target="_blank"
-                  rel="noopener"
-                  className="inline-flex min-h-11 items-center hover:text-white"
-                >
-                  GitHub
-                </a>
-                <a
-                  href={`${repositoryUrl}/blob/main/LICENSE`}
-                  target="_blank"
-                  rel="noopener"
-                  className="inline-flex min-h-11 items-center hover:text-white"
-                >
-                  AGPL-3.0 license
-                </a>
-              </p>
-            </div>
-          </div>
-          <a
-            href="https://www.uneed.best/tool/zilfu"
-            target="_blank"
-            rel="noopener"
-            className="rounded-3xl bg-air p-7 text-deep transition-colors hover:bg-[#abd0f6] sm:p-8"
+        <div className="grid gap-3 sm:max-lg:grid-cols-2 lg:grid-rows-2">
+          <ProofCard
+            href={repositoryUrl}
+            icon={<FaGithub className="size-6" />}
+            title="Read it before you trust it."
+            body="Every line of Zilfu is public. See how it handles your accounts before you connect one."
+            className="bg-deep text-white"
+            bodyClassName="text-white/85"
           >
-            <span className="block text-2xl heading sm:text-[1.75rem]">Daily winner on Uneed</span>
-            <span className="mt-2 block text-deep/80">
-              Voted by the people who launch products.
-            </span>
-          </a>
+            <Gradient tone="navy" className="-z-10" />
+            <span className="absolute inset-0 -z-10 bg-linear-to-t from-deep/85 via-deep/50 to-transparent" />
+          </ProofCard>
+          <ProofCard
+            href="https://www.uneed.best/tool/zilfu"
+            icon={<Trophy className="size-6" />}
+            title="Daily winner on Uneed."
+            body="The people who launch products there voted Zilfu first for the day."
+            className="bg-air text-deep hover:bg-[#abd0f6]"
+            bodyClassName="text-deep/80"
+          />
         </div>
       </div>
     </Section>
