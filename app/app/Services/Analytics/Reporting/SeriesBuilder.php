@@ -28,7 +28,7 @@ class SeriesBuilder
 
     public const VALUES_MIXED = 'mixed';
 
-    public const NOTE_LIFETIME = 'Each day totals the all-time performance of the posts published that day, so a day keeps growing as its posts keep earning views.';
+    public const NOTE_LIFETIME = 'Each day totals the all-time performance of the posts published that day, so a day keeps growing as its posts keep earning results.';
 
     public const NOTE_ROLLING = 'Each day totals how the posts published that day are performing over the platform\'s rolling %s, so a day can fall as its posts age out of that window.';
 

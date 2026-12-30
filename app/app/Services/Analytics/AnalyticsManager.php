@@ -5,6 +5,7 @@ namespace App\Services\Analytics;
 use App\Contracts\AnalyticsDriver;
 use App\Contracts\DescribesMetrics;
 use App\Models\Account;
+use App\Services\Analytics\Drivers\BlueskyAnalyticsDriver;
 use App\Services\Analytics\Drivers\FacebookAnalyticsDriver;
 use App\Services\Analytics\Drivers\InstagramAnalyticsDriver;
 use App\Services\Analytics\Drivers\LinkedInAnalyticsDriver;
@@ -28,6 +29,7 @@ class AnalyticsManager
         'x' => XAnalyticsDriver::class,
         'linkedin' => LinkedInAnalyticsDriver::class,
         'youtube' => YouTubeAnalyticsDriver::class,
+        'bluesky' => BlueskyAnalyticsDriver::class,
     ];
 
     /** @var array<int|string, MetricSet|null> */
