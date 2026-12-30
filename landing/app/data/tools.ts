@@ -2,7 +2,7 @@ export const tools = [
   {
     slug: "character-counter",
     name: "Character Counter",
-    summary: "One post against eight networks' limits, with X's rules for links and emoji.",
+    summary: "One post against nine networks' limits, with X's rules for links and emoji.",
   },
   {
     slug: "instagram-font-generator",

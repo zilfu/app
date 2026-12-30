@@ -14,12 +14,12 @@ import { ToolPage, toolMeta } from "~/components/tools/tool-page";
 import { NetworkIcon } from "~/components/ui/network-icon";
 import { network, type NetworkKey } from "~/data/networks";
 import type { PageHandle } from "~/layouts/app-layout";
-import { xLength } from "~/lib/post-length";
+import { graphemeLength, xLength } from "~/lib/post-length";
 
 export const handle: PageHandle = { tone: "azure" };
 
 const description =
-  "Count characters for every social network at once. Live limits for X (280), Instagram (2,200), LinkedIn (3,000), TikTok (4,000), Threads (500), and more: updated for 2026. Free, no signup.";
+  "Count characters for every social network at once. Live limits for X (280), Instagram (2,200), LinkedIn (3,000), TikTok (4,000), Threads (500), Bluesky (300), and more: updated for 2026. Free, no signup.";
 
 export function meta() {
   return toolMeta({
@@ -31,6 +31,7 @@ export function meta() {
 
 const limits: { on: NetworkKey; limit: number; note?: string }[] = [
   { on: "x", limit: 280 },
+  { on: "bluesky", limit: 300 },
   { on: "threads", limit: 500 },
   { on: "pinterest", limit: 500, note: "description" },
   { on: "instagram", limit: 2200 },
@@ -70,7 +71,7 @@ function Counter() {
     >
       <ul className="grid gap-5">
         {limits.map(({ on, limit, note }) => {
-          const used = on === "x" ? xLength(text) : chars;
+          const used = on === "x" ? xLength(text) : on === "bluesky" ? graphemeLength(text) : chars;
           const tone: Tone = used > limit ? "over" : used > limit * 0.9 ? "warn" : "ok";
 
           return (
@@ -96,8 +97,8 @@ function Counter() {
         })}
       </ul>
       <Tip>
-        X counts a link as 23 characters and most emoji as 2. We count the same way, so its row can
-        differ from the others.
+        X counts a link as 23 characters and most emoji as 2. Bluesky counts any emoji as 1. We
+        count the same way, so the rows can differ.
       </Tip>
     </Board>
   );
@@ -108,7 +109,7 @@ export default function Page() {
     <ToolPage
       title="Too long for X?"
       rest="Find out before you post."
-      lead="Social media character counter. Paste your post once and see where it fits: X, Instagram, LinkedIn, TikTok, Threads, Facebook, Pinterest and YouTube, with the 2026 limits."
+      lead="Social media character counter. Paste your post once and see where it fits: X, Instagram, LinkedIn, TikTok, Threads, Facebook, Pinterest, YouTube and Bluesky, with the 2026 limits."
       pitch={{
         title: "Zilfu counts while you write.",
         body: "The composer checks the limit of every network you ticked and lets you shorten one version without touching the rest. Then it posts them.",

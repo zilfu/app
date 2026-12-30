@@ -14,3 +14,8 @@ export function xLength(text: string) {
 
   return length;
 }
+
+/** The length of a post as Bluesky counts it: characters as people see them, so any emoji is 1. */
+export function graphemeLength(text: string) {
+  return Array.from(new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text)).length;
+}
