@@ -1,3 +1,4 @@
+import { Bookmark, Heart, Repeat2 } from "lucide-react";
 import { ChannelPage } from "~/components/page/channel-page";
 import { Stage } from "~/components/page/feature-page";
 import { BlueskyFeed } from "~/components/page/feeds";
@@ -12,7 +13,7 @@ export const handle: PageHandle = { tone: "sky" };
 const pageTitle = "Bluesky Scheduler: Schedule Posts, Images and Video | Zilfu";
 
 const description =
-  "Plan a week of Bluesky posts in one sitting. Zilfu publishes them on time with your images, video and link cards, and counts characters the way Bluesky does.";
+  "Plan a week of Bluesky posts in one sitting. Zilfu publishes them on time with your images, video and link cards, then shows which ones people liked and saved.";
 
 const faq = [
   {
@@ -40,9 +41,14 @@ const faq = [
       "Yes. Add a first comment and Zilfu posts it as a reply under your post, 5 minutes to 2 hours later. It can have up to 300 characters.",
   },
   {
-    question: "Does Zilfu include Bluesky analytics or replies?",
+    question: "Does Zilfu include Bluesky analytics?",
     answer:
-      "Not yet. Zilfu publishes to Bluesky, but it doesn't collect likes or bring replies into the inbox. Analytics covers the other eight networks, and the inbox covers Instagram, Facebook and Threads.",
+      "Yes. Likes, replies, reposts, quotes and bookmarks for every post, plus your followers over time, refreshed every four hours. Zilfu doesn't show Bluesky views.",
+  },
+  {
+    question: "Can I answer Bluesky replies in Zilfu?",
+    answer:
+      "Not yet. You see how many replies a post got, but you read and answer them on Bluesky. The inbox covers Instagram, Facebook and Threads.",
   },
   {
     question: "Is it safe to connect Bluesky?",
@@ -88,6 +94,48 @@ function LinkCard() {
   );
 }
 
+const results = [
+  { photo: "espresso", text: "We wrote down where the four dollars go.", counts: [640, 112, 87] },
+  { photo: "rosetta", text: "Ten cups, ten regulars. One is decaf.", counts: [318, 41, 12] },
+  { photo: "iced", text: "Cold brew is back. Three jars left.", counts: [96, 8, 5] },
+];
+
+function Results() {
+  return (
+    <Stage tone="sky" className="grid h-120 grid-cols-1 place-items-center p-6 sm:h-[30rem]">
+      <Paper className="w-full max-w-lg rounded-3xl p-5 text-left sm:p-7">
+        <p className="flex items-baseline justify-between gap-4">
+          <span className="text-xl font-semibold tight">Last week on Bluesky</span>
+          <span className="text-slate max-sm:hidden">3 posts</span>
+        </p>
+        <ul className="mt-4 divide-y divide-line">
+          {results.map(({ photo, text, counts }) => {
+            return (
+              <li key={photo} className="flex items-center gap-3.5 py-4 last:pb-0 sm:gap-4">
+                <Photo name={photo} className="size-16 shrink-0 rounded-xl" />
+                <div className="min-w-0">
+                  <p className="leading-snug font-medium tight text-pretty">{text}</p>
+                  <p className="mt-2 flex gap-3.5 text-slate tabular-nums sm:gap-5 [&_svg]:size-4.5 [&>span]:flex [&>span]:items-center [&>span]:gap-1.5">
+                    <span>
+                      <Heart aria-label="Likes" /> {counts[0]}
+                    </span>
+                    <span>
+                      <Repeat2 aria-label="Reposts" /> {counts[1]}
+                    </span>
+                    <span>
+                      <Bookmark aria-label="Bookmarks" /> {counts[2]}
+                    </span>
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </Paper>
+    </Stage>
+  );
+}
+
 export default function Page() {
   return (
     <ChannelPage
@@ -117,6 +165,12 @@ export default function Page() {
           link: { label: "First comment", to: "/features/first-comment" },
           visual: <Window name="compose-comment" tone="azure" />,
         },
+        {
+          title: "Which line did they save?",
+          body: "Likes, replies, reposts, quotes and bookmarks for every post, and your followers day by day. A bookmark means somebody wants it again, so write the next one like it.",
+          link: { label: "Analytics", to: "/features/analytics" },
+          visual: <Results />,
+        },
       ]}
       limits={[
         ["300", "Characters in a post. An emoji is one"],
@@ -124,15 +178,13 @@ export default function Page() {
         ["10 min", "A video, up to 300 MB"],
         ["5 min", "Shortest wait for the first reply"],
       ]}
-      honest={
-        "Zilfu publishes to Bluesky. It doesn't collect likes or bring in replies yet, so read those on Bluesky."
-      }
+      honest={"Replies and view counts stay on Bluesky for now, so read and answer them there."}
       faq={faq}
       related={[
         "/features/first-comment",
         "/features/scheduling",
+        "/features/analytics",
         "/features/multiple-accounts",
-        "/features/ai-assistant",
       ]}
       final={{
         title: "A week of good lines.",

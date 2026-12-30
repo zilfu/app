@@ -22,7 +22,7 @@ const faq = [
   {
     question: "What metrics does Zilfu show?",
     answer:
-      "Whatever the network reports for that account. Threads gives views, likes, replies, reposts and quotes; Instagram views, reach, likes, comments, saves and shares; Facebook Pages reach, Like and Love reactions, comments, shares and clicks; TikTok views, likes, comments and shares; Pinterest impressions, saves, pin clicks and outbound clicks; LinkedIn impressions plus the people-counting version of them, reactions, comments and reposts. Bluesky is the one network without numbers for now. Each comes with a plain-English definition of what it counts.",
+      "Whatever the network reports for that account. Threads gives views, likes, replies, reposts and quotes; Instagram views, reach, likes, comments, saves and shares; Facebook Pages reach, Like and Love reactions, comments, shares and clicks; TikTok views, likes, comments and shares; Pinterest impressions, saves, pin clicks and outbound clicks; LinkedIn impressions plus the people-counting version of them, reactions, comments and reposts. X and Bluesky give likes, replies, reposts, quotes and bookmarks, and X adds impressions. YouTube gives views, likes and comments. Each comes with a plain-English definition of what it counts.",
   },
   {
     question: "Does Zilfu average metrics across platforms?",
@@ -37,12 +37,12 @@ const faq = [
   {
     question: "How is engagement rate calculated?",
     answer:
-      "Interactions divided by that network's own audience metric, with both parts named on the page. Where the platform publishes its own interaction total, as Instagram does, Zilfu uses it. The definition also says whether the denominator counts people or deliveries. Pinterest gets a save rate and an outbound click rate instead.",
+      "Interactions divided by that network's own audience metric, with both parts named on the page. Where the platform publishes its own interaction total, as Instagram does, Zilfu uses it. The definition also says whether the denominator counts people or deliveries. Pinterest gets a save rate and an outbound click rate instead, and Bluesky has no rate, because Zilfu doesn't show its views.",
   },
   {
     question: "Can I track follower growth?",
     answer:
-      "Yes. Daily snapshots plot the follower count from the moment analytics start collecting, on Instagram, Threads, Facebook, Pinterest and LinkedIn company pages. Pinterest adds monthly views, boards and pins; Facebook adds Page likes.",
+      "Yes. Daily snapshots plot the follower count from the moment analytics start collecting, on Instagram, Threads, Facebook, X, Bluesky, Pinterest and LinkedIn company pages, and YouTube subscribers. Pinterest adds monthly views, boards and pins; Facebook adds Page likes.",
   },
   {
     question: "Can I share reports with clients?",

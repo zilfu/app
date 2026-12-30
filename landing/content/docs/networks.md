@@ -50,4 +50,4 @@ Instagram and Facebook also take [Stories](/docs/stories), and LinkedIn takes [P
 | Pinterest | No                                         | No                   | Yes                          | No                    |
 | YouTube   | No                                         | No                   | Yes                          | No                    |
 | X         | No                                         | No                   | Yes                          | No                    |
-| Bluesky   | Yes                                        | No                   | No                           | No                    |
+| Bluesky   | Yes                                        | No                   | Yes                          | No                    |

@@ -7,7 +7,7 @@ related:
   - instagram-api-access
 category: Guide
 published_at: 2026-08-08
-updated_at: 2026-12-26
+updated_at: 2026-12-30
 read_minutes: 8
 author:
   name: Maria
@@ -135,7 +135,7 @@ You can also ask in plain words. Connect Claude or ChatGPT to the [MCP server](/
 **Choose something else** if:
 
 - **Your app's users have to connect their own accounts.** Look at Post For Me, Zernio, bundle.social or Ayrshare.
-- **You need Bluesky or Reddit.** Zilfu reads Facebook, Instagram, LinkedIn, Pinterest, Threads, TikTok, YouTube and X.
+- **You need Mastodon or Reddit.** Zilfu reads Bluesky, Facebook, Instagram, LinkedIn, Pinterest, Threads, TikTok, YouTube and X.
 - **You need numbers for posts older than 90 days.** Zilfu keeps what it has collected, but stops updating a post after 90 days.
 
 To compare the same kind of tools for publishing, read our [social media scheduling API comparison](/blog/social-media-scheduling-api) or the [Ayrshare alternatives](/blog/best-ayrshare-alternatives).

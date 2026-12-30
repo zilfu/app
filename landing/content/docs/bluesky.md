@@ -44,10 +44,11 @@ Each part can have up to 300 characters.
 ## Also available
 
 - [Follow-up comments](/docs/first-comments), up to 300 characters. They appear as a reply to your post
+- [Analytics](/docs/analytics): likes, replies, reposts, quotes, bookmarks, and followers
 
 ## Not available
 
-Analytics, the inbox, and the import of earlier posts do not work with Bluesky.
+The inbox and the import of earlier posts do not work with Bluesky. Zilfu does not show how many views a post has.
 
 ## Common errors
 
