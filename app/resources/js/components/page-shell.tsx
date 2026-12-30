@@ -102,18 +102,3 @@ export const PAGE_SHELL_SCROLLER =
  */
 export const PAGE_SHELL_FLUSH_SCROLLER =
   "min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-gutter:stable]";
-
-/** The content of a page that doesn't scroll its own body. */
-export function PageShellBody({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={cn("mx-auto flex w-full max-w-6xl flex-col gap-6 pt-6 pb-12", className)}>
-      {children}
-    </div>
-  );
-}
