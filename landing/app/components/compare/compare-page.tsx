@@ -57,7 +57,7 @@ function Bills({ name, bill }: { name: string; bill: Comparison["bills"][number]
   return (
     <Panel className="mx-auto max-w-[72rem] p-4 sm:p-12 lg:px-36">
       <Gradient tone="navy" eager className="-z-10" />
-      <div className="grid items-end gap-3 sm:grid-cols-2 sm:gap-5">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-5">
         <div className="rounded-2xl bg-white/95 p-6 sm:p-8">
           <p className="flex justify-between gap-4 font-medium">
             <span className="text-lg font-semibold tight">{name}</span>
@@ -68,16 +68,16 @@ function Bills({ name, bill }: { name: string; bill: Comparison["bills"][number]
           </p>
           <p className="mt-3 text-slate">a month, for {bill.setup.toLowerCase()}</p>
         </div>
-        <div className="rounded-2xl bg-white p-6 shadow-lift sm:-mb-5 sm:p-8 sm:pb-12">
+        <div className="rounded-2xl bg-white p-6 shadow-lift sm:p-8">
           <p className="flex justify-between gap-4 font-medium">
             <span className="text-lg font-semibold tight">Zilfu</span>
             <span className="text-slate">{bill.plan.name}</span>
           </p>
-          <p className="mt-8 text-7xl display text-azure sm:text-8xl">{money(bill.plan.price)}</p>
+          <p className="mt-8 text-6xl display text-azure sm:text-7xl">{money(bill.plan.price)}</p>
           <p className="mt-3">a month, for the same. Everyone included.</p>
         </div>
       </div>
-      <p className="mt-6 px-2 text-center text-2xl heading text-white max-sm:mb-3 sm:mt-12 sm:text-3xl">
+      <p className="mt-6 px-2 text-center text-2xl heading text-white max-sm:mb-3 sm:mt-10 sm:text-3xl">
         You keep {money(yearly(bill))} a year.
       </p>
     </Panel>
