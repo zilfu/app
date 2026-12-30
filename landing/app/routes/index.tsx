@@ -97,7 +97,7 @@ function Hero() {
         >
           <Gradient tone="sky" eager />
         </div>
-        <div className="relative mx-auto h-[28rem] max-w-[70rem] overflow-hidden mask-b-from-70% px-1 pt-12 sm:h-[35rem] sm:px-10 sm:pt-20 lg:h-[44rem]">
+        <div className="relative mx-auto h-[28rem] max-w-[70rem] overflow-hidden mask-b-from-70% px-1 pt-12 max-sm:-mr-4 sm:h-[35rem] sm:px-10 sm:pt-20 lg:h-[44rem]">
           <Shot
             name="calendar"
             alt="The Zilfu calendar for January with posts for Instagram, TikTok, Facebook, LinkedIn, Threads, Pinterest, X and YouTube"
@@ -108,7 +108,7 @@ function Hero() {
             name="approve"
             alt="The page a client opens on a phone to approve a post, with a photo of a coffee and the buttons Ask for changes and Approve"
             eager
-            className="absolute top-22 right-2 w-48 text-left sm:top-40 sm:right-4 sm:w-60 lg:top-44 lg:w-72"
+            className="absolute top-22 right-6 w-48 text-left sm:top-40 sm:right-4 sm:w-60 lg:top-44 lg:w-72"
           />
         </div>
       </div>
