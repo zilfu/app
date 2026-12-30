@@ -10,6 +10,7 @@ const shots = {
   inbox: [1140, 1668],
   compose: [1600, 1328],
   "compose-accounts": [1600, 1328],
+  "compose-bluesky": [1600, 1328],
   "compose-comment": [1600, 1221],
   "compose-tiktok": [1600, 1328],
   bio: [1600, 1606],

@@ -24,13 +24,13 @@ function MenuLink({ item }: { item: NavItem }) {
 function MenuBody({ name }: { name: MenuName }) {
   if (name === "networks") {
     return (
-      <div className="grid w-[30rem] grid-cols-2 gap-1">
+      <div className="grid w-[41rem] grid-cols-3 gap-1">
         {networks.map((item) => {
           return (
             <Link
               key={item.key}
               to={item.to}
-              className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition-colors hover:bg-mist"
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-mist"
             >
               <NetworkIcon name={item.key} className="size-5" />
               <span>

@@ -353,3 +353,127 @@ export function XFeed() {
     </Stage>
   );
 }
+
+const uploads = [
+  ["shot", "Dial in any grinder in four minutes", "4:12", "18K views"],
+  ["iced", "Cold brew at home, no gadgets", "9:48", "Thu 17:00"],
+  ["croissant", "What to eat with a cortado", "12:05", "Sun 10:00"],
+];
+
+const shorts = [
+  ["tulip", "How we pour a tulip", "31K views"],
+  ["buns", "Cinnamon, still warm", "Tue 12:15"],
+  ["stack", "First bake of the day", "Fri 8:30"],
+];
+
+export function YouTubeFeed() {
+  return (
+    <Stage tone="cobalt" className="px-4 py-10 sm:px-12 sm:py-14">
+      <Paper className="mx-auto max-w-5xl rounded-3xl p-5 text-left sm:p-7">
+        <div className="flex items-center justify-between gap-4">
+          <Who name="Juniper Coffee" line="@junipercoffee" />
+          <span className="rounded-full bg-mist px-4 py-2 text-sm font-medium max-sm:hidden">
+            Four videos on their way
+          </span>
+        </div>
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1.45fr_1fr]">
+          <ul className="grid content-between gap-4">
+            {uploads.map(([photo, title, length, note]) => {
+              return (
+                <li key={photo} className="flex items-center gap-4">
+                  <span className="relative w-36 shrink-0 overflow-hidden rounded-xl sm:w-52">
+                    <Photo name={photo} className="aspect-video w-full" />
+                    <span className="absolute right-1.5 bottom-1.5 rounded-md bg-ink/85 px-1.5 py-0.5 text-xs font-medium text-white tabular-nums">
+                      {length}
+                    </span>
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-lg leading-tight font-semibold tight text-pretty">
+                      {title}
+                    </span>
+                    <span className="mt-1.5 block text-slate tabular-nums">{note}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {shorts.map(([photo, title, note]) => {
+              return (
+                <li
+                  key={photo}
+                  className="relative overflow-hidden rounded-2xl text-white max-sm:last:hidden"
+                >
+                  <Photo name={photo} className="aspect-9/16 size-full" />
+                  <span className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
+                  <span className="absolute inset-x-2.5 bottom-3 sm:inset-x-3">
+                    <span className="block leading-tight font-semibold tight text-balance">
+                      {title}
+                    </span>
+                    <span className="mt-1 block text-sm text-white/90 tabular-nums">{note}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </Paper>
+    </Stage>
+  );
+}
+
+export function BlueskyFeed() {
+  return (
+    <Stage tone="sky" className="px-4 py-10 sm:py-16">
+      <div className="mx-auto grid max-w-4xl items-stretch gap-4 text-left md:grid-cols-2">
+        <Paper className="flex flex-col rounded-3xl p-5 sm:p-6">
+          <Who name="Juniper Coffee" line="@junipercoffee.example" />
+          <p className="mt-4 text-xl leading-snug tight">
+            Ten cups, ten regulars. Guess which one is decaf.
+          </p>
+          <div className="mt-4 grid grow grid-cols-2 gap-1.5 overflow-hidden rounded-2xl">
+            {["rosetta", "heart", "tulip", "dark-heart"].map((photo) => {
+              return <Photo key={photo} name={photo} className="aspect-4/3 size-full" />;
+            })}
+          </div>
+          <p className="mt-4 flex justify-between text-slate tabular-nums [&_svg]:size-4.5 [&>span]:flex [&>span]:items-center [&>span]:gap-1.5">
+            <span>
+              <MessageCircle /> 37
+            </span>
+            <span>
+              <Repeat2 /> 112
+            </span>
+            <span>
+              <Heart /> 640
+            </span>
+          </p>
+        </Paper>
+        <div className="grid grid-rows-[auto_1fr] gap-4">
+          <Paper className="rounded-3xl p-5 sm:p-6">
+            <p className="flex justify-between">
+              <span className="font-semibold tight">Juniper Coffee</span>
+              <span className="whitespace-nowrap text-slate tabular-nums">Thu 8:30</span>
+            </p>
+            <p className="mt-2 text-xl leading-snug tight text-pretty">
+              We roast on Mondays. The whole street knows.
+            </p>
+          </Paper>
+          <Paper className="flex flex-col rounded-3xl p-5 sm:p-6">
+            <p className="flex justify-between">
+              <span className="font-semibold tight">Juniper Coffee</span>
+              <span className="whitespace-nowrap text-slate tabular-nums">Sat 10:00</span>
+            </p>
+            <p className="mt-2 text-xl leading-snug tight">New on the journal.</p>
+            <div className="mt-4 flex grow flex-col overflow-hidden rounded-2xl border border-line">
+              <Photo name="glasses" className="min-h-32 w-full flex-1" />
+              <div className="px-4 py-3">
+                <p className="font-semibold tight">Where your $4 goes</p>
+                <p className="text-sm text-slate">juniper.example</p>
+              </div>
+            </div>
+          </Paper>
+        </div>
+      </div>
+    </Stage>
+  );
+}

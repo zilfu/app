@@ -11,7 +11,7 @@ export const handle: PageHandle = { tone: "cobalt" };
 const pageTitle = "Client Links: Clients Connect Their Own Social Accounts | Zilfu";
 
 const description =
-  "Send your client a link. They sign in on Instagram, Facebook, TikTok, LinkedIn, Threads or Pinterest themselves, and the accounts land in their workspace. No passwords shared.";
+  "Send your client a link. They sign in on Instagram, Facebook, TikTok, LinkedIn and more themselves, and the accounts land in their workspace. No passwords shared.";
 
 const faq = [
   {
@@ -32,7 +32,7 @@ const faq = [
   {
     question: "Which networks can a client connect?",
     answer:
-      "Instagram, Facebook, TikTok, LinkedIn, Threads and Pinterest. When one login reaches several Facebook Pages or LinkedIn organizations, the client ticks the ones to share and the rest stay private.",
+      "All nine: Instagram, Facebook, TikTok, YouTube, LinkedIn, Threads, Pinterest, X and Bluesky. When one login reaches several Facebook Pages or LinkedIn organizations, the client ticks the ones to share and the rest stay private.",
   },
   {
     question: "What does my client see?",
@@ -71,10 +71,6 @@ export function meta() {
   });
 }
 
-const connectable = networks.filter((network) => {
-  return network.key !== "x" && network.key !== "youtube";
-});
-
 export default function Page() {
   return (
     <FeaturePage
@@ -82,7 +78,7 @@ export default function Page() {
         <Hero
           title="“What's your Instagram password?”"
           rest="Never send that text again."
-          lead="Send your client a link. They sign in on Instagram, Facebook, TikTok, LinkedIn, Threads or Pinterest themselves, and the accounts land in their workspace."
+          lead="Send your client a link. They sign in on Instagram, Facebook, TikTok, LinkedIn and more themselves, and the accounts land in their workspace."
         >
           <Stage
             tone="cobalt"
@@ -91,12 +87,12 @@ export default function Page() {
             <Paper className="w-full max-w-md rounded-3xl p-6 text-left sm:p-8">
               <p className="text-slate">Northside Studio invited you</p>
               <p className="mt-1.5 text-2xl heading">Connect your accounts to Northside Studio</p>
-              <ul className="mt-6 grid grid-cols-2 gap-2">
-                {connectable.map((network) => {
+              <ul className="mt-6 grid grid-cols-3 gap-2">
+                {networks.map((network) => {
                   return (
                     <li
                       key={network.key}
-                      className="flex items-center gap-2.5 rounded-xl bg-mist px-3.5 py-3 font-medium tight"
+                      className="grid justify-items-center gap-2 rounded-xl bg-mist px-1 py-3.5 text-sm font-medium tight sm:text-base"
                     >
                       <NetworkIcon name={network.key} className="size-5" />
                       {network.name}

@@ -1,9 +1,9 @@
 ---
 title: Networks overview
-description: Compare what Zilfu can do on Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, X, and YouTube.
+description: Compare what Zilfu can do on Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, X, YouTube, and Bluesky.
 section: Networks
 order: 300
-updated_at: 2026-12-27
+updated_at: 2026-12-30
 ---
 
 Every network has its own rules about what you can post. This page compares them. Select a network to see how to connect it, what it needs, and what its error messages mean.
@@ -20,6 +20,7 @@ Every network has its own rules about what you can post. This page compares them
 | [Pinterest](/docs/pinterest) | Yes                   | Any account with at least one board      |
 | [X](/docs/x)                 | Yes                   | Any account                              |
 | [YouTube](/docs/youtube)     | Yes                   | A YouTube channel                        |
+| [Bluesky](/docs/bluesky)     | Yes                   | An account that signs in at bsky.social  |
 
 ## What can I post?
 
@@ -33,6 +34,7 @@ Every network has its own rules about what you can post. This page compares them
 | Pinterest | No        | One            | One, with a cover | 500                        |
 | YouTube   | No        | No             | One               | 5,000                      |
 | X         | Yes       | One or several | One               | 280                        |
+| Bluesky   | Yes       | Up to 10       | One               | 300                        |
 
 Instagram and Facebook also take [Stories](/docs/stories), and LinkedIn takes [PDF carousels](/docs/linkedin#post-a-pdf-carousel). File sizes are the same for most networks and listed in [Media](/docs/media).
 
@@ -48,3 +50,4 @@ Instagram and Facebook also take [Stories](/docs/stories), and LinkedIn takes [P
 | Pinterest | No                                         | No                   | Yes                          | No                    |
 | YouTube   | No                                         | No                   | Yes                          | No                    |
 | X         | No                                         | No                   | Yes                          | No                    |
+| Bluesky   | Yes                                        | No                   | No                           | No                    |

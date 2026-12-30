@@ -1,5 +1,6 @@
 import type { IconType } from "react-icons";
 import {
+  FaBluesky,
   FaFacebook,
   FaInstagram,
   FaLinkedin,
@@ -18,14 +19,14 @@ export type NetworkKey =
   | "facebook"
   | "pinterest"
   | "threads"
-  | "x";
+  | "x"
+  | "bluesky";
 
 export type Network = {
   key: NetworkKey;
   name: string;
   icon: IconType;
   color: string;
-  /** YouTube has no page of its own yet, so it goes to its guide. */
   to: string;
   formats: string;
 };
@@ -52,7 +53,7 @@ export const networks: Network[] = [
     name: "YouTube",
     icon: FaYoutube,
     color: "#f00",
-    to: "/docs/youtube",
+    to: "/channels/youtube",
     formats: "Videos and Shorts",
   },
   {
@@ -94,6 +95,14 @@ export const networks: Network[] = [
     color: "#0b1016",
     to: "/channels/x",
     formats: "Posts, images, video",
+  },
+  {
+    key: "bluesky",
+    name: "Bluesky",
+    icon: FaBluesky,
+    color: "#0085ff",
+    to: "/channels/bluesky",
+    formats: "Posts, images, link cards",
   },
 ];
 

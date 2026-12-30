@@ -53,6 +53,8 @@ const pages: Page[] = [
   ["/channels/linkedin", "2026-12-28", 0.7, weekly],
   ["/channels/pinterest", "2026-12-28", 0.7, weekly],
   ["/channels/x", "2026-12-28", 0.7, weekly],
+  ["/channels/youtube", "2026-12-30", 0.7, weekly],
+  ["/channels/bluesky", "2026-12-30", 0.7, weekly],
   ["/tools", "2026-12-28", 0.8, weekly],
   ["/tools/character-counter", "2026-12-28", 0.7, monthly],
   ["/tools/instagram-font-generator", "2026-12-28", 0.7, monthly],
