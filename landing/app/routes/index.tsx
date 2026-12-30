@@ -361,23 +361,20 @@ function ProofCard({
   href: string;
   icon: React.ReactNode;
   title: string;
-  body: string;
+  body: React.ReactNode;
   className?: string;
   bodyClassName?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener"
+    <div
       className={cn(
         "group relative isolate flex flex-col justify-between gap-8 overflow-hidden rounded-3xl p-7 transition-colors sm:p-8",
         className,
       )}
     >
       {children}
-      <span className="flex items-start justify-between">
+      <div className="flex items-start justify-between">
         <span className="grid size-12 place-items-center rounded-2xl bg-white text-deep shadow-float">
           {icon}
         </span>
@@ -385,14 +382,22 @@ function ProofCard({
           className="size-6 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
           aria-hidden
         />
-      </span>
-      <span>
-        <span className="block text-2xl heading sm:text-[1.75rem]">{title}</span>
-        <span className={cn("mt-2.5 block leading-relaxed text-pretty", bodyClassName)}>
-          {body}
-        </span>
-      </span>
-    </a>
+      </div>
+      <div>
+        <p className="text-2xl heading sm:text-[1.75rem]">
+          {/* Its hit area is the whole card, which a second link in the body can still sit on. */}
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener"
+            className="after:absolute after:inset-0 after:rounded-[inherit]"
+          >
+            {title}
+          </a>
+        </p>
+        <p className={cn("mt-2.5 leading-relaxed text-pretty", bodyClassName)}>{body}</p>
+      </div>
+    </div>
   );
 }
 
@@ -434,7 +439,20 @@ function Proof() {
             href={repositoryUrl}
             icon={<FaGithub className="size-6" />}
             title="Read it before you trust it."
-            body="Every line of Zilfu is public. See how it handles your accounts before you connect one."
+            body={
+              <>
+                Every line of Zilfu is public under the{" "}
+                <a
+                  href={`${repositoryUrl}/blob/main/LICENSE`}
+                  target="_blank"
+                  rel="noopener"
+                  className="relative z-10 underline underline-offset-4 hover:text-white"
+                >
+                  AGPL-3.0 license
+                </a>
+                . See how it handles your accounts.
+              </>
+            }
             className="bg-deep text-white"
             bodyClassName="text-white/85"
           >
