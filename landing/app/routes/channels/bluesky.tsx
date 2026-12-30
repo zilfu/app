@@ -95,8 +95,12 @@ function LinkCard() {
 }
 
 const results = [
-  { photo: "espresso", text: "We wrote down where the four dollars go.", counts: [640, 112, 87] },
-  { photo: "rosetta", text: "Ten cups, ten regulars. One is decaf.", counts: [318, 41, 12] },
+  {
+    photo: "rosetta",
+    text: "Ten cups, ten regulars. Guess which one is decaf.",
+    counts: [640, 112, 87],
+  },
+  { photo: "espresso", text: "We wrote down where the four dollars go.", counts: [318, 41, 26] },
   { photo: "iced", text: "Cold brew is back. Three jars left.", counts: [96, 8, 5] },
 ];
 
