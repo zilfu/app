@@ -24,6 +24,7 @@ function catalogAccountStates(): array
         'x' => ['x', ['x']],
         'linkedin' => ['linkedin', ['linkedin', 'linkedinOrganization']],
         'youtube' => ['youtube', ['youtube']],
+        'bluesky' => ['bluesky', ['bluesky']],
     ];
 }
 
@@ -169,7 +170,15 @@ it('nominates exactly one headline audience metric per account', function (strin
         expect($audience)->toHaveCount(1, "{$social} must have exactly one headline audience metric")
             ->and($set->audienceMetric())->not->toBeNull();
     }
-})->with(catalogAccountStates());
+})->with(array_diff_key(catalogAccountStates(), ['bluesky' => true]));
+
+it('gives Bluesky neither an audience metric nor a rate, because its public counts have no views', function () {
+    $set = catalogSetFor('bluesky');
+
+    expect($set->audienceMetric())->toBeNull()
+        ->and($set->rates)->toBe([])
+        ->and($set->interactionsFor(['likes' => 10, 'replies' => 2, 'reposts' => 5, 'quotes' => 1, 'bookmarks' => 4]))->toBe(22);
+});
 
 it('never headlines the interaction total twice', function (string $social, array $states) {
     foreach ($states as $state) {

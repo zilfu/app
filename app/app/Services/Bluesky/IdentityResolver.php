@@ -20,7 +20,7 @@ class IdentityResolver
     /**
      * Bluesky's public API, which needs no token.
      */
-    private const PUBLIC_API_URL = 'https://public.api.bsky.app/xrpc';
+    public const PUBLIC_API_URL = 'https://public.api.bsky.app/xrpc';
 
     public function __construct(private readonly UrlGuard $guard) {}
 
@@ -66,7 +66,7 @@ class IdentityResolver
     /**
      * Get the account's public profile, or null when Bluesky shows none yet.
      *
-     * @return array{handle: string, displayName?: string, avatar?: string}|null
+     * @return array{handle: string, displayName?: string, avatar?: string, followersCount?: int, followsCount?: int, postsCount?: int}|null
      *
      * @throws ConnectionException|RequestException
      */
