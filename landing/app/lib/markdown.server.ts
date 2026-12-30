@@ -60,7 +60,7 @@ export function renderMarkdown(content: string, { outboundLinks = false, stripHt
     },
     permalink: anchor.permalink.ariaHidden({
       class:
-        "not-prose ml-2 font-normal text-muted-foreground/60 no-underline opacity-0 transition-opacity in-[h2:hover]:opacity-100 in-[h3:hover]:opacity-100 hover:text-primary",
+        "not-prose ml-2 font-normal text-haze no-underline opacity-0 transition-opacity in-[h2:hover]:opacity-100 in-[h3:hover]:opacity-100 hover:text-azure",
       placement: "after",
       renderAttrs: () => {
         return { tabindex: "-1", title: "Permalink" };
@@ -115,7 +115,7 @@ export function renderMarkdown(content: string, { outboundLinks = false, stripHt
   };
 
   markdown.renderer.rules.table_open = (tokens, index, options, _env, renderer) => {
-    return `<div class="my-6 overflow-x-auto rounded-lg ring-1 ring-foreground/10">${renderer.renderToken(tokens, index, options)}`;
+    return `<div class="my-8 overflow-x-auto rounded-2xl ring-1 ring-line">${renderer.renderToken(tokens, index, options)}`;
   };
 
   markdown.renderer.rules.table_close = (tokens, index, options, _env, renderer) => {

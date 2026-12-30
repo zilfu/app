@@ -7,7 +7,7 @@ related:
   - social-media-approval-tool
 category: Comparison
 published_at: 2026-12-27
-updated_at: 2026-12-27
+updated_at: 2026-12-30
 read_minutes: 8
 author:
   name: Maria
@@ -112,7 +112,7 @@ In Zilfu, a post by a writer can't go out until someone [approves it](/docs/appr
 
 Every [plan](/pricing) includes unlimited people and posts, an inbox for comments, analytics, the [API with webhooks](/features/api), and an MCP server for [AI assistants](/agents). On your own server you get the same features for free, and PostgreSQL is the only database.
 
-**Choose something else if** price comes first and you have a few more than 30 accounts, because Zilfu goes from $39 to $79 at the 31st account. It covers Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest and YouTube, so it has no Bluesky, Mastodon or Reddit. It also doesn't make AI images or videos, and it doesn't run on ARM servers. [Zilfu and Postiz](/vs/postiz) are compared line by line on their own page.
+**Choose something else if** price comes first and you have a few more than 30 accounts, because Zilfu goes from $39 to $79 at the 31st account. It covers Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, YouTube, X and Bluesky, so it has no Mastodon or Reddit. It also doesn't make AI images or videos, and it doesn't run on ARM servers. [Zilfu and Postiz](/vs/postiz) are compared line by line on their own page.
 
 ### BrightBean Studio: when it has to be free
 

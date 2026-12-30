@@ -225,6 +225,9 @@ importers:
 
   landing:
     dependencies:
+      '@fontsource-variable/instrument-sans':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@react-router/node':
         specifier: ^8.5.4
         version: 8.5.5(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@5.9.3)
@@ -306,7 +309,7 @@ importers:
         version: 8.4.5(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
       vitest:
         specifier: ^4.1.10
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2(msw@2.12.10(@types/node@25.6.0)(typescript@5.9.3))(vite@8.4.5(@types/node@25.6.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.12.10(@types/node@22.20.8)(typescript@5.9.3))(vite@8.4.5(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.12.10(@types/node@22.20.8)(typescript@5.9.3))(vite@8.4.5(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/cli:
     dependencies:
@@ -1141,6 +1144,9 @@ packages:
 
   '@floating-ui/vue@1.1.9':
     resolution: {integrity: sha512-BfNqNW6KA83Nexspgb9DZuz578R7HT8MZw1CfK9I6Ah4QReNWEJsXWHN+SdmOVLNGmTPDi+fDT535Df5PzMLbQ==}
+
+  '@fontsource-variable/instrument-sans@6.0.0':
+    resolution: {integrity: sha512-UJWJYFz3JCywONO20dGkJZKIUUgQqQ0RmjMrI57pbz+YbujPUWU1bwyvLo+/mNy/e0Hi6H7qJwVdtkD0zrQn2A==}
 
   '@fontsource-variable/outfit@5.3.1':
     resolution: {integrity: sha512-o4c2iq5H9aqz5Rwq+JIG+HWDWms24n1FBPsAFp8r5a02iez7e6OYfv5bjpopzeDEhm+UC2k4azdkyMyFlLNfxg==}
@@ -9400,6 +9406,8 @@ snapshots:
       - '@vue/composition-api'
       - vue
 
+  '@fontsource-variable/instrument-sans@6.0.0': {}
+
   '@fontsource-variable/outfit@5.3.1': {}
 
   '@headlessui/tailwindcss@0.2.2(tailwindcss@4.3.5)':
@@ -16923,7 +16931,7 @@ snapshots:
       tsx: 4.23.16
       yaml: 2.9.1
 
-  vitest@4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2(msw@2.12.10(@types/node@25.6.0)(typescript@5.9.3))(vite@8.4.5(@types/node@25.6.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.12.10(@types/node@22.20.8)(typescript@5.9.3))(vite@8.4.5(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)):
+  vitest@4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.12.10(@types/node@22.20.8)(typescript@5.9.3))(vite@8.4.5(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
       '@vitest/mocker': 4.1.12(msw@2.12.10(@types/node@22.20.8)(typescript@5.9.3))(vite@8.4.5(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))

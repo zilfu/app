@@ -33,7 +33,7 @@ export const llmsSections = {
       path: "/agents",
       label: "Social media CLI for AI agents",
       blurb:
-        "Zilfu's command line for AI agents: sixteen commands to schedule, publish, and measure posts across Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Threads, and X. Install it with npm, add --json to any command for machine-readable output, and drive it from a shell, a cron job, or CI. A hosted MCP server, a REST API, and webhooks are available on every plan. Inviting an agent with restricted permissions and routing its work into approvals requires a paid plan.",
+        "Zilfu's command line for AI agents: sixteen commands to schedule, publish, and measure posts across Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Threads, X, and Bluesky. Install it with npm, add --json to any command for machine-readable output, and drive it from a shell, a cron job, or CI. A hosted MCP server, a REST API, and webhooks are available on every plan. Inviting an agent with restricted permissions and routing its work into approvals requires a paid plan.",
     },
     {
       path: "/vs",
@@ -45,7 +45,7 @@ export const llmsSections = {
       path: "/vs/buffer",
       label: "Buffer alternative",
       blurb:
-        "Zilfu vs Buffer — flat pricing from $19/month, full REST API, MCP server, and webhooks across Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, and X.",
+        "Zilfu vs Buffer — flat pricing from $19/month, full REST API, MCP server, and webhooks across Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, X, and Bluesky.",
     },
     {
       path: "/vs/hootsuite",
@@ -141,7 +141,7 @@ export const llmsSections = {
       path: "/vs/mixpost",
       label: "Mixpost alternative",
       blurb:
-        "Zilfu vs Mixpost — one AGPL-3.0 version with every feature free on your own server, instead of a limited free Lite and a $299 Pro license. Hosted, Zilfu has approvals, unlimited team members, a comment inbox and X from $19/mo, where Mixpost Cloud starts teams and approvals at $79/mo and has no X. Mixpost leads on Bluesky, Mastodon, Google Business and AI writing.",
+        "Zilfu vs Mixpost — one AGPL-3.0 version with every feature free on your own server, instead of a limited free Lite and a $299 Pro license. Hosted, Zilfu has approvals, unlimited team members, a comment inbox and X from $19/mo, where Mixpost Cloud starts teams and approvals at $79/mo and has no X. Mixpost leads on Mastodon, Google Business and AI writing.",
     },
     {
       path: "/privacy",
@@ -242,6 +242,16 @@ export const llmsSections = {
       blurb: "Publish and schedule Pinterest posts.",
     },
     { path: "/channels/x", label: "X", blurb: "Publish and schedule X posts." },
+    {
+      path: "/channels/youtube",
+      label: "YouTube",
+      blurb: "Publish and schedule YouTube videos and Shorts.",
+    },
+    {
+      path: "/channels/bluesky",
+      label: "Bluesky",
+      blurb: "Publish and schedule Bluesky posts with images, video and link cards.",
+    },
   ],
   "Free tools": [
     {

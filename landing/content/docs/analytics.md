@@ -3,7 +3,7 @@ title: Analytics
 description: See how your posts and accounts perform, export the numbers, and share a report with a client.
 section: Using Zilfu
 order: 270
-updated_at: 2026-12-26
+updated_at: 2026-12-30
 ---
 
 [Analytics](/analytics) shows one account at a time. Choose an account and a date range, and you see how its posts did, how its audience changed, and which posts worked best. Everyone on the team can open it.
@@ -33,8 +33,9 @@ Networks count things differently. A "view" on TikTok is not a "view" on Instagr
 | Pinterest        | Impressions, saves, pin clicks, outbound clicks, all for the last 90 days | Followers, monthly views |
 | YouTube          | Views, likes, comments                                                    | Subscribers              |
 | X                | Impressions, likes, replies, reposts, quotes, bookmarks                   | Followers                |
+| Bluesky          | Likes, replies, reposts, quotes, bookmarks                                | Followers                |
 
-Most networks also show an engagement rate: the share of people who reacted after seeing a post.
+Most networks also show an engagement rate: the share of people who reacted after seeing a post. Bluesky has none, because Zilfu does not show its views.
 
 ## When a number is missing
 

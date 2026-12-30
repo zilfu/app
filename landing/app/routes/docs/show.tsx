@@ -1,12 +1,15 @@
-import { Button } from "@zilfu/design/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import { redirect } from "react-router";
 import { CopyMarkdownButton } from "~/components/copy-markdown-button";
 import { DocsSidebar, DocsToc } from "~/components/docs-nav";
 import { MarkdownContent } from "~/components/markdown-content";
+import { buttonClass } from "~/components/ui/button";
+import type { PageHandle } from "~/layouts/app-layout";
 import { getDocsPage } from "~/lib/docs.server";
 import { openGraphImage } from "~/lib/meta";
 import type { Route } from "./+types/show";
+
+export const handle: PageHandle = { tone: "sky" };
 
 export function loader({ params, request }: Route.LoaderArgs) {
   const page = getDocsPage(params.slug);
@@ -32,11 +35,11 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
   const url = `https://zilfu.app/docs/${doc.slug}`;
 
   return [
-    { title: `${doc.title} — Zilfu Docs` },
+    { title: `${doc.title} | Zilfu Docs` },
     { name: "description", content: doc.description },
     { tagName: "link", rel: "canonical", href: url },
     { tagName: "link", rel: "alternate", type: "text/markdown", href: `${url}.md` },
-    { property: "og:title", content: `${doc.title} — Zilfu Docs` },
+    { property: "og:title", content: `${doc.title} | Zilfu Docs` },
     { property: "og:description", content: doc.description },
     { property: "og:image", content: openGraphImage(`/docs/${doc.slug}`) },
     { property: "og:image:width", content: "1200" },
@@ -74,71 +77,59 @@ export default function Page({ loaderData }: Route.ComponentProps) {
   return (
     <main
       id="main-content"
-      className="mx-auto grid w-full max-w-7xl items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-10 xl:grid-cols-[14rem_minmax(0,1fr)_13rem]"
+      className="mx-auto grid w-full max-w-[80rem] grid-cols-1 items-start gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-14 lg:py-14 xl:grid-cols-[14rem_minmax(0,1fr)_13rem] xl:gap-12"
     >
       <DocsSidebar sections={docsSections} current={doc.slug} currentTitle={doc.title} />
-      <article className="min-w-0 lg:pt-2">
-        <header className="mb-8 border-b pb-8">
-          <nav
-            className="mb-4 flex items-center gap-1.5 text-sm text-muted-foreground"
-            aria-label="Breadcrumb"
-          >
-            <a href="/docs" className="transition-colors hover:text-foreground">
+      <article className="min-w-0">
+        <header className="mb-10 border-b border-line pb-9">
+          <nav className="flex items-center gap-1.5 text-slate" aria-label="Breadcrumb">
+            <a href="/docs" className="font-medium tight text-azure">
               Docs
             </a>
-            <ChevronRight className="size-3.5 shrink-0 opacity-60" aria-hidden />
+            <ChevronRight className="size-4 shrink-0 text-haze" aria-hidden />
             <span>{doc.section}</span>
           </nav>
-          <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance wrap-anywhere text-foreground sm:text-4xl">
-            {doc.title}
-          </h1>
-          <p className="mt-3 text-lg leading-7 text-pretty text-muted-foreground">
+          <h1 className="mt-4 text-[2.3rem] display wrap-anywhere sm:text-5xl">{doc.title}</h1>
+          <p className="mt-5 text-lg leading-relaxed text-pretty text-slate sm:text-xl sm:leading-relaxed">
             {doc.description}
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-3">
             <CopyMarkdownButton href={`/docs/${doc.slug}.md`} />
-            <Button asChild variant="ghost" size="sm">
-              <a href={`/docs/${doc.slug}.md`}>View as Markdown</a>
-            </Button>
-            <p className="text-xs text-muted-foreground">
+            <a href={`/docs/${doc.slug}.md`} className={buttonClass("line", "sm")}>
+              View as Markdown
+            </a>
+            <p className="text-[0.9375rem] text-slate sm:ml-1">
               Updated <time dateTime={doc.updatedAt}>{doc.updatedLabel}</time>
             </p>
           </div>
         </header>
         <MarkdownContent html={doc.html} />
         {(previous || next) && (
-          <nav
-            className="mt-12 grid gap-3 border-t pt-8 sm:grid-cols-2"
-            aria-label="Documentation pages"
-          >
+          <nav className="mt-16 grid gap-3 sm:grid-cols-2" aria-label="Documentation pages">
             {previous && (
               <a
-                className="flex items-center gap-3 rounded-lg px-4 py-3 ring-1 ring-foreground/10 transition-colors hover:bg-muted"
+                className="flex items-center gap-4 rounded-3xl bg-mist px-5 py-4 transition-colors hover:bg-frost"
                 href={previous.href}
                 rel="prev"
               >
-                <ChevronLeft className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <ArrowLeft className="size-5 shrink-0 text-azure" aria-hidden />
                 <span>
-                  <span className="block text-xs text-muted-foreground">Previous</span>
-                  <span className="mt-0.5 block text-sm font-medium text-foreground">
-                    {previous.title}
-                  </span>
+                  <span className="block text-[0.9375rem] text-slate">Previous</span>
+                  <span className="block leading-snug font-medium tight">{previous.title}</span>
                 </span>
               </a>
             )}
             {next && (
               <a
-                className="flex items-center justify-end gap-3 rounded-lg px-4 py-3 text-right ring-1 ring-foreground/10 transition-colors hover:bg-muted sm:only:col-start-2"
+                className="flex items-center justify-end gap-4 rounded-3xl bg-mist px-5 py-4 text-right transition-colors hover:bg-frost sm:only:col-start-2"
                 href={next.href}
                 rel="next"
               >
                 <span>
-                  <span className="block text-xs text-muted-foreground">Next</span>
-                  <span className="mt-0.5 block text-sm font-medium text-foreground">
-                    {next.title}
-                  </span>
+                  <span className="block text-[0.9375rem] text-slate">Next</span>
+                  <span className="block leading-snug font-medium tight">{next.title}</span>
                 </span>
-                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <ArrowRight className="size-5 shrink-0 text-azure" aria-hidden />
               </a>
             )}
           </nav>

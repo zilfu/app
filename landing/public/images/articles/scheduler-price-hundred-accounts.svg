@@ -1,26 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 558" width="680" height="558" role="img" aria-labelledby="sp-title sp-desc" font-family="'Bricolage Grotesque', 'Outfit', system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 558" width="680" height="558" role="img" aria-labelledby="sp-title sp-desc" font-family="system-ui, sans-serif">
   <title id="sp-title">One hundred social accounts cost from $49 to $390 a month</title>
   <desc id="sp-desc">Horizontal bars showing the monthly cost of 100 social accounts for one person. Posterly costs $49, Zilfu costs $79, Postiz costs $99, SchedPilot costs $99, Metricool costs $107, Pallyy costs $199, Buffer costs $245, Hootsuite costs $299, OneUp costs $320, Sendible costs $339, Publer costs $360, SocialPilot costs $390. All prices are for monthly billing.</desc>
 
-  <text x="0" y="20" font-size="16" font-weight="600" fill="#1a1714">100 social accounts, priced on twelve tools</text>
-  <text x="0" y="40" font-size="13" fill="#847a70">Monthly cost for one person.</text>
+  <text x="0" y="20" font-size="16" font-weight="600" fill="#0b1016">100 social accounts, priced on twelve tools</text>
+  <text x="0" y="40" font-size="13" fill="#5b6673">Monthly cost for one person.</text>
 
   <g transform="translate(0,26)">
-    <g font-size="11" fill="#847a70">
+    <g font-size="11" fill="#5b6673">
       <text x="190" y="42" text-anchor="middle">$0</text>
       <text x="294" y="42" text-anchor="middle">$100</text>
       <text x="397" y="42" text-anchor="middle">$200</text>
       <text x="500" y="42" text-anchor="middle">$300</text>
       <text x="604" y="42" text-anchor="middle">$400</text>
     </g>
-    <g stroke="rgba(26,23,20,0.10)" stroke-width="1">
+    <g stroke="rgba(11,42,94,0.10)" stroke-width="1">
       <line x1="294" y1="48" x2="294" y2="488"/>
       <line x1="397" y1="48" x2="397" y2="488"/>
       <line x1="500" y1="48" x2="500" y2="488"/>
       <line x1="604" y1="48" x2="604" y2="488"/>
     </g>
-    <line x1="190" y1="48" x2="190" y2="488" stroke="rgba(26,23,20,0.28)" stroke-width="1"/>
-    <g font-size="12.5" fill="#1a1714">
+    <line x1="190" y1="48" x2="190" y2="488" stroke="rgba(11,42,94,0.28)" stroke-width="1"/>
+    <g font-size="12.5" fill="#0b1016">
       <text x="182" y="72" text-anchor="end">Posterly</text>
       <text x="182" y="108" text-anchor="end">Zilfu</text>
       <text x="182" y="144" text-anchor="end">Postiz</text>
@@ -34,7 +34,7 @@
       <text x="182" y="432" text-anchor="end">Publer</text>
       <text x="182" y="468" text-anchor="end">SocialPilot</text>
     </g>
-    <g font-size="10" fill="#847a70">
+    <g font-size="10" fill="#5b6673">
       <text x="182" y="85" text-anchor="end">Agency</text>
       <text x="182" y="121" text-anchor="end">Business</text>
       <text x="182" y="157" text-anchor="end">100 channels</text>
@@ -48,8 +48,8 @@
       <text x="182" y="445" text-anchor="end">Professional</text>
       <text x="182" y="481" text-anchor="end">Standard, 85 extra accounts</text>
     </g>
-    <rect x="190" y="96" width="82" height="20" rx="3" fill="#ff5a36" opacity="0.75"/>
-    <g fill="#1a1714" opacity="0.28">
+    <rect x="190" y="96" width="82" height="20" rx="3" fill="#1663e8" opacity="0.75"/>
+    <g fill="#0b1016" opacity="0.28">
       <rect x="190" y="60" width="51" height="20" rx="3"/>
       <rect x="190" y="132" width="102" height="20" rx="3"/>
       <rect x="190" y="168" width="102" height="20" rx="3"/>
@@ -62,7 +62,7 @@
       <rect x="190" y="420" width="373" height="20" rx="3"/>
       <rect x="190" y="456" width="404" height="20" rx="3"/>
     </g>
-    <g font-size="11.5" font-weight="600" fill="#847a70">
+    <g font-size="11.5" font-weight="600" fill="#5b6673">
       <text x="249" y="74">$49</text>
       <text x="280" y="110">$79</text>
       <text x="300" y="146">$99</text>
@@ -76,7 +76,7 @@
       <text x="571" y="434">$360</text>
       <text x="602" y="470">$390</text>
     </g>
-    <text x="0" y="508" font-size="12" fill="#847a70">Prices for monthly billing, checked in December 2026. Metricool and Pallyy with five accounts for</text>
-    <text x="0" y="526" font-size="12" fill="#847a70">each brand. Vista Social does not list a price for 100 accounts.</text>
+    <text x="0" y="508" font-size="12" fill="#5b6673">Prices for monthly billing, checked in December 2026. Metricool and Pallyy with five accounts for</text>
+    <text x="0" y="526" font-size="12" fill="#5b6673">each brand. Vista Social does not list a price for 100 accounts.</text>
   </g>
 </svg>

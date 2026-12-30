@@ -1,7 +1,12 @@
+import { CalendarCheck, Code, Sparkles } from "lucide-react";
 import { DocsSidebar } from "~/components/docs-nav";
+import { Heading } from "~/components/ui/section";
+import type { PageHandle } from "~/layouts/app-layout";
 import { getDocsNavigation } from "~/lib/docs.server";
 import { openGraphImage } from "~/lib/meta";
 import type { Route } from "./+types/index";
+
+export const handle: PageHandle = { tone: "sky" };
 
 export function loader() {
   return { docsSections: getDocsNavigation() };
@@ -10,7 +15,7 @@ export function loader() {
 export const meta: Route.MetaFunction = ({ loaderData }) => {
   return [
     {
-      title: "Zilfu Docs — guides, API reference, and MCP",
+      title: "Zilfu Docs: Guides, API Reference, and MCP",
     },
     {
       name: "description",
@@ -31,7 +36,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
     },
     {
       property: "og:title",
-      content: "Zilfu Docs — guides, API reference, and MCP",
+      content: "Zilfu Docs: Guides, API Reference, and MCP",
     },
     { property: "og:image", content: openGraphImage("/docs") },
     { property: "og:image:width", content: "1200" },
@@ -75,71 +80,101 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
   ];
 };
 
+const reference = [
+  {
+    href: "/docs/api",
+    title: "API reference",
+    description: "Every endpoint with parameters, response shapes, and a request runner.",
+  },
+  {
+    href: "/docs/api.json",
+    title: "OpenAPI document",
+    description: "The raw specification the reference and the TypeScript SDK are built from.",
+  },
+];
+
+// The pages that most people come for.
+const starts = [
+  {
+    href: "/docs/getting-started",
+    title: "Post your first post",
+    description: "Connect an account, write it, pick a time.",
+    Icon: CalendarCheck,
+  },
+  {
+    href: "/docs/mcp-connecting",
+    title: "Connect Claude or ChatGPT",
+    description: "Then ask it to plan the week for you.",
+    Icon: Sparkles,
+  },
+  {
+    href: "/docs/api-quickstart",
+    title: "Publish from your code",
+    description: "One token, one request, one post.",
+    Icon: Code,
+  },
+];
+
+function PageList({ title, pages }: { title: string; pages: typeof reference }) {
+  return (
+    <section className="mt-14">
+      <h2 className="text-[1.75rem] heading">{title}</h2>
+      <ul className="mt-4 grid gap-x-10 border-t border-line sm:grid-cols-2">
+        {pages.map((page) => {
+          return (
+            <li key={page.href} className="border-b border-line">
+              <a href={page.href} className="group block h-full py-5">
+                <span className="text-lg leading-snug font-medium tight transition-colors group-hover:text-azure">
+                  {page.title}
+                </span>
+                <span className="mt-1 block leading-relaxed text-pretty text-slate">
+                  {page.description}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export default function Page({ loaderData }: Route.ComponentProps) {
   const { docsSections } = loaderData;
 
   return (
     <main
       id="main-content"
-      className="mx-auto grid w-full max-w-7xl items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-10"
+      className="mx-auto grid w-full max-w-[80rem] grid-cols-1 items-start gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-14 lg:py-14"
     >
       <DocsSidebar sections={docsSections} current="" currentTitle="Overview" />
       <article className="min-w-0">
-        <header className="mb-8 pb-2">
-          <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-4xl">
-            Zilfu docs
-          </h1>
-          <p className="mt-3 max-w-2xl text-lg leading-7 text-pretty text-muted-foreground">
-            Guides for scheduling and publishing, the REST API reference, and the MCP server that
-            lets AI assistants post on your behalf.
-          </p>
-        </header>
+        <Heading
+          as="h1"
+          title="Zilfu docs."
+          rest="Short pages, plain words."
+          lead="How to schedule and publish, the REST API, and the MCP server that lets an AI assistant post for you."
+        />
+        <ul className="mt-10 grid gap-3 md:grid-cols-3">
+          {starts.map(({ href, title, description, Icon }) => {
+            return (
+              <li key={href}>
+                <a
+                  href={href}
+                  className="flex h-full flex-col rounded-3xl bg-mist p-6 transition-colors hover:bg-frost"
+                >
+                  <Icon className="size-6 text-azure" aria-hidden />
+                  <span className="mt-8 text-lg leading-snug font-medium tight">{title}</span>
+                  <span className="mt-1 leading-relaxed text-pretty text-slate">{description}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
         {docsSections.map((section) => {
-          return (
-            <section key={section.title} className="[&+&]:mt-10">
-              <h2 className="px-1 text-sm font-medium text-muted-foreground">{section.title}</h2>
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                {section.pages.map((page) => {
-                  return (
-                    <a
-                      key={page.slug}
-                      href={page.href}
-                      className="flex flex-col gap-1.5 rounded-xl border p-5 transition-colors hover:bg-muted/50"
-                    >
-                      <span className="text-base leading-normal font-medium">{page.title}</span>
-                      <span className="text-sm leading-6 text-muted-foreground">
-                        {page.description}
-                      </span>
-                    </a>
-                  );
-                })}
-              </div>
-            </section>
-          );
+          return <PageList key={section.title} title={section.title} pages={section.pages} />;
         })}
-        <section className="[&+&]:mt-10">
-          <h2 className="px-1 text-sm font-medium text-muted-foreground">Reference</h2>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            <a
-              href="/docs/api"
-              className="flex flex-col gap-1.5 rounded-xl border p-5 transition-colors hover:bg-muted/50"
-            >
-              <span className="text-base leading-normal font-medium">API reference</span>
-              <span className="text-sm leading-6 text-muted-foreground">
-                Every endpoint with parameters, response shapes, and a request runner.
-              </span>
-            </a>
-            <a
-              href="/docs/api.json"
-              className="flex flex-col gap-1.5 rounded-xl border p-5 transition-colors hover:bg-muted/50"
-            >
-              <span className="text-base leading-normal font-medium">OpenAPI document</span>
-              <span className="text-sm leading-6 text-muted-foreground">
-                The raw specification the reference and the TypeScript SDK are built from.
-              </span>
-            </a>
-          </div>
-        </section>
+        <PageList title="Reference" pages={reference} />
       </article>
     </main>
   );

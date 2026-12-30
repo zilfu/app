@@ -1,37 +1,17 @@
-import { Button } from "@zilfu/design/button";
-import { cn } from "@zilfu/design/utils";
-import {
-  ArrowRight,
-  Ban,
-  ChevronRight,
-  Clock,
-  Copy,
-  Plus,
-  RefreshCw,
-  Send,
-  ShieldCheck,
-} from "lucide-react";
-import type { IconType } from "react-icons";
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaLinkedinIn,
-  FaPinterestP,
-  FaThreads,
-  FaTiktok,
-} from "react-icons/fa6";
-import { FinalCta } from "~/components/final-cta";
-import { appUrl } from "~/data/docs";
-import { openGraphImage, siteOrigin } from "~/lib/meta";
+import { FeaturePage, Hero, Stage } from "~/components/page/feature-page";
+import { Window } from "~/components/page/visuals";
+import { Bubble, Note, Paper } from "~/components/ui/mock";
+import { NetworkIcon, NetworkTile } from "~/components/ui/network-icon";
+import { networks } from "~/data/networks";
+import type { PageHandle } from "~/layouts/app-layout";
+import { pageMeta } from "~/lib/page-meta";
 
-const pageTitle = "Client Links — Clients Connect Their Own Social Accounts | Zilfu";
+export const handle: PageHandle = { tone: "cobalt" };
+
+const pageTitle = "Client Links: Clients Connect Their Own Social Accounts | Zilfu";
 
 const description =
-  "Send your client a link. They sign in on Instagram, Facebook, TikTok, LinkedIn, Threads or Pinterest themselves, and the accounts land in their workspace. No passwords shared.";
-
-const url = `${siteOrigin}/features/client-links`;
-
-const image = openGraphImage("/features/client-links");
+  "Send your client a link. They sign in on Instagram, Facebook, TikTok, LinkedIn and more themselves, and the accounts land in their workspace. No passwords shared.";
 
 const faq = [
   {
@@ -52,7 +32,7 @@ const faq = [
   {
     question: "Which networks can a client connect?",
     answer:
-      "Instagram, Facebook, TikTok, LinkedIn, Threads and Pinterest. When one login reaches several Facebook Pages or LinkedIn organizations, the client ticks the ones to share and the rest stay private.",
+      "All nine: Instagram, Facebook, TikTok, YouTube, LinkedIn, Threads, Pinterest, X and Bluesky. When one login reaches several Facebook Pages or LinkedIn organizations, the client ticks the ones to share and the rest stay private.",
   },
   {
     question: "What does my client see?",
@@ -82,341 +62,130 @@ const faq = [
 ];
 
 export function meta() {
-  return [
-    { title: pageTitle },
-    { name: "description", content: description },
-    { name: "robots", content: "index,follow" },
-    { tagName: "link", rel: "canonical", href: url },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: url },
-    { property: "og:site_name", content: "Zilfu" },
-    { property: "og:image", content: image },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: pageTitle },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Zilfu", item: `${siteOrigin}/` },
-          { "@type": "ListItem", position: 2, name: "Client links", item: url },
-        ],
-      },
-    },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: faq.map((item) => {
-          return {
-            "@type": "Question",
-            name: item.question,
-            acceptedAnswer: { "@type": "Answer", text: item.answer },
-          };
-        }),
-      },
-    },
-  ];
-}
-
-const networks: { name: string; icon: IconType }[] = [
-  { name: "Instagram", icon: FaInstagram },
-  { name: "Facebook", icon: FaFacebookF },
-  { name: "TikTok", icon: FaTiktok },
-  { name: "LinkedIn", icon: FaLinkedinIn },
-  { name: "Threads", icon: FaThreads },
-  { name: "Pinterest", icon: FaPinterestP },
-];
-
-// Drawn like the app's own pages, with the same texts.
-function AgencyPanel() {
-  return (
-    <div className="grid content-start gap-2.5">
-      <p className="px-1 text-[11px] text-muted-foreground">Your side · Accounts</p>
-      <div className="rounded-xl border bg-muted/20 p-4">
-        <div className="flex gap-3">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-            <Send className="size-3.5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">Don't have the login? Ask your client.</p>
-            <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-              Send them a link. They sign in on each platform themselves and the accounts appear
-              here. No passwords shared.
-            </p>
-            <div className="mt-3 flex items-center gap-1 rounded-lg border bg-background py-1 pr-1 pl-3">
-              <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground">
-                app.zilfu.app/connect/k3Q9vXbT2mLp8RwZ
-              </span>
-              <span className="flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-[11px] font-medium">
-                <Copy className="size-3" />
-                Copy
-              </span>
-              <span className="mx-0.5 h-4 w-px bg-border" />
-              <RefreshCw className="mx-1 size-3 text-muted-foreground" />
-              <Ban className="mx-1 size-3 text-muted-foreground" />
-            </div>
-            <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" />
-              Active, expires in 48h. Share it only with your client.
-            </p>
-          </div>
-        </div>
-      </div>
-      <div className="rounded-xl border bg-muted/20 p-4">
-        <p className="text-[11px] text-muted-foreground">Email to you, minutes later</p>
-        <p className="mt-2 text-sm font-medium">Your client connected 2 accounts to Atlas Coffee</p>
-        <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-          <li className="flex items-center gap-2">
-            <FaInstagram className="size-3.5" />
-            Atlas Coffee Roasters (Instagram)
-          </li>
-          <li className="flex items-center gap-2">
-            <FaFacebookF className="size-3.5" />
-            Atlas Coffee (Facebook)
-          </li>
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-function ClientPage() {
-  return (
-    <div className="grid content-start gap-2.5">
-      <p className="px-1 text-[11px] text-muted-foreground">Your client's side</p>
-      <div className="rounded-xl border bg-muted/20 p-4">
-        <div className="flex items-center gap-2">
-          <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-xs font-semibold text-primary">
-            B
-          </span>
-          <p className="text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">Brightwave Studio</span> invited you
-          </p>
-        </div>
-        <p className="mt-3 text-base leading-tight font-semibold tracking-tight">
-          Connect your accounts to Brightwave Studio
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">Pick where your account is</p>
-        <ul className="mt-3 grid gap-1.5">
-          {networks.slice(0, 4).map((network) => {
-            const Icon = network.icon;
-
-            return (
-              <li
-                key={network.name}
-                className="flex items-center gap-2.5 rounded-lg border bg-background px-3 py-2 text-xs font-medium"
-              >
-                <Icon className="size-3.5" />
-                <span className="flex-1">{network.name}</span>
-                <ChevronRight className="size-3.5 text-muted-foreground/60" />
-              </li>
-            );
-          })}
-        </ul>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground">
-            <ShieldCheck className="size-3 text-emerald-600 dark:text-emerald-400" />
-            Password never shared
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground">
-            <Clock className="size-3" />
-            Link expires Fri 27 Nov, 14:00
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AppPreview() {
-  return (
-    <div className="rounded-3xl border bg-muted/20 p-2 sm:p-3" aria-hidden>
-      <div className="max-h-[34rem] overflow-hidden rounded-2xl border bg-background mask-b-from-80% p-4 text-left sm:max-h-[38rem] sm:p-5">
-        <div className="grid gap-2.5 md:grid-cols-5">
-          <div className="md:col-span-3">
-            <AgencyPanel />
-          </div>
-          <div className="max-md:hidden md:col-span-2">
-            <ClientPage />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const chores: { when: string; now: string; before: string }[] = [
-  {
-    when: "The password",
-    before: "Asking a client to text you their Instagram password.",
-    now: "They sign in on Instagram themselves. You never see it.",
-  },
-  {
-    when: "Login codes",
-    before: "Waiting on a two-factor code from a client in a meeting.",
-    now: "Nothing to forward. The code goes to the person signing in.",
-  },
-  {
-    when: "Their account",
-    before: "Setting up a login for a client who'll use it once.",
-    now: "No account, no seat. Just the link.",
-  },
-  {
-    when: "Pages",
-    before: "Walking a client through adding you as a Page admin.",
-    now: "They tick the Pages to share. The rest stay private.",
-  },
-  {
-    when: "Knowing",
-    before: "Asking “did you connect it yet?” for the third time.",
-    now: "An email tells you the moment they do.",
-  },
-  {
-    when: "Broken connections",
-    before: "Chasing a client to fix a login that expired.",
-    now: "Send a new link. Reconnecting takes no extra plan slot.",
-  },
-  {
-    when: "The bill",
-    before: "Paying for an onboarding tool on top of your scheduler.",
-    now: "Included on every paid plan, in the same app.",
-  },
-];
-
-const shapes = ["sm:col-span-2", "sm:row-span-2", "", "", "", "", "sm:col-span-2"];
-
-const hero = new Set([0, 1, 6]);
-
-function ChoreGrid() {
-  return (
-    <ul className="grid gap-4 sm:auto-rows-[18rem] sm:grid-cols-2">
-      {chores.map((item, index) => {
-        return (
-          <li
-            key={item.when}
-            className={cn(
-              "flex min-h-64 flex-col rounded-[1.75rem] bg-muted/40 p-7 sm:p-8",
-              shapes[index],
-            )}
-          >
-            <p className="text-sm font-semibold text-primary">{item.when}</p>
-            <p
-              className={cn(
-                "mt-3 max-w-md font-semibold tracking-tight text-balance text-muted-foreground/60 line-through decoration-primary/80 decoration-2",
-                hero.has(index) ? "text-2xl/[1.2] sm:text-[1.75rem]/[1.15]" : "text-xl/[1.25]",
-              )}
-            >
-              {item.before}
-            </p>
-            <p
-              className={cn(
-                "mt-auto max-w-md pt-8 font-semibold tracking-tight text-balance",
-                hero.has(index) ? "text-[1.75rem]/[1.15] sm:text-[2rem]/[1.1]" : "text-2xl/[1.2]",
-              )}
-            >
-              {item.now}
-            </p>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function Ctas() {
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <Button asChild size="lg" className="px-4">
-        <a href={appUrl("/signup")}>
-          Get started
-          <ArrowRight aria-hidden />
-        </a>
-      </Button>
-      <Button asChild size="lg" variant="outline" className="px-4">
-        <a href="/pricing">See pricing</a>
-      </Button>
-    </div>
-  );
+  return pageMeta({
+    title: pageTitle,
+    description,
+    path: "/features/client-links",
+    crumbs: [{ name: "Client links", path: "/features/client-links" }],
+    faq,
+  });
 }
 
 export default function Page() {
   return (
-    <>
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section className="pt-16 text-center sm:pt-24">
-          <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-            <Send className="size-4" aria-hidden />
-            Client links
-          </p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            Send a link. <span className="text-muted-foreground">Your client connects.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Your client signs in on Instagram, Facebook, TikTok, LinkedIn, Threads or Pinterest
-            themselves, and the accounts land in their workspace. No password changes hands.
-          </p>
-          <div className="mt-10">
-            <Ctas />
-          </div>
-          <div className="mt-16 sm:mt-20">
-            <AppPreview />
-          </div>
-          <ul className="mx-auto mt-12 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
-            {networks.map((network) => {
-              const Icon = network.icon;
-
-              return (
-                <li key={network.name} className="flex items-center gap-2">
-                  <Icon className="size-4" aria-hidden />
-                  {network.name}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section className="mx-auto grid max-w-5xl gap-10 py-24 sm:py-32 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <h2 className="max-w-64 text-2xl leading-tight font-medium tracking-tight text-balance">
-              Client onboarding, <span className="text-muted-foreground">minus the passwords.</span>
-            </h2>
-            <p className="mt-4 max-w-64 text-muted-foreground">
-              Everything you used to do to get access, done by one link.
-            </p>
-          </div>
-          <ChoreGrid />
-        </section>
-
-        <section className="pb-24 sm:pb-32">
-          <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
-            Before you <span className="text-muted-foreground">send the link.</span>
-          </h2>
-          <div className="mx-auto mt-14 max-w-4xl border-t">
-            {faq.map((item, index) => {
-              return (
-                <details key={item.question} open={index === 0} className="group border-b">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-7 text-xl font-medium tracking-tight text-muted-foreground transition-colors group-open:text-foreground hover:text-foreground sm:text-2xl [&::-webkit-details-marker]:hidden">
-                    {item.question}
-                    <Plus
-                      className="size-5 shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none"
-                      aria-hidden
-                    />
-                  </summary>
-                  <p className="-mt-2 max-w-2xl pb-8 text-lg leading-8 text-pretty text-muted-foreground">
-                    {item.answer}
-                  </p>
-                </details>
-              );
-            })}
-          </div>
-        </section>
-      </main>
-      <FinalCta />
-    </>
+    <FeaturePage
+      hero={
+        <Hero
+          title="“What's your Instagram password?”"
+          rest="Never send that text again."
+          lead="Send your client a link. They sign in on Instagram, Facebook, TikTok, LinkedIn and more themselves, and the accounts land in their workspace."
+        >
+          <Stage
+            tone="cobalt"
+            className="grid place-items-center gap-4 px-4 py-12 sm:py-20 lg:grid-cols-2 lg:px-16"
+          >
+            <Paper className="w-full max-w-md rounded-3xl p-6 text-left sm:p-8">
+              <p className="text-slate">Northside Studio invited you</p>
+              <p className="mt-1.5 text-2xl heading">Connect your accounts to Northside Studio</p>
+              <ul className="mt-6 grid grid-cols-3 gap-2">
+                {networks.map((network) => {
+                  return (
+                    <li
+                      key={network.key}
+                      className="grid justify-items-center gap-2 rounded-xl bg-mist px-1 py-3.5 text-sm font-medium tight sm:text-base"
+                    >
+                      <NetworkIcon name={network.key} className="size-5" />
+                      {network.name}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-5 text-sm text-slate">
+                No password is shared. The link works for 48 hours.
+              </p>
+            </Paper>
+            <div className="grid w-full max-w-md gap-3 text-left">
+              <Note>Your client connected 2 accounts</Note>
+              {(["instagram", "facebook"] as const).map((key) => {
+                return (
+                  <Paper key={key} className="flex items-center gap-4 p-4">
+                    <NetworkTile name={key} />
+                    <span>
+                      <span className="block font-medium tight">Juniper Coffee</span>
+                      <span className="text-sm text-slate">Ready to schedule</span>
+                    </span>
+                  </Paper>
+                );
+              })}
+            </div>
+          </Stage>
+        </Hero>
+      }
+      blocks={[
+        {
+          title: "Onboard a client without a call.",
+          body: "Create the link in their workspace, paste it in a message, get on with your day. You get an email each time they connect something, with the list.",
+          points: ["Works for 48 hours, or until you cancel it", "One live link per workspace"],
+          visual: (
+            <Stage tone="sky" className="grid h-88 grid-cols-1 place-items-center p-6 sm:h-[30rem]">
+              <div className="grid w-full max-w-md gap-2.5 text-left">
+                <Bubble from="you" dark>
+                  Hi Daniel! Tap this, sign in to your accounts, and we're set for January.
+                  <span className="mt-2 block rounded-xl bg-white/20 px-3 py-2 text-sm break-all">
+                    app.zilfu.app/connect/k3Q9vXbT2m
+                  </span>
+                </Bubble>
+                <Bubble from="them" className="shadow-float">
+                  That was it?
+                </Bubble>
+                <Bubble from="you" dark>
+                  That was it.
+                </Bubble>
+              </div>
+            </Stage>
+          ),
+        },
+        {
+          title: "They choose what you see.",
+          body: "If one login reaches six Facebook Pages, your client ticks the two that are yours to run. The rest stay private, and so do your other clients.",
+          points: [
+            "No Zilfu account and no seat for the client",
+            "The code goes to the person signing in, not to you",
+            "Reconnecting an expired account costs no extra slot",
+          ],
+          visual: <Window name="accounts" tone="navy" />,
+        },
+      ]}
+      swaps={{
+        title: "Getting access used to take a week.",
+        rows: [
+          [
+            "Asking a client to text you their password.",
+            "They sign in themselves. You never see it.",
+          ],
+          ["Waiting on a login code from a client in a meeting.", "Nothing to forward."],
+          ["Walking a client through adding you as a Page admin.", "They tick the Pages to share."],
+          [
+            'Asking "did you connect it yet?" for the third time.',
+            "An email tells you when they do.",
+          ],
+          ["Chasing a client to fix a login that expired.", "Send a new link."],
+          ["Paying for an onboarding tool on the side.", "Included on every plan."],
+        ],
+      }}
+      faq={faq}
+      faqTitle="Before you send the link."
+      related={[
+        "/features/approvals",
+        "/features/multiple-accounts",
+        "/features/team",
+        "/features/analytics",
+      ]}
+      final={{
+        title: "Sign the client today.",
+        rest: "Post for them tonight.",
+        lead: "Send your first client link during the trial. Seven days free, no card.",
+      }}
+    />
   );
 }

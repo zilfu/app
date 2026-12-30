@@ -16,13 +16,6 @@ export type Pricing = {
   plans: PricingPlan[];
 };
 
-export const planDescriptions: Record<PricingPlan["key"], string> = {
-  pro: "For creators running a few brands.",
-  growth: "For small teams with a few clients.",
-  business: "For agencies managing many clients.",
-  scale: "For larger agencies and operators.",
-};
-
 export function formatPrice(cents: number, currency: string): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -58,17 +51,17 @@ export const featureGroups = [
           "The monthly post allowance across your connected accounts and workspaces, including multi-account publishing and threads.",
         kind: "monthly_post_limit",
       },
-      {
-        label: "Eight networks",
-        description:
-          "Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook and X — connect and publish to every one of them.",
-        kind: "included",
-      },
     ],
   },
   {
     title: "Publishing",
     features: [
+      {
+        label: "Nine networks",
+        description:
+          "Instagram, TikTok, YouTube, LinkedIn, Threads, Pinterest, Facebook, X and Bluesky. Connect and publish to every one of them.",
+        kind: "included",
+      },
       {
         label: "Recurring time slots",
         description: "Set the weekly times a workspace publishes at.",
@@ -120,7 +113,7 @@ export const featureGroups = [
     title: "Engagement",
     features: [
       {
-        label: "First comment on Instagram, Facebook, LinkedIn and Threads",
+        label: "First comment on Instagram, Facebook, LinkedIn, Threads and Bluesky",
         description: "Schedule a follow-up comment that posts on your own post once it goes live.",
         kind: "included",
       },

@@ -3,10 +3,10 @@ title: Connect networks
 description: Create the developer apps that let your own Zilfu server publish to each social network.
 section: Self-hosting
 order: 810
-updated_at: 2026-12-28
+updated_at: 2026-12-30
 ---
 
-Each network asks you to register an app before your server may publish. You do this once for each network, and only for the networks you use.
+Each network asks you to register an app before your server may publish. You do this once for each network, and only for the networks you use. Only [Bluesky](#connect-bluesky) works without an app.
 
 ## How it works
 
@@ -45,6 +45,7 @@ The rules below are for an app that only you and your team use. If other people 
 | Pinterest | Pinterest has to give your app Standard access. Until then, only you can see the pins                                                |
 | YouTube   | No review. Zilfu starts every video as Private, so change **Privacy** in the post to make it public                                  |
 | X         | No review, but X [charges for every post](https://docs.x.com/x-api/getting-started/pricing). You buy credits in the developer portal |
+| Bluesky   | No review and no portal. You only need a [key of your own](#connect-bluesky)                                                         |
 
 Networks change their rules often, so check their portal as well.
 
@@ -67,6 +68,21 @@ Add `CLIENT_ID` and `CLIENT_SECRET` to the start shown here. TikTok uses `TIKTOK
 - **TikTok:** verify the domain of your images and videos. This is your Zilfu domain, or the one in `AWS_URL` if you use a bucket.
 - **LinkedIn:** request the product called "Community Management API".
 - **YouTube:** in Google Cloud, set the app to **In production**. If you leave it in **Testing**, you have to reconnect every seven days. Google may warn that your app is not verified when you connect. This is normal for an app of your own.
+
+## Connect Bluesky
+
+Bluesky has no developer portal, so you make the key yourself. Your Zilfu needs an `https` address that Bluesky can reach.
+
+1. Create a key on your server:
+
+   ```bash
+   openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt -outform DER | base64 | tr -d '\n'
+   ```
+
+2. Put the result in `BLUESKY_PRIVATE_KEY`, on one line.
+3. Run `docker compose up -d`, and choose **Bluesky** in **Settings → Accounts**.
+
+Keep the key safe. If you change it, or change `APP_URL`, every Bluesky account has to connect again.
 
 ## Get comments right away
 

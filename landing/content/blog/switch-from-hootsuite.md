@@ -7,6 +7,7 @@ related:
   - social-media-mcp-servers
 category: Guide
 published_at: 2026-12-27
+updated_at: 2026-12-30
 read_minutes: 8
 author:
   name: Maria
@@ -152,7 +153,7 @@ Zilfu costs $19 a month for 10 accounts, $39 for 30 and $79 for 100, with unlimi
 - **You want to upload all posts in one file.** Look at SocialPilot, Metricool or Publer.
 - **You answer private messages in Hootsuite.** Zilfu's inbox collects comments from Instagram, Facebook and Threads, and no private messages.
 - **You use social listening.** Zilfu has none.
-- **You post to other networks.** Zilfu publishes to Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest and YouTube.
+- **You post to other networks.** Zilfu publishes to Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, YouTube, X and Bluesky.
 
 You can [compare Zilfu and Hootsuite](/vs/hootsuite) in detail, or try Zilfu for 7 days without a card while your Hootsuite plan is still running.
 

@@ -23,7 +23,7 @@ export const comparisons = [
     name: "Metricool",
     path: "/vs/metricool",
     blurb:
-      "One profile per network per brand, +$10/mo per X account, approvals and API behind Advanced. Deeper analytics than us, though.",
+      "One profile per network per brand, +$10/mo per X account, approvals and API behind Advanced.",
   },
   {
     name: "Sprout Social",

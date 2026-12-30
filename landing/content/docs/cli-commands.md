@@ -3,7 +3,7 @@ title: CLI commands
 description: Every Zilfu CLI command, with its options and an example.
 section: CLI
 order: 710
-updated_at: 2026-12-27
+updated_at: 2026-12-30
 ---
 
 Every value is passed as an option, such as `--space 1`. Run any command with `--help` to see its options.
@@ -117,7 +117,7 @@ id   account_id  status     scheduled_at
 | `--media <url>`              | Attach a file you [uploaded](#zilfu-media-upload). Repeat for several          |
 | `--comment <text>`           | Add a [follow-up comment](/docs/first-comments)                                |
 | `--comment-delay <minutes>`  | When the comment appears after the post, 1 to 10080. Required with `--comment` |
-| `--reply <text>`             | Add a reply to make a thread. Repeat in order. For Threads and X               |
+| `--reply <text>`             | Add a reply to make a thread. Repeat in order. For Threads, X, and Bluesky     |
 | `--reply-media <n>=<url>`    | Attach a file to reply number `n`                                              |
 
 If your [role](/docs/team#roles) cannot publish, the post goes to [approval](/docs/approvals) instead. Its status is `pending_approval`.

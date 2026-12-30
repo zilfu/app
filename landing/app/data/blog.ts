@@ -1,7 +1,7 @@
 export const funnelLinks: Record<string, { href: string; anchor: string; blurb: string }> = {
   "landing.features.scheduling": {
     href: "/features/scheduling",
-    anchor: "Schedule across all eight networks",
+    anchor: "Schedule across all nine networks",
     blurb: "Queue posts and recurring weekly slots from one calendar.",
   },
   "landing.features.multiple-accounts": {
@@ -47,7 +47,7 @@ export const funnelLinks: Record<string, { href: string; anchor: string; blurb: 
   "landing.features.first-comment": {
     href: "/features/first-comment",
     anchor: "Auto-post the first comment",
-    blurb: "Schedule a follow-up comment on Instagram, Facebook, LinkedIn, and Threads.",
+    blurb: "Schedule a follow-up comment on Instagram, Facebook, LinkedIn, Threads, and Bluesky.",
   },
   "landing.for.agencies": {
     href: "/for/agencies",

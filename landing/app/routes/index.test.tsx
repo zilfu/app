@@ -10,31 +10,29 @@ function render(node: React.ReactNode) {
   return renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>);
 }
 
-describe("hero", () => {
-  it("says what zilfu does, with a chip for each feature", () => {
+describe("offer", () => {
+  it("puts the price and the trial at the top of the home page", () => {
     const html = render(<Page />);
+    const hero = html.slice(0, html.indexOf("</section>"));
 
-    expect(html).toContain("Your whole social media, on autopilot.");
-    expect(html).toContain("Or just ask");
-    for (const path of ["approvals", "scheduling", "inbox", "analytics"]) {
-      expect(html).toContain(`href="/features/${path}"`);
-    }
+    expect(hero).toContain("Ten accounts. Your whole team.");
+    expect(hero).toContain("$19 a month.");
+    expect(hero).toContain("/signup");
+    expect(hero).toContain("Start 7 days free");
   });
 
-  it("reserves the width of every tool name, so the rotation never moves the page", () => {
+  it("links every feature page", () => {
     const html = render(<Page />);
 
-    for (const name of ["Claude", "ChatGPT", "Codex", "Cursor", "n8n", "Zapier", "Make"]) {
-      expect(html).toContain(`data-name="${name}"`);
+    for (const path of ["scheduling", "approvals", "analytics", "inbox", "link-in-bio"]) {
+      expect(html).toContain(`href="/features/${path}"`);
     }
   });
 });
 
 describe("meta title", () => {
-  it("keeps the search phrase whole and echoes the headline", () => {
-    const tags = JSON.stringify(meta());
-
-    expect(tags).toContain("Open-Source Social Media Scheduler, on Autopilot | Zilfu");
+  it("keeps the search phrase whole", () => {
+    expect(JSON.stringify(meta())).toContain("Open-Source Social Media Scheduler");
   });
 });
 

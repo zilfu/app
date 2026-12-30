@@ -1,32 +1,16 @@
-import { Button } from "@zilfu/design/button";
-import { cn } from "@zilfu/design/utils";
-import {
-  ArrowRight,
-  Check,
-  Contact,
-  Droplet,
-  Globe,
-  GripVertical,
-  Link as LinkIcon,
-  MousePointer2,
-  Palette,
-  Play,
-  Plus,
-  Type,
-} from "lucide-react";
-import { FaInstagram, FaPinterestP, FaSpotify, FaThreads, FaTiktok } from "react-icons/fa6";
-import { FinalCta } from "~/components/final-cta";
-import { appUrl } from "~/data/docs";
-import { openGraphImage, siteOrigin } from "~/lib/meta";
+import { FeaturePage, Hero, Stage } from "~/components/page/feature-page";
+import { Window } from "~/components/page/visuals";
+import { Note, Paper } from "~/components/ui/mock";
+import { Phone } from "~/components/ui/shot";
+import type { PageHandle } from "~/layouts/app-layout";
+import { pageMeta } from "~/lib/page-meta";
+
+export const handle: PageHandle = { tone: "navy" };
 
 const pageTitle = "Link in Bio Page Built Into Your Social Media Scheduler | Zilfu";
 
 const description =
   "Turn the one link in your bio into a branded page with links, images, video and music embeds, and icons for the accounts you have connected. Included on every plan.";
-
-const url = `${siteOrigin}/features/link-in-bio`;
-
-const image = openGraphImage("/features/link-in-bio");
 
 const faq = [
   {
@@ -76,439 +60,117 @@ const faq = [
 ];
 
 export function meta() {
-  return [
-    { title: pageTitle },
-    { name: "description", content: description },
-    { name: "robots", content: "index,follow" },
-    { tagName: "link", rel: "canonical", href: url },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: url },
-    { property: "og:site_name", content: "Zilfu" },
-    { property: "og:image", content: image },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: pageTitle },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Zilfu", item: `${siteOrigin}/` },
-          { "@type": "ListItem", position: 2, name: "Link in bio", item: url },
-        ],
-      },
-    },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: faq.map((item) => {
-          return {
-            "@type": "Question",
-            name: item.question,
-            acceptedAnswer: { "@type": "Answer", text: item.answer },
-          };
-        }),
-      },
-    },
-  ];
+  return pageMeta({
+    title: pageTitle,
+    description,
+    path: "/features/link-in-bio",
+    crumbs: [{ name: "Link in bio", path: "/features/link-in-bio" }],
+    faq,
+  });
 }
 
-// Photos are hotlinked from Unsplash, as its guidelines ask.
-function unsplash(id: string, width: number) {
-  return `https://images.unsplash.com/photo-${id}?w=${width}&q=70&auto=format&fit=crop`;
-}
-
-const photos = {
-  avatar: "1771523351104-03d9c2cc347c",
-  shelf: "1764072396689-953cc059db86",
-  studio: "1721328004336-c19ee38adcd1",
-};
-
-const sections = [
-  {
-    label: "Page",
-    items: [
-      { icon: LinkIcon, name: "Links", open: true },
-      { icon: Contact, name: "Profile" },
-    ],
-  },
-  {
-    label: "Look",
-    items: [
-      { icon: Palette, name: "Theme" },
-      { icon: Droplet, name: "Colours" },
-      { icon: Type, name: "Font" },
-    ],
-  },
-  { label: "Share", items: [{ icon: Globe, name: "Address" }] },
-];
-
-const links = ["Shop the spring line", "Book a pottery class", "Join the newsletter"];
-
-const blocks = [
-  {
-    icon: LinkIcon,
-    tone: "bg-orange-500/20 text-orange-300",
-    title: links[0],
-    detail: "lumenstudio.co/spring",
-  },
-  {
-    icon: LinkIcon,
-    tone: "bg-violet-500/20 text-violet-300",
-    title: links[1],
-    detail: "lumenstudio.co/classes",
-    held: true,
-  },
-  {
-    icon: LinkIcon,
-    tone: "bg-sky-500/20 text-sky-300",
-    title: links[2],
-    detail: "lumenstudio.co/news",
-  },
-  {
-    icon: FaSpotify,
-    tone: "bg-rose-500/20 text-rose-300",
-    title: "Studio playlist, vol. 4",
-    detail: "Embed",
-  },
-  { photo: photos.shelf, title: "The studio shelf", detail: "Image" },
-  {
-    icon: LinkIcon,
-    tone: "bg-emerald-500/20 text-emerald-300",
-    title: "Holiday gift guide",
-    detail: "lumenstudio.co/gifts",
-    off: true,
-  },
-];
-
-function BlockRow({ icon: Icon, tone, photo, title, detail, held, off }: (typeof blocks)[number]) {
-  return (
-    <li
-      className={cn(
-        "relative flex items-center gap-2.5 border-b px-3 py-2.5 last:border-b-0",
-        held && "z-10 -rotate-1 rounded-xl border bg-background shadow-2xl shadow-black/50",
-      )}
-    >
-      <GripVertical className="size-3.5 shrink-0 text-muted-foreground" />
-      {photo ? (
-        <img
-          src={unsplash(photo, 96)}
-          alt=""
-          loading="lazy"
-          className="size-9 shrink-0 rounded-lg object-cover"
-        />
-      ) : (
-        <span
-          className={cn(
-            "grid size-9 shrink-0 place-items-center rounded-lg",
-            tone,
-            off && "opacity-50",
-          )}
-        >
-          {Icon && <Icon className="size-3.5" />}
-        </span>
-      )}
-      <span className={cn("min-w-0 flex-1", off && "opacity-50")}>
-        <span className="block truncate text-xs font-medium">{title}</span>
-        <span className="block truncate text-[11px] text-muted-foreground">{detail}</span>
-      </span>
-      <span
-        className={cn(
-          "flex h-4 w-7 shrink-0 items-center rounded-full p-0.5",
-          off ? "bg-muted" : "justify-end bg-primary",
-        )}
-      >
-        <span className="size-3 rounded-full bg-white" />
-      </span>
-      {held && (
-        <MousePointer2 className="absolute -bottom-2 left-3 size-5 fill-foreground text-background drop-shadow-lg" />
-      )}
-    </li>
-  );
-}
-
-// In its own colors, to set it apart from the editor.
-function Preview() {
-  return (
-    <div className="h-full bg-[#f3ece3] px-5 pt-8 pb-6 text-center text-[#2b2620]">
-      <img
-        src={unsplash(photos.avatar, 160)}
-        alt=""
-        loading="lazy"
-        className="mx-auto size-16 rounded-full object-cover ring-4 ring-white/70"
-      />
-      <p className="mt-3 font-serif text-xl font-semibold">Lumen Studio</p>
-      <p className="mt-0.5 text-xs text-[#2b2620]/65">Handmade ceramics from Athens</p>
-      <div className="mt-3 flex justify-center gap-3.5 text-[#2b2620]/75">
-        <FaInstagram className="size-4" />
-        <FaTiktok className="size-4" />
-        <FaPinterestP className="size-4" />
-        <FaThreads className="size-4" />
-      </div>
-      <ul className="mt-6 grid gap-2.5">
-        {links.map((link) => {
-          return (
-            <li
-              key={link}
-              className="rounded-full bg-[#2b2620] px-4 py-3 text-xs font-medium text-[#f3ece3]"
-            >
-              {link}
-            </li>
-          );
-        })}
-      </ul>
-      <div className="mt-2.5 flex items-center gap-3 rounded-2xl bg-white/60 p-2 text-left">
-        <img
-          src={unsplash(photos.studio, 120)}
-          alt=""
-          loading="lazy"
-          className="size-11 rounded-lg object-cover"
-        />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-medium">Studio playlist, vol. 4</p>
-          <p className="flex items-center gap-1 text-[10px] text-[#2b2620]/60">
-            <FaSpotify className="size-2.5" />
-            Spotify
-          </p>
-        </div>
-        <span className="grid size-7 place-items-center rounded-full bg-[#2b2620] text-[#f3ece3]">
-          <Play className="size-3 fill-current" />
-        </span>
-      </div>
-      <img
-        src={unsplash(photos.shelf, 560)}
-        alt=""
-        loading="lazy"
-        className="mt-2.5 aspect-video w-full rounded-2xl object-cover"
-      />
-    </div>
-  );
-}
-
-function AppPreview() {
-  return (
-    <div className="rounded-3xl border bg-muted/20 p-2 sm:p-3" aria-hidden>
-      <div className="max-h-[34rem] overflow-hidden rounded-2xl border bg-background mask-b-from-75% text-left sm:max-h-[36rem] md:grid md:grid-cols-[9.5rem_minmax(0,1fr)_17rem]">
-        <div className="hidden flex-col gap-5 border-r p-3 pt-5 md:flex">
-          {sections.map((section) => {
-            return (
-              <div key={section.label}>
-                <p className="px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
-                  {section.label}
-                </p>
-                <ul className="mt-1.5 grid gap-0.5">
-                  {section.items.map((item) => {
-                    const Icon = item.icon;
-
-                    return (
-                      <li
-                        key={item.name}
-                        className={cn(
-                          "flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground",
-                          "open" in item && "bg-muted font-medium text-foreground",
-                        )}
-                      >
-                        <Icon className="size-3.5" />
-                        {item.name}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="bg-muted/20 p-4 pt-5 sm:p-5">
-          <div className="flex items-center gap-3">
-            <p className="text-sm font-medium">Links</p>
-            <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <Check className="size-3" />
-              Saved
-            </span>
-            <span className="ml-auto flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">
-              <Plus className="size-3.5" />
-              Add
-            </span>
-          </div>
-          <ul className="mt-4 rounded-xl border bg-background">
-            {blocks.map((block) => {
-              return <BlockRow key={block.title} {...block} />;
-            })}
-          </ul>
-          <span className="mt-4 flex w-fit max-w-full items-center gap-2 rounded-lg border bg-background px-3 py-1.5 text-xs">
-            <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" />
-            <span className="truncate">app.zilfu.app/u/lumenstudio</span>
-          </span>
-        </div>
-
-        <div className="hidden border-l md:block">
-          <Preview />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const chores: { when: string; now: React.ReactNode; before: string }[] = [
-  {
-    when: "Your bio link",
-    before: "Paying for a separate link-in-bio app.",
-    now: "It's built into your scheduler, on every plan.",
-  },
-  {
-    when: "Social icons",
-    before: "Adding every profile link by hand, again.",
-    now: "Your connected accounts are already there.",
-  },
-  {
-    when: "Your brand",
-    before: "A page that looks like everyone else's.",
-    now: "Your colours, fonts and buttons.",
-  },
-  {
-    when: "Video & music",
-    before: "Sending fans off to another app to listen.",
-    now: "It plays right on the page.",
-  },
-  {
-    when: "Seasonal links",
-    before: "Deleting links you'll need again in May.",
-    now: "Switch a link off, and back on later.",
-  },
-  {
-    when: "Clients",
-    before: "One more login for every client.",
-    now: "A page for every workspace.",
-  },
-  {
-    when: "Editing",
-    before: "Saving, opening the page, going back to fix it.",
-    now: "Your page is beside the editor, and changes save on their own.",
-  },
-];
-
-const cardShapes = ["sm:col-span-2", "sm:row-span-2", "", "", "", "", "sm:col-span-2"];
-
-const hero = new Set([0, 1, 6]);
-
-function ChoreGrid() {
-  return (
-    <ul className="grid gap-4 sm:auto-rows-[18rem] sm:grid-cols-2">
-      {chores.map((item, index) => {
-        return (
-          <li
-            key={item.when}
-            className={cn(
-              "flex min-h-64 flex-col rounded-[1.75rem] bg-muted/40 p-7 sm:p-8",
-              cardShapes[index],
-            )}
-          >
-            <p className="text-sm font-semibold text-primary">{item.when}</p>
-            <p
-              className={cn(
-                "mt-3 max-w-md font-semibold tracking-tight text-balance text-muted-foreground/60 line-through decoration-primary/80 decoration-2",
-                hero.has(index) ? "text-2xl/[1.2] sm:text-[1.75rem]/[1.15]" : "text-xl/[1.25]",
-              )}
-            >
-              {item.before}
-            </p>
-            <p
-              className={cn(
-                "mt-auto max-w-md pt-8 font-semibold tracking-tight text-balance",
-                hero.has(index) ? "text-[1.75rem]/[1.15] sm:text-[2rem]/[1.1]" : "text-2xl/[1.2]",
-              )}
-            >
-              {item.now}
-            </p>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function Ctas() {
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <Button asChild size="lg" className="px-4">
-        <a href={appUrl("/signup")}>
-          Get started
-          <ArrowRight aria-hidden />
-        </a>
-      </Button>
-      <Button asChild size="lg" variant="outline" className="px-4">
-        <a href="/pricing">See pricing</a>
-      </Button>
-    </div>
-  );
-}
+const taps = ["Buy the winter blend", "Book a Saturday cupping", "See this week's menu"];
 
 export default function Page() {
   return (
-    <>
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section className="pt-16 text-center sm:pt-24">
-          <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-            <LinkIcon className="size-4" aria-hidden />
-            Link in bio
-          </p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            One link. <span className="text-muted-foreground">Everything you do.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
-            Turn the one link in your bio into a page with your shop, your latest video, your
-            socials and the rest, styled to match your brand. Included on every plan.
-          </p>
-          <div className="mt-10">
-            <Ctas />
-          </div>
-          <div className="mt-16 sm:mt-20">
-            <AppPreview />
-          </div>
-        </section>
-
-        <section className="mx-auto grid max-w-5xl gap-10 py-24 sm:py-32 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <h2 className="max-w-64 text-2xl leading-tight font-medium tracking-tight text-balance">
-              One page. <span className="text-muted-foreground">No extra app.</span>
-            </h2>
-            <p className="mt-4 max-w-64 text-muted-foreground">
-              Cross out the bio-link busywork. Keep the page.
-            </p>
-          </div>
-          <ChoreGrid />
-        </section>
-
-        <section className="pb-24 sm:pb-32">
-          <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
-            Before you <span className="text-muted-foreground">claim your link.</span>
-          </h2>
-          <div className="mx-auto mt-14 max-w-4xl border-t">
-            {faq.map((item, index) => {
-              return (
-                <details key={item.question} open={index === 0} className="group border-b">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-7 text-xl font-medium tracking-tight text-muted-foreground transition-colors group-open:text-foreground hover:text-foreground sm:text-2xl [&::-webkit-details-marker]:hidden">
-                    {item.question}
-                    <Plus
-                      className="size-5 shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none"
-                      aria-hidden
-                    />
-                  </summary>
-                  <p className="-mt-2 max-w-2xl pb-8 text-lg leading-8 text-pretty text-muted-foreground">
-                    {item.answer}
-                  </p>
-                </details>
-              );
-            })}
-          </div>
-        </section>
-      </main>
-      <FinalCta />
-    </>
+    <FeaturePage
+      hero={
+        <Hero
+          title="You get one link."
+          rest="Make it do everything."
+          lead="Your shop, your booking page, your latest video and your socials, on one page in your brand. It comes with your scheduler, so there's no second app and no second bill."
+        >
+          <Stage tone="navy" className="h-[34rem] sm:h-[42rem]">
+            <Phone
+              name="bio"
+              alt=""
+              eager
+              className="absolute top-10 left-1/2 w-64 -translate-x-1/2 text-left sm:top-14 sm:w-80"
+            />
+            <div className="absolute inset-y-0 left-[7%] hidden w-64 content-center gap-3 text-left lg:grid">
+              {taps.map((tap) => {
+                return (
+                  <Paper key={tap} className="px-5 py-4 text-lg font-medium tight">
+                    {tap}
+                  </Paper>
+                );
+              })}
+            </div>
+            <Note className="absolute right-[7%] bottom-[30%] hidden lg:flex">
+              app.zilfu.app/u/juniper
+            </Note>
+          </Stage>
+        </Hero>
+      }
+      blocks={[
+        {
+          title: "Live in the time it takes to order.",
+          body: "Your connected accounts are already there as icons. Add links, text, pictures, YouTube, Spotify. Drag them into order and see the page change next to you as you type.",
+          points: [
+            "Five themes, your colors, your font",
+            "Video and music play right on the page",
+            "Changes save on their own",
+          ],
+          visual: <Window name="bio" tone="azure" />,
+        },
+        {
+          title: "Turn the Christmas link off. Keep it for next year.",
+          body: "Every item has a switch, so a seasonal offer comes down without being deleted. Each workspace has its own page, which means each client does too.",
+          visual: (
+            <Stage tone="sky" className="grid h-80 grid-cols-1 place-items-center p-6 sm:h-[26rem]">
+              <div className="grid w-full max-w-md gap-3 text-left">
+                {[
+                  ["Buy the winter blend", true],
+                  ["Book a Saturday cupping", true],
+                  ["Christmas gift boxes", false],
+                ].map(([label, on]) => {
+                  return (
+                    <Paper
+                      key={String(label)}
+                      className="flex items-center justify-between px-5 py-4.5 text-lg font-medium tight"
+                    >
+                      <span className={on ? "" : "text-slate line-through"}>{label}</span>
+                      <span
+                        className={`flex h-7 w-12 rounded-full p-1 ${on ? "justify-end bg-azure" : "bg-line"}`}
+                      >
+                        <span className="size-5 rounded-full bg-white shadow-sm" />
+                      </span>
+                    </Paper>
+                  );
+                })}
+              </div>
+            </Stage>
+          ),
+        },
+      ]}
+      swaps={{
+        title: "One app fewer.",
+        rest: "One bill fewer.",
+        rows: [
+          ["Paying for a separate link-in-bio app.", "Built into your scheduler, on every plan."],
+          [
+            "Adding every profile link by hand, again.",
+            "Your connected accounts are already there.",
+          ],
+          ["A page that looks like everyone else's.", "Your colors, fonts and buttons."],
+          ["Sending fans to another app to listen.", "It plays right on the page."],
+          ["Deleting links you'll need again in May.", "Switch a link off, and back on later."],
+          ["One more login for every client.", "A page for every workspace."],
+        ],
+      }}
+      faq={faq}
+      faqTitle="Before you claim your link."
+      related={[
+        "/features/scheduling",
+        "/features/first-comment",
+        "/features/multiple-accounts",
+        "/features/analytics",
+      ]}
+      final={{
+        title: "They're tapping your link anyway.",
+        rest: "",
+        lead: "Give them somewhere worth landing. Seven days free, no card.",
+      }}
+    />
   );
 }

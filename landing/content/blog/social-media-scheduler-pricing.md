@@ -7,6 +7,7 @@ related:
   - best-hootsuite-alternatives
 category: Comparison
 published_at: 2026-12-27
+updated_at: 2026-12-30
 read_minutes: 7
 author:
   name: Maria
@@ -142,7 +143,7 @@ It works best for [agencies](/for/agencies) with 50 to 300 accounts, and for tea
 **Choose something else if:**
 
 - **You have 11 to 50 accounts and price comes first.** Look at Posterly, or at Metricool if your accounts belong to a few brands.
-- **You need Bluesky, Reddit or Google Business Profile.** Zilfu publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn and Pinterest. Postiz covers about 30 networks.
+- **You need Reddit or Google Business Profile.** Zilfu publishes to Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest, X and Bluesky. Postiz covers about 30 networks.
 - **You need private messages or social listening.** Hootsuite does both. The [inbox](/features/inbox) in Zilfu is for comments.
 
 If you want to compare features as well as prices, start with our guides to [Buffer alternatives](/blog/best-buffer-alternatives), [Metricool alternatives](/blog/best-metricool-alternatives) and [Hootsuite alternatives](/blog/best-hootsuite-alternatives).

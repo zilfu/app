@@ -7,7 +7,7 @@ related:
   - social-media-automation-tools
 category: Comparison
 published_at: 2026-12-22
-updated_at: 2026-12-27
+updated_at: 2026-12-30
 read_minutes: 8
 author:
   name: Maria
@@ -23,7 +23,7 @@ faq:
   - q: Is there a free open source social media scheduler?
     a: "Yes. Zilfu, Postiz, TryPost, BrightBean Studio and OpenPost are free with all features if you run them on your own server. Mixpost Lite is free too, but Instagram, LinkedIn and TikTok need Mixpost Pro, which costs $299 once. You still pay for the server, and X charges for each post."
   - q: What is the best open source alternative to Buffer or Hootsuite?
-    a: "<strong>Zilfu</strong>, if you want a shared calendar with approvals, a comment inbox and analytics. Hootsuite only has approvals on its $399 plan, and in Zilfu they are free on your own server. If you use Buffer for networks such as Bluesky or Mastodon, <strong>Postiz</strong> is closer. None of the six replaces Hootsuite's social listening."
+    a: "<strong>Zilfu</strong>, if you want a shared calendar with approvals, a comment inbox and analytics. Hootsuite only has approvals on its $399 plan, and in Zilfu they are free on your own server. If you use Buffer for networks such as Mastodon or Google Business Profile, <strong>Postiz</strong> is closer. None of the six replaces Hootsuite's social listening."
   - q: What is a good Postiz alternative?
     a: "If posts must be approved before they go out, try <strong>Zilfu</strong>, <strong>TryPost</strong> or <strong>BrightBean Studio</strong>. Postiz has a preview page where clients can comment, but its documentation says that approval does not block publishing. If you want a smaller setup, <strong>OpenPost</strong> runs in one container."
   - q: Do I need my own developer apps to self-host a scheduler?
@@ -34,13 +34,13 @@ faq:
     a: "Yes. You can use it for your own work and for your clients without publishing anything. If you change the code and let other people use your version over the internet, you have to offer them your changed code under the same license. This is a summary, not legal advice."
 ---
 
-Our pick for teams is Zilfu, the open source scheduler that we make. Posts wait for approval before they go out, comments arrive in one inbox, and every feature is free on your own server. If you need networks that Zilfu doesn't have, such as Bluesky or Reddit, Postiz covers the most. Four more tools are worth a look, and we say who each one is for.
+Our pick for teams is Zilfu, the open source scheduler that we make. Posts wait for approval before they go out, comments arrive in one inbox, and every feature is free on your own server. If you need networks that Zilfu doesn't have, such as Mastodon or Reddit, Postiz covers the most. Four more tools are worth a look, and we say who each one is for.
 
 The software is the easy part. Before you can post from your own server, you need your own developer app for each network, and some networks take weeks to approve it. We explain what to expect [below](#what-does-each-network-ask-for), because it decides whether hosting it yourself is a good idea.
 
 > **Key takeaways**
 >
-> - Zilfu includes approvals, a comment inbox, analytics and an API in its free version, for eight networks.
+> - Zilfu includes approvals, a comment inbox, analytics and an API in its free version, for nine networks.
 > - Five of the six are free with every feature on your own server. Mixpost keeps most networks for its paid version, at $299 once.
 > - The free versions of all six use the AGPL-3.0 license. You can use them at work.
 > - You need your own developer app for most networks, whichever tool you choose.
@@ -98,7 +98,7 @@ In Zilfu, a post by a writer can't go out until someone [approves it](/docs/appr
 
 It runs with Docker, and PostgreSQL is the only database it needs. You download one file, add four settings and start it. The [self-hosting guide](/docs/self-hosting) has all the steps, with updates and backups.
 
-**Choose something else if** you need Bluesky, Mastodon or Reddit, or want to answer private messages. Zilfu covers eight networks: Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, YouTube and X. Zilfu is also the youngest project here, public since December 2026, and it doesn't run on ARM servers yet.
+**Choose something else if** you need Mastodon or Reddit, or want to answer private messages. Zilfu covers nine networks: Instagram, Facebook, Threads, TikTok, LinkedIn, Pinterest, YouTube, X and Bluesky. Zilfu is also the youngest project here, public since December 2026, and it doesn't run on ARM servers yet.
 
 ### Postiz: for many networks
 

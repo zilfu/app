@@ -7,7 +7,7 @@ related:
   - social-media-automation-tools
 category: Guide
 published_at: 2026-12-22
-updated_at: 2026-12-26
+updated_at: 2026-12-30
 read_minutes: 9
 author:
   name: Maria
@@ -359,7 +359,7 @@ Zilfu suits you if you or your team post to your own accounts and want to automa
 It is not the right choice in these cases:
 
 - **You are building posting into your own product.** If thousands of customers need to connect their accounts, look at services made for that, such as Ayrshare, bundle.social or Post for Me. Our guide to [Ayrshare alternatives](/blog/best-ayrshare-alternatives) compares them by price.
-- **You need Bluesky or Reddit.** You can connect Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest and X.
+- **You need Mastodon or Reddit.** You can connect Instagram, Facebook, Threads, TikTok, YouTube, LinkedIn, Pinterest, X and Bluesky.
 - **You need to connect accounts by API.** In Zilfu, that only happens in the app.
 
 Our [comparison of social media scheduling APIs](/blog/social-media-scheduling-api) covers eight tools, their limits and their prices.

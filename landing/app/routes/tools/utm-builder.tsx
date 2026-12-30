@@ -1,75 +1,19 @@
-import { Badge } from "@zilfu/design/badge";
-import { Button } from "@zilfu/design/button";
-import { Card, CardContent } from "@zilfu/design/card";
-import { FieldLegend, FieldSet } from "@zilfu/design/field";
-import { Input } from "@zilfu/design/input";
-import { Label } from "@zilfu/design/label";
-import { Textarea } from "@zilfu/design/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@zilfu/design/toggle-group";
-import { Check, Copy } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
-import { FinalCta } from "~/components/final-cta";
-import { openGraphImage, siteOrigin } from "~/lib/meta";
+import { Board, Choice, CopyButton, Label, TextInput, Tip } from "~/components/tools/kit";
+import { ToolPage, toolMeta } from "~/components/tools/tool-page";
+import type { PageHandle } from "~/layouts/app-layout";
 
-const pageTitle = "Free UTM Builder — Create Campaign Tracking URLs in Seconds | Zilfu";
+export const handle: PageHandle = { tone: "sky" };
 
 const description =
-  "Build UTM tracking links for Google Analytics with one-click presets for Instagram, Facebook, X, LinkedIn, and email. Live preview, copy-ready, no signup — free UTM generator.";
-
-const url = `${siteOrigin}/tools/utm-builder`;
-
-const image = openGraphImage("/tools/utm-builder");
-
-const related = [
-  {
-    slug: "character-counter",
-    name: "Character Counter",
-    summary:
-      "Check your post against every platform's limit at once — X, Instagram, LinkedIn, TikTok, and more, with X's link rules applied.",
-  },
-  {
-    slug: "engagement-rate-calculator",
-    name: "Engagement Rate Calculator",
-    summary:
-      "Calculate engagement by followers, reach, or impressions — with per-platform benchmarks that tell you if it's good.",
-  },
-  {
-    slug: "social-media-image-sizes",
-    name: "Social Media Image Sizes",
-    summary:
-      "The 2026 cheat sheet: every post, story, profile, and cover dimension for all eight major platforms.",
-  },
-];
+  "Build UTM tracking links for Google Analytics with one-click presets for Instagram, Facebook, X, LinkedIn, and email. Live preview, copy-ready, no signup, free UTM generator.";
 
 export function meta() {
-  return [
-    { title: pageTitle },
-    { name: "description", content: description },
-    { name: "robots", content: "index,follow" },
-    { tagName: "link", rel: "canonical", href: url },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: url },
-    { property: "og:site_name", content: "Zilfu" },
-    { property: "og:image", content: image },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: pageTitle },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Zilfu", item: `${siteOrigin}/` },
-          { "@type": "ListItem", position: 2, name: "Free tools", item: `${siteOrigin}/tools` },
-          { "@type": "ListItem", position: 3, name: "UTM Builder", item: url },
-        ],
-      },
-    },
-  ];
+  return toolMeta({
+    slug: "utm-builder",
+    title: "Free UTM Builder: Create Campaign Tracking URLs in Seconds | Zilfu",
+    description,
+  });
 }
 
 const presets = [
@@ -85,7 +29,7 @@ const fields = [
   {
     key: "utm_source",
     label: "Campaign source",
-    hint: "where the traffic comes from",
+    hint: "where the visit comes from",
     placeholder: "instagram",
     required: true,
   },
@@ -105,7 +49,7 @@ const fields = [
   {
     key: "utm_term",
     label: "Campaign term",
-    hint: "paid keywords (rarely needed)",
+    hint: "paid keywords, rarely needed",
     placeholder: "",
   },
 ] as const;
@@ -142,7 +86,6 @@ function build(raw: string, params: Record<Param, string>) {
 function Builder() {
   const [address, setAddress] = useState("");
   const [preset, setPreset] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const [params, setParams] = useState<Record<Param, string>>({
     utm_source: "",
@@ -155,26 +98,21 @@ function Builder() {
   const { output, invalid } = build(address, params);
 
   return (
-    <Card>
-      <CardContent className="text-left">
-        <FieldSet className="gap-0">
-          <FieldLegend variant="label">Quick presets</FieldLegend>
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            spacing={2}
-            className="flex-wrap"
-            value={preset ?? ""}
-            onValueChange={(value) => {
+    <Board
+      input={
+        <div className="grid gap-6">
+          <Choice
+            label="Start from"
+            options={presets.map((item) => {
+              return { value: item.label, label: item.label };
+            })}
+            value={preset}
+            onChange={(value) => {
               const item = presets.find((candidate) => {
                 return candidate.label === value;
-              });
+              })!;
 
-              if (!item) {
-                return;
-              }
-
-              setPreset(item.label);
+              setPreset(value);
               setParams({
                 ...params,
                 utm_source: item.source,
@@ -182,46 +120,34 @@ function Builder() {
                 utm_content: item.content,
               });
             }}
-          >
-            {presets.map((item) => {
-              return (
-                <ToggleGroupItem key={item.label} value={item.label}>
-                  {item.label}
-                </ToggleGroupItem>
-              );
-            })}
-          </ToggleGroup>
-        </FieldSet>
-
-        <div className="mt-6">
-          <Label htmlFor="utm-url" className="mb-2">
-            Website URL <span className="text-destructive">*</span>
-          </Label>
-          <Input
-            id="utm-url"
-            type="url"
-            className="h-11 text-base md:text-base"
-            placeholder="https://example.com/landing-page"
-            autoComplete="off"
-            value={address}
-            onChange={(event) => {
-              setAddress(event.target.value);
-            }}
           />
-        </div>
-
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="address" hint="required">
+              Page to send people to
+            </Label>
+            <TextInput
+              id="address"
+              type="url"
+              required
+              placeholder="https://example.com/winter"
+              autoComplete="off"
+              value={address}
+              onChange={(event) => {
+                setAddress(event.target.value);
+              }}
+            />
+          </div>
           {fields.map((field) => {
+            const required = "required" in field;
+
             return (
               <div key={field.key}>
-                <Label htmlFor={field.key} className="mb-2">
+                <Label htmlFor={field.key} hint={`${field.hint}${required ? ", required" : ""}`}>
                   {field.label}
-                  {"required" in field && <span className="text-destructive"> *</span>}
-                  <span className="font-normal text-muted-foreground"> — {field.hint}</span>
                 </Label>
-                <Input
+                <TextInput
                   id={field.key}
-                  className="h-11 text-base md:text-base"
+                  required={required}
                   placeholder={field.placeholder}
                   autoComplete="off"
                   value={params[field.key]}
@@ -233,90 +159,47 @@ function Builder() {
             );
           })}
         </div>
-
-        <div className="mt-6">
-          <Label htmlFor="utm-output" className="mb-2">
-            Your tracking URL
-          </Label>
-          <Textarea
-            id="utm-output"
-            className="min-h-24 font-mono text-[0.8125rem] md:text-[0.8125rem]"
-            readOnly
-            placeholder="Fill in the URL and source to generate your link…"
-            value={output}
-          />
-          <div className="mt-3 flex flex-wrap items-center gap-4">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!output}
-              onClick={() => {
-                void navigator.clipboard.writeText(output).then(() => {
-                  setCopied(true);
-                  setTimeout(() => {
-                    setCopied(false);
-                  }, 1500);
-                });
-              }}
-            >
-              {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-              {copied ? "Copied!" : "Copy URL"}
-            </Button>
-            {invalid && (
-              <span className="text-sm text-muted-foreground">
-                That URL doesn't look valid yet.
-              </span>
-            )}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+      }
+    >
+      <p className="text-2xl heading">Your link</p>
+      <output
+        className="mt-4 block min-h-40 rounded-2xl bg-white p-5 text-lg leading-relaxed break-all sm:rounded-3xl sm:p-6"
+        aria-live="polite"
+      >
+        {output || (
+          <span className="text-slate">
+            {invalid
+              ? "That address doesn't look right yet."
+              : "Fill in the page and the source, and it appears here."}
+          </span>
+        )}
+      </output>
+      <CopyButton text={output} look="ink" className="mt-5">
+        Copy the link
+      </CopyButton>
+      <Tip>
+        We write every value in lowercase with dashes. Otherwise your analytics count
+        &ldquo;Instagram&rdquo; and &ldquo;instagram&rdquo; as two places.
+      </Tip>
+    </Board>
   );
 }
 
 export default function Page() {
   return (
-    <>
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section className="pt-16 text-center sm:pt-24">
-          <p className="text-sm text-muted-foreground">Free tool · No signup</p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            UTM <span className="text-muted-foreground">builder</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-pretty text-muted-foreground">
-            Build campaign tracking URLs your analytics can actually read. Fill the fields — or hit
-            a preset — and copy a clean, encoded UTM link in seconds.
-          </p>
-          <div className="mx-auto mt-12 max-w-4xl sm:mt-16">
-            <Builder />
-          </div>
-        </section>
-
-        <section className="py-24 sm:py-32" aria-labelledby="more-tools">
-          <h2 id="more-tools" className="mb-6 text-xl font-semibold tracking-tight">
-            More free tools
-          </h2>
-          <div className="grid gap-5 md:grid-cols-3">
-            {related.map((tool) => {
-              return (
-                <Link
-                  key={tool.slug}
-                  to={`/tools/${tool.slug}`}
-                  className="group flex h-full flex-col gap-4 rounded-xl border p-6 transition-colors hover:bg-muted/50"
-                >
-                  <Badge variant="secondary">Free tool</Badge>
-                  <h3 className="text-xl leading-7 font-semibold tracking-tight text-pretty group-hover:text-primary">
-                    {tool.name}
-                  </h3>
-                  <p className="text-sm leading-6 text-muted-foreground">{tool.summary}</p>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      </main>
-      <FinalCta />
-    </>
+    <ToolPage
+      title="Know which post brought them."
+      rest="Tag the link first."
+      lead="Free UTM builder. Pick where the link goes, add your page and copy an address that Google Analytics can read."
+      pitch={{
+        title: "Put the tagged link where people tap.",
+        body: "Schedule it as a first comment on Instagram, Facebook, LinkedIn or Threads, or add it to your bio page. Both come with Zilfu.",
+        to: "/features/first-comment",
+        label: "See first comment",
+      }}
+      related={["engagement-rate-calculator", "character-counter", "social-media-image-sizes"]}
+    >
+      <Builder />
+    </ToolPage>
   );
 }

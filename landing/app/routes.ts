@@ -33,6 +33,8 @@ export default [
     route("channels/pinterest", "routes/channels/pinterest.tsx"),
     route("channels/threads", "routes/channels/threads.tsx"),
     route("channels/x", "routes/channels/x.tsx"),
+    route("channels/youtube", "routes/channels/youtube.tsx"),
+    route("channels/bluesky", "routes/channels/bluesky.tsx"),
     route("features/scheduling", "routes/features/scheduling.tsx"),
     route("features/analytics", "routes/features/analytics.tsx"),
     route("features/approvals", "routes/features/approvals.tsx"),
