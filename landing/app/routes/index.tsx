@@ -89,12 +89,15 @@ function Hero() {
         No card. Nothing to cancel.
       </p>
 
-      <div className="relative mx-auto mt-14 max-w-[70rem] animate-rise [animation-delay:260ms] sm:mt-16">
+      <div className="relative -mx-4 mt-10 animate-rise px-4 [animation-delay:260ms] sm:mt-14">
+        {/* The top of a circle wider than the page, so that it comes in from both of its sides. */}
         <div
-          className="absolute top-[-9%] left-1/2 -z-10 aspect-square w-[112%] -translate-x-1/2 rounded-full bg-linear-to-b from-[#b9d9fa] via-[#dcecfd] to-white to-60%"
+          className="absolute inset-0 -z-10 mask-b-from-30% [clip-path:circle(24rem_at_50%_24rem)] sm:[clip-path:circle(56rem_at_50%_56rem)] lg:[clip-path:circle(74rem_at_50%_74rem)]"
           aria-hidden
-        />
-        <div className="relative h-[27rem] overflow-hidden mask-b-from-70% px-1 pt-10 sm:h-[34rem] sm:px-10 sm:pt-16 lg:h-[43rem]">
+        >
+          <Gradient tone="sky" eager />
+        </div>
+        <div className="relative mx-auto h-[28rem] max-w-[70rem] overflow-hidden mask-b-from-70% px-1 pt-12 sm:h-[35rem] sm:px-10 sm:pt-20 lg:h-[44rem]">
           <Shot
             name="calendar"
             alt="The Zilfu calendar for January with posts for Instagram, TikTok, Facebook, LinkedIn, Threads, Pinterest, X and YouTube"
@@ -105,7 +108,7 @@ function Hero() {
             name="approve"
             alt="The page a client opens on a phone to approve a post, with a photo of a coffee and the buttons Ask for changes and Approve"
             eager
-            className="absolute top-20 right-2 w-48 text-left sm:top-36 sm:right-4 sm:w-60 lg:top-40 lg:w-72"
+            className="absolute top-22 right-2 w-48 text-left sm:top-40 sm:right-4 sm:w-60 lg:top-44 lg:w-72"
           />
         </div>
       </div>
