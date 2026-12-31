@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ConfirmationProvider } from "@/components/confirmation-provider";
+import { $fetch } from "@/shared/lib/api";
 import type { Account } from "@/shared/types";
 import { resetInertia, router, setPageProps, setRouterErrors } from "@/test/inertia";
 import { AccountsContent } from "./accounts-content";
@@ -361,6 +362,29 @@ it("shows the active link inline, ready to copy, replace or revoke", () => {
   expect(screen.getByRole("button", { name: "Replace link" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Revoke link" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Create client link" })).not.toBeInTheDocument();
+});
+
+it.each([
+  ["Create client link", null, "/spaces/3/connect-links", "POST"],
+  ["Replace link", 5, "/spaces/3/connect-links", "POST"],
+  ["Revoke link", 5, "/spaces/3/connect-links/5", "DELETE"],
+] as const)("reloads the link after %s", async (button, activeId, url, method) => {
+  const user = userEvent.setup();
+
+  renderAccounts([{}], {
+    available: true,
+    can_upgrade: true,
+    active: activeId && {
+      id: activeId,
+      url: "https://zilfu.test/connect/abc",
+      expires_at: new Date(Date.now() + 30 * 3600 * 1000).toISOString(),
+    },
+  });
+
+  await user.click(screen.getByRole("button", { name: button }));
+
+  expect($fetch).toHaveBeenCalledWith(url, { method });
+  expect(router.reload).toHaveBeenCalledWith({ only: ["connect_links"] });
 });
 
 it("marks an account the client holds and points a broken one at the client link", () => {
