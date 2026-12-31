@@ -42,7 +42,7 @@ export function BillingPanel({ billing }: { billing: BackofficeBilling }) {
         />
       </div>
 
-      <DetailSection title="Subscription">
+      <DetailSection title="Subscription" padded>
         <div className="grid gap-x-6 sm:grid-cols-2">
           <FactList
             facts={[

@@ -52,7 +52,10 @@ export function PostsList({
                     {post.excerpt || <span className="text-muted-foreground">No caption</span>}
                   </span>
                   {post.error && (
-                    <span className="line-clamp-2 text-xs text-destructive" title={post.error}>
+                    <span
+                      className="line-clamp-2 text-xs whitespace-normal text-destructive"
+                      title={post.error}
+                    >
                       {post.error}
                     </span>
                   )}

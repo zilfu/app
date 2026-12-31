@@ -276,6 +276,7 @@ function User({
             title="How their posts are created"
             description="Every post this user wrote in Zilfu. Imported posts are left out."
             empty={stats.created === 0 && "Has written no posts."}
+            padded
           >
             <PostSourceBreakdown sources={posts_by_source} />
           </DetailSection>

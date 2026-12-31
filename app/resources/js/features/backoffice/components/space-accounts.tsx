@@ -1,10 +1,11 @@
 import { Badge } from "@zilfu/design/badge";
 import { AccountAvatar } from "@/components/account-avatar";
 import type { Account } from "@/shared/types";
+import { DetailSection } from "./detail-section";
 
 function AccountRow({ account }: { account: Account }) {
   return (
-    <div className="flex items-center gap-3 py-2">
+    <div className="flex items-center gap-3 px-5 py-2.5">
       <AccountAvatar social={account.social} src={account.avatar} name={account.display_name} />
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-sm font-medium">{account.display_name}</span>
@@ -27,17 +28,12 @@ function AccountRow({ account }: { account: Account }) {
 
 export function SpaceAccounts({ accounts }: { accounts: Account[] }) {
   return (
-    <div className="flex flex-col gap-3">
-      <h2 className="text-sm font-medium">Accounts</h2>
-      {accounts.length === 0 ? (
-        <p className="text-sm text-muted-foreground">This space has no accounts.</p>
-      ) : (
-        <div className="flex flex-col divide-y">
-          {accounts.map((account) => {
-            return <AccountRow key={account.id} account={account} />;
-          })}
-        </div>
-      )}
-    </div>
+    <DetailSection title="Accounts" empty={accounts.length === 0 && "This space has no accounts."}>
+      <div className="flex flex-col divide-y">
+        {accounts.map((account) => {
+          return <AccountRow key={account.id} account={account} />;
+        })}
+      </div>
+    </DetailSection>
   );
 }

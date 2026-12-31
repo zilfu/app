@@ -90,6 +90,7 @@ export function IntegrationsPanel({ integrations }: { integrations: BackofficeIn
         title="Shared reports"
         description="Public analytics links sent to clients."
         empty={integrations.shared_reports.count === 0 && "No shared reports."}
+        padded
       >
         <p className="text-sm">
           <span className="font-medium tabular-nums">{integrations.shared_reports.count}</span>{" "}
