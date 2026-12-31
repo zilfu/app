@@ -255,16 +255,11 @@ function Organization({
             <PostsList posts={failed_posts} showAuthor />
           </DetailSection>
 
-          <DetailSection
-            title="Post activity"
-            description="Posts across this organization's spaces."
-          >
-            <PostActivity
-              {...postActivity}
-              url={`/backoffice/organizations/${organization.id}?tab=posts`}
-              showTable={false}
-            />
-          </DetailSection>
+          <PostActivity
+            {...postActivity}
+            url={`/backoffice/organizations/${organization.id}?tab=posts`}
+            showTable={false}
+          />
         </>
       )}
 

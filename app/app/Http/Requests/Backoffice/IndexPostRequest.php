@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Backoffice;
 
+use App\Enums\PostCreatedWith;
 use App\Enums\PostStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -19,6 +20,7 @@ class IndexPostRequest extends FormRequest
             'from' => $this->input('from', now()->utc()->subDays(29)->toDateString()),
             'to' => $this->input('to', now()->utc()->addDays(7)->toDateString()),
             'statuses' => $this->input('statuses', array_column(PostStatus::cases(), 'value')),
+            'sources' => $this->input('sources', []),
         ]);
     }
 
@@ -30,6 +32,9 @@ class IndexPostRequest extends FormRequest
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
             'statuses' => ['required', 'array', 'min:1'],
             'statuses.*' => ['required', 'integer', Rule::enum(PostStatus::class)],
+            // None means every source.
+            'sources' => ['present', 'array'],
+            'sources.*' => ['required', 'string', Rule::in(PostCreatedWith::writtenSources())],
         ];
     }
 
@@ -41,6 +46,7 @@ class IndexPostRequest extends FormRequest
             'to.after_or_equal' => 'The end date must be on or after the start date.',
             'statuses.required' => 'Select at least one post status.',
             'statuses.*.enum' => 'Select a valid post status.',
+            'sources.*.in' => 'Select a valid post source.',
         ];
     }
 }

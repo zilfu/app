@@ -12,6 +12,7 @@ const SOURCE: Record<string, string> = {
   api: "API",
   cli: "CLI",
   mcp: "MCP",
+  assistant: "Assistant",
   import: "Imported",
 };
 

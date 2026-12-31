@@ -24,9 +24,16 @@ export function BackofficePage({
   children: ReactNode;
 }) {
   return (
-    <PageShell variant="card" title={title} description={description} actions={actions}>
-      <div className={cn(PAGE_SHELL_SCROLLER, "px-5")}>
-        <div className={cn("mx-auto flex w-full min-w-0 flex-col gap-6 pt-6 pb-6", WIDTHS[width])}>
+    <PageShell
+      variant="card"
+      title={title}
+      description={description}
+      actions={actions}
+      divider
+      headerClassName="pb-4"
+    >
+      <div className={cn(PAGE_SHELL_SCROLLER, "bg-background px-5")}>
+        <div className={cn("mx-auto flex w-full min-w-0 flex-col gap-5 pt-5 pb-6", WIDTHS[width])}>
           {children}
         </div>
       </div>

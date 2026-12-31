@@ -115,7 +115,7 @@ export type PostMetric = {
 };
 
 export type Post = {
-  created_with?: "web" | "api" | "cli" | "mcp" | "import" | null;
+  created_with?: "web" | "api" | "cli" | "mcp" | "assistant" | "import" | null;
   id: number;
   content: string;
   status: string;

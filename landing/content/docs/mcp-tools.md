@@ -3,7 +3,7 @@ title: Tool reference
 description: Every tool the Zilfu MCP server offers, with its inputs, limits, and an example call.
 section: AI agents
 order: 530
-updated_at: 2026-12-30
+updated_at: 2026-12-31
 ---
 
 Assistants read this list on their own when they connect. Use this page to check what a tool accepts, or to write instructions for an agent.
@@ -200,7 +200,7 @@ Files can't travel through the chat, so the person uploads them in a browser:
 | `per_page`   | Up to 200. The default is 15                                                   |
 | `page`       | Page number, starting at 1                                                     |
 
-Each post has a `created_with` value that shows where it was written: `web`, `api`, `cli`, `mcp`, `import`, or `null` if unknown.
+Each post has a `created_with` value that shows where it was written: `web`, `api`, `cli`, `mcp`, `assistant` (the chat inside Zilfu), `import`, or `null` if unknown.
 
 ## Change posting times
 

@@ -20,6 +20,7 @@ import {
   DetailShell,
   FactList,
   PlanBadge,
+  PostSourceBreakdown,
   PostsList,
   TabRail,
   UserFlags,
@@ -39,6 +40,7 @@ import type {
   BackofficeDeletionImpact,
   BackofficeMembership,
   BackofficeOwnedOrganization,
+  BackofficePostSource,
   BackofficePostTotals,
   BackofficeRecentPost,
   BackofficeUserDetail,
@@ -57,6 +59,7 @@ interface Props {
   owned_organizations: BackofficeOwnedOrganization[];
   memberships: BackofficeMembership[];
   accounts: BackofficeAccountRow[];
+  posts_by_source: BackofficePostSource[];
   recent_posts: BackofficeRecentPost[];
   api_access: BackofficeApiAccess;
   deletion_impact: BackofficeDeletionImpact;
@@ -75,6 +78,7 @@ function User({
   owned_organizations,
   memberships,
   accounts,
+  posts_by_source,
   recent_posts,
   api_access,
   deletion_impact,
@@ -267,6 +271,15 @@ function User({
               tone={stats.failed_last_30_days > 0 ? "destructive" : "default"}
             />
           </div>
+
+          <DetailSection
+            title="How their posts are created"
+            description="Every post this user wrote in Zilfu. Imported posts are left out."
+            empty={stats.created === 0 && "Has written no posts."}
+            padded
+          >
+            <PostSourceBreakdown sources={posts_by_source} />
+          </DetailSection>
 
           <DetailSection
             title="Recent posts"

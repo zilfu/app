@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PostCreatedWith;
 use App\Models\Account;
 use App\Models\Post;
 use App\Models\Space;
@@ -269,6 +270,8 @@ test('invalid post filters are rejected', function (array $query, string $field)
     [['from' => '2026-09-11', 'to' => '2026-09-10'], 'to'],
     [['statuses' => [99]], 'statuses.0'],
     [['statuses' => 'all'], 'statuses'],
+    [['sources' => ['import']], 'sources.0'],
+    [['sources' => 'mcp'], 'sources'],
 ]);
 
 test('default post range includes the full seventh upcoming day on both pages', function (bool $organizationPage) {
@@ -326,6 +329,7 @@ test('posters count the people behind the matching posts, busiest first', functi
                 'published' => 2,
                 'failed' => 1,
                 'socials' => ['instagram', 'threads'],
+                'sources' => [['source' => 'unknown', 'posts' => 3]],
             ])
             ->where('posters.top.1.id', $leo->id)
             ->where('posters.top.1.posts', 2));
@@ -336,3 +340,59 @@ test('posters count the people behind the matching posts, busiest first', functi
             ->where('posters.top.0.id', $maya->id)
             ->where('posters.top.0.posts', 1));
 });
+
+test('sources count the posts and the people behind them', function () {
+    $admin = User::factory()->admin()->create();
+    [$maya, $leo] = User::factory()->count(2)->create();
+    $create = fn (User $user, ?PostCreatedWith $source, array $attributes = []) => Post::factory()->published()->for($user)
+        ->create(['published_at' => now()->subDay(), 'created_with' => $source, ...$attributes]);
+
+    $create($maya, PostCreatedWith::Mcp);
+    $root = $create($maya, PostCreatedWith::Mcp);
+    $create($maya, PostCreatedWith::Web);
+    $create($leo, PostCreatedWith::Mcp);
+    $create($leo, null);
+
+    $create($maya, PostCreatedWith::Mcp, ['parent_id' => $root->id]);
+    $create($maya, PostCreatedWith::Import, ['metadata' => ['imported_at' => now()->toISOString()]]);
+
+    $this->actingAs($admin)
+        ->get('/backoffice/posts')
+        ->assertInertia(fn ($page) => $page
+            ->where('source_options', PostCreatedWith::writtenSources())
+            ->where('posts_by_source', function ($rows): bool {
+                $bySource = collect($rows)->keyBy('source');
+
+                return $bySource->keys()->all() === PostCreatedWith::writtenSources()
+                    && $bySource['mcp'] === ['source' => 'mcp', 'posts' => 3, 'users' => 2]
+                    && $bySource['web'] === ['source' => 'web', 'posts' => 1, 'users' => 1]
+                    && $bySource['unknown'] === ['source' => 'unknown', 'posts' => 1, 'users' => 1]
+                    && $bySource['api'] === ['source' => 'api', 'posts' => 0, 'users' => 0];
+            })
+            ->where('posters.top.0.id', $maya->id)
+            ->where('posters.top.0.sources', [
+                ['source' => 'mcp', 'posts' => 2],
+                ['source' => 'web', 'posts' => 1],
+            ]));
+});
+
+test('selected sources filter the whole page', function (array $sources, int $total) {
+    $admin = User::factory()->admin()->create();
+    foreach ([PostCreatedWith::Mcp, PostCreatedWith::Mcp, PostCreatedWith::Api, null] as $source) {
+        Post::factory()->published()->create(['published_at' => now()->subDay(), 'created_with' => $source]);
+    }
+
+    $this->actingAs($admin)
+        ->get('/backoffice/posts?'.http_build_query(['sources' => $sources]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('filters.sources', $sources)
+            ->where('posts_by_source', fn ($rows): bool => collect($rows)->pluck('source')->sort()->values()->all() === collect($sources)->sort()->values()->all())
+            ->where('published_per_day.28.count', $total)
+            ->where('posters.total', $total)
+            ->where('published_posts.meta.total', $total));
+})->with([
+    [['mcp'], 2],
+    [['unknown'], 1],
+    [['mcp', 'unknown'], 3],
+]);

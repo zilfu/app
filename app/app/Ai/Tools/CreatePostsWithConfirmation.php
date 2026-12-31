@@ -2,6 +2,7 @@
 
 namespace App\Ai\Tools;
 
+use App\Enums\PostCreatedWith;
 use App\Mcp\Tools\Posts\CreatePostsTool;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Ai\Approvals\Approval;
@@ -18,6 +19,8 @@ class CreatePostsWithConfirmation extends McpServerTool
 {
     public function __construct(CreatePostsTool $tool)
     {
+        $tool->createdWith = PostCreatedWith::Assistant;
+
         parent::__construct($tool);
     }
 

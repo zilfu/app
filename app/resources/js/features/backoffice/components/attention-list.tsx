@@ -27,10 +27,10 @@ export function AttentionList({
               return onOpen(item.tab);
             }}
             className={cn(
-              "flex items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors",
+              "flex items-center gap-2 rounded-lg border px-4 py-2.5 text-left text-sm transition-colors",
               item.tone === "destructive"
-                ? "bg-destructive/10 text-destructive hover:bg-destructive/15"
-                : "bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:text-amber-400",
+                ? "border-destructive/25 bg-[color-mix(in_oklch,var(--destructive)_7%,var(--card))] text-destructive hover:bg-[color-mix(in_oklch,var(--destructive)_12%,var(--card))]"
+                : "border-amber-500/30 bg-[color-mix(in_oklch,var(--color-amber-500)_8%,var(--card))] text-amber-700 hover:bg-[color-mix(in_oklch,var(--color-amber-500)_14%,var(--card))] dark:text-amber-400",
             )}
           >
             <Icon className="size-4 shrink-0" />

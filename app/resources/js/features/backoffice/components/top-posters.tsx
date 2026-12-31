@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/shared/lib/utils";
 import { useSocials } from "@/shared/platforms/use-socials";
 import type { BackofficePosters } from "../types";
+import { PostSourceBadge } from "./post-source-badge";
 
 /** The people with the most posts, for the current status filter. */
 export function TopPosters({ posters }: { posters: BackofficePosters }) {
@@ -37,6 +38,7 @@ export function TopPosters({ posters }: { posters: BackofficePosters }) {
                 <TableRow>
                   <TableHead>User</TableHead>
                   <TableHead>Platforms</TableHead>
+                  <TableHead>Created with</TableHead>
                   <TableHead className="w-48">Posts</TableHead>
                   <TableHead className="text-right">Published</TableHead>
                   <TableHead className="text-right">Error</TableHead>
@@ -78,6 +80,19 @@ export function TopPosters({ posters }: { posters: BackofficePosters }) {
                               <span key={id} className="text-xs uppercase">
                                 {id.charAt(0)}
                               </span>
+                            );
+                          })}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          {poster.sources.map((source) => {
+                            return (
+                              <PostSourceBadge
+                                key={source.source}
+                                source={source.source}
+                                count={source.posts}
+                              />
                             );
                           })}
                         </span>

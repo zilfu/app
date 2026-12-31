@@ -1,5 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@zilfu/design/card";
 import type { BackofficeMediaStorage } from "../types";
+import { DetailSection } from "./detail-section";
 
 function storageSize(bytes: number): string {
   const units = ["B", "KB", "MB", "GB", "TB", "PB"];
@@ -10,11 +10,8 @@ function storageSize(bytes: number): string {
 
 export function MediaStorageCard({ storage }: { storage: BackofficeMediaStorage }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Media storage</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <DetailSection title="Media storage" padded>
+      <div className="space-y-4">
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <dt className="text-sm text-muted-foreground">Files stored</dt>
@@ -38,7 +35,7 @@ export function MediaStorageCard({ storage }: { storage: BackofficeMediaStorage 
             excluded from the storage total.
           </p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </DetailSection>
   );
 }

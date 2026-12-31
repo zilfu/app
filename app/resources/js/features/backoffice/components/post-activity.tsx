@@ -9,24 +9,35 @@ import type { Paginated } from "@/shared/types";
 import type {
   BackofficePosters,
   BackofficePostSocialSummary,
+  BackofficePostSource,
   BackofficePublishedDay,
   BackofficePublishedPost,
 } from "../types";
+import { PostSourcesCard } from "./post-sources-card";
 import { PublishedPostsChart } from "./published-posts-chart";
 import { PublishedPostsTable } from "./published-posts-table";
 
 export interface PostActivityProps {
   published_per_day: BackofficePublishedDay[];
   posts_by_social: BackofficePostSocialSummary[];
+  posts_by_source: BackofficePostSource[];
   posters: BackofficePosters;
   published_posts: Paginated<BackofficePublishedPost>;
-  filters: { from: string; to: string; statuses: number[]; account_id?: string | null };
+  filters: {
+    from: string;
+    to: string;
+    statuses: number[];
+    sources: string[];
+    account_id?: string | null;
+  };
   account_options?: { value: string; label: string }[];
   status_options: { value: number; label: string }[];
+  source_options: string[];
 }
 
 export function PostActivity({
   published_per_day,
+  posts_by_source,
   published_posts,
   filters,
   status_options,
@@ -154,6 +165,7 @@ export function PostActivity({
         their scheduled date, or creation date when unscheduled. Thread replies and imported posts
         are excluded.
       </p>
+      <PostSourcesCard sources={posts_by_source} />
       <PublishedPostsChart days={published_per_day} statuses={filters.statuses} />
       {showTable && (
         <div className="flex flex-col gap-4">
