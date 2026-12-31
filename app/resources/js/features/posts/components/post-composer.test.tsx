@@ -273,6 +273,7 @@ it.each([
   ["api", "API"],
   ["cli", "CLI"],
   ["mcp", "MCP"],
+  ["assistant", "Assistant"],
   ["import", "Imported"],
   [null, "Unknown"],
 ] as const)("shows creation source %s in post details", (source, label) => {

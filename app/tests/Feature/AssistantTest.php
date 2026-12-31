@@ -1,6 +1,7 @@
 <?php
 
 use App\Ai\Agents\Assistant;
+use App\Enums\PostCreatedWith;
 use App\Features\AssistantChat;
 use App\Features\Flags;
 use App\Models\Account;
@@ -227,6 +228,7 @@ it('saves a draft without asking, as the signed-in user', function () {
     $post = Post::sole();
 
     expect($post->content)->toBe('Written in the chat')
+        ->and($post->created_with)->toBe(PostCreatedWith::Assistant)
         ->and($post->account_id)->toBe($this->account->id)
         ->and($post->user_id)->toBe($this->space->user->id);
 });
@@ -272,6 +274,7 @@ it('schedules the post once the person confirms', function () {
 
     expect(partsOf($parts, 'tool-output-available'))->toHaveCount(1)
         ->and(collect(partsOf($parts, 'text-delta'))->pluck('delta')->join(''))->toBe('It is on its way.')
+        ->and(Post::sole()->created_with)->toBe(PostCreatedWith::Assistant)
         ->and(Post::sole()->scheduled_at->getTimestampMs())->toBe(4102444800000);
 });
 

@@ -33,6 +33,11 @@ class CreatePostsTool extends Tool
     use ChargesPublishBudget;
     use DescribesPostFields;
 
+    /**
+     * The chat assistant runs this tool too, and sets its own source.
+     */
+    public PostCreatedWith $createdWith = PostCreatedWith::Mcp;
+
     public function handle(Request $request, PostCreator $creator, PostQuota $quota, PostReviewService $reviews): Response
     {
         if (($retryAfter = $this->chargePublishBudget($request)) !== null) {
@@ -58,7 +63,7 @@ class CreatePostsTool extends Tool
             if (! $isDraft && ! $canPublish) {
                 // As in PostController::store(), members who can't publish send
                 // their posts into approval.
-                $created = $creator->create(array_merge($data, ['is_draft' => true]), $user, PostCreatedWith::Mcp);
+                $created = $creator->create(array_merge($data, ['is_draft' => true]), $user, $this->createdWith);
 
                 $at = $data['at'] ?? null;
                 $scheduledAt = $at !== null ? Carbon::createFromTimestampMs($at) : null;
@@ -75,7 +80,7 @@ class CreatePostsTool extends Tool
                     return Response::error($quota->limitMessage($space->user, $needed));
                 }
 
-                $created = $creator->create($data, $user, PostCreatedWith::Mcp);
+                $created = $creator->create($data, $user, $this->createdWith);
             }
         } catch (HttpException $e) {
             return Response::error($e->getMessage());
