@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { $fetch } from "@/shared/lib/api";
 
 function refresh() {
-  router.reload({ only: ["settings_panel"] });
+  router.reload({ only: ["connect_links"] });
 }
 
 /** Create and revoke a space's connect link. */
