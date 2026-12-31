@@ -1,3 +1,9 @@
+## [1.45.1](https://github.com/zilfu/app/compare/v1.45.0...v1.45.1) (2026-12-31)
+
+### Bug Fixes
+
+* **app:** show the client link as soon as it's created ([#170](https://github.com/zilfu/app/issues/170)) ([481a431](https://github.com/zilfu/app/commit/481a431706d73b971ab8184b0a0b1724731a5a6f))
+
 ## [1.45.0](https://github.com/zilfu/app/compare/v1.44.1...v1.45.0) (2026-12-30)
 
 ### Features
