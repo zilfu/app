@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PostCreatedWith;
 use App\Enums\PostStatus;
 use App\Models\Account;
 use App\Models\OrganizationInvitation;
@@ -63,7 +64,8 @@ test('user page lists memberships per organization and what deleting them takes'
     $member = User::factory()->create();
     $organization->allMembers()->attach($member->id, ['permissions' => [], 'joined_at' => now()]);
     $account = Account::factory()->for($space)->create();
-    Post::factory()->count(2)->for($member)->for($account)->create();
+    Post::factory()->count(2)->for($member)->for($account)->create(['created_with' => PostCreatedWith::Mcp]);
+    Post::factory()->for($owner)->for($account)->create(['created_with' => PostCreatedWith::Web]);
 
     $this->actingAs($admin)
         ->get("/backoffice/users/{$member->id}")
@@ -77,6 +79,9 @@ test('user page lists memberships per organization and what deleting them takes'
             ->where('deletion_impact.posts_in_other_organizations', 2)
             ->where('deletion_impact.members_losing_access', 0)
             ->has('recent_posts', 2)
+            ->where('recent_posts.0.created_with', 'mcp')
+            ->where('posts_by_source', fn ($rows) => collect($rows)->where('posts', '>', 0)->values()->all()
+                === [['source' => 'mcp', 'posts' => 2, 'users' => 1]])
             ->etc()
         );
 

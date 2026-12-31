@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\PostCreatedWith;
 use App\Enums\PostStatus;
 use App\Http\Requests\Backoffice\IndexPostRequest;
 use App\Http\Resources\BackofficePublishedPostResource;
@@ -21,10 +22,13 @@ class BackofficePostReport
 
     private const POST_DATE = 'CASE WHEN posts.status = 1 THEN COALESCE(posts.published_at, posts.scheduled_at, posts.created_at) ELSE COALESCE(posts.scheduled_at, posts.created_at) END';
 
+    public function __construct(private BackofficeProfile $profile) {}
+
     public function data(IndexPostRequest $request, ?Organization $organization = null): array
     {
         $filters = $request->validated();
         $filters['statuses'] = array_values(array_unique(array_map('intval', $filters['statuses'])));
+        $filters['sources'] = array_values(array_unique($filters['sources']));
         $from = CarbonImmutable::parse($filters['from'], 'UTC')->startOfDay();
         $to = CarbonImmutable::parse($filters['to'], 'UTC')->startOfDay();
         $query = Post::query()
@@ -36,6 +40,12 @@ class BackofficePostReport
 
         if ($organization !== null) {
             $query->whereHas('account.space', fn (Builder $space) => $space->where('organization_id', $organization->id));
+        }
+
+        if ($filters['sources'] !== []) {
+            $query->where(fn (Builder $source) => $source
+                ->whereIn('posts.created_with', $filters['sources'])
+                ->when(in_array(PostCreatedWith::UNKNOWN, $filters['sources'], true), fn (Builder $unknown) => $unknown->orWhereNull('posts.created_with')));
         }
 
         if (! empty($filters['account_id'])) {
@@ -69,8 +79,13 @@ class BackofficePostReport
                 'value' => $status->value,
                 'label' => $status === PostStatus::PendingApproval ? 'Pending approval' : $status->name,
             ], PostStatus::cases()),
+            'source_options' => PostCreatedWith::writtenSources(),
             'published_per_day' => $activity['days'],
             'posts_by_social' => $activity['socials'],
+            'posts_by_source' => array_values(array_filter(
+                $this->profile->postSources($query),
+                fn (array $row): bool => $filters['sources'] === [] || in_array($row['source'], $filters['sources'], true),
+            )),
             'posters' => $this->posters($query),
             'published_posts' => BackofficePublishedPostResource::collection($posts),
         ];
@@ -134,6 +149,10 @@ class BackofficePostReport
             ->selectRaw('posts.user_id, accounts.social, COUNT(*) as posts')
             ->groupBy('posts.user_id', 'accounts.social')->toBase()->get()
             ->groupBy('user_id');
+        $sources = (clone $authored)->whereIn('posts.user_id', $userIds)
+            ->selectRaw('posts.user_id, posts.created_with, COUNT(*) as posts')
+            ->groupBy('posts.user_id', 'posts.created_with')->toBase()->get()
+            ->groupBy('user_id');
 
         return [
             'total' => $total,
@@ -146,6 +165,12 @@ class BackofficePostReport
                 'failed' => (int) $row->failed,
                 'socials' => $socials->get($row->user_id, collect())
                     ->sortByDesc('posts')->pluck('social')->values()->all(),
+                'sources' => $sources->get($row->user_id, collect())
+                    ->sortByDesc('posts')
+                    ->map(fn (object $source): array => [
+                        'source' => $source->created_with ?? PostCreatedWith::UNKNOWN,
+                        'posts' => (int) $source->posts,
+                    ])->values()->all(),
             ])->all(),
         ];
     }

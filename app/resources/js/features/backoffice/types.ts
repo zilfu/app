@@ -32,11 +32,19 @@ export type BackofficePostTotals = {
   last_published_at: string | null;
 };
 
+/** The posts created in one way, and how many people did. */
+export type BackofficePostSource = {
+  source: string;
+  posts: number;
+  users: number;
+};
+
 export type BackofficeRecentPost = {
   id: number;
   excerpt: string;
   status: number;
   status_label: string;
+  created_with: string | null;
   error: string | null;
   date: string | null;
   author: { id: number; name: string } | null;
@@ -276,6 +284,8 @@ export type BackofficePoster = {
   failed: number;
   /** The platforms they posted to, busiest first. */
   socials: string[];
+  /** How they created their posts, most used first. */
+  sources: { source: string; posts: number }[];
 };
 
 export type BackofficePosters = {

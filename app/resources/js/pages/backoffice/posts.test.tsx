@@ -47,6 +47,7 @@ const postStatuses = [
 const props = {
   published_per_day: [],
   posts_by_social: [],
+  posts_by_source: [],
   published_posts: {
     data: [],
     meta: {
@@ -71,8 +72,10 @@ const props = {
     statuses: postStatuses.map((status) => {
       return status.value;
     }),
+    sources: [],
   },
   status_options: postStatuses,
+  source_options: ["web", "mcp", "unknown"],
   posters: { total: 0, top: [] },
 } satisfies ComponentProps<typeof Posts>;
 
@@ -101,6 +104,25 @@ it("applies date and status changes immediately", async () => {
     { preserveScroll: true, preserveState: true },
   );
   expect(screen.queryByRole("button", { name: "Apply filters" })).not.toBeInTheDocument();
+});
+
+it("filters by how the posts were created", async () => {
+  const user = userEvent.setup();
+
+  render(<Posts {...props} filters={{ ...props.filters, statuses: [2], sources: ["mcp"] }} />);
+  await user.click(screen.getByRole("button", { name: "MCP" }));
+  await user.click(screen.getByRole("menuitemcheckbox", { name: "Not recorded" }));
+  expect(router.get).toHaveBeenLastCalledWith(
+    "/backoffice/posts",
+    { from: props.filters.from, to: props.filters.to, statuses: [2], sources: ["mcp", "unknown"] },
+    { preserveScroll: true, preserveState: true },
+  );
+  await user.click(screen.getByRole("menuitemcheckbox", { name: "Created with anything" }));
+  expect(router.get).toHaveBeenLastCalledWith(
+    "/backoffice/posts",
+    { from: props.filters.from, to: props.filters.to, statuses: [2] },
+    { preserveScroll: true, preserveState: true },
+  );
 });
 
 it("drops the statuses param when every status is picked again", async () => {

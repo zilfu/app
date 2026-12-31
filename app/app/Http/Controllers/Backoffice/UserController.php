@@ -165,6 +165,7 @@ class UserController extends Controller
                     'suspended_at' => $membership->quota_suspended_at?->toISOString(),
                 ])->values()->all(),
             'accounts' => $profile->accounts($spaceIds),
+            'posts_by_source' => $profile->postSources($posts),
             'recent_posts' => $profile->recentPosts($posts),
             'api_access' => $profile->apiAccess([$user->id]),
             'deletion_impact' => $this->deletionImpact($user, $owned->pluck('id')->all()),

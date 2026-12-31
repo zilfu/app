@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\PostCreatedWith;
 use App\Enums\PostStatus;
 use App\Models\Account;
 use App\Models\BioPage;
@@ -152,6 +153,32 @@ class BackofficeProfile
     }
 
     /**
+     * Count the root posts in scope by how they were created, and the people
+     * who wrote them. Imported posts are left out.
+     *
+     * Someone who creates posts in two ways counts in both.
+     *
+     * @param  Builder<Post>  $posts
+     * @return list<array{source: string, posts: int, users: int}>
+     */
+    public function postSources(Builder $posts): array
+    {
+        $counts = (clone $posts)
+            ->whereNull('posts.parent_id')
+            ->whereNull('posts.metadata->imported_at')
+            ->selectRaw('posts.created_with, COUNT(*) as posts, COUNT(DISTINCT posts.user_id) as users')
+            ->groupBy('posts.created_with')
+            ->toBase()->get()
+            ->keyBy(fn (object $row): string => $row->created_with ?? PostCreatedWith::UNKNOWN);
+
+        return array_map(fn (string $source): array => [
+            'source' => $source,
+            'posts' => (int) ($counts->get($source)->posts ?? 0),
+            'users' => (int) ($counts->get($source)->users ?? 0),
+        ], PostCreatedWith::writtenSources());
+    }
+
+    /**
      * Get the newest root posts in scope, optionally with one status, and the
      * error of each failed one.
      *
@@ -177,6 +204,7 @@ class BackofficeProfile
                 'excerpt' => Str::limit(trim((string) $post->content), 140),
                 'status' => $post->status->value,
                 'status_label' => $post->status === PostStatus::PendingApproval ? 'Pending approval' : $post->status->name,
+                'created_with' => $post->created_with?->value,
                 'error' => $post->status === PostStatus::Error ? ($post->metadata['error'] ?? null) : null,
                 'date' => ($post->status === PostStatus::Error && isset($post->metadata['failed_at'])
                     ? $post->metadata['failed_at']

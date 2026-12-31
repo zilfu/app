@@ -18,6 +18,10 @@ it("lists the busiest posters with their platforms and outcomes", () => {
             published: 7,
             failed: 2,
             socials: ["instagram", "x"],
+            sources: [
+              { source: "mcp", posts: 6 },
+              { source: "web", posts: 3 },
+            ],
           },
           {
             id: 8,
@@ -27,6 +31,7 @@ it("lists the busiest posters with their platforms and outcomes", () => {
             published: 3,
             failed: 0,
             socials: ["threads"],
+            sources: [{ source: "unknown", posts: 3 }],
           },
         ],
       }}
@@ -44,6 +49,8 @@ it("lists the busiest posters with their platforms and outcomes", () => {
     "/backoffice/users/4",
   );
   expect(maya.getByLabelText("Instagram")).toBeInTheDocument();
+  expect(maya.getByText("MCP")).toHaveTextContent("MCP6");
+  expect(maya.getByText("Manual")).toHaveTextContent("Manual3");
   expect(maya.getByText("9")).toBeInTheDocument();
   expect(maya.getByText("7")).toBeInTheDocument();
   expect(maya.getByText("2")).toBeInTheDocument();

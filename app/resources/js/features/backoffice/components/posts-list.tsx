@@ -6,6 +6,7 @@ import { DATA_TABLE_HEADER_CLASS } from "@/components/data-table";
 import { formatCalendarDateTime } from "@/shared/lib/dates";
 import type { BackofficeRecentPost } from "../types";
 import { SECTION_TABLE_CLASS } from "./detail-section";
+import { PostSourceBadge } from "./post-source-badge";
 
 const ERROR = 2;
 const PUBLISHED = 1;
@@ -25,9 +26,9 @@ export function PostsList({
           <TableHead className="w-10" />
           <TableHead>Post</TableHead>
           <TableHead>Status</TableHead>
+          <TableHead>Created with</TableHead>
           {showAuthor && <TableHead>Author</TableHead>}
-          <TableHead>Space</TableHead>
-          <TableHead className="text-right">Date</TableHead>
+          <TableHead className="text-right">Date and space</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -45,7 +46,7 @@ export function PostsList({
                   />
                 )}
               </TableCell>
-              <TableCell className="max-w-md">
+              <TableCell className="w-full max-w-0 min-w-48">
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate text-sm" title={post.excerpt}>
                     {post.excerpt || <span className="text-muted-foreground">No caption</span>}
@@ -71,6 +72,9 @@ export function PostsList({
                   {post.status_label}
                 </Badge>
               </TableCell>
+              <TableCell>
+                <PostSourceBadge source={post.created_with} />
+              </TableCell>
               {showAuthor && (
                 <TableCell className="text-sm">
                   {post.author ? (
@@ -82,17 +86,16 @@ export function PostsList({
                   )}
                 </TableCell>
               )}
-              <TableCell className="text-sm text-muted-foreground">
-                {post.space ? (
-                  <Link href={`/backoffice/spaces/${post.space.id}`} className="hover:underline">
+              <TableCell className="text-right text-sm whitespace-nowrap">
+                {formatCalendarDateTime(post.date)}
+                {post.space && (
+                  <Link
+                    href={`/backoffice/spaces/${post.space.id}`}
+                    className="block text-xs text-muted-foreground hover:underline"
+                  >
                     {post.space.name}
                   </Link>
-                ) : (
-                  "—"
                 )}
-              </TableCell>
-              <TableCell className="text-right text-sm whitespace-nowrap text-muted-foreground">
-                {formatCalendarDateTime(post.date)}
               </TableCell>
             </TableRow>
           );
