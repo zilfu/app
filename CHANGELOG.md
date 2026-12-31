@@ -1,3 +1,9 @@
+## [1.46.0](https://github.com/zilfu/app/compare/v1.45.1...v1.46.0) (2026-12-31)
+
+### Features
+
+* **app:** show how posts are created in the backoffice ([#171](https://github.com/zilfu/app/issues/171)) ([899de84](https://github.com/zilfu/app/commit/899de844c3bfadb703e67e94d64456860704ec08))
+
 ## [1.45.1](https://github.com/zilfu/app/compare/v1.45.0...v1.45.1) (2026-12-31)
 
 ### Bug Fixes

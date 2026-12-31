@@ -507,7 +507,7 @@ export type OrganizationMemberResource = {
 /**
  * PostCreatedWith
  */
-export type PostCreatedWith = 'web' | 'api' | 'cli' | 'mcp' | 'import';
+export type PostCreatedWith = 'web' | 'api' | 'cli' | 'mcp' | 'assistant' | 'import';
 
 /**
  * PostResource

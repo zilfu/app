@@ -314,7 +314,7 @@ importers:
   packages/cli:
     dependencies:
       '@zilfu/sdk':
-        specifier: ^1.45.1
+        specifier: ^1.46.0
         version: link:../sdk
       citty:
         specifier: ^0.2.2
