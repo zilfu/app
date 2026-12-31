@@ -268,6 +268,14 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(30)->by('publish|'.$request->user()->id);
         });
 
+        /**
+         * The page checks a large file in several requests, and again after
+         * every change.
+         */
+        RateLimiter::for('csv-import-check', function (Request $request) {
+            return Limit::perMinute(120)->by('csv-import-check|'.$request->user()->id);
+        });
+
         RateLimiter::for('link-preview', function (Request $request) {
             return Limit::perMinute(30)->by('link-preview|'.$request->user()->id);
         });

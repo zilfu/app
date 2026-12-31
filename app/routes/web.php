@@ -30,6 +30,7 @@ use App\Http\Controllers\Web\AssistantController;
 use App\Http\Controllers\Web\CheckoutCompleteController;
 use App\Http\Controllers\Web\ClientApprovalController;
 use App\Http\Controllers\Web\ConnectedAssistantController;
+use App\Http\Controllers\Web\CsvImportController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DevToolsController;
 use App\Http\Controllers\Web\LinkPreviewController;
@@ -220,6 +221,17 @@ Route::middleware(['auth', 'billing'])->group(function () {
 Route::get('/link-preview', LinkPreviewController::class)
     ->middleware(['auth', 'plan', 'throttle:link-preview'])
     ->name('link-preview');
+
+/**
+ * Importing posts from a CSV file (web only)
+ */
+Route::middleware(['auth', 'plan'])->group(function () {
+    Route::get('/posts/import', [CsvImportController::class, 'create'])->middleware('space')->name('csv-imports.create');
+    Route::get('/posts/import/{csvImport}', [CsvImportController::class, 'show'])->whereNumber('csvImport')->middleware('space')->name('csv-imports.show');
+    Route::post('/spaces/{space}/csv-imports/check', [CsvImportController::class, 'check'])->whereNumber('space')->middleware('throttle:csv-import-check')->name('csv-imports.check');
+    Route::post('/spaces/{space}/csv-imports', [CsvImportController::class, 'store'])->whereNumber('space')->middleware('throttle:10,1,csv-imports')->name('csv-imports.store');
+    Route::delete('/spaces/{space}/csv-imports/{csvImport}', [CsvImportController::class, 'destroy'])->whereNumber(['space', 'csvImport'])->name('csv-imports.destroy');
+});
 
 /**
  * Inbox changes (web only)

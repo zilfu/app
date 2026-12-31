@@ -47,6 +47,10 @@ Some networks have their own options, such as the board on Pinterest or who can 
 - **Media** opens your library. See [Media](/docs/media) for sizes and formats.
 - **Comment** adds a comment that appears after the post is live, for example with a link. See [Follow-up comments](/docs/first-comments).
 
+## Bring posts from another tool
+
+You can import the scheduled posts of another tool, or a spreadsheet, as a CSV file. See [Importing posts](/docs/import-posts).
+
 ## Find a post
 
 The [Posts](/posts) page has three views: **Calendar**, **Feed**, and **Table**. Feed and Table have these tabs:
@@ -55,7 +59,7 @@ The [Posts](/posts) page has three views: **Calendar**, **Feed**, and **Table**.
 | ------------- | ------------------------------------ |
 | **Errors**    | Posts that failed. Hidden when empty |
 | **Queue**     | Posts that will go out               |
-| **Drafts**    | Posts without a time                 |
+| **Drafts**    | Posts that are not scheduled yet     |
 | **Published** | Posts that are live                  |
 
 Posts waiting for approval are on the [Approvals](/docs/approvals) page. They also appear in the calendar.

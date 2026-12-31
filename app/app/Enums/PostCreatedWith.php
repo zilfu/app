@@ -9,4 +9,5 @@ enum PostCreatedWith: string
     case Cli = 'cli';
     case Mcp = 'mcp';
     case Import = 'import';
+    case Csv = 'csv';
 }
